@@ -141,7 +141,10 @@ Each chapter entry gives:
 **Emotional function.** Rising mistrust. The squad splits between believing the clip and believing Ahanaf. Montasir begins to feel like the enemy of the people he is trying to help.
 
 **Decisions and variables.**
-- **D3 (Day 9, 11:15):** official list (ACCOUNTABILITY neutral, CIVILIAN_TRUST down if the wrong block is searched, TRUST with the Cell up) or Heba's list (CHARACTER_RELATIONSHIPS with Heba up, TRUST with the Cell down).
+- **D3 (Day 9, 11:15):** official list or Heba's list. The concrete difference is on Day 10:
+  - **Official list:** the wrong block is searched. The light is seen by a neighbour and lost in the queue. Ahanaf's near miss does not happen. TRUST with the Cell up. CIVILIAN_TRUST down.
+  - **Heba's list:** the right bank is reached at 07:00, the torch is seen, and the tide turns. Ahanaf waves and is not seen. The near miss becomes a line in Chapter 06 and a private guilt for Montasir. CHARACTER_RELATIONSHIPS with Heba up. TRUST with the Cell down.
+  - Both paths find Ahanaf on Day 13. Only the Heba path puts Montasir on the bank with his torch on Day 10.
 
 **Clues planted.** P-14 to P-17.
 
@@ -165,6 +168,7 @@ Each chapter entry gives:
 7. Day 10, 15:00. Joint Cell surge warning for the night of Day 11.
 8. Day 10, 19:00. Nafees volunteers to lead the boat crew. Montasir says no. Nafees says, "Somebody on the Coast Road is waiting on a boat, and you'd like me to check my sources first." He is not joking, and then he is. Montasir cannot stop him, and does not try very hard.
 9. Day 11, 09:00. **D4:** Taisir assigns the boat team to the Joint Cell's list (seventeen names on the Coast Road edge) or to Heba's list (twenty-two names, partly overlapping, partly not).
+9a. Day 11, 16:30. At the boat ramp, Nafees records the full "Play This If I'm Dull" note on his phone while Montasir pretends not to watch. The recording mentions the shore road wall where they will be working tonight. (**P-23**, plant for the devastating outcome, and the content of the Chapter 07 recording.)
 10. Day 11, 17:30. Nafees and Montasir at the boat. Nafees makes a joke about Montasir's jacket. The player may answer or not. Montasir does not answer properly, and the player will remember.
 11. Day 11, 18:10. The boat leaves with Nafees, Rumi and the civilian boatman Kamal.
 
@@ -173,7 +177,9 @@ Each chapter entry gives:
 **Emotional function.** Montasir learns information affects real people. The player should feel that every choice in the story has someone on the other side of it, and that Heba is right and not perfect. Taisir should be seen as principled and as wrong about one thing.
 
 **Decisions and variables.**
-- **D4 (Day 11, 09:00):** Joint Cell list (CIVILIAN_TRUST with the Coast Road families up if they are reached; TRUST with the Cell up) or Heba's list (more civilians reached on the Coast Road edge; CHARACTER_RELATIONSHIPS with Heba up; TRUST with the Cell down). Nafees's loss is fixed either way. The number of people the boat reaches before the surge changes.
+- **D4 (Day 11, 09:00):** Joint Cell list or Heba's list. Nafees's loss is fixed either way. The concrete difference:
+  - **Joint Cell list:** the boat's first pickups are on the official list. Shahana and her husband are not reached before the surge. In Chapter 07 there is an empty place on the wall where her husband would have sat. TRUST with the Cell up.
+  - **Heba's list:** Shahana and her husband are in the first pickup. Shahana appears in Chapter 07 with her newborn daughter. CHARACTER_RELATIONSHIPS with Heba up. TRUST with the Cell down.
 
 **Clues planted.** P-18 to P-21, and P-22 (see below).
 - **P-22:** Nafees's answer to Montasir on Day 10 about "the Coast Road" anchors the place of his death (plant for the devastating outcome).
@@ -195,7 +201,7 @@ Each chapter entry gives:
 7. Day 11, 23:00. Montasir sits in the empty relay post. He cannot speak. Sohel finds him there and shouts at him. The shouting is about the forward, which Sohel has learned about from Shirin. Sohel does not know yet about the tick. The player does.
 8. Day 12, 07:30. Nafees's body is found downriver. The log records it in one line.
 9. Day 12, 09:00. Taisir writes the log entry and reads it out. In the "lessons" column she writes nothing about herself.
-10. Day 12, 12:00. Heba walks to Montasir and says, once, without anger: "Your forward made more people go onto the water themselves." She leaves. The sentence is the knife of the chapter.
+10. Day 12, 12:00. Heba walks to Montasir and says, once, without anger, a version of the Chapter 04 line that matches D2: "Your forward made more people go onto the water themselves" (squad plus aid group), or "The clip made more people go onto the water themselves, and you were one of the hands it passed through" (squad only). She leaves. The sentence is the knife of the chapter.
 11. Day 12, 15:00. Sohel requests a transfer. Taisir keeps it on file.
 12. Day 12, 22:00. Montasir opens Nafees's voice-note list. He does not play any of them.
 
@@ -208,7 +214,7 @@ Each chapter entry gives:
 - TEAM_BOND falls, and Sohel's relationship with Montasir reaches its lowest point.
 - CHARACTER_RELATIONSHIPS with Heba goes negative until Chapter 06.
 
-**Clues planted.** None new. This chapter pays off P-02 (Nafees's voice), P-04 (the "Coast Road wall" note in his voice note), P-11 (the radio), and P-22.
+**Clues planted.** None new. This chapter pays off P-02 (Nafees's voice), P-04 (the trailer), P-23 (the full note recorded at the ramp), P-11 (the radio), and P-22.
 
 ---
 
@@ -223,8 +229,8 @@ Each chapter entry gives:
 3. Day 13, 08:20. Montasir reaches the shed with Heba. Ahanaf's first words to him: "You forwarded it." The player sees the anger and the relief together.
 4. Day 13, 09:00. Ahanaf explains. The radio went off to save battery. The phone was lost. He stayed for the boat. He did not know about the clip until that morning. (**Twist T3** lands here.)
 5. Day 14, 09:00. Civil Affairs, under inquiry, supplies the server logs for Coast Truth Desk. One operator. A scheduler. (**Twist T7** lands here.)
-6. Day 14, 10:30. The voice-tool export has no provenance tag. A second tool removed it. The voice matches the recruitment video. (**Twist T1** lands here.)
-7. Day 14, 11:00. The squad channel and Shirin's message confirm the forward. Heba's group copy confirms it went to the aid post. (**Twist T2** lands here.)
+6. Day 14, 10:30. The voice-tool export has no provenance tag. A second tool removed it. The voice matches the recruitment video. The file's creation time is 18:30 on Day 6, which is about three hours before Ahanaf walked out at 21:30. Heba says it is bad luck, and nothing more: the clip was built from the rumour, and Ahanaf was only the voice on the file. Taisir adds that Jahid had no way of knowing where Ahanaf was. (**Twist T1** lands here.)
+7. Day 14, 11:00. The squad channel and Shirin's message confirm the forward. Heba's group copy shows whichever path the player took (the aid-group copy from Montasir, or Shirin's copy from Day 7). The inquiry also finds how the Cell got the phrase "concern circulating within the unit" (P-24): a squad screenshot went to a clerk in the Cell's press office through a squad member's cousin. The cousin is not named. (**Twist T2** lands here.)
 8. Day 14, 13:00. The handover sheet is reviewed. The tick for "Notify civil contacts" is in the log. Taisir reads it aloud. (**Twist T4** lands here.)
 9. Day 14, 14:30. Taisir admits she refused Ahanaf's movement twice, at 14:30 and at 20:40. (**Twist T5** lands here.)
 10. Day 14, 16:00. Rezwan's memo, from the inquiry. It refers to "reports of abandonment" a day before any report from the unit, cites "internal circulation within the unit," and asks for "one clean sentence." (**Twist T6** lands here.)
@@ -262,7 +268,7 @@ Each chapter entry gives:
 3. Day 16, 20:00. Shirin receives Montasir at her door. Her reaction depends on the ending. In A she is angry and then holds his hand. In B she thanks him and asks what he is not saying. In C she closes the door politely.
 4. Day 17, 05:40. Dawn at Patenga Sea Beach. The squad meets on the sea wall. Heba is there with the boat owners' group. Ahanaf is there on crutches, if the player has brought him to the beach (Ahanaf's presence is an ending variable: he is present in A and B, absent in C).
 5. Day 17, 06:10. Montasir and Taisir speak. She takes responsibility for the refusal in front of the squad. She does not ask for forgiveness. She asks him to stop calling himself "the one who did it."
-6. Day 17, 07:00. Montasir plays Nafees's voice note, "Play This If I'm Dull." Its text is reproduced below. The player hears it in full. In A the squad hears it with him. In B he plays it to the squad alone. In C he plays it to himself on the beach.
+6. Day 17, 07:00. Montasir plays Nafees's voice note, "Play This If I'm Dull," the full version recorded on Day 11 at the boat ramp (P-23). Its text is reproduced below. The player hears it in full. In A the squad hears it with him. In B he plays it to the squad alone. In C he plays it to himself on the beach.
 7. Day 18, 17:30. Dusk. Montasir sits on the sea wall. The narration asks the final question: **"When the war ends, who takes responsibility for the stories it leaves behind?"** The question is asked of the player, not answered by a character.
 
 **Nafees's recording (canon: delivered in full in Chapter 07).** The text below is the content of "Play This If I'm Dull." It is recorded in Nafees's voice and runs about two minutes.

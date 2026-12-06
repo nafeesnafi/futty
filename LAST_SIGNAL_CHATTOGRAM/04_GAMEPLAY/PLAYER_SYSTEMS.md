@@ -133,7 +133,7 @@ The game stores exactly these persistent variables. No new persistent variable m
 | ACCOUNTABILITY | How far Montasir has taken responsibility for his actions | Integer, bounded (range ASSUMPTION) |
 | TEAM_BOND | Strength of the unit's loyalty and cohesion | Integer, bounded (range ASSUMPTION) |
 | CIVILIAN_TRUST | How far civilians believe what the unit tells them | Integer, bounded (range ASSUMPTION) |
-| TRUTH_DISCLOSED | How much of the verified truth has been shared, and with whom | Stepped value: none, partial, full (ASSUMPTION for stepping) |
+| TRUTH_DISCLOSED | How much of the verified truth has been shared, and with whom | Stepped value with three steps: none (not shared); partial (shared inside the unit and with command only); full (shared publicly). ASSUMPTION for the steps; matches `MISSION_DESIGN.md`. |
 | CHARACTER_RELATIONSHIPS | Per-character standing with Taisir Mustafa, Dr Heba, Nafees Abrar and Ahanaf Abrar | Four small bounded values, one per character |
 
 Rules for state:

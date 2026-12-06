@@ -187,7 +187,7 @@ Reusable environments (the scene kit). Each is authored once and reused by sever
 | Relief desk and shelter hall | Prologue, 1, 2, 3, 4, 5 | Core kit. Shared with the search point and the queue. |
 | Clinic waiting area | 1, 4 | Reuses the shelter hall layout with different props. |
 | Street and approach road | Prologue, 1, 2, 5 | One linear strip, two states (day and quiet). |
-| Seafront approach and beach | Prologue (end card only), 5 (approach), 7 | Patenga Sea Beach. The only named location. Layout UNVERIFIED. |
+| Seafront approach and beach | Prologue (scene 5), 5 (approach), 7 | Patenga Sea Beach. The only named location. Layout UNVERIFIED. |
 | Family room and tea stall | Prologue, 3, 4 | Small, optional kit pieces. |
 | Clinic in another area (Ahanaf found) | 6 | One additional kit piece. Non-graphic. |
 
