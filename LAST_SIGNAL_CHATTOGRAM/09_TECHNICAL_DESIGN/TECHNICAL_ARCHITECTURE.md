@@ -262,7 +262,7 @@ The persistent variables use the exact canon names. Ranges and starting values c
 - Values are clamped at the range ends on every write. Every write is recorded in the save record (`NARRATIVE_VARIABLES.md` section 1, rule 3).
 - ACCOUNTABILITY is non-decreasing. The runtime rejects any write that lowers it.
 - Pair keys are unordered pairs in alphabetical order, joined with `|`. The ten keys are the complete set. Surnames never imply a relation (DEC-005 default: no relation).
-- TRUTH_DISCLOSED is derived, not typed. It is recomputed on each write that affects an input: `min(10, 4 if chapter is CH06 or later) + stance points + 3 if AHANAF_PRIVACY is EXPOSED + 1 if QUEUE_STATE is PUBLISHED`, where stance points are NAMED 3, UNIT 2, DEFLECTED 0, SILENT 0 (`NARRATIVE_VARIABLES.md` sections 2.5 and 4). Engineering checks this formula with a test (SYSTEM_REQUIREMENTS, REQ-094).
+- TRUTH_DISCLOSED is derived, not typed. It is recomputed on each write that affects an input: `min(10, 4 if chapter is CH06 or later) + stance points + 3 if AHANAF_PRIVACY is EXPOSED + 1 if QUEUE_STATE is PUBLISHED`, where stance points are NAMED 3, UNIT 2, DEFLECTED 0, SILENT 0 (`NARRATIVE_VARIABLES.md` sections 2.5 and 4). The formula is specified by SYSTEM_REQUIREMENTS REQ-029 and tested by REQ-175.
 - The variable values are never shown to the player (`PLAYER_SYSTEMS.md` section 8.1). The QA build may show them.
 
 ### 5.3 Flags
@@ -490,7 +490,7 @@ Google-derived sources are rejected by the validator (ASSET_PIPELINE section 8, 
 }
 ```
 
-Settings are stored under a key that is separate from campaign progress, so resetting progress keeps them (SYSTEM_REQUIREMENTS, REQ-041). `subtitles.language` accepts `en`, `bn`, or `bn_en`. The default for players who choose Bangla as their reading language is `bn_en` (ACCESSIBILITY section 2.3). Those players set it themselves. The default for everyone else is `en`.
+Settings are stored under a key that is separate from campaign progress, so resetting progress keeps them (SYSTEM_REQUIREMENTS REQ-052). `subtitles.language` accepts `en`, `bn`, or `bn_en`. The default for players who choose Bangla as their reading language is `bn_en` (ACCESSIBILITY section 2.3). Those players set it themselves. The default for everyone else is `en`.
 
 ### 5.10 Cue table (summary)
 

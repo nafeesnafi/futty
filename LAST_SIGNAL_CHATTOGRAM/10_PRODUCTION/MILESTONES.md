@@ -4,24 +4,26 @@
 **Status of this file:** UNDER REVIEW. Not approved.
 **Honest project status as of this file:** nothing is complete. Only `CANON_BRIEF.md` exists under `LAST_SIGNAL_CHATTOGRAM/`. The story, character, branching, screenplay, geography, and art documents have not been written yet. The five production-planning files in `10_PRODUCTION/` are drafted and under review.
 
-**Status vocabulary:** the milestone and criterion statuses use the studio task statuses from `GAME_STUDIO/MANAGEMENT/TASK_MANAGEMENT.md`. A criterion is MET only when the evidence exists and is recorded. A milestone is COMPLETED only after Studio Gate 6 (CEO approval).
+**Status vocabulary:** milestone and criterion statuses use the studio task statuses from `GAME_STUDIO/MANAGEMENT/TASK_MANAGEMENT.md`. A criterion is MET only when the evidence exists and is recorded. A milestone is COMPLETED only after Studio Gate 6 (CEO approval).
 
-**Related files:** `TASK_REGISTER.md` (task IDs), `DEPENDENCY_MATRIX.md` (chains), `PRODUCTION_ROADMAP.md` (phases, durations, gate reviews).
+**Related files:** `TASK_REGISTER.md` (task IDs and phase tables), `DEPENDENCY_MATRIX.md` (chains), `PRODUCTION_ROADMAP.md` (phases, durations, gate reviews).
 
 ---
 
 ## 1. Milestone summary
 
-| Milestone | Name | Phase | Current status | Gate review | Task IDs (see register) |
+| Milestone | Name | Phase | Current status | Gate review | Tasks (see register phase tables) |
 |---|---|---|---|---|---|
-| M0 | Documentation complete and QA-approved | Phase 0 | IN PROGRESS | GR-0 | 001-013, 018-032, 034-036, 105, 125-138 |
-| M1 | Vertical-slice design freeze | Phase 1 | NOT STARTED | GR-1 | 014-017, 037-066, 067-082, 084-085, 087-102, 104, 106 (full list in the register, Phase 1 table) |
-| M2 | Vertical-slice playable, prototype stage (Prologue) | Phase 2 | NOT STARTED | GR-2 | 083, 107, 109, 112, 113, 115, 116, 119 |
-| M3 | Patenga zone prototype and integrated slice QA | Phase 3 | NOT STARTED | GR-3 | 086, 103, 108, 110, 111, 114, 117, 118, 120, 121 |
-| M4 | Vertical slice approved | Phase 4 | NOT STARTED | GR-4 | 122, 123, 124 |
-| M5 | Full production authorised | Phase 5 | NOT STARTED | GR-5 | 033 and successor register |
+| M0 | Documentation complete and QA-approved | Phase 0 | IN PROGRESS | GR-0 | 46 tasks: 001-013, 018-032, 034-036, 105, 125-138 |
+| M1 | Vertical-slice design freeze (specifications only) | Phase 1 | NOT STARTED | GR-1 | 55 tasks: 014-017, 037-045, 047-050, 052-065, 067, 072, 074, 076-078, 087-102, 104, 106 |
+| M2 | Vertical-slice playable prototype (asset and code production; Prologue checkpoint inside) | Phase 2 | NOT STARTED | GR-2 | 28 tasks: 046, 051, 066, 068-071, 073, 075, 079-086, 107-113, 115, 116, 119, 121 |
+| M3 | Slice QA validation | Phase 3 | NOT STARTED | GR-3 | 5 tasks: 103, 114, 117, 118, 120 |
+| M4 | Vertical slice approved | Phase 4 | NOT STARTED | GR-4 | 3 tasks: 122, 123, 124 |
+| M5 | Full production authorised | Phase 5 | NOT STARTED | GR-5 | 1 placeholder task (033) and a successor register |
 
 **Why M0 is IN PROGRESS and not NOT STARTED:** the studio process is running (this planning set exists, and the canon brief is in place). The creative documents themselves have not started. The status reflects both facts.
+
+**Why M2 is the asset and code milestone:** the Owner's definition of M2 is "vertical-slice playable, prototype stage". The slice is the Prologue plus the Patenga zone, and it first plays as one piece at task 121. So all asset production, recording, and prototype code sits in M2, and M2 exits when 121 plays from start to finish. The Prologue checkpoint (115, 116, 119) is reached inside M2 and is not a separate milestone.
 
 ---
 
@@ -46,9 +48,9 @@ The canon brief (section 8) lists seven checks. The studio's Quality Gates (`GAM
 | Gate review | Milestone | What is reviewed | Decision maker | Record |
 |---|---|---|---|---|
 | GR-0 | M0 | All M0 documents; QA report 105; CEO approval 126 | CEO | Approval matrix entry; Owner report 127 |
-| GR-1 | M1 | All design freeze documents; QA report 106; CPO approval 098; CTO approval 096; Art Director sign-off 097 | CEO, after executive approvals | Decision Register entry for the freeze (137) |
-| GR-2 | M2 | Prologue prototype; gameplay test 115; UI test 116; defect verification 119; Owner authorisation to proceed | Owner, on CEO recommendation | Owner report |
-| GR-3 | M3 | Patenga prototype; integrated QA report 120; regression baseline 114 | QA Director verdict; CEO | QA report and approval record |
+| GR-1 | M1 | Specifications and plans; QA report 106; CPO approval 098; CTO approval 096; Art Director sign-off 097 | CEO, after executive approvals | Decision Register entry for the freeze (137) |
+| GR-2 | M2 | Integrated slice playable (121); Prologue checkpoint results (115, 116, 119); asset and recording records; Owner authorisation | Owner, on CEO recommendation | Owner report |
+| GR-3 | M3 | Regression baseline (114); Patenga functional and performance results (117, 118); integrated QA report (120) | QA Director verdict; CEO | QA report and approval record |
 | GR-4 | M4 | Release candidate 122; CEO approval 123; Owner playtest 124 | Owner | Owner decision recorded |
 | GR-5 | M5 | Vertical-slice results; full-production register; staffing and budget (134, 135) | Owner | Decision Register entry |
 
@@ -77,46 +79,48 @@ The canon brief (section 8) lists seven checks. The studio's Quality Gates (`GAM
 | X0.2 | Character bibles for all five permanent characters complete | Tasks 008 to 013 | NOT STARTED |
 | X0.3 | Branching system complete: at least three decisions change the outcome; three endings defined and reachable | Tasks 018 to 021, 036 | NOT STARTED |
 | X0.4 | Prologue and Chapter 07 screenplays complete | Tasks 022 to 025 | NOT STARTED |
-| X0.5 | Geographic register, labels, and Patenga validation report complete; independently verified | Tasks 027 to 032 | NOT STARTED |
+| X0.5 | Geographic register, labels, and Patenga validation report complete and independently verified | Tasks 027 to 032 | NOT STARTED |
 | X0.6 | Documentation QA plan and canon-compliance checklist complete | Tasks 034, 035 | NOT STARTED |
 | X0.7 | Documentation QA report issued, verdict per document | Task 105 (Studio Gate 5) | NOT STARTED |
 | X0.8 | Status records updated; no item marked COMPLETED without Gate 6 | Task 125 | NOT STARTED |
 | X0.9 | CEO approval recorded | Task 126 (Studio Gate 6) | NOT STARTED |
 | X0.10 | Owner report issued | Task 127 | NOT STARTED |
 
-**Decisions this milestone needs from the Owner:** OD-02 (title), OD-03 (host project), OD-04 (surnames), OD-05 (slice area), OD-07 (geographic staffing). OD-01 (team size and budget) is needed to start M1 staffing.
+**Decisions this milestone needs from the Owner:** OD-02 (title), OD-03 (host project), OD-04 (surnames), OD-05 (slice area), OD-07 (geographic staffing). The owner decisions are not needed to complete the documents, but several documents cannot be approved without them. OD-01 (team size and budget) is needed for M1 staffing.
 
 ---
 
-## 5. M1: Vertical-slice design freeze
+## 5. M1: Vertical-slice design freeze (specifications only)
 
 **Current status: NOT STARTED** (blocked by M0 exit)
+
+Phase 1 produces specifications, plans, budgets, and sign-offs. It produces no finished assets, recordings, animation sets, or prototype code.
 
 ### Entry criteria
 
 | # | Criterion | Evidence | Status |
 |---|---|---|---|
 | E1.1 | M0 exit criteria met and GR-0 approved | Milestone M0 record | NOT STARTED |
-| E1.2 | Slice area decided (DEC-006) | OD-05 recorded in Decision Register (137) | NOT STARTED |
-| E1.3 | Slice scope decided, including combat intensity and Chapter 07 playable or design-only | Task 055 with OD-08 | NOT STARTED |
-| E1.4 | Team size and budget recorded | OD-01, tasks 134 and 135 | NOT STARTED |
-| E1.5 | Geographic research owner confirmed (interim or new roster position) | OD-07, task 136 | NOT STARTED |
+| E1.2 | Slice area decided (DEC-006) | OD-05 recorded in the Decision Register (task 137) | NOT STARTED |
+| E1.3 | Slice scope decided, including combat intensity and whether Chapter 07 is playable or design-only | OD-05 and OD-08 recorded in the Decision Register (task 137) | NOT STARTED |
+| E1.4 | Team size and budget recorded | OD-01; tasks 134 and 135 | NOT STARTED |
+| E1.5 | Geographic research owner confirmed (interim or new roster position) | OD-07; task 136 | NOT STARTED |
 
 ### Exit criteria
 
 | # | Criterion | Evidence | Status |
 |---|---|---|---|
 | X1.1 | Slice scope, mechanics, acceptance criteria and combat design complete | Tasks 055 to 061, 057 | NOT STARTED |
-| X1.2 | Art, graphics, animation, audio specs complete; Art Director sign-off | Tasks 038 to 054, 064 to 066, 067 to 085, 097 | NOT STARTED |
+| X1.2 | Art, graphics, animation, and audio specifications complete, with Art Director sign-off | Tasks 038 to 045, 049, 050, 052 to 054, 064, 065, 067, 072, 074, 076, 077, 078, 097 | NOT STARTED |
 | X1.3 | Engine and platform decided; technical design approved by CTO | Tasks 047, 048, 087 to 096 | NOT STARTED |
 | X1.4 | QA test plans complete and canon-compliance check passed | Tasks 099 to 102, 104, 106 | NOT STARTED |
 | X1.5 | Department deliverables approved by CPO (and CTO for engineering) | Tasks 096, 098 | NOT STARTED |
-| X1.6 | Owner authorises production of assets and prototype code (D-006) | Owner decision recorded | NOT STARTED |
+| X1.6 | Owner authorises asset and code production (D-006), which is the gate into M2 | Owner decision recorded | NOT STARTED |
 | X1.7 | Design freeze recorded; later changes go through the Decision Register | Task 137 | NOT STARTED |
 
 ---
 
-## 6. M2: Vertical-slice playable, prototype stage (Prologue)
+## 6. M2: Vertical-slice playable prototype (asset and code production)
 
 **Current status: NOT STARTED** (blocked by M1 exit and Owner authorisation)
 
@@ -125,48 +129,56 @@ The canon brief (section 8) lists seven checks. The studio's Quality Gates (`GAM
 | # | Criterion | Evidence | Status |
 |---|---|---|---|
 | E2.1 | M1 exit criteria met and GR-1 approved | Milestone M1 record | NOT STARTED |
-| E2.2 | Owner authorises prototype code (D-006) | Owner decision | NOT STARTED |
-| E2.3 | Host project decision recorded | OD-03 with task 094 | NOT STARTED |
-| E2.4 | Voice spend approved | OD-09, task 083 | NOT STARTED |
+| E2.2 | Owner authorises asset and code production (D-006) | Owner decision | NOT STARTED |
+| E2.3 | Host project decision recorded | OD-03; task 094 | NOT STARTED |
+| E2.4 | Voice spend approved | OD-09; tasks 083, 086 | NOT STARTED |
 | E2.5 | Prologue screenplay and dialogue approved | Tasks 023, 024 | NOT STARTED |
+
+### Internal checkpoint: Prologue plays
+
+| # | Criterion | Evidence | Status |
+|---|---|---|---|
+| C2.1 | Prologue plays from start to finish against the criteria in task 057 | Task 107 | NOT STARTED |
+| C2.2 | Prologue gameplay and UI tests reported; defects verified | Tasks 115, 116, 119 | NOT STARTED |
+
+The checkpoint is recorded inside M2. It is not a gate review.
 
 ### Exit criteria
 
 | # | Criterion | Evidence | Status |
 |---|---|---|---|
-| X2.1 | Prologue plays from start to finish against the acceptance criteria in task 057 | Task 107 | NOT STARTED |
-| X2.2 | Menu, choice UI, and persistence run in the build | Tasks 109, 112 | NOT STARTED |
-| X2.3 | Branch runtime executes the decisions in the decision map | Task 113 | NOT STARTED |
-| X2.4 | Prologue gameplay and UI tests reported; defects verified | Tasks 115, 116, 119 | NOT STARTED |
-| X2.5 | Prologue voice recording complete and matches the screenplay | Task 083 | NOT STARTED |
+| X2.1 | Patenga zone traversable from verified geography | Tasks 051, 108 | NOT STARTED |
+| X2.2 | Menus, choice UI, persistence, and branch runtime run in the build | Tasks 109, 112, 113 | NOT STARTED |
+| X2.3 | Physics and civilian AI prototypes run in the Patenga zone | Tasks 110, 111 | NOT STARTED |
+| X2.4 | Animation sets, clips, transitions, environment motion, and VFX produced to specification | Tasks 066, 068, 069, 070, 071, 073, 075 | NOT STARTED |
+| X2.5 | Audio produced to specification: Prologue voice, Chapter 07 voice, ambience, music, effects, foley, mix | Tasks 079 to 086 | NOT STARTED |
+| X2.6 | Titled asset produced under the owner's chosen title | Task 046 | NOT STARTED |
+| X2.7 | Integrated slice (Prologue, Patenga, cinematics, audio) plays from start to finish | Task 121 | NOT STARTED |
 
-**Important:** M2 is a prototype stage. A playable Prologue shows the systems work. It does not show that the slice is complete.
+**Important:** M2 is a prototype stage. A playable slice shows that the systems work. It does not show that the slice is QA-validated.
 
 ---
 
-## 7. M3: Patenga zone prototype and integrated slice QA
+## 7. M3: Slice QA validation
 
-**Current status: NOT STARTED** (blocked by M2 exit)
+**Current status: NOT STARTED** (blocked by M2 exit and GR-2)
 
 ### Entry criteria
 
 | # | Criterion | Evidence | Status |
 |---|---|---|---|
 | E3.1 | M2 exit criteria met and GR-2 approved | Milestone M2 record | NOT STARTED |
-| E3.2 | Patenga validation report independently verified | Tasks 031, 032 | NOT STARTED |
-| E3.3 | Patenga environment models and LODs produced under Owner authorisation | Task 051 | NOT STARTED |
-| E3.4 | Patenga physics and collision specification approved | Task 090 | NOT STARTED |
+| E3.2 | Patenga validation report independently verified | Tasks 031, 032 (completed in M0) | NOT STARTED |
+| E3.3 | Patenga physics and collision specification approved | Task 090 (M1) | NOT STARTED |
 
 ### Exit criteria
 
 | # | Criterion | Evidence | Status |
 |---|---|---|---|
-| X3.1 | Patenga zone traversable per the exploration flow (058) | Task 108 | NOT STARTED |
-| X3.2 | Patenga physics and civilian AI prototypes run in the zone | Tasks 110, 111 | NOT STARTED |
-| X3.3 | Regression baseline recorded; Prologue results still pass | Tasks 114, 103 | NOT STARTED |
-| X3.4 | Patenga functional and performance tests reported against budgets | Tasks 117, 118 | NOT STARTED |
-| X3.5 | Integrated slice (Prologue, Patenga, cinematics, audio) plays start to finish | Task 121 | NOT STARTED |
-| X3.6 | Integrated vertical-slice QA report issued (Studio Gate 5) | Task 120 | NOT STARTED |
+| X3.1 | Regression baseline recorded; Prologue results still pass; suite-change rule in force | Tasks 114, 103 | NOT STARTED |
+| X3.2 | Patenga functional tests run against the criteria in 057 | Task 117 | NOT STARTED |
+| X3.3 | Patenga performance measured against the budgets in 049 | Task 118 | NOT STARTED |
+| X3.4 | Integrated vertical-slice QA report issued (Studio Gate 5) | Task 120 | NOT STARTED |
 
 ---
 
@@ -179,7 +191,7 @@ The canon brief (section 8) lists seven checks. The studio's Quality Gates (`GAM
 | # | Criterion | Evidence | Status |
 |---|---|---|---|
 | E4.1 | M3 exit criteria met and GR-3 approved | Milestone M3 record | NOT STARTED |
-| E4.2 | All open slice defects are either fixed and verified or recorded with Owner acceptance | Task 119 and bug tracker | NOT STARTED |
+| E4.2 | All open slice defects are either fixed and verified, or recorded with Owner acceptance | Task 119 and the bug tracker | NOT STARTED |
 
 ### Exit criteria
 
@@ -220,7 +232,7 @@ M4 is also the point where the full-production register is written (see M5).
 | Item | Effect | Owner |
 |---|---|---|
 | Decision Register lacks DEC-003 to DEC-006 | Blocks M0 entry criterion E0.4 | CEO (task 001) |
-| No geographic research position on the roster | Blocks CP-4 and M0 exit X0.5 | Owner decision OD-07; CHRO (task 136) |
+| No geographic research position on the roster | Blocks the geographic chain and M0 exit X0.5 | Owner decision OD-07; CHRO (task 136) |
 | Team size and budget unknown | All durations stay ESTIMATE; blocks M1 entry E1.4 | Owner decision OD-01 |
 | Numbering conflict: `07` used for both `07_ENVIRONMENT` and the audio bible | Folder structure needs a single answer before task 077 | CEO |
 | Chapter 01 to 06 screenplays not in the M0 scope | Not a blocker if OD-08 defers them | Owner decision OD-08 |

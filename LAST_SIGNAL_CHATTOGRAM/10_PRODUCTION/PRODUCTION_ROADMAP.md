@@ -11,7 +11,7 @@
 
 This roadmap sets out the path from the current documentation stage to a vertical-slice build, and then to full production. It names the phases, the entry and exit criteria for each, the gate reviews that decide whether a phase closes, and the risks the owner should know about.
 
-It is a plan. It does not start any work. Under studio decision D-006 in the Decision Register, no game production (assets, gameplay code, recordings) begins until the Owner gives an assignment. This roadmap asks the Owner to give that assignment at the right points, and says what each assignment will cover.
+It is a plan. It does not start any work. Under studio decision D-006 in the Decision Register, no game production (assets, gameplay code, recordings) begins until the Owner gives an assignment. This roadmap asks the Owner to give that assignment at the right point, and says what each assignment will cover.
 
 **Honest status:**
 - The only file in `LAST_SIGNAL_CHATTOGRAM/` before this set is `CANON_BRIEF.md`. It is binding and it is the input to every phase.
@@ -29,6 +29,7 @@ It is a plan. It does not start any work. Under studio decision D-006 in the Dec
 5. **No assumed family relations.** Nafees Abrar and Ahanaf Abrar, and Montasir Mustafa and Taisir Mustafa, share surnames. No relation is assumed unless the owner confirms it (DEC-005).
 6. **Durations are ESTIMATE.** Every duration in this file is an ESTIMATE in relative units. They are not calendar dates. Converting them into dates requires the Owner's team size and budget (OD-01). Until then, no date may be quoted.
 7. **Gates are separate from canon checks.** The studio's six Quality Gates and the seven canon checks are both applied. `MILESTONES.md` section 2 maps one to the other.
+8. **Specifications before assets.** Phase 1 produces specifications and sign-offs only. Phase 2 is the first phase that produces assets, recordings, or code, and it starts only after the Owner authorises it.
 
 ## 3. How durations are stated
 
@@ -72,11 +73,11 @@ Three points determine whether an estimate is usable:
 
 ## 5. Phase 1: Vertical-slice design freeze
 
-**Milestone:** M1, vertical-slice design freeze.
+**Milestone:** M1, vertical-slice design freeze (specifications only).
 **Current status:** NOT STARTED.
 **Duration:** ESTIMATE 10 to 14 relative weeks, largely parallel across departments.
 
-**Purpose.** Fix the scope of the slice, and produce every specification that the prototype will be built from. The slice is the Prologue plus the Patenga coastal zone, which hosts the Chapter 07 ending. Specifications include the art bible, palette, environment and prop specs, graphics budgets, animation pipeline, audio bible, gameplay mechanics, combat design (non-graphic), engineering design and runtime specs, and QA test plans.
+**Purpose.** Fix the scope of the slice, and produce every specification that the production phase will be built from. The slice is the Prologue plus the Patenga coastal zone, which hosts the Chapter 07 ending. Specifications include the art bible, palette, environment and prop specs, graphics budgets, animation pipeline, audio bible, gameplay mechanics, combat design (non-graphic), engineering design and runtime specs, and QA test plans. No asset, recording, animation set, or code is produced in this phase.
 
 **Entry criteria:**
 - M0 exit is met and GR-0 has approved it.
@@ -86,11 +87,11 @@ Three points determine whether an estimate is usable:
 
 **Exit criteria:**
 - Slice scope, mechanics, acceptance criteria, and combat design are complete (tasks 055 to 061).
-- Art, graphics, animation, and audio specifications are complete and signed off by the Art Director (tasks 097 and the specs in the register).
+- Art, graphics, animation, and audio specifications are complete and signed off by the Art Director (task 097 and the specification tasks in the register).
 - The engine and target platforms are decided. The CTO approves the technical design (tasks 047, 048, 096).
 - QA test plans are complete, and the canon-compliance check on all M1 documents is passed (tasks 099 to 102, 104, 106).
 - The CPO approves the department deliverables (task 098).
-- The Owner authorises asset and code production (D-006). This is a separate authorisation, not implied by the freeze.
+- The Owner authorises asset and code production (D-006). This is a separate authorisation, not implied by the freeze, and it is the gate into Phase 2.
 
 **Gate review GR-1.** The CEO reviews the executive approvals, the QA report, and the Owner's authorisation. The Decision Register entry for the freeze (task 137) lists every specification that is frozen. Any later change to a frozen item requires an approved specification change under `GAME_STUDIO/MANAGEMENT/APPROVAL_MATRIX.md`.
 
@@ -99,61 +100,69 @@ Three points determine whether an estimate is usable:
 - Specifications that cannot be built on the chosen engine. The CTO approval is the control.
 - Art and graphics specs that conflict over the same folder (`07_ENVIRONMENT`). Department responsibilities in `DEPARTMENT_RESPONSIBILITIES.md` assign each file to one author.
 
-## 6. Phase 2: Prologue playable prototype (M2)
+## 6. Phase 2: Vertical-slice playable prototype (M2)
 
 **Milestone:** M2, vertical-slice playable, prototype stage.
 **Current status:** NOT STARTED.
-**Duration:** ESTIMATE 6 to 8 relative weeks.
+**Duration:** ESTIMATE 14 to 20 relative weeks. This is the largest phase because it contains all asset production, recording, and prototype code.
 
-**Purpose.** Prove the systems on the smallest playable piece: the Prologue, THE FIRST DAY. The Prologue introduces the team, Chattogram, and the first sign that something extraordinary is happening. It exercises the first-person controls, the interaction and communication-device mechanics, the choice UI, the persistence system, and the first voice recordings.
+**Purpose.** Build the slice from the Phase 1 specifications. The work runs in three strands that join at task 121:
+- **Narrative mode systems and the Prologue.** The Prologue, THE FIRST DAY, is the first playable piece. It introduces the team, Chattogram, and the first sign that something extraordinary is happening. It exercises the first-person controls, the interaction and communication-device mechanics, the choice UI, the persistence system, and the first voice recordings. Its completion is an internal checkpoint (tasks 115, 116, 119), not a gate.
+- **The Patenga coastal zone.** The zone is built from verified geography and the Phase 1 specifications: environment models and LODs, physics and collision, civilian and NPC behaviour, and ambience.
+- **Cinematics and audio.** Shot-based animation sets, the Chapter 07 final sequence, music, sound effects, foley, and the recordings for the Prologue and Chapter 07 voice lines.
+
+The strands join at task 121, which plays the slice from start to finish. That is the M2 exit.
 
 **Entry criteria:**
 - M1 exit is met and GR-1 has approved it.
-- The Owner has authorised prototype code (D-006).
+- The Owner has authorised asset and code production (D-006).
 - The host project decision is recorded (OD-03, task 094).
 - The voice spend is approved (OD-09).
+- The Prologue screenplay and dialogue are approved (tasks 023, 024).
 
 **Exit criteria:**
-- The Prologue plays from start to finish against the criteria in task 057 (task 107).
-- The menu, choice UI, and persistence run in the build (tasks 109, 112).
-- The branch runtime executes the decisions in the decision map (task 113).
-- Gameplay and UI tests are reported, and defects are verified (tasks 115, 116, 119).
-- The Prologue voice recordings match the screenplay (task 083).
+- The Patenga zone is traversable from verified geography (tasks 051, 108).
+- Menus, choice UI, persistence, and the branch runtime run in the build (tasks 109, 112, 113).
+- Physics and civilian AI prototypes run in the Patenga zone (tasks 110, 111).
+- Animation, transition, environment motion, and VFX assets are produced to specification (tasks 066, 068 to 071, 073, 075).
+- Audio is produced to specification and mixed (tasks 079 to 086).
+- The titled asset is produced under the owner's chosen title (task 046).
+- The integrated slice plays from start to finish (task 121).
+- The Prologue checkpoint is reached: the Prologue is playable, its gameplay and UI tests are reported, and its defects are verified (tasks 115, 116, 119).
 
-**Gate review GR-2.** The Owner reviews the playable Prologue, with the CEO's recommendation. The review decides whether the Patenga build starts. A prototype that is fun but does not meet 057 does not pass.
+**Gate review GR-2.** The Owner reviews the integrated slice, with the CEO's recommendation, before the QA validation phase begins. A slice that is fun but does not meet the criteria in task 057 does not pass.
 
 **Risks in this phase:**
 - Tying the narrative mode to the existing deathmatch code in the host project. If OD-03 selects the host project, any change to `games/vanguard/` needs an approved task and the owning department.
 - The Prologue's emotional tone depends on voice performance. Recording before the screenplay is approved is not allowed.
+- The phase is long and asset-heavy. Its duration is the least certain estimate in the roadmap and depends on OD-01.
+- The Patenga build depends on the verification of task 032. If the zone is not VERIFIED, the contingency applies and the build covers only the verified subset.
 
-## 7. Phase 3: Patenga zone prototype and integrated slice QA (M3)
+## 7. Phase 3: Slice QA validation (M3)
 
-**Milestone:** M3, Patenga zone prototype and integrated slice QA.
+**Milestone:** M3, slice QA validation.
 **Current status:** NOT STARTED.
-**Duration:** ESTIMATE 8 to 12 relative weeks. This is the longest build phase because it depends on the geographic chain and the asset chain.
+**Duration:** ESTIMATE 3 to 5 relative weeks.
 
-**Purpose.** Build the Patenga coastal zone from verified geography, add its physics, civilian behaviour, and ambience, record the Chapter 07 voice lines, and bring the Prologue and Patenga together into one slice that QA can test.
+**Purpose.** Test the integrated slice independently of the producing departments. QA runs the functional, performance, and regression checks against the acceptance criteria, and reports the verdict per gate. No production work is done in this phase, except fixes made by the owning departments in response to defects.
 
 **Entry criteria:**
 - M2 exit is met and GR-2 has approved it.
-- The Patenga validation report is independently verified (tasks 031, 032).
-- The Patenga environment models are produced under Owner authorisation (task 051).
+- The Patenga validation report is independently verified (tasks 031, 032, completed in M0).
 - The Patenga physics and collision specification is approved (task 090).
 
 **Exit criteria:**
-- The Patenga zone is traversable per the exploration flow (task 108).
-- The physics and civilian AI prototypes run in the zone (tasks 110, 111).
-- The regression baseline is recorded and the Prologue still passes (tasks 114, 103).
-- Patenga functional and performance tests are reported against the budgets (tasks 117, 118).
-- The integrated slice plays from start to finish (task 121).
+- The regression baseline is recorded, the Prologue still passes, and the suite-change rule is in force (tasks 114, 103).
+- Patenga functional tests run against the criteria in task 057 (task 117).
+- Patenga performance is measured against the budgets in task 049 (task 118).
 - The integrated vertical-slice QA report gives a verdict per gate (task 120, Studio Gate 5).
 
 **Gate review GR-3.** The QA Director gives the verdict. The CEO reviews it. A failed gate returns the work to its owner through the revision path in the studio workflow. It does not close on a verbal note.
 
 **Risks in this phase:**
-- Geographic accuracy. If the Patenga zone is labelled PARTIALLY VERIFIED for any area the player can reach, the slice must show that area as a labelled gap or exclude it. It must not show it as fact.
+- Geographic accuracy. If the Patenga zone has any area the player can reach that is labelled below VERIFIED, the slice must show that area as a labelled gap or exclude it. It must not show it as fact.
 - Performance on the target platforms (OD-10). Budgets are set in task 049 and measured in tasks 101 and 118.
-- Integration failures between cinematics and gameplay. Task 121 is the place to find them.
+- Integration failures between cinematics and gameplay. Task 121 is the place to find them, and this phase verifies the fixes.
 
 ## 8. Phase 4: Vertical-slice approval (M4)
 
@@ -173,7 +182,7 @@ Three points determine whether an estimate is usable:
 - The Owner receives the report and plays the slice (task 124).
 - The publication decision is recorded (task 138, OD-11).
 
-**Gate review GR-4.** The Owner decides whether the slice meets the vision. The Owner's decision is recorded in the Decision Register. The Owner decides whether to proceed to full production.
+**Gate review GR-4.** The Owner decides whether the slice meets the vision. The Owner's decision is recorded in the Decision Register, and the Owner decides whether to proceed to full production.
 
 ## 9. Phase 5: Full production (M5)
 
@@ -203,8 +212,8 @@ Three points determine whether an estimate is usable:
 | Gate | Milestone | Decision maker | Passes when |
 |---|---|---|---|
 | GR-0 | M0 | CEO | Documents approved; QA verdict per document; canon checks 1 to 3 and 6 to 7 passed |
-| GR-1 | M1 | CEO, after executive approvals | Department approvals and CTO approval recorded; QA canon check passed; Owner authorises production |
-| GR-2 | M2 | Owner, on CEO recommendation | Prologue plays against task 057; defects verified |
+| GR-1 | M1 | CEO, after executive approvals | Department approvals and CTO approval recorded; QA canon check passed; Owner authorises asset and code production |
+| GR-2 | M2 | Owner, on CEO recommendation | Integrated slice plays start to finish (121); Prologue checkpoint met; production records complete |
 | GR-3 | M3 | QA Director verdict; CEO | Integrated QA report passes each gate |
 | GR-4 | M4 | Owner | Slice meets the vision; publication decision recorded |
 | GR-5 | M5 | Owner | Full-production register and budget approved |
@@ -220,7 +229,7 @@ Three points determine whether an estimate is usable:
 | Sensitive or operational detail enters combat or maps | Low to medium | Severe | Combat design rules (059); sensitive-site screen (030) | CPO; Creative Director |
 | Cultural inaccuracy in Bangladeshi content | Medium | High | External review (037, OD-12) | Narrative Director |
 | Team size or budget too small for the schedule | Unknown until OD-01 | High | Staffing plan (134); phase ranges re-estimated | COO |
-| Real names or places attached to fictional acts | Low | Severe | Canon check 2 and 6; checklist (034) | QA |
+| Real names or places attached to fictional acts | Low | Severe | Canon checks 2 and 6; checklist (034) | QA |
 | Shared folder edited by two departments | Medium | Medium | Single author per file (see `DEPARTMENT_RESPONSIBILITIES.md`) | COO |
 
 ## 12. Owner decisions this roadmap needs

@@ -9,12 +9,12 @@
 
 ## 1. Rules used in this register
 
-1. **Task IDs** use the form `LST-TSK-###`, numbered 001 to 138 and never reused. Only the number is shown in the Dependencies column when the reference is inside this register (for example `008-012` means `LST-TSK-008` to `LST-TSK-012`).
+1. **Task IDs** use the form `LST-TSK-###`, numbered 001 to 138 and never reused. In the tables and in the dependency column, the three-digit number is used alone (for example `008-012` means `LST-TSK-008` to `LST-TSK-012`).
 2. **Statuses** are the studio statuses from `GAME_STUDIO/MANAGEMENT/TASK_MANAGEMENT.md`: NOT STARTED, ASSIGNED, IN PROGRESS, UNDER REVIEW, QA FAILED, REVISION REQUIRED, QA PASSED, APPROVED, COMPLETED. Every task is currently NOT STARTED except the five planning documents (128 to 132), which are UNDER REVIEW. No task is COMPLETED. Nothing in this register is complete.
 3. **Owner positions** are taken from `GAME_STUDIO/AUTOMATION/roster.py`. Worker IDs have the form `WRK-<DEPT>-<NN>`, director IDs `DIR-<NN>`, executive IDs `EX-<NN>`. These are proposed owners. Each director confirms the assignment at workflow Step 4, and each task has one assignee only.
-4. **Geographic research has no roster position.** Tasks 027 to 033 use `WRK-CRE-05` (Research Specialist) as an interim owner. This is not a final decision. It is an owner decision (OD-07) because the roster has no geographic position and roster changes go through the CHRO and the CEO.
-5. **Owner decisions** are marked in the "Owner decision" column with an `OD-` code. The codes are listed in section 3. A task marked with an OD code cannot move past NOT STARTED until that decision is recorded.
-6. **Production gates.** Asset production (models, clips, recordings, code) starts only after the M1 exit and an explicit Owner authorisation, consistent with DEC/D-006 in the Decision Register. Tasks that produce assets or code are marked in the acceptance criteria.
+4. **Geographic research has no roster position.** Tasks 027 to 032 and 033 use `WRK-CRE-05` (Research Specialist) as an interim owner. This is an owner decision (OD-07), because the roster has no geographic position and roster changes go through the CHRO and the CEO.
+5. **Owner decisions.** Each task that needs an owner decision carries an `OD-` code (section 3). An OD-tagged task may be prepared before the decision, but its completion or approval waits for the answer. The exceptions are tasks whose purpose is to raise or record the question: 001, 136 and 138.
+6. **Phase boundaries for production.** Asset production (models, animation clips and sets, recordings, music, sound effects, UI motion, prototype code) belongs to Phase 2 (M2). It starts only after M1 exit and an explicit Owner authorisation of asset and code production (studio decision D-006). Phase 1 contains specifications, plans, budgets, and sign-offs only. Every Phase 1 task depends only on tasks in Phase 0 or Phase 1.
 7. **Gate references.** "Studio Gate" means the six gates in `GAME_STUDIO/MANAGEMENT/QUALITY_GATES.md`. "Canon check" means the seven checks in `LAST_SIGNAL_CHATTOGRAM/CANON_BRIEF.md` section 8. They are not merged in this register.
 
 ---
@@ -24,9 +24,9 @@
 | Phase (milestone) | Task IDs | Count |
 |---|---|---|
 | Phase 0: Documentation and planning foundation (M0) | 001-013, 018-032, 034-036, 105, 125-138 | 46 |
-| Phase 1: Vertical-slice design freeze (M1) | 014-017, 037-066, 067-076, 077-082, 084-085, 087-102, 104, 106 | 70 |
-| Phase 2: Prologue playable prototype (M2) | 083, 107, 109, 112, 113, 115, 116, 119 | 8 |
-| Phase 3: Patenga zone prototype and integrated slice QA (M3) | 086, 103, 108, 110, 111, 114, 117, 118, 120, 121 | 10 |
+| Phase 1: Vertical-slice design freeze (specifications only) (M1) | 014-017, 037-045, 047-050, 052-065, 067, 072, 074, 076-078, 087-098, 099-102, 104, 106 | 55 |
+| Phase 2: Vertical-slice playable prototype, asset and code production (M2) | 046, 051, 066, 068-071, 073, 075, 079-086, 107-113, 115, 116, 119, 121 | 28 |
+| Phase 3: Slice QA validation (M3) | 103, 114, 117, 118, 120 | 5 |
 | Phase 4: Vertical-slice approval (M4) | 122, 123, 124 | 3 |
 | Phase 5: Full production (M5), placeholder | 033 | 1 |
 | **Total** | | **138** |
@@ -43,10 +43,10 @@ Status count: 133 NOT STARTED, 5 UNDER REVIEW, 0 in any other state, 0 COMPLETED
 | OD-02 | Official title (DEC-003). The alternate title candidate stays open until the owner chooses. | Canon brief section 1 | 001, 046 |
 | OD-03 | Host project for the narrative mode (DEC-004). Existing Gorilla Bahini project or a separate game. | Canon brief section 1 | 094, 107 |
 | OD-04 | Shared surnames (DEC-005). Default is no family relation between the two Abrars or the two Mustafas. | Canon brief section 3 | 008-012 |
-| OD-05 | Vertical-slice area (DEC-006). Default proposal: Patenga coastal zone. | Canon brief section 6 | 055, and everything downstream of it |
+| OD-05 | Vertical-slice area (DEC-006). Default proposal: Patenga coastal zone. | Canon brief section 6 | 055, and everything downstream |
 | OD-06 | Prologue location. The canon does not place the Prologue. | COO gap analysis | 040 |
 | OD-07 | Staffing of geographic research. Add a roster position, or accept the interim owner. | COO gap analysis | 027, 136 |
-| OD-08 | Slice scope: combat intensity level, whether Chapter 07 is playable in the slice or design-only, and whether Chapters 01 to 06 screenplays are deferred to full production. | COO proposal | 055, 059 |
+| OD-08 | Slice scope: combat intensity level, whether Chapter 07 is playable in the slice or design-only, and whether the Chapter 01 to 06 screenplays are deferred to full production. | COO proposal | 055, 059 |
 | OD-09 | Spending on voice recording (Prologue and Chapter 07 sequence). | Approval matrix (spending = Owner) | 083, 086, 135 |
 | OD-10 | Target platforms and devices for the slice. | COO gap analysis | 048, 102 |
 | OD-11 | Publication of `GAME_STUDIO/` and any slice build (D-007). | Decision Register D-007 | 138 |
@@ -94,11 +94,11 @@ Status count: 133 NOT STARTED, 5 UNDER REVIEW, 0 in any other state, 0 COMPLETED
 | LST-TSK-125 | Update MASTER_GDD.md and PROJECT_STATUS.md to the M0 state | Executive | EX-01 | 105 | NOT STARTED | — | Status lines use only studio statuses. No item is shown COMPLETED without Studio Gate 6. |
 | LST-TSK-126 | M0 integrated documentation approval | Executive | EX-01 | 105, 125 | NOT STARTED | — | Approval recorded in `GAME_STUDIO/MANAGEMENT/APPROVAL_MATRIX.md` with date and approver ID. |
 | LST-TSK-127 | Owner report: M0 result | Executive | EX-01 | 126 | NOT STARTED | — | Uses the owner report format in `GAME_STUDIO/MANAGEMENT/WORKFLOW.md`. Lists outstanding issues honestly. |
-| LST-TSK-128 | PRODUCTION_ROADMAP.md | COO | EX-03 | 001 | UNDER REVIEW | — | File exists, 2,000+ words, every phase has entry, exit, and gate review, all durations marked ESTIMATE. Not self-approved. |
-| LST-TSK-129 | DEPARTMENT_RESPONSIBILITIES.md | COO | EX-03 | 001 | UNDER REVIEW | — | Every department has owned folders, prohibited changes, and sign-off authority. |
-| LST-TSK-130 | TASK_REGISTER.md (this file) | COO | EX-03 | 001 | UNDER REVIEW | — | 60+ tasks, studio statuses only, roster IDs only, OD codes on every owner decision. |
-| LST-TSK-131 | DEPENDENCY_MATRIX.md | COO | EX-03 | 130 | UNDER REVIEW | — | Covers every task in 130. Critical-path chains listed and checked against the matrix. |
-| LST-TSK-132 | MILESTONES.md | COO | EX-03 | 130, 131 | UNDER REVIEW | — | M0 to M5 with entry and exit criteria, each with a current status. |
+| LST-TSK-128 | PRODUCTION_ROADMAP.md | COO | EX-03 | none (reviewed as one package with 129 to 132) | UNDER REVIEW | — | File exists, 2,000+ words, every phase has entry, exit, and gate review, all durations marked ESTIMATE. Not self-approved. |
+| LST-TSK-129 | DEPARTMENT_RESPONSIBILITIES.md | COO | EX-03 | none (reviewed as one package with 128, 130 to 132) | UNDER REVIEW | — | Every department has owned folders, prohibited changes, and sign-off authority. |
+| LST-TSK-130 | TASK_REGISTER.md (this file) | COO | EX-03 | none (reviewed as one package with 128, 129, 131, 132) | UNDER REVIEW | — | 60+ tasks, studio statuses only, roster IDs only, OD codes on every owner decision. |
+| LST-TSK-131 | DEPENDENCY_MATRIX.md | COO | EX-03 | none (reviewed as one package with 128 to 130, 132) | UNDER REVIEW | — | Covers every task in 130. Critical-path chains listed and checked against the matrix. |
+| LST-TSK-132 | MILESTONES.md | COO | EX-03 | none (reviewed as one package with 128 to 131) | UNDER REVIEW | — | M0 to M5 with entry and exit criteria, each with a current status. |
 | LST-TSK-133 | Enter the LST tasks and dependencies on the studio task board and in PROJECT_MANAGEMENT/DEPENDENCIES.md | COO | EX-03 | 132 | NOT STARTED | — | Every task ID appears. Dependency records match 131. |
 | LST-TSK-134 | Staffing plan by phase (ESTIMATE basis) | COO | EX-03 | 133 | NOT STARTED | OD-01 | Staffing per department per phase, mapped to roster IDs. No hire or external role assumed without approval. |
 | LST-TSK-135 | Budget plan and spending register | COO | EX-03 | 134 | NOT STARTED | OD-01, OD-09, OD-12, OD-13 | Every external spend listed. No spend starts without Owner approval. |
@@ -108,12 +108,12 @@ Status count: 133 NOT STARTED, 5 UNDER REVIEW, 0 in any other state, 0 COMPLETED
 
 ---
 
-## 5. Phase 1: Vertical-slice design freeze (M1)
+## 5. Phase 1: Vertical-slice design freeze, specifications only (M1)
 
 | ID | Title | Dept | Owner | Depends on | Status | Owner decision | Acceptance criteria |
 |---|---|---|---|---|---|---|---|
 | LST-TSK-014 | Behaviour profiles for slice characters | Character | WRK-CHR-05 | 008-012, 055 | NOT STARTED | — | Each slice character has a profile traceable to its bible. No AI code written. |
-| LST-TSK-015 | Character concept sheets for the five characters | Character | WRK-CHR-01 | 008-012 | NOT STARTED | — | Labelled as concept. Original designs. No reference to commercial game characters or to the four-figure screenshot supplied in canon section 11. |
+| LST-TSK-015 | Character concept sheets for the five characters | Character | WRK-CHR-01 | 008-012 | NOT STARTED | — | Labelled as concept. Original designs. No reference to commercial game characters or to the four-figure screenshot in canon section 11. |
 | LST-TSK-016 | Model identity sheets and approved variants | Character | WRK-CHR-02 | 015 | NOT STARTED | — | Identity signed off by Character Director. No identity change without approval. |
 | LST-TSK-017 | Rig specifications for the five characters | Character | WRK-CHR-06 | 016, 067 | NOT STARTED | — | Rig fits the animation pipeline spec (067). No change to appearance. |
 | LST-TSK-037 | Cultural authenticity review arrangement for Prologue and Patenga text | QA | WRK-QA-01 | 023 | NOT STARTED | OD-12 | Reviewer named, scope written. Owner approves any spend before the reviewer is engaged. |
@@ -123,17 +123,15 @@ Status count: 133 NOT STARTED, 5 UNDER REVIEW, 0 in any other state, 0 COMPLETED
 | LST-TSK-041 | Patenga concept art | Art | WRK-ART-01 | 031, 038 | NOT STARTED | — | Concept derived only from 031 labels. Labelled as concept. |
 | LST-TSK-042 | Patenga environment art specification | Art | WRK-ART-02 | 041, 032 | NOT STARTED | — | Uses verified geography only. Unverified areas are flagged, not drawn as fact. |
 | LST-TSK-043 | Background and skyline art specification | Art | WRK-ART-03 | 042, 032 | NOT STARTED | — | Skyline and river features derived from licensed data only. |
-| LST-TSK-044 | Prop style sheets for the slice | Art | WRK-ART-04 | 042 | NOT STARTED | — | Within the palette. No gameplay-relevant prop behaviour. |
+| LST-TSK-044 | Prop style sheets for the slice | Art | WRK-ART-04 | 042 | NOT STARTED | — | Style sheets within the palette. No gameplay-relevant prop behaviour. |
 | LST-TSK-045 | Surface art direction for slice textures | Art | WRK-ART-05 | 039 | NOT STARTED | — | Direction sheet approved by Art Director. |
-| LST-TSK-046 | Title and identity treatment | Art | WRK-ART-07 | 001 | NOT STARTED | OD-02 | Uses only the title the owner chooses under DEC-003. Alternate title candidate not used in any file until decided. |
 | LST-TSK-047 | Engine and technology selection for the slice | Engineering | EX-02 | 055 | NOT STARTED | OD-13 | Decision recorded with rationale, alternatives, licence cost. CTO approves. Owner approves any paid licence. |
 | LST-TSK-048 | Target platforms and devices for the slice | Engineering | EX-02 | 055 | NOT STARTED | OD-10 | Written list. Owner approves. Feeds 049 and 102. |
-| LST-TSK-049 | Technical budgets for the slice (draw calls, texel density, frame time) | Graphics | WRK-GFX-06 | 047, 048 | NOT STARTED | — | Numeric budgets. CTO approves. Measured in 101. |
+| LST-TSK-049 | Technical budgets for the slice (draw calls, texel density, frame time) | Graphics | WRK-GFX-06 | 047, 048 | NOT STARTED | — | Numeric budgets. CTO approves. Measured in 101 and 118. |
 | LST-TSK-050 | Texture pipeline specification | Graphics | WRK-GFX-05 | 049 | NOT STARTED | — | Formats and resolutions fit the budget in 049. |
-| LST-TSK-051 | Patenga 3D environment models and LODs (asset production) | Graphics | WRK-GFX-02 | 042, 050 | NOT STARTED | — | Asset production. Starts only after M1 exit and Owner authorisation. Matches 042. LOD set within 049. No real sensitive site used as an objective. |
-| LST-TSK-052 | Lighting presets (day, dusk, night) for Patenga | Graphics | WRK-GFX-07 | 042 | NOT STARTED | — | Documented presets. No change to visibility rules. |
+| LST-TSK-052 | Lighting presets (day, dusk, night) for Patenga, as specification | Graphics | WRK-GFX-07 | 042 | NOT STARTED | — | Presets documented as values. No change to visibility rules. |
 | LST-TSK-053 | Effects specifications (sea spray, dust, wind) | Graphics | WRK-GFX-08 | 042 | NOT STARTED | — | Marked non-gameplay. No effect alters a hitbox. |
-| LST-TSK-054 | Render budget report (pre-build) | Graphics | WRK-GFX-06 | 049, 051 | NOT STARTED | — | Estimates within 049. Risks flagged. |
+| LST-TSK-054 | Render budget report (pre-build estimate) | Graphics | WRK-GFX-06 | 049, 042 | NOT STARTED | — | Estimates within 049. Risks flagged. |
 | LST-TSK-055 | Vertical-slice scope: Prologue plus Patenga zone; entry and exit points; playtime | Creative | WRK-CRE-01 | 001, 006 | NOT STARTED | OD-05, OD-08 | Scope fixed. Excludes Chapters 01 to 06 gameplay. Playtime is an ESTIMATE. |
 | LST-TSK-056 | Core interaction mechanics (movement, interaction, communication device, civilian interaction) | Creative | WRK-CRE-03 | 055 | NOT STARTED | — | Each mechanic has a spec and an acceptance hook. No combat rules. |
 | LST-TSK-057 | Slice acceptance criteria | Executive | EX-05 | 056 | NOT STARTED | — | Each criterion is testable by QA. CPO approves. |
@@ -145,26 +143,13 @@ Status count: 133 NOT STARTED, 5 UNDER REVIEW, 0 in any other state, 0 COMPLETED
 | LST-TSK-063 | Mission briefs and objectives for Prologue and Patenga | Narrative | WRK-NAR-06 | 006, 055 | NOT STARTED | — | Objectives match 055. No real sensitive site is an objective. |
 | LST-TSK-064 | HUD layout and in-match indicators for the slice | Graphics | WRK-GFX-04 | 056 | NOT STARTED | — | HUD reports only rules defined in 056. |
 | LST-TSK-065 | Menu and dialogue choice UI layouts | Graphics | WRK-GFX-03 | 020, 039 | NOT STARTED | — | Choice UI shows only decisions defined in 018. |
-| LST-TSK-066 | 2D icons and sprite sheets | Graphics | WRK-GFX-01 | 039, 056 | NOT STARTED | — | Within the palette. Spec sheet attached. |
 | LST-TSK-067 | Animation pipeline specification and import rules | Animation | WRK-ANI-07 | 047 | NOT STARTED | — | Import settings for the selected engine. No creative decisions. |
-| LST-TSK-068 | UI motion and screen transitions | Animation | WRK-ANI-05 | 065 | NOT STARTED | — | Transitions for choice and chapter cards. |
-| LST-TSK-069 | Environment motion (sea water, foliage, flags) | Animation | WRK-ANI-04 | 042, 067 | NOT STARTED | — | Motion fits the budget in 049. |
-| LST-TSK-070 | Locomotion and interaction clips for the slice | Animation | WRK-ANI-02 | 017, 056 | NOT STARTED | — | Clip list covers every interaction in 056. Clip production starts only after M1 exit and Owner authorisation. |
-| LST-TSK-071 | Timeline VFX for the slice | Animation | WRK-ANI-06 | 053, 067 | NOT STARTED | — | Matches 053. |
 | LST-TSK-072 | Prologue cinematic shot list | Animation | WRK-ANI-03 | 023 | NOT STARTED | — | Every shot references a scene in 023. No graphic depiction of any death. |
-| LST-TSK-073 | Prologue performance animation sets | Animation | WRK-ANI-03 | 072, 017 | NOT STARTED | — | Matches 072. No change to character personality. |
 | LST-TSK-074 | Chapter 07 shot list (Patenga final sequence) | Animation | WRK-ANI-03 | 025, 032, 072 | NOT STARTED | — | Shots reference 025 and verified geography only. |
-| LST-TSK-075 | Chapter 07 performance animation sets | Animation | WRK-ANI-03 | 074, 017 | NOT STARTED | — | Matches 074. Final question delivered as in canon section 4. |
 | LST-TSK-076 | Camera and capture specification | Animation | WRK-ANI-07 | 067 | NOT STARTED | — | Camera rules for first-person narration and cinematics. |
 | LST-TSK-077 | Audio bible for narrative mode | Audio | WRK-AUD-06 | 003, 047 | NOT STARTED | — | Audio direction and dialogue mix rules. Approved by Audio Director. |
 | LST-TSK-078 | Voice direction brief for the five characters | Audio | WRK-AUD-05 | 008-012, 024 | NOT STARTED | — | One brief per character, consistent with its bible. |
-| LST-TSK-079 | Ambience loops for the Patenga coast | Audio | WRK-AUD-03 | 032, 077 | NOT STARTED | — | Loops match features validated in 031. No real sensitive site recorded or named. |
-| LST-TSK-080 | Prologue music theme set | Audio | WRK-AUD-01 | 024, 077 | NOT STARTED | — | Original compositions only. No existing track used. |
-| LST-TSK-081 | Gameplay sound effect set for the slice | Audio | WRK-AUD-02 | 056, 077 | NOT STARTED | — | Effect list covers every event in 056. |
-| LST-TSK-082 | Foley for character movement and objects | Audio | WRK-AUD-04 | 070 | NOT STARTED | — | Foley matches the clip set in 070. |
-| LST-TSK-084 | Mix and engine integration specification | Audio | WRK-AUD-06 | 079, 080, 081, 082 | NOT STARTED | — | Mix sheet. No change to gameplay logic. |
-| LST-TSK-085 | Chapter 07 final sequence music | Audio | WRK-AUD-01 | 025, 077 | NOT STARTED | — | Original. Timing matches 074. |
-| LST-TSK-087 | Technical design: narrative systems | Engineering | WRK-ENG-01 | 047, 019 | NOT STARTED | — | Covers every variable in 019. CTO reviews. |
+| LST-TSK-087 | Technical design: narrative systems | Engineering | WRK-ENG-01 | 019, 047 | NOT STARTED | — | Covers every variable in 019. CTO reviews. |
 | LST-TSK-088 | Branching and dialogue runtime specification | Engineering | WRK-ENG-01 | 019, 087 | NOT STARTED | — | Supports every decision in 018. No code written before M2. |
 | LST-TSK-089 | Save, load and persistence specification | Engineering | WRK-ENG-02 | 019 | NOT STARTED | — | Saves every persistent variable. |
 | LST-TSK-090 | Physics and collision specification for Patenga | Engineering | WRK-ENG-04 | 031, 042 | NOT STARTED | — | Collision based on verified geometry. No real route altered. |
@@ -175,7 +160,7 @@ Status count: 133 NOT STARTED, 5 UNDER REVIEW, 0 in any other state, 0 COMPLETED
 | LST-TSK-095 | Confirm no online or backend dependency for the slice | Engineering | WRK-ENG-03 | 047 | NOT STARTED | — | Written statement. Any backend need goes to CTO approval. |
 | LST-TSK-096 | CTO approval of technical design (087, 088, 093) | Engineering | EX-02 | 087, 088, 093 | NOT STARTED | — | Approval recorded in APPROVAL_MATRIX. |
 | LST-TSK-097 | Art Director sign-off of art specifications | Art | DIR-02 | 039, 042, 043, 045 | NOT STARTED | — | Sign-off recorded. CPO approves at 098. |
-| LST-TSK-098 | CPO approval of M1 department deliverables | Executive | EX-05 | 007, 016, 021, 061, 084, 088, 097 | NOT STARTED | — | Each department deliverable approved with date and approver ID. |
+| LST-TSK-098 | CPO approval of M1 department deliverables | Executive | EX-05 | 007, 016, 021, 061, 077, 088, 097 | NOT STARTED | — | Each department deliverable approved with date and approver ID. |
 | LST-TSK-099 | Slice acceptance test plan | QA | WRK-QA-01 | 057 | NOT STARTED | — | Each criterion in 057 maps to a test. |
 | LST-TSK-100 | UI test plan for the slice | QA | WRK-QA-03 | 064, 065 | NOT STARTED | — | Covers HUD and choice UI. |
 | LST-TSK-101 | Performance test plan against budgets | QA | WRK-QA-04 | 049, 054 | NOT STARTED | — | Each budget metric has a measurement method. |
@@ -185,35 +170,52 @@ Status count: 133 NOT STARTED, 5 UNDER REVIEW, 0 in any other state, 0 COMPLETED
 
 ---
 
-## 6. Phase 2: Prologue playable prototype (M2)
+## 6. Phase 2: Vertical-slice playable prototype, asset and code production (M2)
+
+Starts only after M1 exit and Owner authorisation of asset and code production (D-006). The internal checkpoint "Prologue plays" (115, 116, 119) is reached inside this phase. M2 exits when the integrated slice plays from start to finish (121).
 
 | ID | Title | Dept | Owner | Depends on | Status | Owner decision | Acceptance criteria |
 |---|---|---|---|---|---|---|---|
+| LST-TSK-046 | Title and identity treatment (finished asset) | Art | WRK-ART-07 | 001 | NOT STARTED | OD-02 | Uses only the title the owner chooses under DEC-003. Alternate title candidate not used in any file until decided. |
+| LST-TSK-051 | Patenga 3D environment models and LODs | Graphics | WRK-GFX-02 | 042, 050 | NOT STARTED | — | Matches 042. LOD set within 049. No real sensitive site used as an objective. |
+| LST-TSK-066 | 2D icons and sprite sheets | Graphics | WRK-GFX-01 | 039, 056 | NOT STARTED | — | Within the palette. Spec sheet attached. |
+| LST-TSK-068 | UI motion and screen transition assets | Animation | WRK-ANI-05 | 065 | NOT STARTED | — | Transitions for choice and chapter cards, as finished assets. |
+| LST-TSK-069 | Environment motion assets (sea water, foliage, flags) | Animation | WRK-ANI-04 | 042, 067 | NOT STARTED | — | Motion fits the budget in 049. |
+| LST-TSK-070 | Locomotion and interaction clips for the slice | Animation | WRK-ANI-02 | 017, 056 | NOT STARTED | — | Clip list covers every interaction in 056. |
+| LST-TSK-071 | Timeline VFX for the slice | Animation | WRK-ANI-06 | 053, 067 | NOT STARTED | — | Matches 053. |
+| LST-TSK-073 | Prologue performance animation sets | Animation | WRK-ANI-03 | 072, 017 | NOT STARTED | — | Matches 072. No change to character personality. |
+| LST-TSK-075 | Chapter 07 performance animation sets | Animation | WRK-ANI-03 | 074, 017 | NOT STARTED | — | Matches 074. Final question delivered as in canon section 4. |
+| LST-TSK-079 | Ambience loops for the Patenga coast | Audio | WRK-AUD-03 | 032, 077 | NOT STARTED | — | Loops match features validated in 031. No real sensitive site recorded or named. |
+| LST-TSK-080 | Prologue music theme set | Audio | WRK-AUD-01 | 024, 077 | NOT STARTED | — | Original compositions only. No existing track used. |
+| LST-TSK-081 | Gameplay sound effect set for the slice | Audio | WRK-AUD-02 | 056, 077 | NOT STARTED | — | Effect list covers every event in 056. |
+| LST-TSK-082 | Foley for character movement and objects | Audio | WRK-AUD-04 | 070 | NOT STARTED | — | Foley matches the clip set in 070. |
 | LST-TSK-083 | Voice recording for the Prologue | Audio | WRK-AUD-05 | 078, 024 | NOT STARTED | OD-09 | Owner approves spend before sessions. Every recorded line matches 024. Session logs kept. |
-| LST-TSK-107 | Prologue playable prototype build | Engineering | WRK-ENG-01 | 023, 064, 070, 081, 087, 088, 094 | NOT STARTED | OD-03 | Starts only after M1 exit and Owner authorisation of prototype code (D-006). Plays from start to finish against 057. |
+| LST-TSK-084 | Mix and engine integration specification and mix sheet | Audio | WRK-AUD-06 | 079, 080, 081, 082 | NOT STARTED | — | Mix sheet applied to produced audio. No change to gameplay logic. |
+| LST-TSK-085 | Chapter 07 final sequence music | Audio | WRK-AUD-01 | 025, 077 | NOT STARTED | — | Original. Timing matches 074. |
+| LST-TSK-086 | Voice recording for the Chapter 07 final sequence | Audio | WRK-AUD-05 | 078, 025 | NOT STARTED | OD-09 | Owner approves spend. Text matches 025. |
+| LST-TSK-107 | Prologue playable prototype build | Engineering | WRK-ENG-01 | 023, 064, 070, 081, 087, 088, 094 | NOT STARTED | OD-03 | Starts only after the M2 authorisation. Plays from start to finish against 057. |
+| LST-TSK-108 | Patenga zone playable prototype build | Engineering | WRK-ENG-01 | 032, 051, 062, 090, 093, 107 | NOT STARTED | — | Zone traversable per 058. Geometry from 051. Verified geography only. |
 | LST-TSK-109 | Frontend UI prototype | Engineering | WRK-ENG-02 | 065, 107 | NOT STARTED | — | Menu and choice UI run in the build. |
+| LST-TSK-110 | Physics prototype for Patenga | Engineering | WRK-ENG-04 | 090, 108 | NOT STARTED | — | Collision matches 090. |
+| LST-TSK-111 | Civilian and NPC AI prototype | Engineering | WRK-ENG-05 | 091, 108 | NOT STARTED | — | Profiles from 014 run in the zone. |
 | LST-TSK-112 | Persistence prototype | Engineering | WRK-ENG-02 | 089, 107 | NOT STARTED | — | Variables persist across save and load. |
 | LST-TSK-113 | Dialogue and branch runtime prototype | Engineering | WRK-ENG-01 | 088, 092 | NOT STARTED | — | Branches from 018 execute in the build. |
-| LST-TSK-115 | Prologue gameplay test | QA | WRK-QA-02 | 107 | NOT STARTED | — | Report against 057 with feel notes. |
-| LST-TSK-116 | Prologue UI test | QA | WRK-QA-03 | 107, 109 | NOT STARTED | — | UI test results recorded. |
-| LST-TSK-119 | Bug verification of Prologue defects | QA | WRK-QA-07 | 104, 107 | NOT STARTED | — | Each defect verified or reopened, with status in the bug tracker. |
+| LST-TSK-115 | Prologue gameplay test (internal checkpoint) | QA | WRK-QA-02 | 107 | NOT STARTED | — | Report against 057 with feel notes. |
+| LST-TSK-116 | Prologue UI test (internal checkpoint) | QA | WRK-QA-03 | 107, 109 | NOT STARTED | — | UI test results recorded. |
+| LST-TSK-119 | Bug verification of Prologue defects (internal checkpoint) | QA | WRK-QA-07 | 104, 107 | NOT STARTED | — | Each defect verified or reopened, with status in the bug tracker. |
+| LST-TSK-121 | Integration of Prologue, Patenga, cinematics and audio into one slice | Engineering | WRK-ENG-07 | 073, 075, 083, 084, 086, 108 | NOT STARTED | — | Sequence plays start to finish. Each cinematic plays in engine. This is the M2 exit criterion. |
 
 ---
 
-## 7. Phase 3: Patenga zone prototype and integrated slice QA (M3)
+## 7. Phase 3: Slice QA validation (M3)
 
 | ID | Title | Dept | Owner | Depends on | Status | Owner decision | Acceptance criteria |
 |---|---|---|---|---|---|---|---|
-| LST-TSK-086 | Voice recording for the Chapter 07 final sequence | Audio | WRK-AUD-05 | 078, 025 | NOT STARTED | OD-09 | Owner approves spend. Text matches 025. |
 | LST-TSK-103 | Regression suite maintenance rule | QA | WRK-QA-06 | 114 | NOT STARTED | — | Expected results change only with a logged approval. No silent change to test expectations. |
-| LST-TSK-108 | Patenga zone playable prototype build | Engineering | WRK-ENG-01 | 107, 051, 062, 090, 093 | NOT STARTED | — | Zone traversable per 058. Geometry from 051. |
-| LST-TSK-110 | Physics prototype for Patenga | Engineering | WRK-ENG-04 | 090, 108 | NOT STARTED | — | Collision matches 090. |
-| LST-TSK-111 | Civilian and NPC AI prototype | Engineering | WRK-ENG-05 | 091, 108 | NOT STARTED | — | Profiles from 014 run in the zone. |
-| LST-TSK-114 | Regression baseline after Patenga build | QA | WRK-QA-06 | 108, 113 | NOT STARTED | — | Baseline recorded. Prologue results still pass. |
+| LST-TSK-114 | Regression baseline after the Patenga build | QA | WRK-QA-06 | 108, 113 | NOT STARTED | — | Baseline recorded. Prologue results still pass. |
 | LST-TSK-117 | Patenga functional test | QA | WRK-QA-01 | 108 | NOT STARTED | — | Each criterion in 057 run for Patenga. |
 | LST-TSK-118 | Patenga performance measurement | QA | WRK-QA-04 | 101, 108 | NOT STARTED | — | Measurements against 049 budgets. |
-| LST-TSK-120 | Integrated vertical-slice QA report (Studio Gate 5) | QA | WRK-QA-06 | 114, 115, 116, 117, 118, 121 | NOT STARTED | — | Verdict per gate. QA writes only to `11_QUALITY_ASSURANCE/`. |
-| LST-TSK-121 | Integration of Prologue, Patenga, cinematics and audio into one slice | Engineering | WRK-ENG-07 | 073, 075, 083, 084, 086, 108 | NOT STARTED | — | Sequence plays start to finish. Each cinematic plays in engine. |
+| LST-TSK-120 | Integrated vertical-slice QA report (Studio Gate 5) | QA | WRK-QA-06 | 114, 115, 116, 117, 118, 119, 121 | NOT STARTED | — | Verdict per gate. QA writes only to `11_QUALITY_ASSURANCE/`. |
 
 ---
 
@@ -231,7 +233,7 @@ Status count: 133 NOT STARTED, 5 UNDER REVIEW, 0 in any other state, 0 COMPLETED
 
 | ID | Title | Dept | Owner | Depends on | Status | Owner decision | Acceptance criteria |
 |---|---|---|---|---|---|---|---|
-| LST-TSK-033 | Metro coverage matrix for non-slice areas | Geographic (interim) | WRK-CRE-05 | 027 | NOT STARTED | — | Each area labelled. OUTDATED and MISSING areas flagged. Full-production register is created at M4 and supersedes this placeholder for everything beyond the slice. |
+| LST-TSK-033 | Metro coverage matrix for non-slice areas | Geographic (interim) | WRK-CRE-05 | 027 | NOT STARTED | — | Each area labelled. OUTDATED and MISSING areas flagged. The full-production register created at M4 supersedes this placeholder for everything beyond the slice. |
 
 ---
 
@@ -242,4 +244,5 @@ Status count: 133 NOT STARTED, 5 UNDER REVIEW, 0 in any other state, 0 COMPLETED
 - No task covers marketing, store presence, or distribution. These are outside the current scope.
 - The M0 documents are not yet written. Only `CANON_BRIEF.md` exists under `LAST_SIGNAL_CHATTOGRAM/`.
 - The Decision Register does not yet contain DEC-003 to DEC-006. Task 001 records them.
+- Transition and motion assets are a single task (068) each. Their production effort is not separately estimated.
 </content>

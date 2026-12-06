@@ -67,7 +67,7 @@ All IDs below are `LST-TSK-###`. Only the three-digit number is written in the t
 | 051 | 042, 050 | Asset production; Owner authorisation after M1 exit |
 | 052 | 042 | |
 | 053 | 042 | |
-| 054 | 049, 051 | |
+| 054 | 049, 042 | |
 | 055 | 001, 006 | OD-05, OD-08 |
 | 056 | 055 | |
 | 057 | 056 | |
@@ -111,7 +111,7 @@ All IDs below are `LST-TSK-###`. Only the three-digit number is written in the t
 | 095 | 047 | |
 | 096 | 087, 088, 093 | |
 | 097 | 039, 042, 043, 045 | |
-| 098 | 007, 016, 021, 061, 084, 088, 097 | CPO approval |
+| 098 | 007, 016, 021, 061, 077, 088, 097 | CPO approval |
 | 099 | 057 | |
 | 100 | 064, 065 | |
 | 101 | 049, 054 | |
@@ -121,7 +121,7 @@ All IDs below are `LST-TSK-###`. Only the three-digit number is written in the t
 | 105 | 007, 021, 032, 034, 035, 036 | Studio Gate 5 for M0 |
 | 106 | 058, 061, 062, 097 | |
 | 107 | 023, 064, 070, 081, 087, 088, 094 | Owner authorisation of prototype code (M2 entry); OD-03 |
-| 108 | 051, 062, 090, 093, 107 | |
+| 108 | 032, 051, 062, 090, 093, 107 | Verified geography required (032) |
 | 109 | 065, 107 | |
 | 110 | 090, 108 | |
 | 111 | 091, 108 | |
@@ -133,7 +133,7 @@ All IDs below are `LST-TSK-###`. Only the three-digit number is written in the t
 | 117 | 108 | |
 | 118 | 101, 108 | |
 | 119 | 104, 107 | |
-| 120 | 114, 115, 116, 117, 118, 121 | Studio Gate 5 for the slice |
+| 120 | 114, 115, 116, 117, 118, 119, 121 | Studio Gate 5 for the slice |
 | 121 | 073, 075, 083, 084, 086, 108 | |
 | 122 | 103, 120 | |
 | 123 | 120, 122 | Studio Gate 6 |
@@ -141,11 +141,11 @@ All IDs below are `LST-TSK-###`. Only the three-digit number is written in the t
 | 125 | 105 | |
 | 126 | 105, 125 | Studio Gate 6 for M0 |
 | 127 | 126 | |
-| 128 | 001 | UNDER REVIEW |
-| 129 | 001 | UNDER REVIEW |
-| 130 | 001 | UNDER REVIEW |
-| 131 | 130 | UNDER REVIEW |
-| 132 | 130, 131 | UNDER REVIEW |
+| 128 | none (reviewed as one package with 129 to 132) | UNDER REVIEW |
+| 129 | none (reviewed as one package with 128, 130 to 132) | UNDER REVIEW |
+| 130 | none (reviewed as one package with 128, 129, 131, 132) | UNDER REVIEW |
+| 131 | none (reviewed as one package with 128 to 130, 132) | UNDER REVIEW |
+| 132 | none (reviewed as one package with 128 to 131) | UNDER REVIEW |
 | 133 | 132 | |
 | 134 | 133 | OD-01 |
 | 135 | 134 | OD-01, OD-09, OD-12, OD-13 |
@@ -178,14 +178,14 @@ Documents are the artefacts that tasks produce and consume. The path column is t
 | Variable specification | `05_BRANCHING_NARRATIVE/VARIABLES.md` | 019 | Decision map | 020, 023, 087, 089 |
 | Ending model | `05_BRANCHING_NARRATIVE/ENDINGS.md` | 020 | Variable specification | 021, 025, 065 |
 | Screenplay style guide | `03_SCREENPLAY/STYLE_GUIDE.md` | 022 | Chapter outlines | 023 |
-| Prologue screenplay | `03_SCREENPLAY/PROLOGUE.md` | 023 | Style guide, Variables, Character bibles | 024, 037, 072, 073, 078, 080, 083, 107 |
+| Prologue screenplay | `03_SCREENPLAY/PROLOGUE.md` | 023 | Canon brief, Decision map, Style guide, Variables, Character bibles | 024, 037, 072, 073, 078, 080, 083, 107 |
 | Prologue dialogue | `03_SCREENPLAY/PROLOGUE_DIALOGUE.md` | 024 | Prologue screenplay | 078, 080, 083 |
-| Chapter 07 screenplay | `03_SCREENPLAY/CHAPTER_07.md` | 025 | Ending model, Prologue screenplay | 026, 074, 085, 086 |
+| Chapter 07 screenplay | `03_SCREENPLAY/CHAPTER_07.md` | 025 | Canon brief, Character bibles, Decision map, Ending model, Prologue screenplay | 026, 074, 085, 086 |
 | Patenga barks | `03_SCREENPLAY/PATENGA_BARKS.md` | 026 | Chapter 07, Patenga validation | none in register |
 | Source register and licence register | `08_CHATTOGRAM_GEOGRAPHY/SOURCE_REGISTER.md` | 027 | Canon brief section 6 | 005, 028, 033 |
 | Patenga extraction and coverage labels | `08_CHATTOGRAM_GEOGRAPHY/PATENGA_EXTRACT.md` | 028, 029 | Source register | 030 |
 | Sensitive-site screen | `08_CHATTOGRAM_GEOGRAPHY/SENSITIVE_SITES.md` | 030 | Coverage labels | 031 |
-| Patenga validation report | `08_CHATTOGRAM_GEOGRAPHY/PATENGA_VALIDATION.md` | 031 | Coverage labels, Sensitive-site screen | 026, 041, 042, 043, 058, 062, 074, 079, 090 |
+| Patenga validation report | `08_CHATTOGRAM_GEOGRAPHY/PATENGA_VALIDATION.md` | 031 (verified by 032) | Coverage labels, Sensitive-site screen | 026, 041, 042, 043, 058, 062, 074, 079, 090, 108 (direct); 121 (through 108) |
 | Canon-compliance checklist | `11_QUALITY_ASSURANCE/CANON_CHECKLIST.md` | 034 | Canon brief, Decision Register | 104, 105, 106 |
 | Art bible | `07_ENVIRONMENT/ART_BIBLE.md` | 038 | Master plot, Character concepts | 039, 040, 041 |
 | Palette rules | `07_ENVIRONMENT/PALETTE.md` | 039 | Art bible | 045, 065, 066, 097 |
@@ -250,11 +250,12 @@ If 031 or 032 fails, 058 (exploration flow), 062 (design layer), and the Patenga
 
 | Gate | Tasks that must pass first | Milestone it opens |
 |---|---|---|
-| Documentation approved | 105, 125, 126 | M1 may start design freeze |
-| Design freeze approved | 098 (with 097, 106) | M2 may start, subject to Owner authorisation |
-| Prologue prototype reviewed | 115, 116, 119 | M3 may start |
-| Patenga prototype and integrated QA | 114, 117, 118, 120 | M4 may start |
-| Vertical slice approved | 123, 124 | M5 decision (full production) |
+| Documentation approved | 105, 125, 126 | M1 may start (specifications only) |
+| Design freeze approved | 098 (with 097, 106) | M2 may start, subject to Owner authorisation of asset and code production |
+| Prologue checkpoint (internal, inside M2) | 115, 116, 119 | M2 continues; no milestone change |
+| Integrated slice playable | 121 (with 073, 075, 083, 084, 086, 108) | M2 exit; M3 may start (GR-2) |
+| Slice QA validated | 120 (with 103, 114, 117, 118) | M3 exit; M4 may start (GR-3) |
+| Vertical slice approved | 122, 123, 124 | M4 exit; M5 decision (GR-4, GR-5) |
 
 ## 5. Owner-decision blockers
 
