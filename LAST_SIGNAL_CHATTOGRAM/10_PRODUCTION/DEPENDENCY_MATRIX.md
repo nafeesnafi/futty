@@ -118,7 +118,7 @@ All IDs below are `LST-TSK-###`. Only the three-digit number is written in the t
 | 102 | 048 | |
 | 103 | 114 | |
 | 104 | 034 | |
-| 105 | 007, 021, 032, 034, 035, 036 | Studio Gate 5 for M0 |
+| 105 | 007, 021, 032, 034, 035, 036, 220 | Studio Gate 5 for M0. Re-issued after the QA FAILED verdict of 2026-12-06; waits for the QA re-review (220) |
 | 106 | 058, 061, 062, 097 | |
 | 107 | 023, 064, 070, 081, 087, 088, 094 | Owner authorisation of prototype code (M2 entry); OD-03 |
 | 108 | 032, 051, 062, 090, 093, 107 | Verified geography required (032) |
@@ -139,7 +139,7 @@ All IDs below are `LST-TSK-###`. Only the three-digit number is written in the t
 | 123 | 120, 122 | Studio Gate 6 |
 | 124 | 123 | |
 | 125 | 105 | |
-| 126 | 105, 125 | Studio Gate 6 for M0 |
+| 126 | 105, 125, 220 | Studio Gate 6 for M0. Waits for the QA re-review (220) explicitly |
 | 127 | 126 | |
 | 128 | none (reviewed as one package with 129 to 132) | UNDER REVIEW |
 | 129 | none (reviewed as one package with 128, 130 to 132) | UNDER REVIEW |
@@ -152,9 +152,94 @@ All IDs below are `LST-TSK-###`. Only the three-digit number is written in the t
 | 136 | 001 | OD-07 |
 | 137 | 001 | |
 | 138 | none | OD-11 |
+| 139 | none | Record of existing draft (README.md, root) |
+| 140 | none | Record of existing draft (MASTER_GDD.md, root) |
+| 141 | 105 | Record of existing draft (PROJECT_STATUS.md, root) |
+| 142 | none | Record of existing draft (PLOT_STRUCTURE.md) |
+| 143 | none | Record of existing draft (STORY_OVERVIEW.md) |
+| 144 | none | Record of existing draft (SYNOPSIS.md) |
+| 145 | none | Record of existing draft (THEMES.md); no planned task |
+| 146 | none | Record of existing draft (TIMELINE.md) |
+| 147 | none | Record of existing draft (MONTASIR_MUSTAFA.md); OD-04 |
+| 148 | none | Record of existing draft (NAFEES_ABRAR.md); OD-04 |
+| 149 | none | Record of existing draft (DR_HEBA.md) |
+| 150 | none | Record of existing draft (AHANAF_ABRAR.md); OD-04, OD-15 |
+| 151 | none | Record of existing draft (TAISIR_MUSTAFA.md); OD-04 |
+| 152 | none | Record of existing draft (RELATIONSHIP_MAP.md); no planned task |
+| 153 | none | Record of existing draft (PROLOGUE.md) |
+| 154 | none | Record of existing draft (CHAPTER_01); OD-08 |
+| 155 | none | Record of existing draft (CHAPTER_02); OD-08 |
+| 156 | none | Record of existing draft (CHAPTER_03); OD-08 |
+| 157 | none | Record of existing draft (CHAPTER_04); OD-08 |
+| 158 | none | Record of existing draft (CHAPTER_05); OD-08 |
+| 159 | none | Record of existing draft (CHAPTER_06); OD-08 |
+| 160 | none | Record of existing draft (CHAPTER_07) |
+| 161 | none | Record of existing draft (DIALOGUE_LIBRARY.md) |
+| 162 | none | Record of existing draft (ENDING_SCENES.md) |
+| 163 | none | Record of existing draft (VOICE_FIX_LOG.md); working log |
+| 164 | none | Record of existing draft (CH05_RECONCILIATION_LOG.md); working log |
+| 165 | none | Record of existing draft (ACCESSIBILITY.md); no planned task |
+| 166 | none | Record of existing draft (GAMEPLAY_DESIGN.md) |
+| 167 | none | Record of existing draft (INTERACTION_SYSTEMS.md) |
+| 168 | none | Record of existing draft (MISSION_DESIGN.md) |
+| 169 | none | Record of existing draft (PLAYER_SYSTEMS.md) |
+| 170 | none | Record of existing draft (USER_INTERFACE.md) |
+| 171 | none | Record of existing draft (BRANCHING_FLOWCHART.md) |
+| 172 | none | Record of existing draft (DECISION_SYSTEM.md) |
+| 173 | none | Record of existing draft (ENDINGS.md) |
+| 174 | none | Record of existing draft (NARRATIVE_VARIABLES.md) |
+| 175 | none | Record of existing draft (CHAPTER_CINEMATICS.md) |
+| 176 | none | Record of existing draft (CINEMATIC_BIBLE.md) |
+| 177 | none | Record of existing draft (CREDITS_SEQUENCE.md); no planned task |
+| 178 | none | Record of existing draft (FINAL_SEQUENCE.md) |
+| 179 | none | Record of existing draft (OPENING_SEQUENCE.md) |
+| 180 | none | Record of existing draft (07_ENVIRONMENT/AUDIO_BIBLE.md); folder conflict |
+| 181 | none | Record of existing draft (ART_BIBLE.md) |
+| 182 | none | Record of existing draft (ENVIRONMENT_BIBLE.md) |
+| 183 | none | Record of existing draft (WEATHER_AND_ATMOSPHERE.md) |
+| 184 | none | Record of existing draft (CULTURAL_AUTHENTICITY.md); OD-12 |
+| 185 | OD-07 | Record of existing draft (GEOGRAPHIC_FIDELITY_SPEC.md) |
+| 186 | OD-07 | Record of existing draft (GEOGRAPHIC_GAPS.md) |
+| 187 | OD-07 | Record of existing draft (GIS_IMPORT_PIPELINE.md) |
+| 188 | OD-07 | Record of existing draft (LANDMARK_REGISTER.csv) |
+| 189 | OD-07 | Record of existing draft (MAP_DATA_SOURCES.md) |
+| 190 | OD-07 | Record of existing draft (MAP_LICENSE_AND_ATTRIBUTION.md); OD-11 |
+| 191 | OD-07 | Record of existing draft (MAP_QA_REPORT.md) |
+| 192 | OD-07 | Record of existing draft (STREET_COVERAGE_AUDIT.csv) |
+| 193 | OD-07 | Record of the evidence folder (one row) |
+| 194 | OD-13 | Record of existing draft (ASSET_PIPELINE.md) |
+| 195 | OD-13 | Record of existing draft (GAME_ENGINE_EVALUATION.md); DEC-004 |
+| 196 | OD-13 | Record of existing draft (SYSTEM_REQUIREMENTS.md); OD-05 |
+| 197 | OD-13 | Record of existing draft (TECHNICAL_ARCHITECTURE.md) |
+| 198 | 032 | Record of QA output (GEOGRAPHIC_VALIDATION_REPORT.md) |
+| 199 | 037 | Record of QA output (CULTURAL_VALIDATION_REPORT.md); OD-12 |
+| 200 | 035 | Record of QA output (NARRATIVE_CONTINUITY_REPORT.md) |
+| 201 | 105 | Record of QA output (REQUIREMENT_COMPLIANCE_REPORT.md); RC-01 |
+| 202 | none | Record of QA output (QA_STANDARDS.md) |
+| 203 | 198, 199, 200, 201 | Record of QA output (FINAL_GDD_APPROVAL.md) |
+| 204 | none | Owner input (CANON_BRIEF.md); DEC-003 to DEC-006 |
+| 205 | none | OD-14; EX-01 decision (P-03, P-13) |
+| 206 | 205; 142, 168, 173 | Ending-selection model (NC-02, GP-01) |
+| 207 | 205, 206; 160, 162 | Finale screenplay (CANON 5.0, D-008) |
+| 208 | 207; 161 | Finale dialogue |
+| 209 | 207; 150, 155, 159, 160; OD-15 | Ahanaf continuity (NC-21, NC-22) |
+| 210 | 207, 209; 147 to 152; OD-04, OD-15 | Character bible revisions |
+| 211 | 210 | Backstory consistency |
+| 212 | 206; 168 | Gameplay M7 revision |
+| 213 | 206, 207; 172, 174 | Unread-flag audit (GP-04), finale flags |
+| 214 | 207; 175, 176, 178; OD-14 | Finale cinematic shot lists |
+| 215 | 206, 207; 142, 143, 144, 146; EX-01 (P-08, P-10) | Plot and synopsis alignment |
+| 216 | 207, 214; 180; OD-09 (no spend) | Audio impact check |
+| 217 | OD-07; 188, 192 | Relabel LM-007 and LM-019 |
+| 218 | 217; 188, 192, 198; RC-01 (blocked) | QA Gate 3 re-review |
+| 219 | 037, 208, 216; 199; OD-12 (blocked) | QA Canon check 6 re-review |
+| 220 | 206 to 219; RC-01 and OD-12 (blocked) | QA re-review of the revised set; feeds 105 |
+| 221 | 220 | CPO approval of revised department deliverables |
+| 222 | 220 | COO status reconciliation (GV-01, GV-08) |
 
 **Checks applied to this matrix:**
-- Every task ID from 001 to 138 appears once.
+- Every task ID from 001 to 222 appears once (planning set 001 to 138, document records 139 to 204, revision cycle 205 to 222).
+- Mechanical check to repeat: the count of `^| [0-9]{3} |` rows in section 1 must be 222, with no duplicates.
 - Every predecessor named exists in the register.
 - No cycles. The graph was checked by hand by walking every chain in section 3 to its root. Several tasks depend on higher-numbered tasks (for example 014, 040, 047, 048, 063 depend on 055, and 103 depends on 114), so the numbering is not a valid execution order. Execution order follows the dependencies, not the IDs. This check should be repeated mechanically if the register is edited.
 
@@ -207,6 +292,37 @@ Documents are the artefacts that tasks produce and consume. The path column is t
 
 ---
 
+### 2.1 Planned paths versus files found (2026-12-06)
+
+The planned paths in the table above were written before the drafts. Most names differ. This table is the mapping used by section 10 of `TASK_REGISTER.md`. The planned paths are not changed here, because a rename is a decision for the owning department.
+
+| Planned path (section 2) | File found | Match |
+|---|---|---|
+| `01_STORY/MASTER_PLOT.md` | `01_STORY/PLOT_STRUCTURE.md`, with `SYNOPSIS.md` and `STORY_OVERVIEW.md` | No single master plot file |
+| `01_STORY/LORE.md`, `SETTING_RULES.md`, `CHAPTER_OUTLINES.md` | none | Missing |
+| `02_CHARACTER_BIBLE/*.md` (five bibles) | same names | Yes |
+| `02_CHARACTER_BIBLE/BACKSTORIES.md` | none | Missing |
+| `05_BRANCHING_NARRATIVE/DECISION_MAP.md` | `DECISION_SYSTEM.md`, `BRANCHING_FLOWCHART.md` | Split |
+| `05_BRANCHING_NARRATIVE/VARIABLES.md` | `NARRATIVE_VARIABLES.md` | Renamed |
+| `05_BRANCHING_NARRATIVE/ENDINGS.md` | `ENDINGS.md` | Yes |
+| `03_SCREENPLAY/STYLE_GUIDE.md` | none | Missing |
+| `03_SCREENPLAY/PROLOGUE.md` | `PROLOGUE.md` | Yes |
+| `03_SCREENPLAY/PROLOGUE_DIALOGUE.md` | `DIALOGUE_LIBRARY.md` (combined) | Combined |
+| `03_SCREENPLAY/CHAPTER_07.md` | `CHAPTER_07_THE_LAST_SIGNAL.md` | Renamed |
+| `03_SCREENPLAY/PATENGA_BARKS.md` | none | Missing |
+| `08_CHATTOGRAM_GEOGRAPHY/SOURCE_REGISTER.md` | `MAP_DATA_SOURCES.md`, `MAP_LICENSE_AND_ATTRIBUTION.md` | Split |
+| `08_CHATTOGRAM_GEOGRAPHY/PATENGA_EXTRACT.md`, `SENSITIVE_SITES.md` | none | Missing |
+| `08_CHATTOGRAM_GEOGRAPHY/PATENGA_VALIDATION.md` | none. `MAP_QA_REPORT.md` is the producer's own check | Missing (task 031 not a validation report yet) |
+| `11_QUALITY_ASSURANCE/CANON_CHECKLIST.md` | none. `QA_STANDARDS.md` exists | Missing |
+| `07_ENVIRONMENT/ART_BIBLE.md` | same name | Yes |
+| `07_ENVIRONMENT/PALETTE.md`, `04_GAMEPLAY/SLICE_SCOPE.md`, `CORE_MECHANICS.md`, `COMBAT_DESIGN.md` | none | Missing |
+| `09_TECHNICAL_DESIGN/BUDGETS.md` (technical performance budgets, task 049) | none | Missing. Not the same file as `10_PRODUCTION/BUDGETS.md`, which is the financial budget |
+| `09_TECHNICAL_DESIGN/ENGINE_DECISION.md` | none. `GAME_ENGINE_EVALUATION.md` is a desk study | Renamed; no decision made |
+| `09_TECHNICAL_DESIGN/NARRATIVE_SYSTEMS.md`, `RUNTIME_SPEC.md` | none | Missing |
+| `06_CINEMATICS/PROLOGUE_SHOTS.md`, `CHAPTER_07_SHOTS.md` | none. `OPENING_SEQUENCE.md` and `FINAL_SEQUENCE.md` exist | Renamed |
+| `07_AUDIO_BIBLE/AUDIO_BIBLE.md` | `07_ENVIRONMENT/AUDIO_BIBLE.md` | Folder conflict (DEPARTMENT_RESPONSIBILITIES section 4) |
+| `10_PRODUCTION/*.md` | same names | Yes |
+
 ## 3. Critical-path chains
 
 The critical path is the longest chain of dependencies to the vertical-slice approval (task 124). Lengths are counted in tasks, from 001 to 124. Durations are not given here because they are ESTIMATE and depend on the team size in OD-01.
@@ -240,6 +356,13 @@ The critical path is the longest chain of dependencies to the vertical-slice app
 001 → 002 → 003 → 008 → 006 → 007 → 035 → 105 → 126 → 127
 
 - Gate point: 105 (Studio Gate 5 for documentation).
+
+### CP-5: revision cycle after QA FAILED (2026-12-06)
+205 → 206 → 207 → 209 → 210 → 211 → 220 → 105 → 126 → 127
+
+- Gate points: 205 (decision record, OD-14), 206 (one ending rule; NC-02), 207 (finale screenplay, CANON 5.0), 220 (QA re-review, Studio Gate 5), 126 (Studio Gate 6).
+- Parallel to the chain: 217 → 218 and 219 (blocked by OD-12). Both feed 220.
+- Blocked: 218 and 220 need the Section 19 criteria (RC-01). 219 and 220 need a named cultural reviewer (OD-12, cost MISSING).
 
 ### Contingency for CP-4
 If 031 or 032 fails, 058 (exploration flow), 062 (design layer), and the Patenga build (108) are re-planned on the verified subset. The owner is asked to choose between (a) narrowing the zone, or (b) accepting a labelled gap for the slice. The choice is recorded in the Decision Register (137). No unverified area is shown as fact.

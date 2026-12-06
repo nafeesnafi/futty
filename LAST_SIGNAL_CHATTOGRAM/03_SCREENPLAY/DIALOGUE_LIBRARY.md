@@ -287,12 +287,28 @@ All rows are DRAFT. Every row requires a native review from a Chattogram speaker
 | B-36 | Ami ashchi, bhai. Ami ashchi. | I'm coming, brother. I'm coming. | [I'm coming, brother. I'm coming.] | KAMAL | C05-03 | REQUIRED |
 | B-37 | Kheyechhi, Ma. | I've eaten, Mum. | None in source | MONTASIR | PRO-05 | REQUIRED; no gloss |
 | B-38 | Ki khobor, soldier? Sea-te ki hobe? | What's the news, soldier? What's going to happen at sea? | [What's the news, soldier? What's going to happen at sea?] | HASHEM | PRO-04 | REQUIRED |
+| B-39 | Ami bujhte parchhi na, ki ki hoyechhe. Chele-r gola-r shor-to ekdom oi rokom chilo. | I don't understand what happened. My son's voice was exactly that way. | [I don't understand what happened. The voice was exactly my son's voice.] | GRANDMOTHER | C01-03 | REQUIRED; ADDED IN REVISION (missing from register; reported in the revision log). Literal is DRAFT. |
+| B-40 | Amader bari-ta nodi-r lane-e, chaaer dokan-er pashe, sobuj tin-er gate. Amra upore. Amra sobai upore-e. | Our house is on the river lane, next to the tea shop, green tin gate. We're upstairs. We're all upstairs. | [Our house is on the river lane, next to the tea shop, green tin gate. We're upstairs. We're all upstairs.] (the source gloss continues after "I'm Nurul. Rokeya's cousin.") | NURUL | C02-02 | REQUIRED; ADDED IN REVISION. Completes B-07, which covers only the first sentence. "sobuj tin-er" (green tin) needs native review. |
+| B-41 | Jamal bhai boat niye gechhen Amma-r oshudh ante. Bari-te pani uthchhe. Amra upore, Rokeya, Amma, ar Rafi. Rafi-r boyosh shaat. | Jamal went out by boat to bring Amma's medicine. The water is rising in the house. We're upstairs: Rokeya, Amma and Rafi. Rafi is seven. | None in source. Taisir repeats the facts in English on the next line ("Jamal. Boat. Medicine for the mother. Upstairs, three of them. Rafi, seven.") | NURUL | C02-02 | REQUIRED; ADDED IN REVISION. "Amma" is used for two people in this line (Amma-r; Amma). Confirm the reference. |
+| B-42 | Amma-r dialysis-er shedule ache. Se ekbar miss korle... Amar bhoy korchhe. | Mother has a dialysis schedule. If she misses it once... I'm afraid. | None in source. Taisir repeats in English ("Her dialysis, Nurul. Who has the schedule?") | NURUL | C02-02 | REQUIRED; ADDED IN REVISION. The ellipsis is in the source. |
+| B-43 | Rokeya-r kache. Amma khub durbol, Apa. Ekta kotha bhule jachhi, dialysis-er din-ta-o bujhi na. | It's with Rokeya. Mother is very weak, Apa. I'm forgetting things, I can't even work out the dialysis day. | None in source | NURUL | C02-02 | REQUIRED; ADDED IN REVISION. "Apa" is a form of address to Taisir (see FC-07 style review). |
+| B-44 | Apni bolun, ami shunchi. Ektu dhire bolun. | You tell me. I'm listening. Slowly. | [You tell me. I'm listening. Slowly.] | HEBA | C04-02 | REQUIRED; ADDED IN REVISION. |
+| B-45 | Ami ki kichu korte pari? | Can I do something? | [Can I do something?] | MONTASIR | C06-02 | REQUIRED; ADDED IN REVISION (spoken from the threshold; Heba answers with B-46 in the same scene). |
+| B-46 | (retired in revision: this line is already B-18, "Ekhon na. Dhoro.", C06-02; the duplicate was not kept) | | | | | |
+| B-47 | Thik ache. Ami shudhu likhe rakhbo. Apnar kache. | Fine. I'll keep writing them down. Only for you. | [Fine. I'll keep writing them down. Only for you.] | HEBA | C06-13 | REQUIRED; ADDED IN REVISION. |
+| B-48 | Na. Shobai jane na. Ami chai na je jane. | No. Not everyone knows. I don't want everyone to. | [No. Not everyone knows. I don't want everyone to.] | HEBA (speaker as in source; check) | C06-13 | REQUIRED; ADDED IN REVISION. Speaker attribution to be checked: the source gives HEBA, and the sentence may belong to ROKEYA. |
+| B-49 | Dhoro! Dhoro! | Hold it! Hold it! | [Hold it! Hold it!] (ENVIRONMENTAL AUDIO cue) | KAMAL (boat channel) | C05-02 | REQUIRED; ADDED IN REVISION. |
+| B-50 | Bhai, ami ashchi. | Brother, I'm coming. | [Brother, I'm coming.] (ENVIRONMENTAL AUDIO cue; variant of B-36) | KAMAL | C05-03 | REQUIRED; ADDED IN REVISION. |
+| B-51 | Ei Nafees ta ki ekhono coin diye? Tui bolish na keno? | Is that Nafees still paying in coins? Why didn't you tell me? | [That Nafees, is he still paying in coins? Why didn't you tell me?] | MOTHER | PRO-05 | REQUIRED; ADDED IN REVISION. |
+| B-52 | Tui boro hoye gechhis, kintu ekhono ekta kotha bolis na. | You've grown up, but you still won't tell me a thing. | [You've grown up, but you still won't tell me a thing.] | MOTHER | PRO-05 | REQUIRED; ADDED IN REVISION. |
+| B-53 | Hyan. Tor baba-r kotha ekhono bolish. | Yes. You still say your father's things. | [Yes. You still say your father's things.] | MOTHER | PRO-05 | REQUIRED; ADDED IN REVISION. |
+| B-54 | Shirin Apa ektu halwa pathiyechhen Ahanafer jonyo. Tui ekta tiffin-e kore nie jabi? | Shirin Apa sent some halwa for Ahanaf. Will you take it in a tiffin box? | [Shirin Apa sent some halwa for Ahanaf. Will you take it in a tiffin box?] | MOTHER | PRO-05 | REQUIRED; ADDED IN REVISION. OBS-02: the genitive "Ahanafer" and the spelling "jonyo" need native review before recording. The name is correctly spelled Ahanaf. |
 
 ---
 
 ## 4. Voice-continuity flags
 
-No screenplay file has been edited. Each flag names the scene, the broken pattern, and a suggested fix for the owning department to decide. Flags are rated on evidence seen in this pass.
+This section is the first-pass record. At the time of that pass no screenplay file had been edited; later changes are in the revision log. Each flag names the scene, the broken pattern, and a suggested fix for the owning department to decide. Flags are rated on evidence seen in this pass.
 
 | ID | Scene | Broken pattern (evidence) | Suggested fix | Severity |
 |---|---|---|---|---|
@@ -303,7 +319,7 @@ No screenplay file has been edited. Each flag names the scene, the broken patter
 | VC-05 | Whole folder | Format differs. PROLOGUE and CHAPTER_01 to CHAPTER_05 use `SPEAKER: "line"`. CHAPTER_06, CHAPTER_07 and ENDING_SCENES.md use `SPEAKER: line`. | Standardise to one format across the folder. Owner: screenplay lead, through EX-05. | Medium |
 | VC-06 | END-A-02 (line 71) | Double gloss: "[I don't know. I can only tell you what I did.] (English: \"I can only tell you what I did.\")" Other Bangla lines carry one bracket gloss. | Use one gloss format. | Low |
 | VC-07 | C01-02 (line 146); C03-04 (line 171); C04-01 (line 38) | Heba's signature line "Sugar in tea is not a medical opinion, Nafees. Stop asking the doctor for one." appears verbatim three times. NAFEES bible and DR_HEBA bible both say signature devices are not to be stock phrases elsewhere. | Keep C01-02 as the origin. Reword C04-01 and C03-04 as variants, or cut one. | Low |
-| VC-08 | C07-09 (lines 318 to 330) | Nafees's recording runs about three minutes. The "Three" paragraph (line 322) is the longest and most solemn. NAFEES bible: he drops the third beat when nervous. | Shorten line 322 and split the closing into two beats. | Low |
+| VC-08 | C07-09 (lines 318 to 330) | Nafees's recording runs longer than the 2:14 length now set in PLOT_STRUCTURE (the spoken text is about three minutes). The "Three" paragraph (line 322) is the longest and most solemn. NAFEES bible: he drops the third beat when nervous. | Trim the text to 2:14, shorten line 322, and split the closing into two beats. Chapter 07 is not edited here; routed to the Chapter 07 owner (NC-06). | Low |
 | VC-09 | C06-12 (line 438) | Montasir: "Heba said Nafees is dead." Heba's own line (C06-02, line 118): "Nafees Abrar died on Day eleven." | Montasir paraphrases: "Heba said Nafees died." | Low |
 
 **Not a flag.** "Copy" in Montasir's lines is his bible signature (MONTASIR bible, section 12). An earlier working note said he avoids it; that note was wrong and is withdrawn.
@@ -332,7 +348,7 @@ Method: exact-word search across the folder (2026-12-06), then a read of each fl
 
 These items came from my earlier read of the bible and screenplay and were not re-seen in this pass. They are not counted.
 
-- The Ahanaf injury: the screenplay says a broken leg (C06-02 line 112, "Paa ta bhenge geche"; C06-04 line 180, "my leg in a box"). My earlier note of the bible said a wrist and sling. Re-check the bible before resolving.
+- The Ahanaf injury. RESOLVED IN REVISION: broken lower leg, per PLOT_STRUCTURE (C06-02 line 112, "Paa ta bhenge geche"; C06-04 line 180, "my leg in a box"). The character bible's wrist and sling are not used. The bible is to be aligned by DIR-07 (routed; P-21).
 - Lamia's gender. Screenplay uses "the girl" (C05-11) and "Lamia" in the rope scene. My earlier note of the bible said "the boy". Re-check before resolving.
 - Retrospective narration in C04-10 and C04-11. Earlier note only. Not re-verified.
 - The speaker of the final question. The earlier note placed it in C07-10 narration. Not re-verified.
@@ -344,7 +360,7 @@ These items came from my earlier read of the bible and screenplay and were not r
 ## 7. Counts for hand-off
 
 - Library lines: Montasir 32, Nafees 30, Dr Heba 31, Ahanaf 30, Taisir 33 (156 total).
-- Bangla register rows: 38. All require native review.
+- Bangla register rows: 53 active (B-01 to B-54; B-46 retired as a duplicate). All require native review. Rows B-39 to B-54 (except B-46) were added in the 2026-12-06 revision, flagged ADDED IN REVISION, and are not yet reviewed by a native speaker.
 - Voice-continuity flags: 9 (2 high, 3 medium, 4 low).
 - Forbidden-content flags: 0 (1 review note).
 - Update (2026-12-06): VC-01 and VC-02 fixed in the screenplay; see [VOICE_FIX_LOG.md](VOICE_FIX_LOG.md).

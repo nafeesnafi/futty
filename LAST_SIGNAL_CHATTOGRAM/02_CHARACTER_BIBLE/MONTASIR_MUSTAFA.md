@@ -2,16 +2,17 @@
 
 **Project:** LAST SIGNAL: CHATTOGRAM
 **Owner department:** Character Development (DIR-07)
-**Canon source:** CANON_BRIEF.md §2, §3 (entry 01), §4
+**Canon source:** CANON_BRIEF.md §2, §3 (entry 01), §4, §5.0 (finale directive, D-008)
 **Status:** UNDER REVIEW. Not approved. Task-board ID: none found on `PROJECT_MANAGEMENT/TASK_BOARD.md` at drafting; COO to assign.
-**Labels:** Story canon from CANON_BRIEF is stated as canon. Invented detail is marked ASSUMPTION where another department could depend on it.
+**Revision:** R1, 2026-12-06 (NC-12, NC-24, finale per CANON_BRIEF §5.0). See `REVISION_LOG.md`.
+**Labels:** Story canon from CANON_BRIEF and PLOT_STRUCTURE is stated as canon. Invented detail is marked ASSUMPTION where another department could depend on it.
 
 ---
 
 ## 1. Full name
 Montasir Mustafa. Protagonist and first-person narrator. Family and childhood friends call him Montasir. Nafees calls him "Professor" after the 2019 course incident (see Personal history). Ahanaf calls him "Montasir" in front of others and "Montu" in private, which Montasir finds both formal and comforting.
 
-**Surname note (DEC-005, pending):** He shares the surname Mustafa with Taisir Mustafa. No kinship is assumed. The two have no family connection in any file in this bible. Neither character says anything in dialogue that implies a relation, and no one in the team makes a joke about it. If the Owner later confirms a relation, this file must be revised through the Decision Register.
+**Surname note (DEC-005, pending):** He shares the surname Mustafa with Taisir Mustafa. No kinship assumed (DEC-005). The two have no family connection in any file in this bible. Neither character says anything in dialogue that implies a relation, and no one in the team makes a joke about it. If the Owner later confirms a relation, this file must be revised through the Decision Register.
 
 ## 2. Age
 24 in 2027. Born in Chattogram, raised in Halishahar in a family flat on the fourth floor of a building where the lift worked on alternate days. He is the younger of two sons. His father taught mathematics at a government secondary school; his mother ran a small tuition class for neighbourhood children from their front room. He grew up hearing both of them correct each other's arithmetic.
@@ -65,18 +66,18 @@ Each event is dated. Dates before 2027 are ASSUMPTION unless marked CANON.
 7. **Prologue day (2027).** The first day. The prologue begins on an ordinary training morning and ends with the first sign of something extraordinary: a ferry to an offshore island is recorded as departing, and then the harbour log and a civilian's account do not agree.
 
 ## 10. Relationships
-(Summary only. Each state at Chapter 07 is listed in RELATIONSHIP_MAP.md.)
+(Summary only. Pre-surge states and record states are in RELATIONSHIP_MAP.md.)
 
 - **Nafees Abrar:** His closest friend. The two share a rhythm of running jokes, shared embarrassment and the 2025 argument. Montasir is protective of Nafees and irritated by him in equal measure. Nafees is the person who makes Montasir laugh when he is most afraid, and the person Montasir most fears disappointing.
 - **Ahanaf Abrar:** His childhood friend from the same Halishahar block. Ahanaf is quiet, and Montasir has always been the one who filled silences. Their bond shows in small gestures: Ahanaf leaves the second chair turned out at the tea stall; Montasir saves Ahanaf's favourite biscuits, which Ahanaf never eats in front of him. Montasir feels responsible for Ahanaf's safety because he was the one who recommended Ahanaf for the field relay duty.
-- **Dr Heba:** He first saw her at a joint exercise in 2024, where he argued with Taisir over whether a civilian doctor belonged on the relay channel. They properly meet during the crisis at the north school triage point in Chapter 01. She is outspoken and does not defer to him. He is irritated by her, then impressed, then aware that her view of the emergency is wider than his. She does not need him to protect her, and he has to learn that.
+- **Dr Heba:** He first saw her at a joint exercise in 2024, where he argued with Taisir over whether a civilian doctor belonged on the relay channel. They properly meet during the crisis at Heba's aid post in a community hall in Chapter 01 (PLOT Ch01 beat 2). She is outspoken and does not defer to him. He is irritated by her, then impressed, then aware that her view of the emergency is wider than his. She does not need him to protect her, and he has to learn that.
 - **Taisir Mustafa:** His team leader. He respects her discipline and is wary of her reserve. He assumes she sees him as a risk. She sees him as the best detail-checker she has and wants him to stop using his attention to detail as a weapon against the people around him.
 
 ## 11. Character secrets
-1. **The forwarded recording (known to the player from Chapter 02, with the full weight revealed in Chapter 06).** Montasir received the recording from an unknown account, recognised a fragment of Ahanaf's voice from a private voice note, and forwarded the clip to the team channel within eleven minutes. He told himself he was sharing a warning. He did not check the source. The player sees the forward in Chapter 02, but the hidden fact that he had already heard a contradicting detail (the recording used a city-bus horn that did not run on that road that night) and ignored it is only revealed in Chapter 06.
-2. **The notebook entry about Ahanaf (revealed in Chapter 04).** He wrote in the notebook, in the week before Ahanaf vanished, that Ahanaf had "gone quiet on purpose again." The player reads it in Chapter 04 and understands that Montasir had noticed Ahanaf's distress and filed it as a character trait.
-3. **Nafees's last voice message (late secret, Chapter 05 onward).** Nafees left Montasir three voice messages during the outage. Montasir listened to the first two and did not listen to the third until Chapter 07. He has been telling everyone he is "saving it for when things are calm." He is afraid of what it says.
-4. **The grade-list story (revealed in Chapter 03 by his mother).** His father's colleague was blamed for an error that was actually a clerical mistake Montasir's father had caught and not reported in time. Montasir has been carrying the knowledge that his father's own caution had cost someone else. He has never told anyone.
+1. **The forwarded recording (known to the player from Chapter 02, with the full weight revealed in Chapter 06).** The recording came from the Coast Truth Desk account. Montasir recognised Ahanaf's voice in it, recognised the clip as the one attributed to him, and forwarded it to the squad at 23:52, eleven minutes after Shirin's message at 23:41 (PLOT Ch02 beats 7 to 9). He told himself he was sharing a warning. He did not check the source. The hidden fact that he had already heard a contradicting detail (the clip includes a city-bus horn that did not run on that road that night, shown in the Ch02 screenplay; not yet in PLOT, NC-12) and ignored it is only revealed in Chapter 06.
+2. **The notebook entry about Ahanaf (revealed in Chapter 04).** He wrote in the notebook, in the week before Ahanaf vanished, that Ahanaf had "gone quiet on purpose again." The player reads it in Chapter 04 and understands that Montasir had noticed Ahanaf's distress and filed it as a character trait. (Bible-only detail; not in PLOT.)
+3. **The full voice note he has not heard through (late secret, Chapter 05 onward; ASSUMPTION).** On Day 11 at about 16:30, Nafees recorded "Play This If I'm Dull" on his phone at the boat ramp, while Montasir pretended not to watch (PLOT Ch04 beat 9a). Montasir had heard the Day 1 trailer only. He has been telling everyone he is "saving it for when things are calm." He does not play the full note until Chapter 07 (PLOT Ch07 beat 6). He is afraid of what it says. The note is one recording, not several; there are no other outage messages in the story (NC-24).
+4. **The grade-list story (revealed in Chapter 03 by his mother; ASSUMPTION).** His father's colleague was blamed for an error that was actually a clerical mistake Montasir's father had caught and not reported in time. Montasir has been carrying the knowledge that his father's own caution had cost someone else. He has never told anyone.
 
 ## 12. Dialogue style
 - **Sentence habits:** Mostly short declaratives followed by one longer, analytical sentence. He likes "which means" and "so the real question is." He ends some thoughts with a question he does not expect to be answered.
@@ -101,23 +102,23 @@ These are original to this bible and must not be used as stock phrases elsewhere
 
 ## 14. Emotional progression
 - **Prologue:** Curious and sure of himself, using jokes to keep the morning light, and uneasy about the ferry log.
-- **Chapter 01 (The Static):** Overwhelmed by conflicting information; learns that calm is not the same as control when the static gets worse.
-- **Chapter 02 (Unverified):** Certain that the recording is a warning; forwards it fast and feels the first flicker of doubt he refuses to name.
+- **Chapter 01 (The Static):** Overwhelmed by conflicting information; learns that calm is not the same as control when the static gets worse. Meets Dr Heba at her aid post.
+- **Chapter 02 (Unverified):** Certain that the recording is a warning; forwards it at 23:52 and feels the first flicker of doubt he refuses to name.
 - **Chapter 03 (Names on the List):** Hunting for missing-person records and shamed by how often his list-keeping hides people's faces.
 - **Chapter 04 (The Human Queue):** Realises that information moves bodies, and that the numbers he has been trusting were built from people waiting in line.
 - **Chapter 05 (The Quiet Hour):** Loses Nafees and goes silent; the notebook stops being a notebook and becomes a record of what he will not say.
-- **Chapter 06 (The Source):** Confronted with the truth about the recording and his forward; he chooses to say his part aloud, shakily, to the team.
-- **Chapter 07 (The Last Signal):** Listens to Nafees's third message on the beach and accepts that courage and accountability are the same act when he decides what to do with the truth.
+- **Chapter 06 (The Source):** Confronted with the truth about the recording and his forward ("You forwarded it," in the shed); he chooses to say his part aloud, shakily, to the team.
+- **Chapter 07 (The Last Signal):** Plays Nafees's full note on the beach (PLOT beat 6). Speaks the final thematic question in narration just before the surge (CANON_BRIEF §5.0). **He dies at Patenga in the sudden surge.** The death is identical in all three endings and is not shown on screen; the scene cuts. Ch07 pre-surge beats must not be written as closure or as a farewell.
 
 ## 15. Chapter appearances
 - **Prologue:** Present, narrating from the first line.
-- **Chapter 01:** Present, narrating; first properly meets Dr Heba at the north school triage point.
-- **Chapter 02:** Present; forwards the recording; the central decision point.
+- **Chapter 01:** Present, narrating; first properly meets Dr Heba at her aid post in the community hall.
+- **Chapter 02:** Present; forwards the recording at 23:52; the central decision point.
 - **Chapter 03:** Present; leads the missing-person records search and the civilian interviews.
 - **Chapter 04:** Present; works beside Dr Heba on the queue; reads the notebook entry about Ahanaf.
 - **Chapter 05:** Present; the radio goes quiet during Nafees's last task. Montasir is on the other end of the channel and cannot reach him.
-- **Chapter 06:** Present; the source is found, Ahanaf is confirmed alive, and Montasir's forward is exposed.
-- **Chapter 07:** Present; Patenga Sea Beach; delivers the final reflection and receives Nafees's third message.
+- **Chapter 06:** Present; the source is found, Ahanaf is found alive, and Montasir's forward is exposed.
+- **Chapter 07:** Present at Patenga Sea Beach before the surge; plays Nafees's full note; narrates the final question. Dies in the surge, off-screen, identical in every ending.
 
 ## 16. Visual identity
 - **Build and face:** Medium height, lean, slightly stooped when reading. Dark, close-cropped hair that flattens on one side from a helmet he has forgotten to take off. Square jaw softened by a habit of biting his lip. Thin rectangular glasses that he wears only for reading logs; he takes them off when he is about to speak to someone he respects.
@@ -131,7 +132,7 @@ These are original to this bible and must not be used as stock phrases elsewhere
 - **Prologue (off-duty in the morning, on-duty by midday):** Off-duty: a washed blue cotton shirt, khaki cargo trousers, canvas shoes. On-duty: the fictional unit's olive-grey field uniform, sleeves rolled, unit patch on the left shoulder, name tape reading MUSTAFA, and one fictional grade bar on the collar (Specialist grade; no national or real rank insignia). Radio pouch and notebook.
 - **Chapter 01 to 03:** Field uniform, a knit beanie on cool mornings, a lightweight waterproof jacket in olive. The unit patch stitched slightly crooked.
 - **Chapter 04:** Uniform with the sleeves permanently rolled, a torn pocket repaired with white thread (Dr Heba notices).
-- **Chapter 05:** Same uniform, one knee darkened by water; he keeps Nafees's spare thermos clipped to his pouch.
+- **Chapter 05:** Same uniform, one knee darkened by water; he keeps Nafees's flask clipped to his pouch (colour: plain steel, not green; ASSUMPTION pending P-12).
 - **Chapter 06:** Clean uniform, ironed by his mother and sent to him; he is wearing it because it is the only thing he can control.
 - **Chapter 07 (Patenga Sea Beach):** Off-duty clothes again: the faded blue shirt, sleeves down, with Nafees's green lanyard around his wrist. He carries Nafees's yellow-and-teal printed shirt folded over one arm, and puts it on for a few minutes during the beach scene before taking it off again.
 
@@ -156,5 +157,5 @@ These are original to this bible and must not be used as stock phrases elsewhere
 - **Idle:** Thumb-rubbing on the scar; checking the notebook; lifting glasses.
 - **Hands:** Must read clearly for notebook writing, radio handling and cable work. Hand-close-up animation is a priority for Chapter 01 and 02.
 - **Radio interaction:** Hand to shoulder mic, head tilt toward the handset; animations need a clean loop for "listening" and "replying."
-- **Emotional beats:** Chapter 02 forward (screen-tap gesture, held breath), Chapter 05 radio silence (frozen, hand on the handset without pressing), Chapter 07 beach scene (sitting, slow breathing, glasses folded in his shirt pocket).
-- **Constraints:** No weapon-handling animation is specified in this bible. Combat-related poses are outside this file and require the Animation Director's review under CANON_BRIEF §0.4.
+- **Emotional beats:** Chapter 02 forward (screen-tap gesture, held breath), Chapter 05 radio silence (frozen, hand on the handset without pressing), Chapter 07 beach scene (sitting, slow breathing, glasses folded in his shirt pocket, the full note played).
+- **Constraints:** No weapon-handling animation is specified in this bible. Combat-related poses are outside this file and require the Animation Director's review under CANON_BRIEF §0.4. **Death (Chapter 07, Patenga):** no death animation, no body on screen, the scene cuts. Cinematic handling is for DIR-06 to confirm.

@@ -182,7 +182,7 @@ The story is a prologue and seven chapters, using the canon chapter names. Full 
 
 ## 9. Decision points and variables
 
-Five decisions change the outcome. Each has a real consequence in later chapters. The full decision cards (situation, options, immediate and long-term consequence, affected characters, variable changes, mission changes, ending influence) are to be written in the branching document (folder 05). This synopsis gives the summary.
+Five plot decisions (D1 to D5, the labels used in `PLOT_STRUCTURE.md`) move the persistent variables. Each has a real consequence in later chapters. The ending rule is stated once, in `PLOT_STRUCTURE.md`, under "Ending resolution rule", and is not repeated here. The decision IDs in `05_BRANCHING_NARRATIVE/` (MAJ and MIN) are a separate inventory, and their mapping to D1 to D5 is open (GP-02). The full decision cards are written in the branching document (folder 05).
 
 | # | Chapter | Decision | Main variables moved |
 |---|---|---|---|
@@ -190,15 +190,15 @@ Five decisions change the outcome. Each has a real consequence in later chapters
 | D2 | Ch02 (Day 6, 23:53) | Montasir sends the clip to the squad only, or to the squad and Heba's aid group. **Concrete difference:** if squad only, the clip still reaches Heba's group on Day 7 from Shirin, so Heba's line in Ch04 names Shirin and says Montasir "was in the chain." Heba's trust in Montasir is higher, and his guilt in Ch05 is shared. | CIVILIAN_TRUST, CHARACTER_RELATIONSHIPS (Heba), TRUTH_DISCLOSED |
 | D3 | Ch03 (Day 9, 11:15) | Montasir's search on Day 10 follows the official list or Heba's ground list. **Concrete difference:** on Heba's path, Montasir and Sohel reach the right bank, see Ahanaf's torch, and miss him at the tide; Ahanaf tells Montasir in Ch06 that he saw the team's lamps and thought they would come back. On the official path, the team searches the wrong block, and the light is lost in a volunteer queue. | TRUST (with the Cell), CIVILIAN_TRUST, CHARACTER_RELATIONSHIPS (Heba) |
 | D4 | Ch04 (Day 11, 09:00) | Taisir assigns the boat team to the official list or Heba's list. **Concrete difference:** on Heba's list, Shahana and her husband are in the first pickup, and Shahana appears on the beach in Ch07 with her newborn. On the official list, her husband's place on the beach wall is empty. | TRUST (with the Cell), CHARACTER_RELATIONSHIPS (Heba) |
-| D5 | Ch06 (Day 15, 18:00) | The public statement: full confession, verified account that protects Ahanaf's privacy, or the unit's "hostile campaign" line | Determines the ending |
+| D5 | Ch06 (Day 15, 18:00) | The public statement: full confession, verified account that protects Ahanaf's privacy, or the unit's "hostile campaign" line | Writes FORWARD_STANCE and AHANAF_PRIVACY (MAJ-04, MAJ-05). Does not choose the ending; see `PLOT_STRUCTURE.md`, "Ending resolution rule" |
 
-**Fixed points** (these happen in every playthrough, and no decision changes them): the recording is fabricated; Montasir forwards it before verifying it; Ahanaf is found alive on Day 13; Nafees is lost on Day 11; Nafees's recording is delivered in Chapter 07.
+**Fixed points** (these happen in every playthrough, and no decision changes them): the recording is fabricated; Montasir forwards it before verifying it; Ahanaf is found alive on Day 13; Nafees is lost on Day 11; Nafees's recording is delivered on Day 17; the finale at Patenga Sea Beach at dawn on Day 18 takes the four surviving members of the group (see `PLOT_STRUCTURE.md`, Chapter 07, beat 7).
 
 ---
 
 ## 10. The three endings
 
-Each ending answers the core question differently. The final chapter is the same scene, with different people in it.
+Each ending answers the core question differently, in the record it leaves. The finale is the same in every ending, with the same people in it. The rule is stated once, in `PLOT_STRUCTURE.md`.
 
 ### Ending A: THE TRUTH
 
@@ -208,7 +208,7 @@ Montasir publicly acknowledges that he forwarded the clip without checking it, a
 - **Ahanaf:** his leave without authorisation becomes public with his reasons. He is angry and then accepts it. He says that he would have been the one to explain it, and that Montasir took the choice from him. This is the cost of truth.
 - **Team:** the squad rebuilds trust with Montasir on a different footing. Sohel does not forgive him. Taisir stands next to him in the statement.
 - **TRUTH_DISCLOSED:** full.
-- **Chapter 07:** Montasir reads Nafees's recording to the squad at the beach. The squad hears it, and the group decides, without much speech, to stay.
+- **Chapter 07:** Montasir plays Nafees's recording to the squad, and the squad hears it with him. The record of the unit shows the squad's acceptance of the statement. The finale is the same as in every ending (see "What is the same in all three").
 
 ### Ending B: THE BROTHERHOOD
 
@@ -225,14 +225,14 @@ Montasir presents a verified account. The account is true. It states that the cl
 Montasir protects the unit's reputation. He accepts the Joint Cell's "hostile campaign" line, which is partly true, since there was a campaign. He says that the forward was "an error by a source." He does not mention the handover tick. He signs the Joint Cell's statement. He tells Taisir that he will carry the blame alone if she wants, and she declines. Shirin is told the matter is closed. Heba is told the list was used "appropriately."
 
 - **Consequences:** the crisis settles. The Joint Cell's review closes. Rezwan's memo is never published. ACCOUNTABILITY is low. TRUST (public) recovers. CIVILIAN_TRUST falls sharply, because the Mridha household and the people in Heba's queue learn what happened to them from others. TEAM_BOND cracks.
-- **Ahanaf:** he does not forgive the statement. He leaves the unit at the end of the quarter, and Montasir does not know where he goes.
-- **Heba:** she publishes her own account of the list, without Montasir. She is right to. It is her own decision.
+- **Ahanaf:** he does not forgive the statement. He is present at the beach, and the exchange between him and Montasir before the finale is not a reconciliation.
+- **Heba:** before the finale, she publishes her own account of the list, without Montasir. She is right to. It is her own decision.
 - **TRUTH_DISCLOSED:** low. The fabrication is known; the tick and the forward are not.
-- **Chapter 07:** Montasir is alone on the beach. He plays Nafees's recording to himself. He does not send it to anyone.
+- **Chapter 07:** Montasir plays Nafees's recording to himself and does not send it to anyone.
 
 ### What is the same in all three
 
-Nafees is dead. Ahanaf is alive. Amena is dead. The clip was fabricated. Montasir forwarded it. Nafees's recording exists and is delivered. The final question is asked on Patenga Sea Beach.
+Nafees is dead. Ahanaf is found alive on Day 13 and is present at Patenga Sea Beach in every ending. Amena is dead. The clip was fabricated. Montasir forwarded it. Nafees's recording exists and is delivered on Day 17. At dawn on Day 18, a sudden sea surge takes Montasir, Taisir, Dr Heba and Ahanaf. The final question is spoken by Montasir in narration just before the surge. The scene cuts, and the unit's final card lists four check-ins, three marked "confirmed loss" and one marked "position not confirmed," with nobody named. The endings differ only in the record of these four people (the public statement, the team and the unit's file), not in their fate.
 
 ---
 
@@ -251,11 +251,11 @@ Nobody is the villain of this death. It is a consequence of the whole chain, and
 
 ## 12. Closing scene
 
-The final chapter takes place on Patenga Sea Beach at dawn on Day 17 and at dusk on Day 18. The beach is public, its light changes, and the people there are not part of the story's plot, which is the point. Montasir sits on the sea wall with the people who are still alive. Nafees's voice note plays in his earpiece. Its text is in `PLOT_STRUCTURE.md`, Chapter 07.
+The final chapter takes place on Patenga Sea Beach. The squad meets on the sea wall at dawn on Day 17, and Nafees's recording is delivered on the morning of Day 17. The finale is at dawn on Day 18, on the morning the unit's last signal is meant to go out. The beach is public, and the people there are not part of the story's plot, which is the point.
 
 Nafees's recording includes the advice that stands as the story's last line of instruction: check the source, then forgive the source, then forgive yourself, in that order. Montasir has been doing the first step all his life and the other two not at all.
 
-The final question is asked: **"When the war ends, who takes responsibility for the stories it leaves behind?"** The answer depends on the ending. It is not given to the player in words by any character.
+Montasir speaks the final question in narration, just before a sudden sea surge takes the four surviving members of the group: **"When the war ends, who takes responsibility for the stories it leaves behind?"** The surge is an accident of nature and timing, not an attack. The scene cuts. No bodies are shown. The question is not answered by a character. The record that follows depends on the ending (see `PLOT_STRUCTURE.md`, "Ending resolution rule").
 
 ---
 

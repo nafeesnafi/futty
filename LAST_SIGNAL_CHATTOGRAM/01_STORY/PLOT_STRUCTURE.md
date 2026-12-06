@@ -93,10 +93,10 @@ Each chapter entry gives:
 3. Day 6, 14:30. Ahanaf asks Taisir for permission to go. The player hears her answer: "Wait for the dawn boat. It is already committed." Ahanaf accepts it, visibly. (**P-10**, plant for T3 and T5.) The player does not see the 20:40 second request.
 4. Day 6, 22:14. The squad hears Ahanaf's last transmission: "Abrar, moving to the river edge, radio low." Nafees answers, and gets no reply. (**P-11**, plant for the devastating outcome: Ahanaf's radio is off; Nafees's response becomes a pattern.)
 5. Day 6, 22:50. Sohel logs Ahanaf as "unaccounted." The logbook page the player sees shows "A. Abrar — post stand-down" written at the foot of the previous day. The player is shown the page for a moment and not asked to read it. (**P-12**, plant for T3.)
-6. Day 6, 23:10. The clip appears in several squad phones at once, from an account called Coast Truth Desk, with the headline "THE SOLDIER WHO LEFT THE SHORE." Beside it, the squad's first screenshot: a neighbourhood group message that reads "The soldiers have gone and left the people on the shore." The player hears the clip in full. It is about forty seconds of Ahanaf's voice. It includes "Tell my mother I am sorry." (**P-13**, plant for T7: the post appears in several feeds at the same moment.)
+6. Day 6, 23:10. The clip appears in several squad phones at once, from an account called Coast Truth Desk, with the headline "THE SOLDIER WHO LEFT THE SHORE." Beside it, the squad's first screenshot: a neighbourhood group message that reads "The soldiers have gone and left the people on the shore." The player hears the clip in full. It is about forty seconds of Ahanaf's voice. It includes "Tell my mother I am sorry." Near the end of the clip, two notes of a city bus horn are audible at about 0:31 (**A-5**, ASSUMPTION: Montasir hears it and does not check it; see Chapter 06). (**P-13**, plant for T7: the post appears in several feeds at the same moment.)
 7. Day 6, 23:41. Shirin's message: "Is this him?"
 8. Day 6, 23:44. Montasir replies, "I'm checking." He does not check. The player is shown him not checking, and is shown the reason he gives himself: he is afraid.
-9. Day 6, 23:52. **[FIXED]** Montasir forwards the clip to the squad with "Verify NOW, do not share."
+9. Day 6, 23:52. Montasir forwards the clip to the squad with "Verify NOW, do not share."
 10. Day 6, 23:53. **D2:** Montasir may forward the clip to Heba's aid coordination group.
 11. Day 6, 23:58. Nafees: "That's a bad copy. The 'r' is wrong. I did his voice for a week, I'd know." Nafees is sure, and the team does not believe him.
 12. Day 7, 06:20. Taisir: "We have a missing soldier and a false recording. Those are two problems. We solve them in that order."
@@ -239,16 +239,17 @@ Each chapter entry gives:
 13. Day 15, 09:00. Heba asks Rokeya whether the Mridha names may be published. Rokeya says no. Heba respects it, and the names stay out.
 14. Day 15, 14:00. Taisir and Montasir discuss the statement.
 15. Day 15, 18:00. **D5:** the public statement.
-    - **Option A:** full confession. Montasir names the forward, the tick and the leave. Ending A.
-    - **Option B:** verified account. The clip is fabricated. The unit left the shore under a valid order without giving civilian notice, and a squad member forwarded the clip without checking. Ahanaf's reasons, the Mridha names and the disciplinary matter are withheld. Ending B.
-    - **Option C:** the Joint Cell's "hostile campaign" line. The forward is "an error by a source." The tick is not mentioned. Ending C.
+    - **Option A:** full confession. Montasir names the forward, the tick and the leave. Sets the stance to NAMED if ACCOUNTABILITY is high enough; otherwise it is recorded as UNIT.
+    - **Option B:** verified account. The clip is fabricated. The unit left the shore under a valid order without giving civilian notice, and a squad member forwarded the clip without checking. Ahanaf's reasons, the Mridha names and the disciplinary matter are withheld. Sets the stance to UNIT and keeps Ahanaf's privacy.
+    - **Option C:** the Joint Cell's "hostile campaign" line. The forward is "an error by a source." The tick is not mentioned. Sets the stance to DEFLECTED.
+    - The exact variable writes are in `05_BRANCHING_NARRATIVE/DECISION_SYSTEM.md` (MAJ-04, MAJ-05). The ending is resolved as set out in "Ending resolution rule".
 
 **Key turning point.** The shed, and Ahanaf's "You forwarded it." The second turn is the handover tick. Between them, the player learns that the accusation was half true and that the missing half was Montasir's.
 
 **Emotional function.** This is the confrontation chapter. Every character has a grievance and a share of blame. Ahanaf is angry at what Montasir did with his voice. Taisir owns her refusal. Heba owns her list and her queue. Montasir owns the forward and the tick, and he learns that the logbook had the truth in pencil. The chapter must not let one person explain the whole thing. The inquiry lays out a chain, and each link has a human reason.
 
 **Decisions and variables.**
-- **D5 (Day 15, 18:00)** determines the ending.
+- **D5 (Day 15, 18:00)** writes the public-statement variables (MAJ-04 and MAJ-05). It does not choose the ending. See "Ending resolution rule" below.
 - Before D5, TRUTH_DISCLOSED is partial and ACCOUNTABILITY depends on the earlier choices.
 
 **Clues paid off.** P-01, P-06, P-13, P-15 (T1 and T7); P-07, P-09 (T4); P-10, P-12, P-16 (T3 and the logbook); P-18, P-19 (T5 and T6); P-08 and P-20 (T2).
@@ -265,13 +266,15 @@ Each chapter entry gives:
 
 1. Day 16, 10:00. The statement goes out, in the variant the player chose. The narration summarises the reaction on phones: some anger, some relief, some silence.
 2. Day 16, 15:00. The Joint Cell responds. Rezwan says he believed the clip was real. The review closes with a line about "lessons." Nobody in the room says the word "memo."
-3. Day 16, 20:00. Shirin receives Montasir at her door. Her reaction depends on the ending. In A she is angry and then holds his hand. In B she thanks him and asks what he is not saying. In C she closes the door politely.
-4. Day 17, 05:40. Dawn at Patenga Sea Beach. The squad meets on the sea wall. Heba is there with the boat owners' group. On the Heba-list path, Shahana is there with her newborn; on the Joint-list path, her husband's place on the wall is empty. Ahanaf is there on crutches, if the player has brought him to the beach (Ahanaf's presence is an ending variable: he is present in A and B, absent in C).
+3. Day 16, 20:00. Shirin receives Montasir at her door. Her reaction depends on what he has said publicly. In A she is angry and then holds his hand. In B she thanks him and asks what he is not saying. In C she closes the door politely.
+4. Day 17, 05:40. Dawn at Patenga Sea Beach. The squad meets on the sea wall. Heba is there with the boat owners' group. On the Heba-list path, Shahana is there with her newborn; on the Joint-list path, her husband's place on the wall is empty. Ahanaf is there on crutches. He is present in every ending (CANON_BRIEF section 5.0). His presence is not a variable.
 5. Day 17, 06:10. Montasir and Taisir speak. She takes responsibility for the refusal in front of the squad. She does not ask for forgiveness. She asks him to stop calling himself "the one who did it."
-6. Day 17, 07:00. Montasir plays Nafees's voice note, "Play This If I'm Dull," the full version recorded on Day 11 at the boat ramp (P-23). Its text is reproduced below. The player hears it in full. In A the squad hears it with him. In B he plays it to the squad alone. In C he plays it to himself on the beach.
-7. Day 18, 17:30. Dusk. Montasir sits on the sea wall. The narration asks the final question: **"When the war ends, who takes responsibility for the stories it leaves behind?"** The question is asked of the player, not answered by a character.
+6. Day 17, 07:00. Montasir plays Nafees's voice note, "Play This If I'm Dull," the full version recorded on Day 11 at the boat ramp (P-23). Its text is reproduced below. The player hears it in full. In A the squad hears it with him. In B he plays it to the squad alone. In C he plays it to himself on the beach and does not send it to the squad.
+7. **Day 18, 05:50. The finale, at dawn.** The surviving group is on the sand and the sea wall on the morning the unit's last signal is meant to go out: Montasir, Taisir, Dr Heba and Ahanaf (on crutches). Montasir speaks the final question in narration, just before the surge: **"When the war ends, who takes responsibility for the stories it leaves behind?"** A sudden sea surge comes up the shoreline during a fictional storm warning. It is an accident of nature and timing, not an attack, and no operational detail is given. The four are lost. The scene cuts. No bodies are shown. The death is a surprise, not foreshadowed as a certainty.
+8. **The final card.** The unit's signal log is shown. It lists four check-ins. Three are marked "confirmed loss." The fourth is marked "position not confirmed." Nobody is named. The hint stays ambiguous. The card is identical in every ending.
+9. **The coda.** After the card, the ending chosen by the resolver (see "Ending resolution rule") shows the record: what the public statement, the team and the unit's file say about the four. The coda is not a second scene on the beach.
 
-**Nafees's recording (canon: delivered in full in Chapter 07).** The text below is the content of "Play This If I'm Dull." It is recorded in Nafees's voice at the boat ramp on Day 11, at about 16:30, and runs about two minutes. The Day 1 trailer is the only other part of it the player has heard.
+**Nafees's recording (canon: delivered in full in Chapter 07).** The text below is the content of "Play This If I'm Dull." It is recorded in Nafees's voice at the boat ramp on Day 11, at about 16:30, and runs 2:14 (the reconciled length; the same figure is used in CHAPTER_05 and in the Chapter 05 reconciliation log). The Day 1 trailer is the only other part of it the player has heard. The text below runs longer than 2:14 at speaking pace. Trimming it to 2:14 is routed to the Chapter 07 owner (NC-06, P-09). This document will be updated when that is done.
 
 > Montasir. If you're listening to this, you've been accurate and miserable again. That's your default setting, and I say it with love.
 >
@@ -289,7 +292,7 @@ Each chapter entry gives:
 >
 > And the jacket is a crime. Buy a new one.
 >
-> I'm at the boat ramp tonight, and tomorrow I'm on the shore road wall, which Sohel says is the least sensible place for me to be. He's right, which is annoying, and I'm going anyway, because somebody is on the wall waiting for a boat.
+> I'm at the boat ramp, and tonight, after this, I'm on the shore road wall, which Sohel says is the least sensible place for me to be. He's right, which is annoying, and I'm going anyway, because somebody is on the wall waiting for a boat.
 >
 > If I'm lost, don't build a shrine. A shrine is just a man standing in one place being sad at a building. Make tea, bring it to somebody on the wall, and tell them I did the Colonel's voice badly on purpose so they'd laugh. He's a fool, and so am I, and the sea doesn't care which of us is the bigger one.
 >
@@ -297,11 +300,24 @@ Each chapter entry gives:
 
 **Key turning point.** The recording. It is the moment the player understands that Nafees has been giving Montasir the answer all along, one sentence at a time.
 
-**Emotional function.** Courage in this story is not the boat, and it is not the forward. It is the second look, and the willingness to say, out loud, what you did. The chapter should feel earned and quiet, not triumphant. The three endings should look different on the same wall.
+**Emotional function.** Courage in this story is not the boat, and it is not the forward. It is the second look, and the willingness to say, out loud, what you did. The chapter should feel earned and quiet, not triumphant. The three endings should look different in the record, not on the sand.
 
-**Decisions and variables.** Final reconciliation outcomes are set by D5 and by Chapter 04's D4. Ahanaf's presence, Taisir's acknowledgement, Heba's trust and Sohel's transfer request are resolved here.
+**Decisions and variables.** The stance can be raised at the Patenga reply (MAJ-06), before beat 7. The coda is resolved after it (see "Ending resolution rule"). Chapter 04's D4 sets the wall in beat 4. Ahanaf's presence is fixed: he is in every ending. Taisir's acknowledgement is made in beat 5. Sohel's transfer request is not resolved in these beats and is routed to the Chapter 07 owner.
 
 **Clues paid off.** P-02, P-03, P-04, P-22, P-23; the final question.
+
+---
+
+## Ending resolution rule (the single statement)
+
+This is the only place where the ending rule is stated. `SYNOPSIS.md`, `STORY_OVERVIEW.md`, `THEMES.md`, `TIMELINE.md` and the chapter files refer here. The variables and resolver tables are owned by `05_BRANCHING_NARRATIVE/` (NARRATIVE_VARIABLES.md, DECISION_SYSTEM.md, ENDINGS.md).
+
+1. **Who picks the coda.** The ending coda is chosen by the resolver in `ENDINGS.md` section 1.2 from three variables: FORWARD_STANCE, AHANAF_PRIVACY and TEAM_BOND. ACCOUNTABILITY gates the stance through the thresholds in ENDINGS section 1.1. No other input selects the ending.
+2. **What D5 does.** D5 (Day 15, 18:00, the public statement) writes the stance and privacy variables through MAJ-04 and MAJ-05. D5 does not choose an ending by itself. The earlier wording that D5 "determines the ending" is withdrawn. The resolver runs after the Patenga reply (MAJ-06), which is the last choice that can change the stance.
+3. **The finale is not branched.** This follows CANON_BRIEF section 5.0 (OWNER DIRECTIVE, 2026-12-06, recorded as D-008). The sea surge, the loss of Montasir, Taisir, Dr Heba and Ahanaf at Patenga Sea Beach, the final question and the final card are the same in all three endings.
+4. **What the endings change.** A, B and C decide the record, not the fate. They decide what the public statement, the team and the unit's file say about these four people. A: the truth is told. B: the truth is held back to protect Ahanaf's privacy. C: silence. The coda shows that record after the card.
+5. **Ahanaf** is present at Patenga Sea Beach in all three endings and is among the four lost.
+6. **Superseded wording.** ENDINGS.md section 2 describes an evening sequence in which Nafees's recording asks the final question. For the finale, beats 7 to 9 above take precedence: the final question is spoken by Montasir in narration, just before the surge, and the sequence is at dawn. ENDINGS.md and the Chapter 07 and ending scene files must be aligned to this rule (routed; see the revision log).
 
 ---
 
@@ -318,7 +334,7 @@ Every twist in the story, the chapter where it lands, and the earlier clue that 
 | **T5** | **Taisir refused Ahanaf's night movement, twice.** She has said publicly that she told him to wait. She had not said she refused him again after he asked a second time. | Ch06 (Day 14, 14:30) | **Ch02, P-10:** the 14:30 refusal, shown. **Ch04, P-18:** Taisir says, "I told the boy to wait for the dawn boat, and I'd tell him again." She does not mention the second request. | Her refusal was not one decision made under pressure but two, and she owns both. |
 | **T6** | **Rezwan's deflection memo.** The memo refers to "reports of abandonment" a day before the unit had made any report, cites "internal circulation within the unit," and asks Detachment Nine for "one clean sentence." Rezwan's sector relay failure, which caused the coordination delay, is hidden in the same memo. | Ch06 (Day 14, 16:00) | **Ch01, P-05:** Rezwan calls the prologue voice "a test list that should not have reached the civil side." **Ch01, P-09:** Cell staff complain about the delay in the coordination report. **Ch03, Day 9:** the Cell says the clip was "referred to Civil Affairs." **Ch04, P-19:** Taisir reports the Cell's request for "one clean sentence." | Someone in an official position used the clip to deflect blame, and did not invent it. |
 | **T7** | **Coast Truth Desk was one operator with a scheduler, not a network.** The forty accounts were scheduled posts. There was no hidden coordinator. | Ch06 (Day 14, 09:00) | **Ch02, P-13:** the clip appears in several feeds at the same moment. **Ch03, P-15:** identical phrasing across posts; Heba's "scheduled posting" explanation; Nafees's "poor bloke with a spreadsheet" joke. | There is no omnipotent mastermind. |
-| **T8** | **Amena Mridha died on Day 9, in the shed, and Ahanaf buried her.** The family was alive at the time he was. The death is not shown to the player until it is revealed. | Ch06 (Day 13, 08:00) | **Ch02, Day 6 14:00 call:** the caller says Jamal went out in a boat for his mother's medicine, and that the grandmother is frail. **Ch03, P-14:** Heba's ground list note, "dialysis interrupted." (The dialysis detail is first visible on the list, not in the call.) | Ahanaf kept the family alive for three more days, and lost one of them. |
+| **T8** | **Amena Mridha died on Day 9, in the shed, and Ahanaf buried her.** The family was alive at the time he was. The death is not shown to the player until it is revealed. | Ch06 (Day 13, 08:00) | **Ch02, Day 6 14:00 call:** the caller says Jamal went out in a boat for his mother's medicine, and that the grandmother is frail. **Ch03, P-14:** Heba's ground list note, "dialysis interrupted." (The dialysis detail is in the Day 6 call, in `CHAPTER_02_UNVERIFIED.md`, and is repeated on the list.) | Ahanaf kept the family alive for three more days, and lost one of them. |
 | **T9** | **Unresolved origin of the first rumour line.** This is deliberately not resolved. It is a twist of absence, not revelation. | Ch06 (Day 14, 18:00) and not resolved | **Ch02, P-13:** the squad's earliest screenshot is Parveen's group message, shown beside the clip. **Ch03, Day 9:** Parveen says she heard the line from a neighbour, and the neighbour from "the bus stand." | Nobody can say where the sentence began. |
 
 **Devastating outcome (not a twist, but a fixed event).** Nafees is lost on Day 11 while helping civilians on the shore road edge. The death is non-graphic. It has multiple causes: the surge, which arrived early; a boat sent to a list built from an incomplete picture; residents who went onto the water on their own because the clip had told them the unit would not come; and Nafees's choice to go. It is planted in **P-04** (the trailer), **P-23** (the full note recorded at the boat ramp, which mentions the shore road wall), **P-11** (his radio pattern), **P-22** (his answer to Montasir about the shore road), and **P-20** (Heba's account of people going onto the water). It is paid off in **Ch05**. It cannot be prevented by any decision in the game. It can be made to cost more, or less, through D4.
@@ -334,3 +350,6 @@ Every twist in the story, the chapter where it lands, and the earlier clue that 
 - No street, landmark or distance is invented. Exact locations are UNVERIFIED.
 - Combat is not depicted. The shore road scene is a non-graphic rescue and capsizing.
 - The canon chapter names and the final question are used verbatim.
+- The ending rule is stated once, in "Ending resolution rule". Other story files refer to it.
+- Ahanaf's injury (broken lower leg), place (fish-drying shed, then hospital) and the clip's source (ten seconds of the public recruitment video) are the story-file version. The character bible is to be aligned to it (routed).
+- No finale statement treats the surge as a certainty before Chapter 07 beat 7.

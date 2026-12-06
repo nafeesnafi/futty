@@ -2,8 +2,10 @@
 
 **Project:** LAST SIGNAL: CHATTOGRAM
 **Owner department:** Character Development (DIR-07)
-**Canon source:** CANON_BRIEF.md §3 (entry 03), §4 (Chapters 01, 03, 04, 05, 07)
+**Canon source:** CANON_BRIEF.md §3 (entry 03), §4 (Chapters 01, 03, 04, 05, 07), §5.0 (finale directive, D-008)
+**Story authority for Chapter 05 and 01 staging:** `01_STORY/PLOT_STRUCTURE.md`
 **Status:** UNDER REVIEW. Not approved. Task-board ID: none found on `PROJECT_MANAGEMENT/TASK_BOARD.md` at drafting; COO to assign.
+**Revision:** R1, 2026-12-06 (PLOT alignment, finale per CANON_BRIEF §5.0). See `REVISION_LOG.md`.
 **Labels:** Role, age and the civilian-perspective function are canon. Her objectives, history and dialogue are ASSUMPTION for Narrative review. Her employer and facilities are deliberately unnamed; no real hospital or medical institution is attributed to any event.
 
 ---
@@ -11,13 +13,13 @@
 ## 1. Full name
 Dr Heba. Her full name is used in official records; in this bible she is "Dr Heba" in the title and "Heba" in narrative. Civilians at the posts call her "Doctor Apa" or simply "Doctor." Montasir calls her "Doctor Heba" for the first half of the game and then, after Chapter 04, just "Heba," which she notices and does not comment on.
 
-**Surname:** No surname is given in canon. ASSUMPTION: she is referred to by given name only in all in-game text, so that no surname-sharing question arises. The Owner may assign one; if so, DEC-005 applies to any shared surname.
+**Surname:** No surname is given in canon. ASSUMPTION: she is referred to by given name only in all in-game text, so that no surname-sharing question arises. The Owner may assign one; if so, DEC-005 applies to any shared surname, and no kinship is assumed (DEC-005) until the Owner rules.
 
 ## 2. Age
 27 in 2027. Born in Chattogram. She grew up in a rented flat in the old city near Kotwali, the second of two daughters. Her mother was a midwife at a district clinic for twenty-two years and still does home visits on her days off. Her father taught Bengali literature at a college and read poetry to her at breakfast, which she claims ruined her for medicine because she cannot stop noticing how people describe their symptoms. He is retired and lives with the family in the same flat.
 
 ## 3. Role
-Civilian doctor in emergency medical assistance. She works with a volunteer coalition of clinicians that runs field posts during the crisis: a triage point in a school building, a mobile intake table at the harbour edge, and a shelter clinic on the eastern side of the city. Her employer is a district hospital emergency rota; the posts are civilian, not military. She is not part of CSSD-9 and does not take orders from the detachment.
+Civilian doctor in emergency medical assistance. She works with a volunteer coalition of clinicians that runs field posts during the crisis: an aid post in a community hall, a school triage point, a mobile intake table at the harbour edge, and a shelter clinic on the eastern side of the city. Her employer is a district hospital emergency rota; the posts are civilian, not military. She is not part of CSSD-9 and does not take orders from the detachment.
 
 Her role in the story is the **civilian experience**. She is the person through whom the crisis is seen as a line of people waiting, rather than as a list of messages.
 
@@ -63,7 +65,7 @@ Her governing stance is simple and absolute: **people must never become numbers 
 Her objectives are independent of Montasir. They are set out here so that Narrative can write her scenes without dependence on him.
 
 - **Objective A: the name register.** She keeps a handwritten register at each post of every person treated, sheltered or reported missing. Her goal is to prevent the official casualty and missing-person totals from being used without reconciliation against names. She pursues this through the posts and the civilian coordination desk, not through the detachment.
-- **Objective B: the queue.** She wants the harbour and school queues managed by clinical priority, not by who is loudest or who has a relative in the detachment. This objective causes her to argue with Taisir Mustafa in Chapter 04 about road priority.
+- **Objective B: the queue.** She wants the harbour and school queues managed by clinical priority, not by who is loudest or who has a relative in the detachment. This objective causes her to argue with Taisir Mustafa in Chapter 04 about the boat list.
 - **Objective C: consent.** She will not release a person's name to any map, command summary, broadcast or report without the person's consent or their family's. This is her red line and it drives the Chapter 03 and Chapter 07 choices.
 - **Objective D: the family's version.** She wants the families of the missing to hear, from a human voice, what is known and what is not. She sets up a Friday evening listening session at the eastern shelter clinic that continues through the game regardless of what the detachment decides.
 - **Personal motive:** her mother. She wants to be home for her mother's appointments and cannot be, which is part of why she resists the idea that she is indispensable.
@@ -82,19 +84,19 @@ Dates before 2027 are ASSUMPTION unless marked CANON.
 7. **Prologue day (2027).** Heba is not present. She is at her mother's clinic home visit with the day off that she has been trying to keep for a month. She hears about the ferry from a boatman on the phone and calls the coalition's desk to check the figure. This is her first independent action in the story, and it does not depend on the detachment.
 
 ## 10. Relationships
-(Summary only. States at Chapter 07 are in RELATIONSHIP_MAP.md.)
+(Summary only. Pre-surge states and record states are in RELATIONSHIP_MAP.md.)
 
 - **Montasir Mustafa:** She finds him clever, sometimes useful and often irritating. He wants to explain her work to her, and she has no patience for it. She appreciates his attention to detail when he uses it to check a name, and despises it when he uses it to win an argument in front of a patient's family. She does not consider him a romantic prospect and does not want to be framed that way. He learns, slowly, that her respect has to be earned by listening.
 - **Nafees Abrar:** She is initially annoyed by his jokes at the post, then charmed by his speed with the stretchers, then exasperated when he refuses help. They have a running argument about whether tea without sugar is medicine. She respects his courage and does not trust his instinct to take unnecessary risks. After Chapter 05 she is one of the few people who speaks to Montasir about Nafees without a joke.
-- **Ahanaf Abrar:** She has met him once, at the north school, holding a torch while she worked on a child's hand. She noticed that he did not look away from the blood and did not speak until she asked him to. She told him his silence was "a useful thing and a waste of it." She has thought about the phrase since he went missing.
+- **Ahanaf Abrar:** She has met him once, at the north school (ASSUMPTION, pending P-04), holding a torch while she worked on a child's hand. She noticed that he did not look away from the blood and did not speak until she asked him to. She told him his silence was "a useful thing and a waste of it." She has thought about the phrase since he went missing.
 - **Taisir Mustafa:** A respected, sometimes difficult partner. They argue openly, and Heba considers this a form of respect. Heba's objectives sometimes conflict with the detachment's priorities, and she says so. Taisir has begun to bring her into decisions earlier, which Heba notices and has not yet decided how to feel about.
 
 ## 11. Character secrets
 1. **She has a second register (revealed in Chapter 03).** Beyond the official post register, Heba keeps a private, handwritten list of people whose names were never recorded: unaccompanied children, a man who would not give his name, an old woman who only said her village. She shows it to no one until Chapter 03, where it becomes evidence that the official missing-person totals are wrong.
-2. **She knew the boatman before the ferry (revealed Chapter 01 to 04).** The boatman from the ferry log is a man she treated for a hand injury two years ago. She knows his children's names and has been quietly paying one of his children's school fees. She does not tell the detachment because it would make her a witness with a conflict.
-3. **She saw the north school gate (revealed in Chapter 06).** On the morning Ahanaf was held at the school gate for forty minutes, Heba was at the school's triage point. She saw him, and she saw the family he was waiting with. She has never told the detachment that she saw him and what time it was, because she was not asked and because the information was not hers to give without the family's consent. Her testimony becomes central to the Chapter 06 timeline.
+2. **She knew the boatman before the ferry (revealed Chapter 01 to 04; ASSUMPTION).** The boatman from the ferry log is a man she treated for a hand injury two years ago. She knows his children's names and has been quietly paying one of his children's school fees. She does not tell the detachment because it would make her a witness with a conflict.
+3. **She saw the north school gate (ASSUMPTION, pending P-04; revealed in Chapter 06).** On the morning Ahanaf was held at the school gate for forty minutes, Heba was at the school's triage point. She saw him, and she saw the family he was waiting with. She has never told the detachment that she saw him and what time it was, because she was not asked and because the information was not hers to give without the family's consent. If P-04 confirms the gate episode, her testimony is central to the Chapter 06 timeline.
 4. **Her mother's heart (revealed in Chapter 04).** Her mother had a cardiac episode at home three weeks before the ferry, and Heba has been driving back and forth to care for her between shifts. She has not told the team how serious it is.
-5. **She has been offered a posting out of the city (late secret, Chapter 07).** A city-wide hospital network has offered her a post in a northern district. She has not answered. The choice is hers, and Montasir does not know it exists until Chapter 07.
+5. **A northern posting offer (ASSUMPTION; unresolved).** A city-wide hospital network has offered her a post in a northern district. She has not answered, and the story does not resolve it. This has **no ending effect**: she is at Patenga Sea Beach in every ending, as CANON_BRIEF §5.0 requires. Whether the offer is shown at all is for the Narrative Director (open question 4 in RELATIONSHIP_MAP.md).
 
 ## 12. Dialogue style
 - **Sentence habits:** Direct, declarative, often beginning with the instruction and ending with the reason. She uses imperatives without apology ("Write the name. Spell it back to me.").
@@ -119,23 +121,23 @@ These are original to this bible and must not be used as stock phrases elsewhere
 
 ## 14. Emotional progression
 - **Prologue (not present in person):** Anxious about her mother, checking the ferry figure by phone, and deciding for herself that the number is wrong.
-- **Chapter 01 (The Static):** Introduced at the school triage point; cuts Montasir off and insists the name cards come first.
+- **Chapter 01 (The Static):** Introduced at her aid post in a community hall (PLOT Ch01 beat 2); cuts Montasir off and insists the name cards come first.
 - **Chapter 02 (Unverified):** Refuses to let the recording change her register; becomes the civilian voice that asks whether the team has checked the source.
 - **Chapter 03 (Names on the List):** Reveals her private second register; the team sees how many people were never recorded at all.
 - **Chapter 04 (The Human Queue):** Fights Taisir for the queue, wins some of it, loses some, and carries the cost of both; takes leave to see her mother and returns early.
-- **Chapter 05 (The Quiet Hour):** Treats the boy Nafees carried to the stretcher; reports, without theatre, what she saw him do; refuses to let anyone call the loss "a sacrifice" in her hearing.
-- **Chapter 06 (The Source):** Her register and her gate sighting provide the timeline that places Ahanaf away from the place where the recording says he was. Her independent evidence is the reason the fabrication can be exposed.
-- **Chapter 07 (The Last Signal):** Reads names aloud on the beach at the family listening session; decides whether to accept the northern post and tells Montasir the answer in plain words.
+- **Chapter 05 (The Quiet Hour):** At the wall after the surge, treats Lamia (eight) and Rumi on the concrete, and reports, without theatre, what she saw. Lamia is breathing and asking for her mother. Refuses to let anyone call the loss "a sacrifice" in her hearing.
+- **Chapter 06 (The Source):** Her register and her testimony provide the timeline that places Ahanaf away from the place where the recording says he was. Her independent evidence is the reason the fabrication can be exposed.
+- **Chapter 07 (The Last Signal):** Runs the family listening session on the beach before the surge, reading names aloud with her hands on the card. **She dies at Patenga in the sudden surge.** The death is identical in all three endings (CANON_BRIEF §5.0) and is not shown on screen; the scene cuts. Ch07 pre-surge beats must not be written as closure or as a farewell.
 
 ## 15. Chapter appearances
 - **Prologue:** Not present in person. Phone call from the ferry boatman; mother's home visit.
-- **Chapter 01:** Present; introduced at the school triage point; first meeting with Montasir.
+- **Chapter 01:** Present; introduced at her aid post in the community hall; first meeting with Montasir.
 - **Chapter 02:** Present at the posts; gives the civilian view of the recording.
 - **Chapter 03:** Present; reveals the second register; joins the civilian interviews.
-- **Chapter 04:** Present; the queue and the road argument with Taisir; mother's illness is revealed.
-- **Chapter 05:** Present at the harbour aid point; treats the boy Nafees carried; reports what she saw.
-- **Chapter 06:** Present; her gate sighting and register are used to build the timeline.
-- **Chapter 07:** Present at Patenga Sea Beach; runs the family listening session and gives her answer about the northern post.
+- **Chapter 04:** Present; the queue and the boat-list argument with Taisir; mother's illness is revealed.
+- **Chapter 05:** Present at the wall after the surge; treats Lamia and Rumi; reports what she saw.
+- **Chapter 06:** Present; her register and testimony are used to build the timeline.
+- **Chapter 07:** Present at Patenga Sea Beach before the surge; runs the family listening session. Dies in the surge, off-screen, identical in every ending.
 
 ## 16. Visual identity
 - **Build and face:** Average height, straight posture, compact and quick. Dark hair kept in a practical braid tucked under a cotton scarf when she is working. A long, expressive face with deep-set eyes and a habit of pressing her lips together when she is listening. No glasses in the field; a pair of reading glasses in her coat pocket for paperwork.
@@ -149,7 +151,7 @@ These are original to this bible and must not be used as stock phrases elsewhere
 - **Chapter 01 to 02:** Pale grey medical coat over a dark cotton kurta and trousers, sleeves rolled to the elbow, a cotton scarf over the braid, a card holder on a cord.
 - **Chapter 03:** The same coat, plus a plastic apron for the shelter clinic; a list folded in the coat pocket.
 - **Chapter 04:** Coat with stains at the cuffs, a second coat in reserve over one arm, reading glasses on the cord.
-- **Chapter 05:** Coat removed for the stretcher work; a dark cotton top under a plain grey shawl; no stethoscope visible.
+- **Chapter 05:** Coat removed for the work at the wall; a dark cotton top under a plain grey shawl; no stethoscope visible.
 - **Chapter 06:** A clean white coat for the review meeting; the second register in a plastic sleeve.
 - **Chapter 07:** Off-duty: a faded maroon kurta and a light shawl; her hair is loose; the card holder is in her bag.
 
@@ -175,5 +177,5 @@ These are original to this bible and must not be used as stock phrases elsewhere
 - **Idle:** Writing on her forearm; straightening the scarf; pressing her lips together; checking her watch.
 - **Hands:** Clinical hand animations are a priority: checking a pulse, taking a blood pressure reading, writing an intake card, wrapping a bandage. These are required in Chapters 01, 04 and 05.
 - **Clipboard and card handling:** Clean, readable motion for card-writing and spelling checks.
-- **Emotional beats:** Chapter 03 register reveal (slow page turn, hands steady), Chapter 04 queue (standing at the table, one hand on the list), Chapter 05 stretcher scene (non-graphic, focus on hands and lowered voice), Chapter 07 listening session (seated, reading aloud, hands on the card).
-- **Constraints:** The Chapter 05 injury and death are non-graphic and must be approved by the Animation Director under CANON_BRIEF §0.4 and §4. Her medical handling must be clinically plausible; the Narrative Director and a clinical adviser should review medical animation before production.
+- **Emotional beats:** Chapter 03 register reveal (slow page turn, hands steady), Chapter 04 queue (standing at the table, one hand on the list), Chapter 05 wall scene (non-graphic, focus on hands and lowered voice), Chapter 07 listening session (seated, reading aloud, hands on the card; before the surge).
+- **Constraints:** The Chapter 05 injuries are non-graphic and must be approved by the Animation Director under CANON_BRIEF §0.4 and §4. Her medical handling must be clinically plausible; the Narrative Director and a clinical adviser should review medical animation before production. **Death (Chapter 07, Patenga):** no death animation, no body on screen, the scene cuts. Cinematic handling is for DIR-06 to confirm.

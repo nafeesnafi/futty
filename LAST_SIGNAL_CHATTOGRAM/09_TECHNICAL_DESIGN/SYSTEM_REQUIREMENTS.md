@@ -6,13 +6,14 @@
 **Task-board ID:** Not assigned in `GAME_STUDIO/PROJECT_MANAGEMENT/TASK_BOARD.md`. Related planned tasks: LST-TSK-087, 088, 089, 093, 095 (`10_PRODUCTION/TASK_REGISTER.md`).
 **Architecture:** `TECHNICAL_ARCHITECTURE.md` (system IDs SYS-01 to SYS-17)
 **Engine:** Not chosen. See `GAME_ENGINE_EVALUATION.md`.
+**Revision:** R-001, 2026-12-06 (scope alignment, finale requirements REQ-209 to REQ-214, link fixes). Full log in `REVISION_LOG.md`.
 
 ---
 
 ## 1. How to read this document
 
 - **Requirement IDs** run REQ-001 onward. IDs are stable. A retired requirement is marked RETIRED and its number is not reused.
-- **Tag** is REQUIRED (needed for the vertical slice and the full game) or OPTIONAL (valuable, deferrable, or dependent on an open owner decision). The tag is always the second column of the table row.
+- **Tag** is REQUIRED or OPTIONAL. REQUIRED means needed for the prototype / vertical slice (the Prologue plus Chapter 01) or for the production scope (the full screenplay, 109 scene blocks). A REQUIRED row that applies only to the production scope says so in its text (for example REQ-209 to REQ-214, which are CH07 only). OPTIONAL means valuable, deferrable, or dependent on an open owner decision. The tag is always the second column of the table row.
 - **Source** names the design file the requirement comes from, using the abbreviations in section 2. Where a requirement comes from the engineering analysis and not from a design file, the source is `ENG`. An `ENG` row has no design-file source, and it is labelled as engineering-originated so a reader can tell it apart from a row that a design file has pending.
 - **TARGET** values are goals to be measured. They are not achieved values. No target in this document has been measured.
 - **ESTIMATE** values are engineering estimates. They are replaced by spike measurements (`GAME_ENGINE_EVALUATION.md` section 7).
@@ -39,6 +40,8 @@
 | MG | `08_CHATTOGRAM_GEOGRAPHY/MAP_LICENSE_AND_ATTRIBUTION.md` |
 | MDS | `08_CHATTOGRAM_GEOGRAPHY/MAP_DATA_SOURCES.md` |
 | TR | `10_PRODUCTION/TASK_REGISTER.md` |
+| SP | `03_SCREENPLAY/` (folder; 9 scene files, 109 scene blocks; present 2026-12-06) |
+| CI | `06_CINEMATICS/` (folder; 5 files including `FINAL_SEQUENCE.md`; present 2026-12-06) |
 | ENG | Engineering analysis (this folder). No design-file source. |
 
 ### 2.2 System-to-folder map
@@ -48,19 +51,19 @@ The brief's folder ownership (CB section 9) maps to the systems as follows. Pres
 | System | Owning folder (CB section 9) | Present at time of writing | Source used |
 |---|---|---|---|
 | SYS-01 Narrative | `01_STORY`, `05_BRANCHING_NARRATIVE` | 01 present; 05 present | CB, MD, EN, DS |
-| SYS-02 Dialogue | `03_SCREENPLAY` | **NOT PRESENT** | IS, AC (dialogue rules only) |
+| SYS-02 Dialogue | `03_SCREENPLAY` | Present (9 files, 109 scene blocks) | IS, AC, SP (not yet cross-checked) |
 | SYS-03 Decisions and variables | `05_BRANCHING_NARRATIVE` | Present | DS, NV, PS |
 | SYS-05 Characters | `02_CHARACTER_BIBLE` | Present | IS, NV |
 | SYS-06 World | `04_GAMEPLAY`, `07_ENVIRONMENT` | Present | GD, MD, AR |
 | SYS-07 Audio | `07` AUDIO_BIBLE (in `07_ENVIRONMENT`) | Present | AB |
-| SYS-08 Cinematic | `06_CINEMATICS` | **NOT PRESENT** | AC (letterbox and skip only), IS |
+| SYS-08 Cinematic | `06_CINEMATICS` | Present (5 files) | AC (letterbox and skip only), IS, CI (not yet cross-checked) |
 | SYS-09 UI | `04_GAMEPLAY` (UI direction in `07`) | Present | UI, AC |
 | SYS-10 Geography | `08_CHATTOGRAM_GEOGRAPHY` | Present | MG, MDS, CB section 6 |
 | SYS-11 Localisation | `04_GAMEPLAY` (AC section 2.3) | Present | AC |
 | SYS-12 Information layer | `04_GAMEPLAY` | Present | PS, UI |
 | Build and validation | `09_TECHNICAL_DESIGN` | Present (this folder) | ENG, TR |
 
-Requirements whose source is **NOT PRESENT** (dialogue screenplay and cinematic direction) are limited to what the gameplay and accessibility files say. They will be revised when those folders exist.
+Revision R-001 (2026-12-06): the `03_SCREENPLAY` and `06_CINEMATICS` folders are now present. An earlier draft of this section recorded them as NOT PRESENT; that status is OUTDATED. The rows that cite them (REQ-002, REQ-128 to REQ-131, REQ-209 to REQ-214) have not yet been checked line by line against the screenplay and cinematic files. That check is open item 1.
 
 ## 3. Functional requirements
 
@@ -72,9 +75,9 @@ Requirements whose source is **NOT PRESENT** (dialogue screenplay and cinematic 
 | REQ-002 | REQUIRED | SYS-01 | Chapter names shall be stored as data and displayed exactly: THE FIRST DAY, THE STATIC, UNVERIFIED, NAMES ON THE LIST, THE HUMAN QUEUE, THE QUIET HOUR, THE SOURCE, THE LAST SIGNAL. | CB section 4; GD section 7 |
 | REQ-003 | REQUIRED | SYS-01 | Each chapter shall reach its chapter-end condition as listed in MD. The build shall fail validation for any chapter whose end condition references a missing decision or scene. | MD (each mission, "Chapter-end condition") |
 | REQ-004 | REQUIRED | SYS-01 | The forwarding of the fabricated recording shall occur as a scripted event in CH02 and set the flag RECORDING_FORWARDED. The player shall have no choice that prevents it. | NV section 1 rule 1; GD Pillar 3 |
-| REQ-005 | REQUIRED | SYS-01 | These canon events shall occur in every playthrough: Nafees is lost in CH05; Ahanaf is found alive and the recording is exposed in CH06; Nafees's recording is delivered in CH07. | NV section 1 rule 1; CB section 4 |
+| REQ-005 | REQUIRED | SYS-01 | These canon events shall occur in every playthrough: Nafees is lost in CH05; Ahanaf is found alive and the recording is exposed in CH06; Nafees's recording is delivered in CH07; the CH07 finale surge and the four losses at Patenga (REQ-209, REQ-213) occur in every ending. | NV section 1 rule 1; CB section 4; CB section 5.0 |
 | REQ-006 | REQUIRED | SYS-01 | Nafees's loss shall not be depicted graphically. Build validation shall flag any CH05 scene that carries a graphic-violence tag. | CB section 3; AC section 7; MD Mission 5 |
-| REQ-007 | REQUIRED | SYS-01 | The CH07 closing question "When the war ends, who takes responsibility for the stories it leaves behind?" shall appear as on-screen canon text. | CB section 4 |
+| REQ-007 | REQUIRED | SYS-01 | The CH07 closing question "When the war ends, who takes responsibility for the stories it leaves behind?" shall appear as on-screen canon text. The same wording shall be the line Montasir speaks in narration just before the surge (REQ-214). | CB section 4; CB section 5.0 |
 | REQ-008 | REQUIRED | SYS-01 | The CH07 primary setting shall be Patenga Sea Beach, and the ending sequence shall be staged there. | CB section 4; GD section 9.1 |
 | REQ-009 | REQUIRED | SYS-01 | Endings A (THE TRUTH), B (THE BROTHERHOOD), and C (THE SILENCE) shall each be reachable in the build. | CB section 5; EN |
 | REQ-010 | REQUIRED | SYS-01 | The story shall contain no single controlling antagonist and no mastermind-reveal scene. | CB section 2; GD Pillar 4; GD section 8 item 7 |
@@ -93,8 +96,8 @@ Requirements whose source is **NOT PRESENT** (dialogue screenplay and cinematic 
 | REQ-018 | REQUIRED | SYS-03 | Silence shall be a recorded option in every major decision and in the minor decisions where the design defines it. Silence shall write its stated consequence, never zero, and shall not close a later option. | DS section 3 |
 | REQ-019 | REQUIRED | SYS-03 | A decision marked deferrable shall offer "Decide later". A deferred decision shall be resolved in a later scene by a named character, and that character's choice shall be shown. | GD section 6.2; UI section 6; MD (chapter-end conditions) |
 | REQ-020 | REQUIRED | SYS-03 | Only two time windows shall exist: (a) caller and queue lines in CH01 and CH04, open about 12 seconds of play time and shown as a static line at the screen edge, with no number; (b) the CH02 team speculation, which runs for a fixed length of dialogue. | DS section 4; UI section 6 |
-| REQ-021 | REQUIRED | SYS-03 | A caller window shall close as a recorded "unanswered" outcome and shall pause when the game pauses. | DS sections 4.1 and 5 (MIN-01, MIN-07) |
-| REQ-022 | REQUIRED | SYS-03 | No time window shall run during CH05, during the CH06 reveal once confrontation has begun, or during the CH07 Patenga scene. | DS section 4.3 |
+| REQ-021 | REQUIRED | SYS-03 | A caller window shall close as a recorded "unanswered" outcome and shall pause when the game pauses. | DS section 4 item 1 and section 5 (MIN-01, MIN-07) |
+| REQ-022 | REQUIRED | SYS-03 | No time window shall run during CH05, during the CH06 reveal once confrontation has begun, or during the CH07 Patenga scene. | DS section 4 item 3 |
 | REQ-023 | REQUIRED | SYS-03 | A locked option shall appear greyed, with the character shown looking away, and shall not display a threshold or a number. MAJ-04 option NAMED shall always be selectable, and its failure shall be shown in the scene. | DS section 2.3 |
 | REQ-024 | REQUIRED | SYS-03 | A failed gate shall record its stated fallback outcome. For MAJ-04, a NAMED choice below ACCOUNTABILITY 5 shall record as UNIT with status "stopped short". | DS section 6 (MAJ-04); EN section 1.4 |
 | REQ-025 | REQUIRED | SYS-03 | The variables TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED, and CHARACTER_RELATIONSHIPS shall exist with exactly these names. No alias shall be used. | CB section 5; PS section 8.1 |
@@ -176,7 +179,7 @@ Requirements whose source is **NOT PRESENT** (dialogue screenplay and cinematic 
 | REQ-081 | REQUIRED | SYS-06 | No weapon-handling instruction, tactic, position, route, or security information shall appear in any data, UI string, mission text, or build output. | GD sections 6.3 and 8 item 2; CB section 0 rule 4 |
 | REQ-082 | REQUIRED | SYS-06 | Real sensitive sites shall appear only as ambient background. They shall never be objectives, routes, hazards, vantage points, or cover. Validation shall reject any such use. | CB section 6; GD section 8 item 3; AR section 10 item 6 (sensitive-site rule) |
 | REQ-083 | REQUIRED | SYS-06 | Scene kit pieces shall be reused across scenes. The team room, the relief desk and shelter hall, and the beach shall be built first and shall not be cut. | GD section 9.1 |
-| REQ-084 | REQUIRED | SYS-06 | The campaign shall be sized for about 40 authored scenes, about 10 memory sequences, and the Mission 0 and Mission 5 variants. The scope shall be re-estimated after the vertical slice. | GD section 9.1 (RISK) |
+| REQ-084 | REQUIRED | SYS-06 | Production scope: the campaign shall be sized for the full screenplay, 109 scene blocks across 12 mission units (the CPO scope decision), plus about 10 memory sequences (REQ-086) and the Mission 0 and Mission 5 variants. Prototype scope: the Prologue (PRO, 12 scene blocks) plus Chapter 01 (C01, 12 scene blocks), 24 scene blocks in total. The earlier estimate of about 40 authored scenes (GD section 9.1) is superseded for scene count once the CPO scope record exists (open item 12). Memory sequences, gentler-form scenes and mission variants are separate authored units and are not counted in the 109. The scope shall be re-estimated after the vertical slice. | SP (scene block count, own count 2026-12-06); CPO scope decision; GD section 9.1 (RISK, superseded for scene count) |
 | REQ-085 | REQUIRED | SYS-06 | Authored scene length shall be 12 to 20 minutes, and chapter length 75 to 110 minutes. The full-campaign length of 9 to 11 hours is a RISK to be re-estimated. This is a TARGET for playtest measurement, not an achieved value. | GD section 5 |
 | REQ-086 | REQUIRED | SYS-06 | The campaign shall contain no more than ten memory sequences. The Ahanaf notebook sketch in Mission 2 and the tiffin carrier in Mission 5 are required. | MD section 0; IS section 5.4 |
 | REQ-087 | REQUIRED | SYS-06 | A memory sequence shall run 60 to 120 seconds, shall be triggered by Examine on a marked object, and shall have a reduced-motion form. | IS sections 5.1 and 5.2 |
@@ -240,10 +243,10 @@ Requirements whose source is **NOT PRESENT** (dialogue screenplay and cinematic 
 
 | REQ | Tag | System | Requirement | Source |
 |---|---|---|---|---|
-| REQ-128 | REQUIRED | SYS-08 | Cinematic sequences shall be defined as shot-list data with shot IDs, durations, transitions, and dialogue references. | ENG; architecture section 5.7 (`06_CINEMATICS` NOT PRESENT) |
+| REQ-128 | REQUIRED | SYS-08 | Cinematic sequences shall be defined as shot-list data with shot IDs, durations, transitions, and dialogue references. | ENG; architecture section 5.7; CI (`06_CINEMATICS` present; cross-check pending, open item 1) |
 | REQ-129 | REQUIRED | SYS-08 | Letterbox presentation shall be switchable per sequence. | AC section 5 item 4 |
 | REQ-130 | REQUIRED | SYS-08 | The visual part of a cinematic may be skipped. Its dialogue text shall still be delivered in the skip path. | AC section 10; IS section 5.2 |
-| REQ-131 | REQUIRED | SYS-08 | The CH07 ending sequence shall play in full at Patenga Sea Beach, with the closing question on screen. | CB section 4; MD Mission 7 |
+| REQ-131 | REQUIRED | SYS-08 | The CH07 ending sequence shall play in full at Patenga Sea Beach, with the closing question on screen. The finale beats are governed by REQ-209 to REQ-214. | CB section 4; CB section 5.0; MD Mission 7 |
 | REQ-132 | OPTIONAL | SYS-08 | Designers may have a camera-cut editor tool. | ENG |
 
 ### 3.11 User interface and menus (SYS-09)
@@ -262,6 +265,19 @@ Requirements whose source is **NOT PRESENT** (dialogue screenplay and cinematic 
 | REQ-142 | REQUIRED | SYS-09 | Settings shall be reachable from the title and pause menus. The first screen after the title shall offer subtitle and motion settings before any scene starts. | AC section 1 principle 5 |
 | REQ-143 | REQUIRED | SYS-09 | Input shall be remappable for every campaign action, including movement, look, stop-and-listen, interact, phone, radio, Journal, pause, confirm, cancel, and decision navigation. | AC section 8 item 1; PS section 12 |
 | REQ-144 | REQUIRED | SYS-09 | The campaign shall use no quick-time event and no precise-timing input. | AC section 8 item 7; GD section 6.2 |
+
+### 3.12 Finale (CB section 5.0; added in R-001, 2026-12-06)
+
+These rows apply to the CH07 finale at Patenga Sea Beach, which is production scope only. REQ-211 applies to the whole campaign. The finale is governed by CANON_BRIEF section 5.0 and decision D-008 (`GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md`).
+
+| REQ | Tag | System | Requirement | Source |
+|---|---|---|---|---|
+| REQ-209 | REQUIRED | SYS-01 | The Patenga finale surge shall be a scripted event: one fixed sequence and timing. No player input, decision, tone choice, or variable shall change whether, when, or how the surge occurs. The surge shall not be foreshadowed as a certainty before it happens. The finale death shall not be a failure state, a game-over, or a reload prompt (see REQ-011). | CB section 5.0; REQ-011 |
+| REQ-210 | REQUIRED | SYS-08 | The cut to black that ends the finale shall be a cinematic transition: a shot-list entry with its own shot ID, transition type, and duration (REQ-128). It shall not be replaced by a title card or a menu. | CB section 5.0; REQ-128 |
+| REQ-211 | REQUIRED | SYS-08 | No death or injury shall be rendered graphically anywhere in the campaign, in any cinematic, effect, or UI element. Bodies shall not be shown. The finale shall cut at the surge, and no frame of the surge or after it shall show a body. Build validation shall reject any shot or effect tagged as showing a body, wound, or injury. | CB section 5.0; CB section 3 (Nafees, not depicted graphically); REQ-006; REQ-080; `07_ENVIRONMENT/ART_BIBLE.md` section 8.2 |
+| REQ-212 | REQUIRED | SYS-09 | The signal log card shall be a UI element shown in the final card. It shall be data-driven and list exactly four check-in entries: three marked "confirmed loss" and one marked "position not confirmed". No entry shall name a character, and the game shall not map an entry to a character. The card's states shall be shown in words, not colour (REQ-151). Its content shall be identical in Endings A, B, and C. | CB section 5.0; REQ-151 |
+| REQ-213 | REQUIRED | SYS-01 | The finale shall not be branched. The surge, the four losses, and the signal log card shall be identical in Endings A, B, and C. The ending coda shall be chosen by the resolver (REQ-037) from the persistent variables and shall change the record only (what the public, the team, and the unit's file say). Ahanaf shall be present at the beach in all three endings. | CB section 5.0; `05_BRANCHING_NARRATIVE/ENDINGS.md` section 1.2; REQ-037 |
+| REQ-214 | REQUIRED | SYS-02 | Montasir shall speak the final thematic question, "When the war ends, who takes responsibility for the stories it leaves behind?", in narration just before the surge, as a subtitled line with a speaker label (REQ-105). The wording shall match the on-screen text in REQ-007 verbatim. | CB section 5.0; CB section 4; REQ-007; REQ-105 |
 
 ## 4. Accessibility requirements
 
@@ -362,17 +378,19 @@ Every value in this section is a TARGET. It is not an achieved value. It must be
 
 ## 9. Counts and traceability
 
-- Total requirement items: 208 (REQ-001 to REQ-208).
-- REQUIRED: 197
-- OPTIONAL: 11
+- Total requirement items: 214 (REQ-001 to REQ-214).
+- REQUIRED: 203
+- OPTIONAL: 11 (REQ-116, 127, 132, 159, 167, 189, 197, 198, 199, 200, 207)
+- Check: 203 + 11 = 214.
+- Change from the previous draft (208 total, 197 REQUIRED): six REQUIRED rows added (REQ-209 to REQ-214). No row was removed or renumbered. REQ-084 was rewritten and keeps its tag.
 
-Counts were produced by a pattern search of the tag column (`^| REQ-nnn | REQUIRED |` and `^| REQ-nnn | OPTIONAL |`) on the draft as written. Re-run the same search after any edit. Each REQ appears in exactly one row.
+Counts were re-run on R-001 with the row-pattern search on the tag column (`^\| REQ-[0-9]{3} \| REQUIRED \|` returns 203; `^\| REQ-[0-9]{3} \| OPTIONAL \|` returns 11; `^\| REQ-[0-9]{3} \|` returns 214). Re-run the same search after any edit. Each REQ appears in exactly one row.
 
 ## 10. Open items
 
 | # | Item | Owner | Status |
 |---|---|---|---|
-| 1 | `03_SCREENPLAY` and `06_CINEMATICS` folders (REQ-002, REQ-128 to REQ-131 depend on them) | Narrative Director; Animation Director | NOT PRESENT |
+| 1 | Folders `03_SCREENPLAY` and `06_CINEMATICS` are now present. Check REQ-002, REQ-128 to REQ-131 and REQ-209 to REQ-214 line by line against them. As of 2026-12-06 a keyword search found no finale surge, no signal log card, and no cut to black in `CHAPTER_07_THE_LAST_SIGNAL.md` or `06_CINEMATICS/FINAL_SEQUENCE.md`. `FINAL_SEQUENCE.md` shows the final question as a text card, not as Montasir's narration (REQ-214). The CH05 "surge" is an earlier tide event and is not the finale. CB 5.0 is not yet written into CH07 | Narrative Director (CH07 and the ending text); Animation Director (FINAL_SEQUENCE); DIR-08 for the check | OPEN (folders present; finale not yet written into them) |
 | 2 | Engine choice (LST-TSK-047, OD-13) | Owner | OPEN |
 | 3 | Browser build requirement (DEC-004, OD-03) | Owner | OPEN |
 | 4 | Vertical-slice area (DEC-006, OD-05) | Owner | OPEN |
@@ -383,6 +401,12 @@ Counts were produced by a pattern search of the tag column (`^| REQ-nnn | REQUIR
 | 9 | Measured performance values (section 8) | QA, after spike | NOT STARTED |
 | 10 | Accessibility standards references and resource wording (REQ-154, REQ-158) | QA; Narrative Director and Owner | TO CONFIRM |
 | 11 | DEC-003 to DEC-006 are referenced in the brief but not in the Decision Register, which uses D-0xx numbering (D-007 is open) | CEO | NOT PRESENT (VERIFIED) |
+| 12 | Production scope (full screenplay, 109 scene blocks) and prototype scope (PRO + C01, 24 scene blocks) are the CPO scope decision. The CPO has not recorded it in `04_GAMEPLAY/` (GAMEPLAY_DESIGN section 9.1 still says about 40 scenes) | CPO (EX-05) to record; DIR-08 notes the dependency | OPEN (dependency) |
+| 13 | "12 mission units" (CPO) does not reconcile with `04_GAMEPLAY/MISSION_DESIGN.md`, which defines Mission 0 to Mission 7 (eight missions) | EX-05 with DIR-03 | OPEN (dependency) |
+| 14 | Two different slices: the content slice (PRO + C01, CPO) and the geographic vertical slice (DEC-006, Patenga coastal zone, REQ-188). REQ-188 applies to geography only. The two need a joint decision | Owner (DEC-006); CPO | OPEN |
+| 15 | REQ-085 gives 12 to 20 minutes per authored scene. Across 109 scene blocks that is far above the 9 to 11 hour full-campaign target. The per-scene unit and the total are not reconciled | EX-05 (GAMEPLAY_DESIGN section 5 and 9.1) | OPEN (dependency) |
+| 16 | Whether the CH07 finale carries a content warning under AC section 7 (warnings come before affected scenes). A warning would remove the surprise that CB section 5.0 requires. This is not a decision for DIR-08; it is escalated to EX-02 | EX-02 (CTO), with EX-05 and the Owner | OPEN (escalated) |
+| 17 | Status values for the four surviving characters after the finale. REQ-060 defines ACTIVE, MISSING, LOST, and FOUND; CB section 5.0 does not state the value after the surge. The signal log names no one | Narrative Director | OPEN |
 
 ## 11. Status
 

@@ -13,7 +13,7 @@
   - **[PLAYER]** the player sees, hears or reads this in the chapter where it appears.
   - **[PARTIAL]** the player sees part of this (for example, a line of dialogue but not its context).
   - **[OFFSCREEN]** the event happens in the world, but the player learns of it only through a later reveal. The reveal chapter is given in brackets.
-- **Fixed events** (section 9 of SYNOPSIS.md) are marked **[FIXED]**.
+- **Fixed events** (section 9 of SYNOPSIS.md) cannot be moved by player choice. They are listed in section 12.
 
 ---
 
@@ -92,7 +92,7 @@
 | 6 | 8 Mar | 23:10 | Coast Truth Desk posts the clip, headline "THE SOLDIER WHO LEFT THE SHORE." The account's scheduler pushes it to about 40 linked accounts over the next fifteen minutes. | [PARTIAL] Ch02: the player sees the clip on a squad phone. The scheduler is [OFFSCREEN] until Ch06. |
 | 6 | 8 Mar | 23:41 | Shirin sends the link to Montasir: "Is this him?" | [PLAYER] |
 | 6 | 8 Mar | 23:44 | Montasir replies: "I'm checking." He does not check. | [PLAYER] |
-| 6 | 8 Mar | 23:52 | Montasir forwards the clip to the squad group with "Verify NOW, do not share." | [PLAYER] **[FIXED]** |
+| 6 | 8 Mar | 23:52 | Montasir forwards the clip to the squad group with "Verify NOW, do not share." | [PLAYER] |
 | 6 | 8 Mar | 23:53 | **Ch02 decision point (D2):** Montasir may also forward the clip to Heba's aid coordination group. If he does, Heba's group receives it within the minute. If he does not, he keeps it to the squad. | [PLAYER] (Choice.) |
 | 6 | 8 Mar | 23:58 | Nafees replies in the squad group: "That's a bad copy. The 'r' is wrong. I did his voice for a week, I'd know." | [PLAYER] (Plant: Nafees's ear for voices.) |
 | 7 | 9 Mar | 06:20 | Taisir calls a team meeting. She says: "We have a missing soldier and a false recording. Those are two problems. We solve them in that order." | [PLAYER] |
@@ -191,10 +191,12 @@
 | 16 | 18 Mar | 10:00 | The statement is released (variant depends on D5). | [PLAYER] (Summarised on a phone.) |
 | 16 | 18 Mar | 15:00 | The Joint Cell responds. Rezwan says he believed the clip was real. | [PLAYER] |
 | 16 | 18 Mar | 20:00 | Shirin receives Montasir at her door. Her reaction varies by ending. | [PLAYER] |
-| 17 | 19 Mar | 05:40 | Dawn at Patenga Sea Beach. The squad, Heba and Ahanaf (if he is able) meet on the sea wall. | [PLAYER] |
+| 17 | 19 Mar | 05:40 | Dawn at Patenga Sea Beach. The squad, Heba and Ahanaf (on crutches) meet on the sea wall. Ahanaf is present in every ending. | [PLAYER] |
 | 17 | 19 Mar | 06:10 | Montasir and Taisir speak. Taisir takes responsibility for the night refusal. | [PLAYER] |
-| 17 | 19 Mar | 07:00 | Montasir listens to Nafees's voice note "Play This If I'm Dull." Text in PLOT_STRUCTURE.md, Chapter 07. | [PLAYER] |
-| 18 | 20 Mar | 17:30 | Dusk. Montasir sits on the sea wall. The final question is asked by the narration: "When the war ends, who takes responsibility for the stories it leaves behind?" | [PLAYER] |
+| 17 | 19 Mar | 07:00 | Montasir listens to Nafees's voice note "Play This If I'm Dull" (2:14). Text in PLOT_STRUCTURE.md, Chapter 07. | [PLAYER] |
+| 18 | 20 Mar | 05:50 | **Finale.** The four surviving members of the group are on the sand and the wall: Montasir, Taisir, Dr Heba and Ahanaf. Montasir speaks the final question in narration: "When the war ends, who takes responsibility for the stories it leaves behind?" A sudden sea surge comes up the shoreline during a fictional storm warning. The four are lost. The scene cuts. No bodies are shown. | [PLAYER] (the surge is not foreshadowed as a certainty) |
+| 18 | 20 Mar | 06:00 (approx.) | **Final card.** The unit's signal log lists four check-ins. Three are marked "confirmed loss." The fourth is marked "position not confirmed." Nobody is named. Identical in every ending. | [PLAYER] |
+| 18 | 20 Mar | after the card | **Coda.** The ending chosen by the resolver (PLOT_STRUCTURE.md, "Ending resolution rule") shows the record of the four people. | [PLAYER] |
 
 ---
 
@@ -227,4 +229,4 @@ No one in this chain knew the whole. The first rumour line remains unidentified.
 ## 12. Dates for the in-game calendar (for the engineering team)
 
 - In-game clock uses the above date numbers. Day 1 is 3 March 2027 (ASSUMPTION; owner to confirm). The game does not display weekday names.
-- Events marked **[FIXED]** cannot be moved by player choice.
+- The fixed events (SYNOPSIS section 9, and the Day 18 finale in Chapter 07) cannot be moved by player choice.

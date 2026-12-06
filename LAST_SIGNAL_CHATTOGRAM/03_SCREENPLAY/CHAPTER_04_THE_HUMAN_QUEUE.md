@@ -356,7 +356,7 @@ NAFEES (to Montasir, without turning round): "Professor. I'm recording the full 
 MONTASIR (to the water): "I'm not watching."
 NAFEES: "You're watching the rope, which is the same thing with worse posture."
 (Nafees sends the file. He sets the phone face down on the crate.)
-NARRATION: I did not turn round. I heard him say my name in a voice that was slower than his morning voice, and it was the voice he used with Shirin's neighbours, the one that stopped the room. He told me, before the boat, that it ran about two minutes. I did not ask him to play it, because I had decided, on the jetty, that I would hear it when I was steady, and I have not yet been steady since.
+NARRATION: I did not turn round. I heard him say my name in a voice that was slower than his morning voice, and it was the voice he used with Shirin's neighbours, the one that stopped the room. He told me, before the boat, that it ran two minutes and fourteen seconds. I did not ask him to play it, because I had decided, at the boat ramp, that I would hear it when I was steady, and I have not yet been steady since.
 PLAYER INTERACTION:
 - Prompt 1. Montasir turns round. (a) TURN ROUND: "Nafees, say it again, I didn't hear." Design: M–N +1; Nafees says "Not until you're sleeping." No further content. (b) STAY TURNED: "I'm checking the rope." Design: no write. (c) Say nothing. Design: no write.
 - Prompt 2. Montasir may ask Nafees what the wall is. (a) "What wall?" Design: no write; Nafees says "the one we're going to climb over" and moves on. (b) Say nothing. Design: no write.

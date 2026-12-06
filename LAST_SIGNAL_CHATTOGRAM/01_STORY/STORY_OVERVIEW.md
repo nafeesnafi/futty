@@ -33,7 +33,7 @@ The premise's central engine is one sentence: "The soldiers have gone and left t
 
 The final question, which the game asks in Chapter 07, is canon and appears in the text as written: **"When the war ends, who takes responsibility for the stories it leaves behind?"**
 
-The game does not answer the question for the player. Each ending answers it differently, and each ending is the same beach at dusk with different people on the wall.
+The game does not answer the question for the player. Each ending answers it differently in the record it leaves, and each ending is the same finale on the same sand at dawn.
 
 ## Tone
 
@@ -54,7 +54,7 @@ The game has a prologue and seven chapters, using the canon names:
 - **Chapter 04, THE HUMAN QUEUE.** The shelter empties. Heba confronts Taisir. Montasir learns what his forward did to the people in Heba's queue. The boat team is assigned. Nafees volunteers.
 - **Chapter 05, THE QUIET HOUR.** The surge. The boat capsizes at the shore road wall. Nafees is lost while getting a child onto a rope. The team grieves differently. Montasir cannot speak.
 - **Chapter 06, THE SOURCE.** Ahanaf is found alive in a fish-drying shed, with the family he went for. The clip is exposed: a voice from a public video, a consumer tool, a scheduler, a rival officer's memo. Montasir's forward and his tick are revealed. Taisir admits her refusals. Ahanaf's first words are "You forwarded it." The public statement decision comes at the end of the chapter.
-- **Chapter 07, THE LAST SIGNAL.** Patenga Sea Beach. The consequences arrive. Taisir takes her share in front of the squad. Montasir plays Nafees's recording. The final question is asked.
+- **Chapter 07, THE LAST SIGNAL.** Patenga Sea Beach. The consequences arrive. Taisir takes her share in front of the squad. Montasir plays Nafees's recording. At dawn on Day 18, just after Montasir speaks the final question, a sudden sea surge takes the four surviving members of the group: Montasir, Taisir, Dr Heba and Ahanaf. The scene cuts. The endings decide the record that follows.
 
 ## What the player experiences
 
@@ -65,9 +65,9 @@ Their play is built from four kinds of activity, which are described fully in th
 1. **Listening.** Radio traffic, civil frequencies, the voices of the squad and of civilians. Much of the story is told through the radio. The player learns to hear the difference between a true voice and a clip.
 2. **Checking.** Logbooks, handover sheets, records, lists and messages. The truth is almost always on a page the player could have read. The logbook is the story's clearest example: the note that would have found Ahanaf sits in pencil on the wrong page.
 3. **Speaking.** Conversations with Taisir, Heba, Nafees, Ahanaf, Shirin, Parveen and Sohel. Each has a grievance and a share of responsibility, and the player can push them in different directions.
-4. **Deciding.** Five decisions change the outcome: the handover tick in Chapter 01, the forward in Chapter 02, the list in Chapter 03, the boat assignment in Chapter 04 and the public statement in Chapter 06. Each one moves the persistent variables TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED and CHARACTER_RELATIONSHIPS.
+4. **Deciding.** Five plot decisions move the persistent variables TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED and CHARACTER_RELATIONSHIPS: the handover tick in Chapter 01, the forward in Chapter 02, the list in Chapter 03, the boat assignment in Chapter 04 and the public statement in Chapter 06. The ending rule is stated once, in `PLOT_STRUCTURE.md`, under "Ending resolution rule".
 
-Some events are fixed in every playthrough: the clip is fabricated; Montasir forwards it before checking it; Ahanaf is found alive; Nafees is lost; Nafees's recording is delivered. The player's choices decide what the team knows afterwards, who is protected, who is blamed and what the public is told.
+Some events are fixed in every playthrough: the clip is fabricated; Montasir forwards it before checking it; Ahanaf is found alive; Nafees is lost; Nafees's recording is delivered; and the four surviving members of the group are lost to a sudden sea surge at Patenga Sea Beach at dawn on Day 18. The player's choices decide what the team knows afterwards, who is protected, who is blamed and what the public is told.
 
 ## Endings
 
@@ -75,9 +75,9 @@ The brief sets three endings. Each is an answer to the core question.
 
 - **Ending A, THE TRUTH.** Montasir publicly acknowledges the forward and the tick. His reputation suffers. Ahanaf's reasons become public, and he is angry and then accepts it. The team rebuilds on the truth.
 - **Ending B, THE BROTHERHOOD.** Montasir presents a verified account. It is true, but it protects Ahanaf's private reasons, the Mridha family's names and the disciplinary matter. The team keeps its bond. The public does not get every detail, and the internal record stays complete.
-- **Ending C, THE SILENCE.** Montasir protects the unit's reputation and accepts the Joint Cell's "hostile campaign" line. The crisis settles. Montasir ends emotionally isolated. Ahanaf leaves. Heba publishes her own account without him.
+- **Ending C, THE SILENCE.** Montasir protects the unit's reputation and accepts the Joint Cell's "hostile campaign" line. The crisis settles. The record of the four people is silence about the forward and the tick. The team's bond cracks. Heba publishes her own account of the list, without Montasir, before the finale.
 
-Each ending ends on the same dusk and the same question. The difference is who is on the wall.
+Each ending ends on the same finale and the same question. The difference is the record.
 
 ## Why this story
 

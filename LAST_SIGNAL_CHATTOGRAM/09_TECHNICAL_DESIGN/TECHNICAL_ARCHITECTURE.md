@@ -34,7 +34,7 @@ Each system is tagged REQUIRED (needed for the vertical slice and the full game)
 | SYS-05 | Character systems | REQUIRED | Character status (ACTIVE, MISSING, LOST, FOUND), pair relationships, presence in scenes | `02_CHARACTER_BIBLE`, NARRATIVE_VARIABLES section 2.6 |
 | SYS-06 | World environment | REQUIRED | Scene kit loading, time of day, weather, interactables, navigation, collision | `07_ENVIRONMENT`, GAMEPLAY_DESIGN section 9.1 |
 | SYS-07 | Audio system | REQUIRED | Music, ambience, voice playback, radio processing, cue table, ducking, recording playback | `07` AUDIO_BIBLE |
-| SYS-08 | Cinematic system | REQUIRED | Shot lists, camera cuts, letterbox, scripted sequences, title cards, skip rules | `06_CINEMATICS` (NOT PRESENT at time of writing; cinematic direction is pending), ACCESSIBILITY section 5 |
+| SYS-08 | Cinematic system | REQUIRED | Shot lists, camera cuts, letterbox, scripted sequences, title cards, skip rules | `06_CINEMATICS` (present, 5 files, checked 2026-12-06; not yet cross-checked against this table), ACCESSIBILITY section 5 |
 | SYS-09 | UI system | REQUIRED | HUD, objective line, decision prompts, menus, settings, input remapping, accessibility | USER_INTERFACE, ACCESSIBILITY |
 | SYS-10 | Geographic environment | REQUIRED | Layer manifest, coverage status, design layer, sensitive-site flags, area loading | `08_CHATTOGRAM_GEOGRAPHY`, CANON_BRIEF section 6 |
 | SYS-11 | Localisation (Bangla and English) | REQUIRED | String table, subtitle language modes, font coverage, reading time | ACCESSIBILITY section 2.3 |
@@ -560,13 +560,21 @@ Save failures in `games/vanguard/js/game.js` are discarded silently. This is rec
 
 ## 8. Scale and content volume
 
-The GDD estimates about 40 authored scenes across the Prologue and seven chapters, plus Mission 0 and Mission 5 variants and about 10 memory sequences (GAMEPLAY section 9.1). It is the top feasibility question. The architecture supports the scale through data, not through code:
+Scope (revised 2026-12-06, see `REVISION_LOG.md`): the production scope is the full screenplay, 109 scene blocks in `03_SCREENPLAY/` across 12 mission units. The prototype and vertical slice is the Prologue plus Chapter 01, 24 scene blocks. The gameplay design (GAMEPLAY section 9.1) still estimates about 40 authored scenes, plus about 10 memory sequences and the Mission 0 and Mission 5 variants. That estimate is superseded for scene count once the CPO scope record exists (SYSTEM_REQUIREMENTS section 10, item 12). Scene volume is the top feasibility question. The architecture supports the scale through data, not through code:
 
 - scene kit pieces are reused, and a scene refers to a kit piece by ID
 - a dialogue file holds one scene's lines, so a writer can edit one scene without touching the runtime
 - the gentler form of each marked scene is a separate scene with the same decision and effect IDs (ACCESSIBILITY section 7, item 4)
 
 The cut order in GAMEPLAY section 9.1 is an architectural input. Cuts remove data and kit pieces. They do not remove the variables, the required decisions, or the beach.
+
+### 8.1 Finale hooks (CANON_BRIEF section 5.0; SYSTEM_REQUIREMENTS REQ-209 to REQ-214)
+
+These are data hooks only. They are production-scope items (CH07).
+- **Scripted event.** The Patenga surge is a scripted event in the CH07 scene script. It has no input branch and reads no ending variable (REQ-209).
+- **Transition.** The cut to black is a transition type in the shot-list data (section 5.7), with its own shot ID. The shot-list schema must reject any shot tagged as showing a body or injury (REQ-210, REQ-211).
+- **Signal log card.** The card is a data record with four entries. Each entry has an index (1 to 4) and a status of `confirmed_loss` or `position_not_confirmed`. The record has no name field, and the game does not map an entry to a character (REQ-212).
+- **Ending coda.** The finale is not branched. The ending coda is selected by the resolver (section 5.5) and changes only the record (REQ-213).
 
 ## 9. Non-functional architecture constraints
 

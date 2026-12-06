@@ -1,4 +1,4 @@
-# LAST SIGNAL: CHATTOGRAM. CHAPTER 02: UNVERIFIED
+# LAST SIGNAL: CHATTOGRAM — CHAPTER 02 — UNVERIFIED
 
 **Department:** Story and Narrative (DIR-04), folder 03_SCREENPLAY
 **Status:** DRAFT, UNDER REVIEW. Not approved. Not QA-verified. Not COMPLETE.
@@ -6,7 +6,7 @@
 **Canon sources:** `../CANON_BRIEF.md` (binding), the five character bibles (binding), `../01_STORY/PLOT_STRUCTURE.md` (Chapter 02 beats, plants P-10 to P-13, decision D2), `../01_STORY/TIMELINE.md` (Day 6 to Day 8 times), `../07_ENVIRONMENT/AUDIO_BIBLE.md` section 8.3 (FP-01 and FP-02 are confirmed as the recording's defects in this chapter; FP-03 and FP-04 are the fabricated clip's own defects, set against the Chapter 01 note).
 **Days:** Day 6 to Day 8 (8 to 10 March 2027). Day 1 = 3 March 2027 (ASSUMPTION).
 **Labels:** ASSUMPTION marks invented detail. UNVERIFIED marks any place whose exact position is not yet set by Geographic research (folder 08). The Mridha household, the shed, the river lane and the shore road edge are UNVERIFIED. No real organisation, government, official or named real person appears in this file. Coast Truth Desk is a fictional account. The Joint Cell is fictional.
-**Conflict notes:** The Ahanaf character bible describes a different recording path (a private voice note used as the source). This file follows PLOT_STRUCTURE.md, where the voice comes from a public upload. The fabricated clip's text is original to this project. MIN-05 (a file-properties check) is deliberately not offered in this chapter, because it would expose the Chapter 06 forensic reveal early. This is logged for the owner.
+**Conflict notes:** The clip's source follows PLOT_STRUCTURE.md: about ten seconds of Ahanaf's voice from the public recruitment video. The Ahanaf character bible describes a private voice note as the source; the bible is to be aligned to PLOT (routed, NC-22; see the revision log). Ahanaf's injury in this cycle is the broken lower leg in PLOT (see CHAPTER_06, A-7). The fabricated clip's text is original to this project. MIN-05 (a file-properties check) is deliberately not offered in this chapter, because it would expose the Chapter 06 forensic reveal early. This is logged for the owner.
 **Format note:** Montasir's first-person narration is listed inside PLAYER INTERACTION, marked NARRATION:, as the format requires.
 **Variable note:** Variable effects are written as values in PLAYER INTERACTION only. Where a choice changes nothing, the scene says "no write."
 

@@ -478,9 +478,9 @@ FORESHADOWING LOG (Chapter 05)
 **Open canon questions raised in this file:**
 1. Death off-screen. The log line (C05-07) gives "Recovered downriver... Deceased." The Narrative Editor should confirm that "Deceased" is the only description. No body, no image. The Animation Director confirms the off-screen handling (CANON_BRIEF section 0.4).
 2. "Lamia" is a girl, eight years old (PLOT Chapter 05). The Character Bible for Heba refers to "the boy Nafees carried." This file follows PLOT. The bible needs correcting.
-3. The Chapter 04 "two minutes" (Dull recording length) and the C05-12 narration match PLOT (2:14). The boat note (0:14) is ASSUMPTION from the bible and DECISION_SYSTEM MIN-08.
+3. The recording length is 2:14 in this file, in CHAPTER_04 (C04-10 narration, revised in this cycle) and in PLOT_STRUCTURE. The boat note (0:14) is ASSUMPTION from the bible and DECISION_SYSTEM MIN-08. Chapter 07's spoken text is longer than 2:14 and is routed to the Chapter 07 owner (NC-06).
 4. MAJ-03 and MIN-08 are given in a chapter that PLOT says has no player decision. These are no-timer grief prompts that do not change events. Owner approval needed for the decision IDs in this chapter.
-5. The rumour in C05-10 ("the soldiers drowned for nothing") is a new fabricated message. Confirm it is a fresh rumour and not an early version of the clip. It is not used in Chapter 06 unless the Narrative Editor adds it.
+5. The rumour in C05-10 ("the soldiers drowned for nothing") is a new fabricated message. Its origin is stated once, in CHAPTER_06, C06-11 (a bus-stand talk, not traced further, no coordinator found). It is not an early version of the clip. Resolved in the 2026-12-06 revision; see the revision log.
 6. The father's call in C05-11 is an ASSUMPTION from AHANAF_ABRAR.md section 15 (Chapter 05). It states that the father does not know about the death; the Joint Cell notification is "pending" (C05-07), so the father is not told in this chapter.
 7. The Narrative Editor should decide whether Montasir's line in C05-12 (the single new line in the notebook) is ever shown. The line is not written in this file.
 8. Sohel's transfer request (C05-10) is kept on file, per PLOT beat 11. The bible's "Sohel does not forgive" in Ending A is a Chapter 07 matter.

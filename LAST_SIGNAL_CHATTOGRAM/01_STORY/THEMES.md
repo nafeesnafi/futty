@@ -6,6 +6,8 @@
 
 Each theme below names the characters who carry it, the events that test it, and the way the three endings answer it. No theme is a message to be delivered. Each is a question the characters answer badly before they answer it well.
 
+**How the endings work (summary only).** The three endings decide the record of the four people (Montasir, Taisir, Dr Heba and Ahanaf), not their fate. The finale at Patenga Sea Beach at dawn is the same in every ending. The rule is stated once, in `PLOT_STRUCTURE.md`, under "Ending resolution rule". The ending paragraphs below describe the record only.
+
 ---
 
 ## 1. Brotherhood
@@ -20,7 +22,7 @@ Each theme below names the characters who carry it, the events that test it, and
 
 **The test.** The squad fight on Day 7, the shouting in the relay post on Day 11, and the wall at dawn in Chapter 07.
 
-**The endings.** In Ending A, the brotherhood is rebuilt on public truth: the squad hears Nafees's recording together and stays. In Ending B, the brotherhood is kept by protecting Ahanaf's private reasons, which is a loyalty the public never sees. In Ending C, the brotherhood cracks: Ahanaf leaves, Sohel stops speaking to Montasir, and Montasir plays the recording alone.
+**The endings.** In Ending A, the brotherhood is rebuilt on public truth: the squad hears Nafees's recording together and stays. In Ending B, the brotherhood is kept by protecting Ahanaf's private reasons, which is a loyalty the public never sees. In Ending C, the brotherhood cracks in the record: Sohel stops speaking to Montasir, and Montasir plays the recording alone before the finale.
 
 ---
 

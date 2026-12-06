@@ -1,4 +1,4 @@
-# LAST SIGNAL: CHATTOGRAM — CHAPTER 06: THE SOURCE
+# LAST SIGNAL: CHATTOGRAM — CHAPTER 06 — THE SOURCE
 
 **Status:** UNDER REVIEW. Not QA-approved. Not COMPLETE.
 **Task ID:** MISSING. No TASK_BOARD entry matches this assignment. Raised to EX-05 in the director report.
@@ -404,6 +404,7 @@ PARVEEN: A soldier came to the Mridha house on the night of Day six. Did they te
 MONTASIR: Did you see him?
 PARVEEN: No. I only heard about him after.
 CIVIL AFFAIRS OFFICER: The first line remains untraced.
+CIVIL AFFAIRS OFFICER (reading from the file, once, for the record): The origin of the first line is recorded as a bus-stand conversation on the night of Day five, and it is not traced beyond that. The later line that reached Montasir on Day twelve, that the soldiers drowned for nothing and the unit left them (Chapter 05, C05-10), is recorded as the same kind of bus-stand talk, and it is not traced further. No coordinator has been found for either line. (ASSUMPTION, recorded in the revision log.)
 MONTASIR: Then it has no face.
 HEBA: It always has a face, Montasir. Sometimes the face is a bus stand.
 NARRATION: Nafees used to say that about rumours, that they always arrive with a face, and if you find the face you find the liar. I had wanted this woman to be the face. She was. She was also the first person I had met who had nothing to add to her own sentence except shame.
@@ -420,13 +421,13 @@ SCENE ID: C06-12
 CHAPTER: 06 — THE SOURCE
 LOCATION: City hospital, unnamed. Category only: hospital ward. Street not yet verified.
 TIME: DAY 14, 20:00.
-CHARACTERS: AHANAF ABRAR (in a grey shelter-issue tracksuit top, leg in a cast, hospital bracelet); MONTASIR MUSTAFA (in the clean uniform; carrying Nafees's spare thermos clipped to his pouch); DR HEBA (in the doorway, not sitting).
+CHARACTERS: AHANAF ABRAR (in a grey hospital-issue tracksuit top, leg in a cast, hospital bracelet); MONTASIR MUSTAFA (in the clean uniform; carrying Nafees's spare thermos clipped to his pouch); DR HEBA (in the doorway, not sitting).
 SCENE PURPOSE: The logbook page (P-12, T3). "You didn't read the page. It was there." Ahanaf's anger is about the page, not the forward. This is the line that hurts most. Montasir learns that the truth was on the wrong page in pencil, and that he read only the heading.
 VISUAL DESCRIPTION: A small ward with a window onto a car park. The bed is raised. A tray of rice and dal, untouched. A printed photograph of the logbook page on the table: "A. Abrar — post stand-down" at the foot of the previous day, and beneath it, in pencil, "A. Abrar — out to Mridha house, back before 0600, radio on."
 CAMERA DIRECTION: Montasir in the doorway, then a slow walk to the bed. Medium shot on Ahanaf. A close shot on the pencil line, held for a full second.
 LIGHTING: Single lamp, yellow. Dark window. The thermos steams faintly in the cold room.
 ENVIRONMENTAL AUDIO: Monitor beeping slow. A trolley in the corridor. The car park's distant generator. Heba's shoes in the corridor.
-CHARACTER ACTION: Montasir sets the thermos on the table beside the logbook photo. Ahanaf sees it, sees the green shell of it, and looks away. He pours nothing. Montasir does not pour either.
+CHARACTER ACTION: Montasir sets the thermos on the table beside the logbook photo. Ahanaf sees it, and looks away. He pours nothing. Montasir does not pour either.
 DIALOGUE:
 AHANAF: You didn't read the page. It was there.
 MONTASIR: I read the heading. "A. Abrar, post stand-down." I thought it was an old line.
@@ -567,12 +568,12 @@ TRANSITION: The red light clicks off. Montasir is still standing at the podium. 
 
 ## Canon questions raised by this chapter
 
-- **CQ-1 (Ahanaf's injury and place).** The character bible has a broken wrist, a sling and a shelter clinic. The story files have a broken lower leg, a shed and a hospital. This chapter uses the story files. Owner or Character Director to confirm.
+- **CQ-1 (Ahanaf's injury and place). RESOLVED IN REVISION (story version chosen, pending ratification).** The character bible has a broken wrist, a sling and a shelter clinic. The story files (PLOT_STRUCTURE) have a broken lower leg, a fish-drying shed and a hospital. Every chapter now uses the story files. The bible is to be aligned (routed to DIR-07; P-21).
 - **CQ-2 (AHANAF_PRIVACY content, A-1).** DECISION_SYSTEM A-1 is a health-crisis draft. The story files give the Mridha rescue. This chapter uses the story files and defines the private material. Requires a Narrative Director entry in the register. Routed to EX-05; the register was not edited.
 - **CQ-3 (D1 and MAJ-01).** Story files place the tell-Taisir decision on Day 6 at 06:00. DECISION_SYSTEM places MAJ-01 at the end of Chapter 03. Chapter 01 (Option A) already writes the late-stated fact into the log. This chapter treats D1 as a variant that can be triggered late (C06-08 option (a)). Needs one timing. Routed to EX-05.
-- **CQ-4 (what the clip is built from).** The character bible and DECISION_SYSTEM A-2 say a private voice note of Ahanaf's was used. The story files and T1 say the public recruitment video. This chapter follows T1.
+- **CQ-4 (what the clip is built from). RESOLVED IN REVISION (story version chosen, pending ratification).** The character bible and DECISION_SYSTEM A-2 say a private voice note of Ahanaf's was used. PLOT_STRUCTURE (T1) and the synopsis say about ten seconds of the public recruitment video. This chapter and the screenplay follow T1. The bible and DECISION_SYSTEM A-2 are to be aligned (routed; P-22). T1 is no longer PARTIAL once the owner ratifies this.
 - **CQ-5 (MISSION_DESIGN Mission 6 chain).** The mission design describes a different chain (a misidentified list, a shared phone, a volunteer editor, an unchecked relay). It is not used. The story chain is.
-- **CQ-6 (Ahanaf's whereabouts in the decision wording).** DECISION_SYSTEM says Ahanaf is "found in a civilian clinic" in one place. The shed is used here.
+- **CQ-6 (Ahanaf's whereabouts in the decision wording). RESOLVED IN REVISION.** DECISION_SYSTEM says Ahanaf is "found in a civilian clinic" in one place. The shed is used here, as in PLOT_STRUCTURE. The DECISION_SYSTEM wording is for DIR-03 to align (routed).
 - **CQ-14 (M–A writes and gate).** M–A is defined: MIN-04 (Chapter 02) writes it, MAJ-05 writes it, and the reunion's opening line reads it. This chapter applies MAJ-05 with its gate as written in DECISION_SYSTEM. An earlier draft had M–A writes in C06-03 that no decision defines; those were removed, and the reunion line in C06-03 now follows MIN-04. The Narrative Director should confirm that the reading of M–A at the reunion matches the Chapter 02 draft. Routed to EX-05 for the register only if the reading is changed.
 - **CQ-17 (Day numbering for the refusals).** Taisir's refusals (14:30 and 20:40) are on Day six, the day Ahanaf went out. Chapter 07 (C07-05) is corrected to match. Ahanaf's own leave, at 21:30 on Day six, is the basis for the time in C06-06. Not yet checked line by line against TIMELINE.md; the day is taken from the scene text.
 

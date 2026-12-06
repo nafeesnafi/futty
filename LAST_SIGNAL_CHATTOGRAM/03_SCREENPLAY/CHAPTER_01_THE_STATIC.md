@@ -1,4 +1,4 @@
-# LAST SIGNAL: CHATTOGRAM. CHAPTER 01: THE STATIC
+# LAST SIGNAL: CHATTOGRAM — CHAPTER 01 — THE STATIC
 
 **Department:** Story and Narrative (DIR-04), folder 03_SCREENPLAY
 **Status:** DRAFT, UNDER REVIEW. Not approved. Not QA-verified. Not COMPLETE.
@@ -8,7 +8,7 @@
 **Labels:** ASSUMPTION marks invented detail. UNVERIFIED marks any place whose exact position is not yet set by Geographic research (folder 08). No real organisation, government, official or named real person appears in this file. The Joint Cell, the Civil Affairs office and all officers are fictional.
 **Conflict notes:** Where the character bibles and PLOT_STRUCTURE.md differ, this file follows the bible for character facts (Heba's first meeting with Montasir at the north school triage point; Ahanaf's gate delay on Day 4) and the plot for event order. Both are logged for the owner.
 **Format note:** Every scene uses the fifteen fields in order. Montasir's first-person narration is listed inside PLAYER INTERACTION, marked NARRATION:.
-**Decision and variable note:** D1 (Day 6, 06:00) is the chapter's only major decision. The minor decision MIN-02 is placed in C01-09. MIN-01 (answer order in the outage) is not placed; its only candidate, the 23:30 aid-post call, is canon-fixed as unanswered for forty minutes.
+**Decision and variable note:** D1 (Day 6, 06:00) is the chapter's decision point. D1 is a PLOT_STRUCTURE label. In DECISION_SYSTEM the first major decision is MAJ-01, at the end of Chapter 03 (NC-19; see the crosswalk in CHAPTER_06). The minor decision MIN-02 is placed in C01-09. MIN-01 (answer order in the outage) is not placed; its only candidate, the 23:30 aid-post call, is canon-fixed as unanswered for forty minutes.
 
 ---
 

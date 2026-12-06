@@ -79,11 +79,11 @@ Consequence: the only geographic source currently in use is point data from Nomi
 | AUD | Audio | Ambience, music, sound effects, interface sounds | Audio Director (dir-05) | Format, loudness, cue-table check |
 | VO | Voice | Dialogue voice clips keyed to line IDs | Audio Director with the Dialogue Writer | Format and ID mapping check |
 | REC | Recordings | Pre-rendered in-world recordings, including the disputed CH02 recording and Nafees's last voice note | Audio Director, with Narrative for the transcript | Format, transcript match, and playback-control check |
-| CIN | Cinematic scripts | Shot lists (JSON) and camera rig definitions | Animation Director with Creative Director | Schema check and reference check. `06_CINEMATICS` is NOT PRESENT, so this category has no approved owner document yet. |
+| CIN | Cinematic scripts | Shot lists (JSON) and camera rig definitions | Animation Director with Creative Director | Schema check and reference check. `06_CINEMATICS` is present (5 files, checked 2026-12-06), but its shot-list content has not been checked against this category yet. |
 | GEO | Geographic layers | Source layers (points, roads, buildings, waterways), elevation, boundaries, design-layer changes | Geographic research, reviewed by QA | Licence, coverage, sensitive-site, and source-immutability checks |
 | DAT | Story data | Dialogue files, decision definitions, resolver rules, character table, flag and variable schema | Narrative Director (dir-04), Creative Director (dir-03) | Schema, ID, and totality checks |
 
-**Note on DAT.** Story data is an asset with its own provenance and validation. The Narrative Director owns its content. `03_SCREENPLAY` is NOT PRESENT, so the dialogue files have no approved owner document yet.
+**Note on DAT.** Story data is an asset with its own provenance and validation. The Narrative Director owns its content. `03_SCREENPLAY` is present (9 files, 109 scene blocks, checked 2026-12-06). Its approval status is set by its own documents, not by this file.
 
 ## 4. Naming conventions
 
@@ -259,7 +259,7 @@ The build runs these checks in order. The first failure stops the import for tha
 
 ## 9. Licence register
 
-The licence register is a single file at `LAST_SIGNAL_CHATTOGRAM/09_TECHNICAL_DESIGN/LICENCE_REGISTER.md`. It is created before the first third-party or public-data asset is imported. Until it exists, every third-party asset fails step 3.
+The licence register is a single file at `LAST_SIGNAL_CHATTOGRAM/09_TECHNICAL_DESIGN/LICENCE_REGISTER.md`. **Link status (2026-12-06): this file is planned and does not exist yet.** It is created before the first third-party or public-data asset is imported. Until it exists, every third-party asset fails step 3.
 
 Each entry lists: the licence ID, the licensor, the licence name and version, the permitted uses, the attribution text, the share-alike status, the date the terms were checked against the licensor's text, and the terms status.
 
@@ -298,7 +298,7 @@ The entries below are the expected licences. Their status is taken from `MAP_LIC
 | 5 | A road, building, or elevation source with a verified licence, because Geofabrik and Overpass are not available | Geographic research | OPEN |
 | 6 | Size limits, loudness targets, and sample-rate confirmation | Graphics Director and Audio Director | PENDING |
 | 7 | Retired-name list (REQ-058) | Narrative Director | PENDING |
-| 8 | `03_SCREENPLAY` and `06_CINEMATICS` (dialogue and cinematic owner documents) | Narrative Director; Animation Director | NOT PRESENT |
+| 8 | `03_SCREENPLAY` and `06_CINEMATICS` (dialogue and cinematic owner documents). Both folders are now present (R-001, 2026-12-06); the earlier NOT PRESENT status is OUTDATED. Owner sign-off of their contents is still open | Narrative Director; Animation Director | OPEN (present; owner sign-off pending) |
 | 9 | DEC-003 to DEC-006 are referenced in the brief but not in the Decision Register (VERIFIED) | CEO | NOT PRESENT |
 
 ## 12. Status

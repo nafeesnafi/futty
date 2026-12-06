@@ -1,40 +1,43 @@
-# LAST SIGNAL: CHATTOGRAM — CHAPTER 07: THE LAST SIGNAL
+# CHAPTER 07 — THE LAST SIGNAL
 
 **Status:** UNDER REVIEW. Not QA-approved. Not COMPLETE.
-**Task ID:** MISSING. Raised to EX-05 in the director report.
+**Task ID:** MISSING. Raised to EX-05 in the director report (GV-01).
 **Department:** Story and Narrative (DIR-04).
-**Canon basis:** `../CANON_BRIEF.md` sections 4 and 5 (binding). Character bibles (binding for voice, gesture and clothing). Plot facts from `../01_STORY/PLOT_STRUCTURE.md` (Chapter 07 beats and the recording text, with one correction noted below). Decision IDs, variables and the MAJ-06 gate from `../05_BRANCHING_NARRATIVE/`.
+**Revision:** Finale rebuilt under the OWNER DIRECTIVE (CANON_BRIEF section 5.0, D-008). Revision log: `REVISION_LOG_ENDINGS.md` in this folder.
+**Canon basis:** `../CANON_BRIEF.md` sections 4 and 5 (binding). Character bibles (binding for voice, gesture and clothing). Plot facts from `../01_STORY/PLOT_STRUCTURE.md`, with the recording text and timing corrections listed below. Decision IDs, variables and the MAJ-06 gate from `../05_BRANCHING_NARRATIVE/`.
 
 ---
 
 ## Seam and assumptions
 
-**Seam (ASSUMPTION).** This chapter runs from the public statement (Day 16) to the sea wall at dusk on Day 18. It carries the arrival at Patenga Sea Beach, the one full delivery of Nafees's recording, the apology to Taisir (MIN-09), and the Patenga reply (MAJ-06). The reply can raise FORWARD_STANCE only where the gates are met. The chapter ends with Montasir's reflection on courage and the final question. `ENDING_SCENES.md` begins after the resolver has run. Those sequences are codas, and each closes on the final Patenga beat. The recording is not reprinted there.
+**Seam (ASSUMPTION).** This chapter runs from the public statement (Day 16) to the morning of Day 19. It carries the arrival at Patenga Sea Beach, the one full delivery of Nafees's recording, the apology to Taisir (MIN-09), and the Patenga reply (MAJ-06). The reply can raise FORWARD_STANCE only where the gates are met. The chapter then ends in one morning on the sea wall. Montasir reflects on courage at dusk, and speaks the final question at dawn. The scheduled last signal goes out at 06:10. The sea surges over the wall section before it goes. The surge, the four deaths and the signal-log card are the same in every run. The ending codas (`ENDING_SCENES.md`) are chosen from the variables after the card. They are set in the record, after the surge.
 
-**Recording timing (ASSUMPTION).** The recording is delivered at dusk on Day 18, at the Patenga sequence described in `ENDINGS.md` section 2. `PLOT_STRUCTURE.md` places it at 07:00 on Day 17. The timing here follows the resolver. Logged as CQ-7.
+**The finale (OWNER DIRECTIVE, CANON 5.0).** The surviving group on the wall is Montasir, Taisir, Dr Heba and Ahanaf. They die in a sudden sea surge at the shoreline during a storm advisory, on the morning the unit's last signal is meant to go out. The surge is an accident of nature and timing, not an attack. No operational detail is given. No body is shown. The scene cuts mid-sentence.
 
-**Recording deviations from `PLOT_STRUCTURE.md` (full list, logged as CQ-8 and CQ-15).** The spoken text in C07-09 is not a verbatim copy of the `PLOT_STRUCTURE.md` text. Every change is listed here:
+**Foreshadowing (light, fair, not telegraphed).** The surge is prepared by four small lines: the sea's mood in C07-04, the low cloud over the river mouth in C07-08, the radio advisory at the end of C07-10, and the scheduled signal at dawn in C07-11. The unit's routine is the cover. The lines do not name loss.
 
-1. **Opening (added).** "Professor." and "You didn't turn round just now, so I'm saying this to your back. I'm recording the full one, the one I promised on the first day." Neither is in `PLOT_STRUCTURE.md`. They echo the ramp scene in `CHAPTER_04_THE_HUMAN_QUEUE.md` (C04-10), where Montasir does not turn round.
-2. **"One."** Same words as `PLOT_STRUCTURE.md`, split into separate sentences. No change in meaning.
-3. **"Two."** "They're scared too." is removed. The rest is the same.
-4. **"Three."** Added: "Forgiving yourself is not the same as telling yourself it wasn't you. It was you. You say that first, out loud, to the people it landed on. Then you let yourself off, and not one minute before." "Someone" is changed to "somebody". The `PLOT_STRUCTURE.md` text ("in front of people", "Do it on a wall, out loud") is kept.
-5. **Ramp paragraph.** `PLOT_STRUCTURE.md` reads "I'm at the boat ramp tonight, and tomorrow I'm on the shore road wall." The timeline puts the boat leaving at 18:10 on Day 11, the same day as the recording (16:30), so the text is changed to "I'm at the boat ramp tonight ... And tonight, after this, I'm on the shore road wall." The Chapter 04 fragment "tomorrow, or tonight, depends on the wall" is the source of this change. Also added: "with a flask that is definitely cold" (PLOT_STRUCTURE does not have the flask), "Sohel says so" as its own sentence, and "on that wall ... and I'm the one who'll shout at the right moment".
-6. **Two added lines.** "Sohel is right about the wall. Don't tell him I said so." and "Heba will tell you you're explaining her job to her. Let her. Then ask what she needs and do it without a speech." Neither is in `PLOT_STRUCTURE.md`.
-7. **Shrine paragraph.** Same words as `PLOT_STRUCTURE.md`, with "Make tea." split into its own sentence.
-8. **Length.** `PLOT_STRUCTURE.md` says the recording runs "about two minutes". The spoken text in C07-09 runs about three minutes. Logged as CQ-15. Trimming is open for the Narrative Director.
+**Recording timing (ASSUMPTION, CQ-7).** The recording is delivered at dusk on Day 18, at the Patenga sequence. `PLOT_STRUCTURE.md` beat 6 says Day 17 at 07:00. The timing here follows the resolver and the Patenga sequence. PLOT is not edited here. Proposed as P-10 in the revision log.
 
-The recording's delivery time (dusk, Day 18) and the final question's speaker are separate points, logged as CQ-5 and CQ-7.
+**Recording text (CQ-8 and CQ-15, closed).** The spoken text in C07-09 is trimmed to about 300 words (about two minutes at 140 to 150 words per minute), to match PLOT's "about two minutes". Changes from the `PLOT_STRUCTURE.md` text:
+1. Opening: "Professor. You didn't turn round just now, so I'm saying this to your back." Added.
+2. "Three" is expanded: "Forgiving yourself is not the same as telling yourself it wasn't you. It was you."
+3. The ramp paragraph says "I'm at the boat ramp tonight ... And tonight, after this, I'm on the shore road wall." (PLOT line 292 says "tomorrow"; see revision log, P-08.) The timeline has the boat leaving at 18:10 on Day 11, the same day as the recording (16:30).
+4. The Heba, Sohel and Taisir lines are kept, shortened.
+5. The "Colonel's voice" line is kept, as the last request before "Go and sleep."
 
-**Ending C staging.** Ahanaf is present at the beach in every ending. He is absent from the dawn group and from the clinic sessions. In Ending C he sits one step away at the end. This follows `ENDINGS.md` and rejects the `STORY_OVERVIEW` line that he leaves the unit. Logged as CQ-4.
+**The kept boat note (NOTE_HELD, MIN-08, CQ-9 closed).** Chapter 05 has five voice-note items. The fourth is the 14-second 18:04 note, recorded at the ramp before the boat left. The fifth is the full recording. The bible's "three messages" are the outage messages, not this count. In C07-09 the 14-second note is played first, but only if NOTE_HELD is TRUE (MIN-08 (b), or the (c) default). If NOTE_HELD is FALSE, it was already played to the room in Chapter 05 and it is skipped.
 
-**Final question speaker (ASSUMPTION E-3).** The narration asks the question, in Montasir's voice, as the close of the reflection. The recording does not ask it. `ENDINGS.md` E-3 has Nafees asking. Logged as CQ-5 for the Narrative Director's ruling.
+**Routed Chapter 05 items closed here.** R-2 (NOTE_HELD payoff, C07-09). R-3 (length, see above). R-4 (Shahana, C07-04). R-5 (paper transfer form, C07-08). R-6 (NAFEES_HANDLING read, C07-09). R-8 (the "lessons column" is the term for any review; C07-02 is consistent). R-9 (Rumi's arm is a splint, C07-04 and C07-08). R-11 (C07-04 D4-B: Shahana is not on the wall). R-12 (Kamal's palm bandage is an ASSUMPTION carried from C05-04).
 
-**Ahanaf's private material (A-1 and A-3).** As in Chapter 06. A-3 is revealed in C07-07.
+**Ahanaf's position at dawn (NC-23).** He is absent from the Day 17 dawn group by his own choice (C07-04). He comes to the wall on Day 19 for the scheduled check-in, which he has agreed to. He comes last.
 
-**Nafees's recording.** Written to the `PLOT_STRUCTURE.md` text, with the changes listed above. The third instruction is made a demand, not an absolution. The character bible's line about the 2025 argument is not used (CQ-6). The recording never asks the question, and it never tells Montasir the thing was not his fault.
+**Ahanaf's private material (A-1 and A-3).** As in Chapter 06. A-3 is revealed in C07-07. A-1 is not restated here.
 
-**Bangla.** Short, common phrases, romanised, with English in brackets. Flagged for native review.
+**Final question (CQ-5, closed).** Montasir speaks the question in narration, once, in C07-11, just before the surge. The recording does not ask it. The text is verbatim from CANON_BRIEF section 4 and 5.0.
+
+**Band reads (CQ-16).** The thresholds (CIVILIAN_TRUST 2 or below cold; 7 or above thanks; TRUST 4 or above read together) are the working values of this chapter. They are not yet in DECISION_SYSTEM. Registration is proposed in the revision log. EX-05 to route.
+
+**Bangla.** Short, common phrases, romanised, with English in brackets. Flagged for native review (CQ-10; Gate 6 NOT REVIEWED).
 
 ---
 
@@ -45,13 +48,14 @@ The recording's delivery time (dusk, Day 18) and the final question's speaker ar
 | C07-01 | Day 16, 10:00 | The statement on the phones | Depends on MAJ-04 |
 | C07-02 | Day 16, 15:00 | The Joint Cell review. Rezwan's "lessons" | T6 closed; P-05 |
 | C07-03 | Day 16, 20:00 | Shirin's door | CIVILIAN_TRUST; "Is this him?" |
-| C07-04 | Day 17, 05:40 | Dawn on the sea wall. The empty place or Shahana | D4 variant; Ahanaf absent; Nafees's shirt |
+| C07-04 | Day 17, 05:40 | Dawn on the sea wall. The empty place or Shahana | D4 variant; Ahanaf absent; the sea's mood (plant) |
 | C07-05 | Day 17, 06:10 | Montasir and Taisir at the water's edge | MIN-09; D1 variant |
-| C07-06 | Day 17, 11:00 | Heba and the listening session. Consented names | Heba's consent condition; northern post |
-| C07-07 | Day 17, 16:00 | Ahanaf on the clinic bench | A-3; P-22 and the whole sentence |
-| C07-08 | Day 18, 17:30 | Patenga Sea Beach, dusk. Arrival | Ahanaf last; Sohel; Taisir first |
-| C07-09 | Day 18, 17:50 | Nafees's recording, in full, once | P-04, P-23 |
-| C07-10 | Day 18, 18:10 | The Patenga reply, then the reflection | MAJ-06; final question |
+| C07-06 | Day 17, 11:00 | Heba and the listening session. Consented names | Heba's consent condition; QUEUE_STATE; HEBA_INDEPENDENT |
+| C07-07 | Day 17, 16:00 | Ahanaf on the clinic bench | A-3; P-22; "I'll come last" (plant) |
+| C07-08 | Day 18, 17:30 | Patenga Sea Beach, dusk. Arrival | Paper transfer form; low cloud (plant); QUEUE_STATE; CIVILIAN_TRUST; TRUST |
+| C07-09 | Day 18, 17:50 | Nafees's boat note (if kept), then the recording, once | NOTE_HELD; NAFEES_HANDLING |
+| C07-10 | Day 18, 18:10 | The Patenga reply, then the reflection on courage. Advisory on the radio (plant) | MAJ-06 |
+| C07-11 | Day 19, 05:40 | The last scheduled signal from the wall. Four check-ins. The final question. The surge. Signal-log card | Common finale; not branched |
 
 ---
 
@@ -113,7 +117,7 @@ SCENE ID: C07-03
 CHAPTER: 07 — THE LAST SIGNAL
 LOCATION: Residential block, Halishahar. Area UNVERIFIED. Street not yet verified. The flat is two floors below the Mustafa family flat, per the character bible.
 TIME: DAY 16, 20:00.
-CHARACTERS: MONTASIR MUSTAFA; SHIRIN ABRAR (Ahanaf's mother, pharmacist's age, dressed for the evening); a neighbour's child (unnamed, on the stairs).
+CHARACTERS: MONTASIR MUSTAFA; SHIRIN ABRAR (Ahanaf's mother, dressed for the evening); a neighbour's child (unnamed, on the stairs).
 SCENE PURPOSE: Shirin receives Montasir. The consequences of his choices are most personal here. Her reaction depends on the stance. Her question from Day 6 returns: "Is this him?" The answer is now known.
 VISUAL DESCRIPTION: A narrow stair lit by a single bulb. A flat door with a hand-painted number. A pot of rice gone cold on the table behind her. Ahanaf's folded beanie sits on the shoe rack, dusty, where it has been since Day 6. A small cactus on the windowsill.
 CAMERA DIRECTION: Montasir on the stair, below the frame. Shirin at the top of the frame in the doorway, looking down. A slow push in as she speaks. The beanie is in the foreground for the last shot.
@@ -144,19 +148,20 @@ SCENE ID: C07-04
 CHAPTER: 07 — THE LAST SIGNAL
 LOCATION: Patenga Sea Beach, the sea wall section and the sand below it. Point VERIFIED. Shoreline, wall and approach UNVERIFIED.
 TIME: DAY 17 (19 March 2027, ASSUMPTION), 05:40. Dawn, the tide half in.
-CHARACTERS: TAISIR MUSTAFA (hair loose, dark teal kurta and grey shawl, sitting on the sea wall with her hand flat on the stone); DR HEBA (white coat over a dark top, with the boat owners' group); SOHEL (apart, at the end of the wall, arms folded); RUMI (boat crew, arm in a sling); KAMAL (civilian boatman, bandage across his palm); MONTASIR MUSTAFA (blue shirt, sleeves down, Nafees's green lanyard on his left wrist, the yellow-and-teal shirt folded over his arm). Ahanaf is absent. He is at the clinic.
-SCENE PURPOSE: The squad on the wall at dawn. The D4 variant lands here: Shahana and her newborn, or the empty place where her husband would have sat. Reconciliation is still a question.
-VISUAL DESCRIPTION: The sea is grey-green and high, flat with small waves. Fishing boats far out with their lamps still on. The sea wall is a long line of concrete with a rail, and a gap where a section has been repaired with fresh cement. Along the wall, the boat owners' group has laid out a blanket with flasks and a paper bag of bread.
-Variant D4-A (Heba's list): Shahana sits on the blanket with a newborn wrapped in a green shawl. Her husband sits beside her with a flask. He says nothing. Shahana holds the baby up for a moment for the light.
-Variant D4-B (official list): a folded grey blanket sits on the wall in the place where a man would have sat. Nobody touches it. Heba looks at it once.
+CHARACTERS: TAISIR MUSTAFA (hair loose, dark teal kurta and grey shawl, sitting on the sea wall with her hand flat on the stone); DR HEBA (white coat over a dark top, with the boat owners' group); SOHEL (apart, at the end of the wall, arms folded); RUMI (boat crew, arm in a splint, strapped to his chest); KAMAL (civilian boatman, bandage across his palm, ASSUMPTION carried from C05-04); MONTASIR MUSTAFA (blue shirt, sleeves down, Nafees's green lanyard on his left wrist, the yellow-and-teal shirt folded over his arm). Ahanaf is absent. He is at the clinic, by his own choice.
+SCENE PURPOSE: The squad on the wall at dawn. The D4 variant lands here: Shahana and her newborn, or the empty place where her husband would have sat. Reconciliation is still a question. A light note of the sea's mood is set down.
+VISUAL DESCRIPTION: The sea is grey-green and high, flat with small waves. Fishing boats far out with their lamps still on. The sea wall is a long line of concrete with a rail, and a gap where a section has been repaired with fresh cement. Along the wall, the boat owners' group has laid out a blanket with flasks and a paper bag of bread. A thin band of cloud lies on the horizon, which the boatmen look at and then stop looking at.
+Variant D4-A (Heba's list): Shahana sits on the blanket with a baby, about a week old, wrapped in a green shawl. Her husband sits beside her with a flask. He says nothing. Shahana holds the baby up for a moment for the light. (The baby was born in the days after Day 9, when Heba's Day 9 note says she was "very near her time".)
+Variant D4-B (official list): Shahana is not on the wall. A folded grey blanket sits on the wall in the place where a man would have sat. Nobody touches it. Heba looks at it once.
 CAMERA DIRECTION: Wide shot of the wall from the sand. Slow track along the rail. Then a close shot of Taisir's hand on the stone. Then a two-shot of Montasir and Sohel, with a gap between them.
 LIGHTING: First pale light. The sea reflects the sky. The fishing boat lamps are small and warm.
 ENVIRONMENTAL AUDIO: Waves breaking on the foot of the wall. Gulls. A boat engine starting and stopping. Sohel's breath. The rattle of a flask lid.
 CHARACTER ACTION: Taisir sits without looking at anyone. Heba checks the boat owners' list against a card. Rumi shifts his arm and winces. Kamal looks at Montasir for a moment and then nods, once, and goes back to the boats. Montasir stands on the sand below the wall, holding the shirt, and does not climb up at once.
 DIALOGUE:
-HEBA: (to the boat owners, in Bangla, then English for Montasir) Dui-ta nouka aaj jabe. Baki-gulo kal. [Two boats today. The rest tomorrow.]
+HEBA: (to the boat owners, in Bangla, then English for Montasir) Dui-ta nouka aaj jabe. Baki-gulo kal. [Two boats today. The rest tomorrow.] The bulletin says advisory only. The morning highs are early this week, and the wall is wet. Keep the list off the wall.
 RUMI: Sir? (He calls up to Montasir from the wall, with the grin he has had since the prologue.) Apnar jacket ta kothay? [Where's your jacket?]
 MONTASIR: (a small laugh, surprised) Onek dore amar kache. [It's been with me a long time.]
+RUMI: The sea's in a mood, Sir. It's been in a mood since the pull-back.
 NARRATION: Rumi had been pulled from the water with a broken arm and was grinning at me, and I did not know whether I was allowed to grin back. I did not. I held the shirt, which was folded, yellow and teal, and it smelled of the cupboard in the flat where Nafees had left it on Day 10.
 SOHEL: (from the wall, not turning) Are you coming up or are you waiting for a boat?
 MONTASIR: Coming up.
@@ -197,7 +202,7 @@ PLAYER INTERACTION: MIN-09 is the apology. Option (a) is the apology as written 
 (a) "Then I'll carry the part that's mine." Taisir: "Good. That's the only part that's yours." Write (MIN-09 (a), as defined in DECISION_SYSTEM): M–T +2; ACCOUNTABILITY +1; TEAM_BOND +1; TRUST +1. No other write.
 (b) "The unit's position is clear, Boss." (The professional line.) MIN-09 (b): no write. Taisir: "It's clear. It isn't enough."
 (c) Say nothing. MIN-09 (c): no write. Taisir waits, then nods to the wall.
-Variant (if D1 was told on Day 6): Taisir adds, quietly: "And I wrote it down the day you told me." This is the Chapter 07 line in the Chapter 06 record. Use this line only when PRIVATE_CONFESSION is FULL.
+Variant (if D1 was told on Day 6): Taisir adds, quietly: "And I wrote it down the day you told me." Use this line only when PRIVATE_CONFESSION is FULL.
 EMOTIONAL OBJECTIVE: Taisir's public accountability sets the tone for the whole beach. The player should feel the relief of an honest exchange without a rescue.
 TRANSITION: Sohel and Rumi come down the sand. Heba follows. Cut to the clinic.
 
@@ -228,7 +233,8 @@ PLAYER INTERACTION: The player chooses how Montasir answers Heba's condition:
 (a) "I'll write them on my card and spell them back." Heba nods once. No write.
 (b) "The names are yours, not mine." Heba: "They are the families'. Write them down anyway." No write.
 (c) Say nothing. Heba continues reading. No write.
-Consent is the route to the Chapter 07 reconciliation. The apology is conditional. Heba's attendance at the dusk wall is her own choice in the script and is not gated by any variable. No write here. See CQ-14.
+Consent is the route to the Chapter 07 reconciliation. The apology is conditional. Heba's attendance at the dusk wall is her own choice in the script and is not gated by any variable.
+QUEUE_STATE and HEBA_INDEPENDENT (MAJ-02, read here). If QUEUE_STATE is HEBA_INDEPENDENT, Heba reads from her own card, sits at the front, and says: "I'm not on the shore on your terms. I'll be on it on mine." Her presence on the sand is unchanged. Only her terms change. This is a proposed change to MAJ-02 (d), logged in the revision log. If QUEUE_STATE is PUBLISHED, she reads the published correction aloud to the room. Otherwise the scene plays as written.
 EMOTIONAL OBJECTIVE: Heba's objective is the families' version of what is known, and she has it. The player should feel that reconciliation with her is earned through consent, not through the apology alone.
 TRANSITION: Heba closes the register and puts the card into her coat pocket. Cut to the clinic bench outside.
 
@@ -239,7 +245,7 @@ CHAPTER: 07 — THE LAST SIGNAL
 LOCATION: Eastern shelter clinic, outdoor bench under a tree. Category only; street not yet verified.
 TIME: DAY 17, 16:00.
 CHARACTERS: AHANAF ABRAR (crutches, leg in a cast, grey civilian shirt, sleeves rolled exactly to the elbow, sandals); MONTASIR MUSTAFA.
-SCENE PURPOSE: The private conversation. Ahanaf reveals the eastern-road search (A-3) that Nafees made on Day 7 without authorisation, and that he kept quiet. He says what Nafees would have wanted: the boat, not the medal. He asks Montasir to keep the reason where it is. He says he will come to the sand at dusk, last.
+SCENE PURPOSE: The private conversation. Ahanaf reveals the eastern-road search (A-3) that Nafees made on Day 7 without authorisation, and that he kept quiet. He says what Nafees would have wanted: the boat, not the medal. He asks Montasir to keep the reason where it is. He says he will come to the sand at dusk, last, and that he wants to see the sea without a torch.
 VISUAL DESCRIPTION: A small clinic garden with a tap, a bench, a plastic bucket, and a line of drying blankets. The tree's shadow is patchy on the bench. Ahanaf sits with one leg out, the crutches leaning on the bench arm. He holds a paper cup of tea in both hands.
 CAMERA DIRECTION: Two-shot from the side. Ahanaf's face in profile, then the camera moves to his hands on the cup. On the line about Nafees, the shot holds on Montasir's face.
 LIGHTING: Afternoon sun through leaves, broken into shifting spots. Warm and soft.
@@ -269,17 +275,18 @@ SCENE ID: C07-08
 CHAPTER: 07 — THE LAST SIGNAL
 LOCATION: Patenga Sea Beach, the sand and the sea wall at dusk. Point VERIFIED; shoreline UNVERIFIED.
 TIME: DAY 18 (20 March 2027, ASSUMPTION), 17:30.
-CHARACTERS: MONTASIR MUSTAFA (blue shirt, sleeves down, lanyard on wrist, the yellow-and-teal shirt folded over his arm); TAISIR MUSTAFA (already on the sand, sitting, hair loose); DR HEBA (with a small paper bag of bread and rice from the medical post); SOHEL (standing at the top of the sand, with his phone in his hand and the transfer form open); RUMI (sling, sitting on the wall); KAMAL (with the boat owners, at a distance); AHANAF ABRAR (arrives last, on crutches, sleeves rolled to the same point).
+CHARACTERS: MONTASIR MUSTAFA (blue shirt, sleeves down, lanyard on wrist, the yellow-and-teal shirt folded over his arm); TAISIR MUSTAFA (already on the sand, sitting, hair loose); DR HEBA (with a small paper bag of bread and rice from the medical post); SOHEL (standing at the top of the sand, with a paper transfer form folded in his jacket and his phone in his hand showing the message from the transfer office that asked for it); RUMI (arm in a splint, sitting on the wall); KAMAL (with the boat owners, at a distance); AHANAF ABRAR (arrives last, on crutches, sleeves rolled to the same point).
 SCENE PURPOSE: Patenga arrival. The group gathers in small groups. Montasir walks down alone. Sohel's transfer request is pending. Ahanaf comes last and stands at the edge until Montasir speaks.
-VISUAL DESCRIPTION: The sea is high and the light is going. Small boats returning, their lamps coming on. The sand is wet at the edge and dry above. A child runs past with a kite string. The wall above is a line of silhouettes. Heba's paper bag has a damp corner.
+VISUAL DESCRIPTION: The sea is high and the light is going. Small boats returning, their lamps coming on. The sand is wet at the edge and dry above. A child runs past with a kite string. The wall above is a line of silhouettes. Heba's paper bag has a damp corner. Over the river mouth, a low bank of cloud has come in since the morning. It is the first in a week, and it is yellow-grey at its base.
 CAMERA DIRECTION: Wide shot from the top of the beach as Montasir walks down. Then a slow track along the group. A close shot on Sohel's phone with the form open and the cursor blinking. Then the long shot up the sand as Ahanaf comes last.
 LIGHTING: Dusk. The sea is pink-grey. The wet sand reflects the sky. Lamps on the boats.
 ENVIRONMENTAL AUDIO: Waves at the wall. Children's voices. A distant call to prayer from a mosque beyond the road. The rattle of the paper bag. Crutch tips on the sand.
 CHARACTER ACTION: Montasir stops at the bottom of the steps and looks at the group. He puts the shirt on for a minute and takes it off again. Taisir looks up and nods once. Heba holds out the bag without a word. Sohel does not put the phone away. Ahanaf stops at the edge of the group, where the sand starts. He does not come closer.
-BAND READ (ASSUMPTION; thresholds are a proposal for the Narrative Director, logged as CQ-16). The scene reads two values on arrival and changes three beats. The values are read from the state at this point, not written here.
+BAND READ (ASSUMPTION; thresholds are the chapter's working values, CQ-16). The scene reads values on arrival and changes beats. The values are read from the state at this point, not written here.
 - CIVILIAN_TRUST 2 or below: Heba holds out the bag, then takes it back and gives it to Rumi. Nobody on the sand explains it. Narration: "The bag went to someone else. I had earned that."
 - CIVILIAN_TRUST 7 or above: Kamal lifts one hand from the boats, once, and goes back to the nets. Nobody on the sand says thank you, and nobody needs to.
 - TRUST 4 or above: when Taisir stands in the TRANSITION, she adds: "We'll hear it together, and then we'll read the page together." The account is read by the group, not by Montasir alone, in C07-09.
+- QUEUE_STATE = HEBA_INDEPENDENT: Heba sits at the far end with her own volunteers, not in the unit's half-ring. She is on the sand, on her terms. She does not hold out the bag to Montasir.
 - Otherwise, the scene plays as written.
 
 DIALOGUE:
@@ -289,7 +296,8 @@ SOHEL: (not looking up from the phone) I haven't sent it.
 MONTASIR: Sohel.
 SOHEL: I haven't sent it. I'm going to hold it for a day. Then I'll decide. You don't get to decide that for me, Montasir, and I don't want you to be the one who makes me feel better about it.
 MONTASIR: Okay.
-SOHEL: Okay. (A breath.) I'm holding it.
+SOHEL: Okay. (A breath.) I'm holding it. (The transfer form is paper, unsigned, folded in his jacket. The phone shows the message that asked for it.)
+TAISIR: (looking at the cloud over the river) Wall at six tomorrow, all of you. Be early. The last check-in goes out at ten past.
 AHANAF: (from the edge of the group, in English) Montasir.
 MONTASIR: (turns) Hanu.
 AHANAF: Say what you're going to say first, and then I'll come up the sand.
@@ -307,26 +315,35 @@ CHAPTER: 07 — THE LAST SIGNAL
 LOCATION: Patenga Sea Beach, the sand below the sea wall, dusk. Point VERIFIED; shoreline UNVERIFIED.
 TIME: DAY 18, 17:50.
 CHARACTERS: MONTASIR MUSTAFA (plays the file from his phone, seated on the sand); the unit, seated in a loose half-ring: TAISIR MUSTAFA; DR HEBA; SOHEL; RUMI; AHANAF ABRAR (on the sand beside Montasir, leg out, sleeve rolled); the boat owners and KAMAL at a distance.
-SCENE PURPOSE: The one full delivery of Nafees's recording. The voice is funny in the first minute, serious in the second, addressed to Montasir by name, and ends with a request. It does not absolve him. The recording is the only place the player hears Nafees speak in this chapter.
+SCENE PURPOSE: The boat note (if kept), then the one full delivery of Nafees's recording. The voice is funny in the first minute, serious in the second, addressed to Montasir by name, and ends with a request. It does not absolve him. The recording is the only place the player hears Nafees speak in this chapter, apart from the boat note.
 VISUAL DESCRIPTION: The phone's small glass shows a grey waveform. The sea is behind the group. The light is almost gone, and the lamps of the boats are the brightest things on the water. Nobody has a torch.
 CAMERA DIRECTION: Start on the waveform, held. Then a slow move along the faces as the recording plays: Taisir, Heba, Sohel, Rumi, Ahanaf. Hold on Ahanaf's hands on his knee for the last line. End on Montasir's face, glasses in his shirt pocket.
 LIGHTING: Blue dusk. Warm boat lamps. The phone glow on Montasir's face.
 ENVIRONMENTAL AUDIO: The recording at close range, with breath, no music. Under it: the sea, the gulls, a child laughing somewhere up the sand, a boat engine far out.
 CHARACTER ACTION: Montasir presses play and does not move. Rumi laughs once at the first joke, then covers his mouth. Sohel closes his eyes. Heba's hands are still on the paper bag. Taisir leans forward, both forearms on her knees. Ahanaf does not look at the phone. He taps his knee twice at the Colonel line, then stops.
 DIALOGUE:
-(The recording is spoken by NAFEES ABRAR. Subtitled in English. His speech mixes Bangla and English. It is rendered in English here, for the shape of the recording.)
+WHO SPEAKS FIRST (NAFEES_HANDLING, MAJ-03, read here):
+- SHARED: Montasir speaks first: "He had a boat, a girl, and a joke about my jacket." Then the playback starts.
+- OFFICIAL: Taisir reads the first line of the citation, flat, and stops. Then the playback starts.
+- SOLITARY: Montasir sits apart at the edge of the half-ring. Taisir moves down the sand and sits beside him before anything plays.
+- UNSPOKEN, or unset: Taisir says "Thank you." Nobody else speaks. The playback starts.
+
+THE BOAT NOTE (NOTE_HELD, MIN-08, read here). Played only if NOTE_HELD is TRUE (MIN-08 (b), or the (c) default). If NOTE_HELD is FALSE, the note was already played to the room in Chapter 05, and this block is skipped. The note is the fourth Chapter 05 item: fourteen seconds, untitled, recorded at the ramp at 18:04, before the boat left.
+NAFEES (note): Montasir. The boat is a bucket with ambitions, and I'm getting in it anyway. Keep the tea hot. Don't be dramatic about it.
+
+THE RECORDING (about 300 words; the full note, the fifth Chapter 05 item). The spoken text is subtitled in English. His speech mixes Bangla and English. It is rendered in English here, for the shape of the recording.
 NAFEES (recording): Professor. You didn't turn round just now, so I'm saying this to your back. I'm recording the full one, the one I promised on the first day. If you're listening to this, you've been accurate and miserable again. That's your default setting, and I say it with love.
-NAFEES (recording): Three things, in order, because you like order and I want to give you something you'll actually use.
-NAFEES (recording): One. Check the source. Every time. Even when it's your mother. Even when it's Ahanaf. Even when it's me. I know you check. I know you check the wrong things sometimes, so check the check.
-NAFEES (recording): Two. Forgive the source. The person who sent you the thing was probably frightened of the silence, same as you. Don't make them your enemy because it's easier than making them your friend.
-NAFEES (recording): Three. Forgive yourself. This is the hard one, and you're going to have to do it in front of people, which I know is the part you hate most. Forgiving yourself is not the same as telling yourself it wasn't you. It was you. You say that first, out loud, to the people it landed on. Then you let yourself off, and not one minute before. Don't do it in the group chat. Do it on a wall, out loud, with somebody who can tell you when you're being dramatic.
-NAFEES (recording): Ahanaf is the quiet one. When he says something, listen to the whole sentence, not the first word. He's been saying the important thing for years, and you keep answering the first word.
+NAFEES (recording): Three things, in order, because you like order.
+NAFEES (recording): One. Check the source. Every time. Even when it's your mother, even when it's me. Check the check.
+NAFEES (recording): Two. Forgive the source. Whoever sent you that was frightened of the silence, same as you. Don't make them your enemy because it's easier.
+NAFEES (recording): Three. Forgive yourself. This is the hard one, and you'll have to do it in front of people, which is the part you hate most. Forgiving yourself is not the same as telling yourself it wasn't you. It was you. Say that first, out loud, to the people it landed on. Then let yourself off, and not one minute before.
+NAFEES (recording): Ahanaf is the quiet one. When he says something, listen to the whole sentence. You keep answering the first word.
 NAFEES (recording): Taisir is right more often than either of us wants to admit. Let her be right. It's good for her.
 NAFEES (recording): Sohel is right about the wall. Don't tell him I said so.
 NAFEES (recording): Heba will tell you you're explaining her job to her. Let her. Then ask what she needs and do it without a speech.
 NAFEES (recording): And the jacket is a crime. Buy a new one.
-NAFEES (recording): I'm at the boat ramp tonight with a flask that is definitely cold. And tonight, after this, I'm on the shore road wall, which is the least sensible place for me to be. Sohel says so. He's right, which is annoying, and I'm going anyway, because somebody is on that wall waiting for a boat, and I'm the one who'll shout at the right moment.
-NAFEES (recording): If I'm lost, don't build a shrine. A shrine is just a man standing in one place being sad at a building. Make tea. Bring it to somebody on the wall, and tell them I did the Colonel's voice badly on purpose so they'd laugh. He's a fool, and so am I, and the sea doesn't care which of us is the bigger one.
+NAFEES (recording): I'm at the boat ramp tonight with a flask that is definitely cold. And tonight, after this, I'm on the shore road wall. Sohel says it's the least sensible place for me to be. He's right, which is annoying. I'm going anyway, because somebody is on that wall waiting for a boat.
+NAFEES (recording): If I'm lost, don't build a shrine. Make tea. Bring it to somebody on the wall, and tell them I did the Colonel's voice badly on purpose so they'd laugh. The sea doesn't care which of us is the bigger fool.
 NAFEES (recording): Right. That's enough accuracy for one day. Go and sleep.
 PLAYER INTERACTION: No choice in the playback. The player may pause the recording once, before the "Three" line, or let it run. If paused, the scene holds until the player resumes. No write.
 EMOTIONAL OBJECTIVE: The laugh and the grief come together. The player should hear that the funniest man in the unit is giving the most serious instruction, and that nothing in it excuses Montasir.
@@ -336,14 +353,14 @@ TRANSITION: The recording ends. The phone's glass goes dark. Nobody speaks. Cut 
 
 SCENE ID: C07-10
 CHAPTER: 07 — THE LAST SIGNAL
-LOCATION: Patenga Sea Beach, the sand below the sea wall, dusk. Point VERIFIED; shoreline UNVERIFIED.
-TIME: DAY 18, 18:10 (the reply), then 18:30 (the reflection).
+LOCATION: Patenga Sea Beach, the sand below the sea wall, dusk, then the wall above it. Point VERIFIED; shoreline UNVERIFIED.
+TIME: DAY 18, 18:10 (the reply), then 18:30 (the reflection), then 18:40 (the radio).
 CHARACTERS: MONTASIR MUSTAFA; TAISIR MUSTAFA; DR HEBA; AHANAF ABRAR; SOHEL; RUMI; KAMAL (at a distance).
-SCENE PURPOSE: MAJ-06, the Patenga reply. Montasir has the last word in the scene. The reply can raise FORWARD_STANCE by one step, but only where the gates are met. It cannot lower the stance. Then the reflection on courage, and the final question.
-VISUAL DESCRIPTION: The group is quiet. The sea is nearly black. The lamps of the boats are in a line. Montasir stands up off the sand. He puts his glasses on, then takes them off again and folds them.
-CAMERA DIRECTION: Montasir in the foreground, standing. The group below him, seated. A slow push as he speaks. Then a long shot from the sea side with the wall on the right, and the sand and the figures in the dusk.
+SCENE PURPOSE: MAJ-06, the Patenga reply. Montasir has the last word in the scene. The reply can raise FORWARD_STANCE by one step, but only where the gates are met. It cannot lower the stance. Then the reflection on courage. Then a routine civil advisory on the radio, which sets the morning.
+VISUAL DESCRIPTION: The group is quiet. The sea is nearly black. The lamps of the boats are in a line. The cloud over the river mouth has spread, and the stars are gone. Montasir stands up off the sand. He puts his glasses on, then takes them off again and folds them.
+CAMERA DIRECTION: Montasir in the foreground, standing. The group below him, seated. A slow push as he speaks. Then a long shot from the sea side with the wall on the right, and the sand and the figures in the dusk. The final shot is the radio on the wall, a small grey box, held for two seconds.
 LIGHTING: Blue dusk. The boat lamps warm and small. No light on the wall.
-ENVIRONMENTAL AUDIO: The sea. A distant engine. Breath. A gull, once.
+ENVIRONMENTAL AUDIO: The sea. A distant engine. Breath. A gull, once. Then the radio's civil channel, low.
 CHARACTER ACTION: Montasir speaks, then stops. Taisir does not look away. Heba's hand closes on the paper bag. Ahanaf looks up at Montasir for the first time since the clinic.
 DIALOGUE:
 MAJ-06 REPLY (the reply offered depends on the player's stance and the gate):
@@ -354,56 +371,112 @@ MAJ-06 REPLY (the reply offered depends on the player's stance and the gate):
 (d) Give the question back. Montasir says: "Taisir. Doctor. Ahanaf. I want to hear what you'd answer, before I say anything else." He waits. Taisir answers first, in a level voice: "The unit answers for what it sent." Heba answers after: "The people who were waiting answer too." Ahanaf says one line: "Listen to the whole sentence." ACCOUNTABILITY +1, TRUST +1, TEAM_BOND +1.
 (e) Say nothing. The recording has ended. The scene closes on the sea. No write.
 NARRATION: Courage was not the boat. It was not the forward, either, though I had once believed the forward was a kind of courage, the kind you show to people you love before you have checked the facts. Nafees had gone out in the dark with a child's weight in his arms. Ahanaf had walked out on a broken leg against two refusals, and then had sat in a shed and buried a woman and waited for a boat that did not come. Taisir had refused twice and written it down. Heba had counted names when everyone else was counting numbers. None of them asked to be called brave. They did the next thing, and they said what it cost, and they did not make it smaller.
-NARRATION: Courage is the second look. It is the sentence you say out loud, to the people who were waiting for you, before you let yourself rest. It is the willingness to be the one who was wrong, in front of the people who were right. I had spent my life believing that being right was a kind of safety. On the sand, with the water coming in, I understood that being checked was the safety, and that I had been running from it for years.
+NARRATION: Courage is the second look. It is the sentence you say out loud, to the people who were waiting for you, before you let yourself rest. It is the willingness to be the one who was wrong, in front of the people who were right. I had spent my life believing that being right was a kind of safety. On the sand, with the water coming in, I understand that being checked is the safety, and that I have been running from it for years.
 NARRATION: The lamps went out one by one along the far rail, and the wall was a dark shape with the sea against it. Nobody reached for a torch. Somebody on the sand, I think it was Rumi, said something that was almost a joke, and nobody laughed, and nobody needed to. Ahanaf moved his crutch a little closer to mine.
-NARRATION: I have been asked since what the story was about, and I have given different answers. Here is the one I can stand behind. Two men were friends. One of them made a joke that saved a room and one of them checked everything but the thing that mattered. The sea doesn't care which one was the bigger fool. The rest of us have to decide what to do with the stories a war leaves behind, and whether we will carry them ourselves, in our own voice, with our own name on them.
-NARRATION: When the war ends, who takes responsibility for the stories it leaves behind?
-PLAYER INTERACTION: The reply choice (a) to (e) above. The reflection is not interactive. The final question closes the chapter. The player is returned to the sea without a further choice. The resolver runs after this scene, and the ending is shown in ENDING_SCENES.md.
-EMOTIONAL OBJECTIVE: Montasir's courage is the second look and the public sentence. The player should feel the earned quiet, not triumph. The question is put to the player.
-TRANSITION: Chapter end. Black screen with the question. The resolver runs. The ending sequence begins with the morning after (see ENDING_SCENES.md).
+RADIO (civil channel, English): ...storm advisory for the coast, wind from the south-west, gusts. Morning high tide is above the usual. Boats in the harbour stay tied. No further advice at this time.
+HEBA: (dry, not loud) Boats stay in. We're not boats.
+TAISIR: (standing) The wall at six. The last check-in is at ten past, then the relay is clear for the morning crew. Wind only, the bulletin says. Six minutes on the wall.
+PLAYER INTERACTION: The reply choice (a) to (e) above. The reflection and the radio are not interactive. The player is carried into the morning without a further choice. The resolver does not run here. It runs after the finale card (C07-11).
+EMOTIONAL OBJECTIVE: Montasir's courage is the second look and the public sentence. The player should feel the earned quiet, not triumph. The morning's routine is the only thing the player is given to hold.
+TRANSITION: Black screen. A dated title card: DAY 19, 05:40. Cut to the wall in grey light.
+
+---
+
+SCENE ID: C07-11
+CHAPTER: 07 — THE LAST SIGNAL
+LOCATION: Patenga Sea Beach, the sea wall section near the small relay post, and the sand and rail below it. The boat ramp steps are a short way down the beach, out of frame. Point VERIFIED; shoreline UNVERIFIED.
+TIME: DAY 19 (21 March 2027, ASSUMPTION), 05:40 to 05:52. The scheduled last check-in is 06:10. Storm advisory in force (wind only, per the bulletin).
+CHARACTERS: MONTASIR MUSTAFA (blue shirt, sleeves down, glasses in his pocket, the yellow-and-teal shirt over his arm); TAISIR MUSTAFA (hair tied back under a grey scarf for the wind, the relay handset and the unit log); DR HEBA (white coat zipped to the neck, the register in its plastic sleeve, the paper bag); AHANAF ABRAR (crutches, leg in a cast, grey civilian shirt; comes last, by the steps, the first dawn he has come to the wall). Out of frame, a short way down the beach at the foot of the ramp steps: SOHEL, RUMI and KAMAL, with the boats tied up for the advisory.
+SCENE PURPOSE: The scheduled last check-in from the wall relay post. The four are on the wall for it, as Taisir set it up. Four check-ins are read aloud. Montasir gives Rumi the shirt. Montasir speaks the final question in narration. The sea surges over the wall section, and the scene cuts mid-sentence. Non-graphic. No body, no injury, no drowning is shown or spoken.
+VISUAL DESCRIPTION: Dawn with no colour. Grey-green sky and low cloud moving fast from the south-west. The sea is high and dark, with white crests, and spray comes over the rail at the repaired section. The boats are tied up at the ramp, their flags cracking. The relay post is a small box on a pole with a dark antenna and one green lamp. The four stand at the rail above the repaired section, close together, the way they stood on Day 17.
+CAMERA DIRECTION: Wide shot from the sand as the four come up the steps. Then a medium shot along the rail as Montasir turns to the ramp. A two-shot of Taisir and the handset. Then a slow move along the four faces, one at a time, as each reads a check-in. Hold on Ahanaf's hand on the rail, two taps. Then a close shot on Montasir's face as he speaks the question. The camera stays on Montasir for the last line. The cut comes on the last word of the sentence.
+LIGHTING: Pre-dawn grey. The relay lamp is the only colour. The spray is lit white. Boat flags move against the sky.
+ENVIRONMENTAL AUDIO: Wind, steady, with gusts. The sea against the wall, rising. The relay's soft hiss. A flag cracking. Gulls. From the ramp, faint: Rumi laughing once. Then the wind.
+CHARACTER ACTION: Montasir takes the shirt from his arm and calls down to the ramp steps: "Rumi. Catch." He passes the folded shirt down over the rail to the path, and Rumi, who has come up to the foot of the steps, catches it. Taisir lifts the handset and reads the check-ins. Heba reads her time from her card. Ahanaf taps the rail twice. Montasir looks at the sea.
+DIALOGUE:
+RUMI: (from the foot of the steps, shouting, the shirt held up) Sir! It's still a crime!
+MONTASIR: (calling back, a short laugh) Buy a new one!
+TAISIR: (into the handset) Patenga relay, unit check-in. Four. Reading now.
+TAISIR: One.
+HEBA: Two. (She reads the time from her card.)
+AHANAF: (taps the rail twice) Three.
+MONTASIR: Four.
+TAISIR: Relay logs four check-ins. Last scheduled signal at six ten. (She lowers the handset.) That's the wall. Six minutes, and the boats stay tied.
+HEBA: Boats stay in.
+AHANAF: (quiet, from the steps) Montu. Stand where I can see you.
+MONTASIR: (turns) Hanu.
+AHANAF: (almost a smile) Whole sentence.
+
+FINAL QUESTION (narration, Montasir, spoken once, verbatim). Montasir looks at the water and speaks in the narration voice:
+NARRATION: The sea was coming up the sand in long grey tongues, and the wall was the last thing between it and the boats, and I was thinking about the stories that had been told about us for twelve days. When the war ends, who takes responsibility for the stories it leaves behind?
+NARRATION: I was going to say the answer to Ahanaf, the short one, the one he had been waiting for me to say all week, and I turned my head to say it, and the sound came before the water, and I was going to say—
+
+HARD CUT, mid-sentence. No further narration.
+
+PLAYER INTERACTION: No choice. The finale is common to all three endings. No write. The four check-ins and the question are watched, not chosen.
+EMOTIONAL OBJECTIVE: The quiet is specific and ordinary: a shirt caught at a ramp, a routine check-in, a joke. The question is put to the player in the last clear voice of the chapter. The cut is sudden. The player should feel the loss before they understand it.
+TRANSITION: Hard cut to black. Then the SIGNAL LOG card, on a plain grey field, held for ten seconds:
+
+  UNIT SIGNAL LOG — PATENGA RELAY POST
+  DAY 19 (21 March 2027), 05:40 to 06:10
+  CHECK-INS: 4
+  1. 05:44 — CONFIRMED LOSS
+  2. 05:45 — CONFIRMED LOSS
+  3. 05:47 — CONFIRMED LOSS
+  4. 05:49 — POSITION NOT CONFIRMED
+  SCHEDULED SIGNAL 06:10 — NO FURTHER ENTRY
+
+  Chapter 07 ends. The ending codas follow in `ENDING_SCENES.md`, set after this card.
 
 ---
 
 ## Canon questions raised by this chapter
 
-- **CQ-4 (Ahanaf in Ending C).** `STORY_OVERVIEW` and `SYNOPSIS` have Ahanaf leave the unit. `ENDINGS.md` has him present at the sand and saying "You can still ask me." This chapter follows `ENDINGS.md`. Narrative Director to rule. Routed to EX-05.
-- **CQ-5 (the final question's speaker, E-3).** `PLOT_STRUCTURE` and `TIMELINE` have narration ask the question. `ENDINGS.md` E-3 has Nafees ask it in the recording. This chapter has narration ask it, once, and the recording does not. The Narrative Director must confirm. The question text matches `STORY_OVERVIEW`, `SYNOPSIS` and `TIMELINE` verbatim.
-- **CQ-6 (the 2025 apology line).** The character bible's Nafees Secret 3 says he apologised for 2025 on the third message. Not used here. Logged for the Narrative Director and the Character Director (DIR-07).
-- **CQ-7 (timing of the recording).** `PLOT_STRUCTURE` says Day 17 at 07:00, and the recording was made on Day 11 at about 16:30. `ENDINGS.md` says the dusk sequence on Day 18. This chapter uses the dusk. Routed to EX-05.
-- **CQ-8 (recording deviations).** The recording text differs from `PLOT_STRUCTURE.md` in six listed ways (see the header of this file). The main change is "tomorrow" to "tonight", to match the timeline (boat leaves 18:10 on Day 11). The `PLOT_STRUCTURE.md` text itself is not edited here. Owner or Narrative Director to approve the set of deviations.
-- **CQ-9 (number of voice notes).** The character bible describes three outage messages. `PLOT_STRUCTURE` has one full note on the ramp. This chapter treats the ramp note as the third one, and the other two are not played here. Needs one count.
-- **CQ-10 (Bangla lines).** Short phrases from the bibles and from this draft. Native review required before any production use.
-- **CQ-14 (M–H and M–A in Chapter 07).** M–H is written by MIN-01, MIN-03, MIN-06 and MAJ-02. M–A is written by MIN-04 and MAJ-05. Neither is written by any decision at C07-06, C07-07 or C07-08, so those scenes write nothing. Earlier drafts had writes and a threshold there; those were removed. Narrative Director to decide whether these scenes should carry M–H or M–A writes. Routed to EX-05 for the register only if the Narrative Director decides to add them.
-- **CQ-15 (recording length).** `PLOT_STRUCTURE` says about two minutes. The spoken text in C07-09 runs about three minutes after the additions. Owner or Narrative Director to choose: trim the text, or accept the longer recording and update the PLOT_STRUCTURE note.
-- **CQ-16 (band read thresholds in C07-08).** The CIVILIAN_TRUST and TRUST bands (≤2 cold, ≥7 thanks, TRUST ≥4 read together) are a proposal from the advisor review, not from DECISION_SYSTEM. Narrative Director to confirm the cut-offs.
+- **CQ-4 (Ahanaf in the endings).** Closed. Ahanaf is at the beach in every run and is part of the group of four in the finale (CANON 5.0). `STORY_OVERVIEW` line 78 and `SYNOPSIS` line 231 (Ahanaf leaves) are superseded by the owner directive. Alignment is listed in the revision log for EX-05 and DIR-04.
+- **CQ-5 (speaker of the final question).** Closed. Montasir, in narration, once, in C07-11, verbatim (CANON 5.0). The recording does not ask it. ENDINGS.md E-3 (Nafees asks it) is superseded. ENDINGS to be aligned by DIR-03.
+- **CQ-6 (the 2025 apology line).** Closed. Not used in this chapter. The bible line is not canon for the screenplay.
+- **CQ-7 (timing of the recording).** Closed for this file: dusk, Day 18. PLOT_STRUCTURE beat 6 (Day 17 07:00) is out of date. Proposed as P-10 in the revision log.
+- **CQ-8 (recording text deviations).** Closed. Listed in the header. PLOT line 292 ("tomorrow") is out of date. Proposed as P-08.
+- **CQ-9 (number of voice notes).** Closed. Chapter 05 has five items. The 14-second boat note is item 4 and the full recording is item 5. The bible's "three" are outage messages.
+- **CQ-10 (Bangla lines).** Open. Native review required. Gate 6 NOT REVIEWED.
+- **CQ-14 (M–H and M–A writes in Chapter 07).** Open for the Narrative Director's decision. No writes are added in C07-06, C07-07 or C07-08. The reply in C07-10 writes only through MAJ-06.
+- **CQ-15 (recording length).** Closed. About 300 words, about two minutes. See the header.
+- **CQ-16 (band thresholds).** Open for registration. The values are the chapter's working set. Proposed for DECISION_SYSTEM in the revision log.
 
 ## FORESHADOWING / PAYOFF LOG (Chapter 07)
 
 | Clue or variable | Planted in | Paid off in this chapter (scene) | Status |
 |---|---|---|---|
-| **P-02** Nafees's voice impressions | Prologue (Colonel's voice; the clerk) | C07-09 (the Colonel line; "the Colonel's voice badly on purpose"); C07-02 (Rezwan's review is the Colonel's room) | PAID |
+| **P-02** Nafees's voice impressions | Prologue (Colonel's voice; the clerk) | C07-09 (the Colonel line, "the Colonel's voice badly on purpose"); C07-02 (Rezwan's review is the Colonel's room) | PAID |
 | **P-03** "verify, then forward" | Prologue (Montasir's rule as a joke) | C07-09 ("Check the source. Every time."); C07-10 reflection | PAID |
-| **P-04** the trailer, "Play This If I'm Dull" | Prologue (17:40, nine-second greeting, "the full note will come when you need it") | C07-09 (the full note, played once) | PAID |
+| **P-04** the trailer, "Play This If I'm Dull" | Prologue (17:40, nine-second greeting) | C07-09 (the full note, played once); Chapter 05 item 5 | PAID |
 | **P-22** Nafees's answer about the shore road | Ch04 (Day 10, 19:00, "Somebody on the shore road is waiting on a boat") | C07-09 ("somebody is on that wall waiting for a boat") | PAID |
-| **P-23** the ramp note recorded on Day 11 at 16:30 | Ch04 (Day 11, 16:30, at the boat ramp) | C07-09 (the recording's mention of the ramp and the shore road wall, corrected to "tonight") | PAID |
-| **P-11** Nafees's 22:14 radio call | Ch02 (Day 6, 22:14, "Come back, Ahanaf. You've forgotten your tea.") | C07-07 (Ahanaf quotes the call and the radio going off; the eastern-road search after the squad fight) | PAID |
-| **P-20** Heba: people went onto the water | Ch04 (Day 9, 16:00) | C06-07 (Heba on the group copy and the people who went onto the water: "I told you that on Day twelve"). Not on screen in C07-06. | PAID (Ch06) |
-| **P-18 / T5** Taisir's "I'd tell him again" | Ch04 | C06-09 (P-18 spoken in full); C07-05 (the two refusal times repeated: "Fourteen thirty and twenty forty on Day six") | PAID |
-| **D4 variant** the boat list | Ch04 (Day 11, 09:00) | C07-04 (Shahana and her newborn, or the empty blanket) | PAID |
+| **P-23** the ramp note recorded on Day 11 at 16:30 | Ch04 (Day 11, 16:30, at the boat ramp) | C07-09 (the recording's ramp paragraph, "tonight, after this") | PAID |
+| **P-11** Nafees's 22:14 radio call | Ch02 (Day 6, 22:14, "Come back, Ahanaf. You've forgotten your tea.") | C07-07 (Ahanaf quotes the call and the radio going off) | PAID |
+| **P-20** Heba: people went onto the water | Ch04 (Day 9, 16:00) | C06-07 (Ch06). Not on screen in C07-06. | PAID (Ch06) |
+| **P-18 / T5** Taisir's "I'd tell him again" | Ch04 | C06-09 (Ch06); C07-05 (the two refusal times repeated: "Fourteen thirty and twenty forty on Day six") | PAID |
+| **D4 variant** the boat list | Ch04 (Day 11, 09:00) | C07-04 (Shahana and her baby, about a week old, or the empty blanket). Shahana not on the wall in D4-B (R-11). | PAID |
 | **D1 variant** the Day 6 tell | Ch01 (Day 6, 06:00) | C07-05 ("I wrote it down the day you told me") | PAID (if FULL) |
 | **MIN-09** apology to Taisir | Decision system | C07-05 | PAID |
 | **MAJ-06** the Patenga reply | Decision system | C07-10 | PAID |
-| **Final question** | Canon brief section 4; PLOT_STRUCTURE | C07-10 (verbatim, in narration) | PAID |
-| **T9** the untraced origin | Ch06 (C06-11) | Not reopened in this chapter. | DELIBERATELY OPEN |
-| **Heba's northern post** (bible) | Bible, Heba Secret 5 | C07-06 ("I haven't said yes") | OPEN BY DESIGN |
-| **Sohel's transfer request** (Ch05, Taisir keeps it on file) | Ch05 beat 11 | C07-08 ("I'm holding it") | OPEN; resolved per ending in ENDING_SCENES |
-| **Lamia** (the child on the rope) | Ch05 (20:40 to 20:46) | C06-12 (Montasir names Lamia; Ahanaf: "Did he get the child?"). C07-06 has Heba's unnamed account of the rope. | PAID (Ch06) |
-| **Nafees's green lanyard** (bible) | Bible, Montasir clothing Ch07 | C07-04 and C07-08 | PAID |
-| **Yellow-and-teal shirt** (bible) | Bible, Nafees clothing | C07-04 (folded), C07-08 (worn briefly) | PAID |
-| **Taisir's loose hair and teal kurta** (bible) | Bible, Taisir clothing Ch07 | C07-04, C07-05 | PAID |
-| **Ahanaf's "the whole sentence"** | C06-03 and C06-12 (Ahanaf); recording | C07-07, C07-09, C07-10 | PAID |
+| **MIN-08 / NOTE_HELD** the kept boat note (Ch05 C05-08 promises "replayed in Chapter 07 as the first item") | Ch05 C05-08 (item 4, 18:04, 14 seconds) | C07-09 (first item, only if TRUE) | PAID (R-2) |
+| **MAJ-03 / NAFEES_HANDLING** how the unit handled the loss | Ch05 C05-08 | C07-09 ("who speaks first", four branches) | PAID (R-6) |
+| **MAJ-02 / QUEUE_STATE and HEBA_INDEPENDENT** the relief-queue correction | Ch04 | C07-06 (Heba reads the published correction, or her own card); C07-08 (Heba on the sand, on her terms) | PAID |
+| **Sohel's transfer request** (Ch05, paper form) | Ch05 C05-10 (paper form, unsigned) | C07-08 (paper form in jacket; phone shows the message) | OPEN at the finale; resolved per ending in the codas |
+| **Final question** | CANON 4 and 5.0; PLOT | C07-11 (narration, verbatim, just before the surge) | PAID |
+| **Storm advisory and the sea's mood** (finale set-up) | Ch07 (new) | C07-04 (Rumi "the sea's in a mood"; Heba "the morning highs are early"); C07-08 (low cloud over the river mouth); C07-10 (radio advisory; "Boats stay in. We're not boats."); C07-11 (the scheduled check-in) | PLANTED, PAID by the surge |
+| **"I want to see the sea without a torch" / "I'll come last"** | C07-07 (Ahanaf) | C07-08 (arrives last); C07-11 (first dawn he has come to the wall) | PLANTED, PAID by the surge |
+| **"Keep the tea hot" and "Make tea"** | Ch05 (C05-08 note); C07-09 (recording's last request) | Codas (the record) | PLANTED |
+| **Nafees's jacket line** | Prologue; C07-09 | C07-04 (Rumi's "Where's your jacket?"); C07-11 ("It's still a crime"; "Buy a new one") | PAID |
+| **Lamia** (the child on the rope) | Ch05 (20:40 to 20:46) | C06-12 (Ch06). C07-06 has Heba's unnamed account. | PAID (Ch06) |
+| **Nafees's green lanyard** (bible) | Bible, Montasir clothing Ch07 | C07-04, C07-08, C07-11 (on the wrist) | PAID |
+| **Yellow-and-teal shirt** (bible) | Bible, Nafees clothing | C07-04 (folded), C07-08 (worn briefly), C07-11 (thrown to Rumi) | PAID |
+| **Taisir's loose hair and teal kurta** (bible) | Bible, Taisir clothing Ch07 | C07-04, C07-05, C07-08 | PAID |
+| **Ahanaf's "the whole sentence"** | C06-03, C06-12; recording | C07-07, C07-09, C07-10, C07-11 ("Whole sentence.") | PAID |
 | **Ahanaf's "keep the reason"** | C06-15 (MAJ-05) | C07-07 | PAID |
-| **Kamal** (the boatman who swam to the wall) | Ch05 | C07-04, C07-08 | PAID |
+| **Kamal** (the boatman who swam to the wall) | Ch05 | C07-04, C07-08, C07-11 (at the ramp) | PAID |
+| **T9** the untraced origin | Ch06 (C06-11) | Not reopened in this chapter. | DELIBERATELY OPEN |
+| **Heba's northern post** (bible) | Bible, Heba Secret 5 | C07-06 ("I haven't said yes") | OPEN BY DESIGN; declined in the codas (Heba's death closes it in the record) |
 
 ---
 
