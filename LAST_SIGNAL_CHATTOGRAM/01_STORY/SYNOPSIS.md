@@ -1,6 +1,6 @@
 # LAST SIGNAL: CHATTOGRAM — Full Story Synopsis
 
-**Status:** DRAFT, UNDER REVIEW. Not COMPLETE.
+**Status:** UNDER REVIEW
 **Department:** Story and Narrative (DIR-04)
 **Task ID:** MISSING. No TASK_BOARD entry matches this assignment. Raise with EX-05 before submission to QA.
 **Canon source:** `../CANON_BRIEF.md` (binding). Every name, chapter title and ending name below follows it.
@@ -128,11 +128,11 @@ No boat comes, because the one boat assigned to the river is committed to other 
 
 ### 6.7 Day 10 (12 March) — the wrong block
 
-Montasir, relying on the official list, searches the wrong riverside block with Sohel. He does not find the shed. On Day 10 the Mridha neighbour, who had gone to the river edge at low tide to look for the family, sees a faint light on the mudflat. He is not sure what it is, and his report to a volunteer is lost in the queue. On Day 13 he walks the bank again, sees a torch signal, and reaches Heba's volunteers by phone.
+This section describes the official-list path (D3). On the other path, Montasir and Sohel search the right bank at 07:00, see a torch flash on the mudflat, and lose the crossing to the tide. Ahanaf waves; they do not see him. On the official path, Montasir, relying on the official list, searches the wrong riverside block with Sohel. He does not find the shed. On Day 10 the Mridha neighbour, who had gone to the river edge at low tide to look for the family, sees a faint light on the mudflat. He is not sure what it is, and his report to a volunteer is lost in the queue. On Day 13 he walks the bank again, sees a torch signal, and reaches Heba's volunteers by phone.
 
-### 6.8 Day 11 (13 March) — the Coast Road edge
+### 6.8 Day 11 (13 March) — the shore road edge
 
-The Joint Cell's list sends the boat team to the Coast Road edge near Patenga, where it has a list of seventeen names. Nafees volunteers to lead the boat crew. Heba's list had other names in the same area that the Joint Cell did not include. The boat team, with Nafees, Rumi and a civilian boatman, goes out in the surge. Near the wall the boat capsizes. Nafees gets Lamia (eight years old) onto a rope and the wall section. Rumi is pulled from the water injured. The boatman swims to the wall. Nafees is taken by the water. The body is found downriver on Day 12.
+The Joint Cell's list sends the boat team to the shore road edge near Patenga, where it has a list of seventeen names. Nafees volunteers to lead the boat crew. Heba's list had other names in the same area that the Joint Cell did not include. The boat team, with Nafees, Rumi and a civilian boatman, goes out in the surge. Near the wall the boat capsizes. Nafees gets Lamia (eight years old) onto a rope and the wall section. Rumi is pulled from the water injured. The boatman swims to the wall. Nafees is taken by the water. The body is found downriver on Day 12.
 
 ### 6.9 Day 13 to 15 (the exposure)
 
@@ -186,11 +186,11 @@ Five decisions change the outcome. Each has a real consequence in later chapters
 
 | # | Chapter | Decision | Main variables moved |
 |---|---|---|---|
-| D1 | Ch01 (Day 5) | Montasir tells Taisir that he did not send the civil notification, or he lets the handover sheet stand | ACCOUNTABILITY, TRUST, TEAM_BOND |
-| D2 | Ch02 (Day 6) | Montasir sends the clip to the squad only, or to the squad and Heba's aid group | CIVILIAN_TRUST, CHARACTER_RELATIONSHIPS (Heba), TRUTH_DISCLOSED |
-| D3 | Ch03 (Day 9) | Montasir searches from the official list or Heba's ground list | Consequence: a 2-day delay in finding the shed. Changes Ahanaf's survival odds slightly and the Mridha household's trust in the unit. |
-| D4 | Ch04 (Day 11) | Taisir assigns the boat team to the official list or Heba's list | Changes how many civilians the boat reaches. Does not change Nafees's loss, which is fixed. |
-| D5 | Ch06 (Day 15) | The public statement: full confession, verified account that protects Ahanaf's privacy, or the unit's "hostile campaign" line | Determines the ending |
+| D1 | Ch01 (Day 6, 06:00) | Montasir tells Taisir that the Day 5 civil notice was never sent, or says nothing. **Concrete difference:** if he tells her, Taisir writes it in the unit log that morning, so the tick is confirmed in Ch06 rather than discovered, and in Ending C Taisir already holds the written fact. | ACCOUNTABILITY, TRUST (with Taisir), TEAM_BOND, TRUTH_DISCLOSED |
+| D2 | Ch02 (Day 6, 23:53) | Montasir sends the clip to the squad only, or to the squad and Heba's aid group. **Concrete difference:** if squad only, the clip still reaches Heba's group on Day 7 from Shirin, so Heba's line in Ch04 names Shirin and says Montasir "was in the chain." Heba's trust in Montasir is higher, and his guilt in Ch05 is shared. | CIVILIAN_TRUST, CHARACTER_RELATIONSHIPS (Heba), TRUTH_DISCLOSED |
+| D3 | Ch03 (Day 9, 11:15) | Montasir's search on Day 10 follows the official list or Heba's ground list. **Concrete difference:** on Heba's path, Montasir and Sohel reach the right bank, see Ahanaf's torch, and miss him at the tide; Ahanaf tells Montasir in Ch06 that he saw the team's lamps and thought they would come back. On the official path, the team searches the wrong block, and the light is lost in a volunteer queue. | TRUST (with the Cell), CIVILIAN_TRUST, CHARACTER_RELATIONSHIPS (Heba) |
+| D4 | Ch04 (Day 11, 09:00) | Taisir assigns the boat team to the official list or Heba's list. **Concrete difference:** on Heba's list, Shahana and her husband are in the first pickup, and Shahana appears on the beach in Ch07 with her newborn. On the official list, her husband's place on the beach wall is empty. | TRUST (with the Cell), CHARACTER_RELATIONSHIPS (Heba) |
+| D5 | Ch06 (Day 15, 18:00) | The public statement: full confession, verified account that protects Ahanaf's privacy, or the unit's "hostile campaign" line | Determines the ending |
 
 **Fixed points** (these happen in every playthrough, and no decision changes them): the recording is fabricated; Montasir forwards it before verifying it; Ahanaf is found alive on Day 13; Nafees is lost on Day 11; Nafees's recording is delivered in Chapter 07.
 
@@ -241,8 +241,8 @@ Nafees is dead. Ahanaf is alive. Amena is dead. The clip was fabricated. Montasi
 Nafees's death is the story's devastating outcome, and it is not a twist that can be avoided. It is non-graphic. The game shows the surge, the rope, the wall, the radio call and the silence after. It does not show his body. It has multiple causes, which the story does not rank:
 
 1. The surge was real and forecast only in part.
-2. The boat team was sent to a list the Joint Cell had built from an incomplete picture, partly because Montasir trusted the official list on Day 9 and the search had failed to reach the Mridha household.
-3. The residents on the Coast Road edge had gone out on their own because the clip had told them the unit would not come. Some were in the water before the boat team arrived.
+2. The boat team was sent to a shore road stretch from a list built from an incomplete picture. Under either list choice (D4), the list had gaps. The search for the Mridha household had already been slowed for days by the tide and by an incomplete list (D3).
+3. The residents on the shore road edge had gone out on their own because the clip had told them the unit would not come. Some were in the water before the boat team arrived.
 4. Nafees chose to go. He was the one who answered when the call came.
 
 Nobody is the villain of this death. It is a consequence of the whole chain, and Montasir is inside that chain.
@@ -263,6 +263,6 @@ The final question is asked: **"When the war ends, who takes responsibility for 
 
 - **OPEN (owner):** DEC-005 (shared surnames). This synopsis assumes no relation. Owner must confirm.
 - **OPEN (owner):** whether the Joint Cell's "hostile campaign" line should be shown as partly true (current draft) or fully false.
-- **OPEN (geography, folder 08):** the shed, the Mridha household, the Coast Road edge and the shore post are all UNVERIFIED. No real street or landmark position is set in this document.
+- **OPEN (geography, folder 08):** the shed, the Mridha household, the shore road edge and the shore post are all UNVERIFIED. No real street or landmark position is set in this document.
 - **OPEN (canon):** the canon brief cites DEC-003 to DEC-006 for this project. The studio register at `../../GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md` uses D-001 to D-007 and has no entries for those IDs. Director reports this to EX-05. Nothing was changed in the register.
 - **OPEN (process):** no TASK_BOARD ID exists for this assignment.

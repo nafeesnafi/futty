@@ -1,12 +1,13 @@
 # LAST SIGNAL: CHATTOGRAM — In-World Timeline
 
-**Status:** DRAFT, UNDER REVIEW. Not COMPLETE.
+**Status:** UNDER REVIEW
 **Task ID:** MISSING (see SYNOPSIS.md, section 13).
-**Setting:** Chattogram, Bangladesh, alternate 2027. Fictional crisis, real city names used only where canon allows (Patenga Sea Beach, Karnaphuli River, Halishahar, Pahartali, Kotwali). Exact positions of the shore post, the Mridha household, the shed and the Coast Road edge are **UNVERIFIED** and await Geographic research (folder 08).
+**Setting:** Chattogram, Bangladesh, alternate 2027. Fictional crisis, real city names used only where canon allows (Patenga Sea Beach, Karnaphuli River, Halishahar, Pahartali, Kotwali). Exact positions of the shore post, the Mridha household, the shed and the shore road edge are **UNVERIFIED** and await Geographic research (folder 08).
 
 ## 0. Conventions
 
 - **Day numbering.** Day 1 is 3 March 2027 (**ASSUMPTION**). Day N = 2 + N in March. Weekday names are not used, because the in-world calendar has not been fixed.
+- **Weather.** The March pre-monsoon storm surge, the tide timings and the flooding of the riverside houses are **ASSUMPTION**. They are not calibrated to real tide tables and must be checked by Geographic research before any gameplay use.
 - **Times** are 24-hour local time. Approximate times are marked "about."
 - **Visibility tags:**
   - **[PLAYER]** the player sees, hears or reads this in the chapter where it appears.
@@ -38,7 +39,7 @@
 | 1 | 3 Mar | 09:00 | Montasir recalls the recruitment video shoot in February. The video is on the Civil Affairs page on the tea-stall tablet. | [PLAYER] |
 | 1 | 3 Mar | 12:30 | Lunch. Tea stall near the post. Radio news on the crisis. A vendor jokes about the coast being "the front of nothing." | [PLAYER] |
 | 1 | 3 Mar | 15:00 | Montasir calls his mother. She asks about food and whether the post has a roof. | [PLAYER] |
-| 1 | 3 Mar | 17:40 | Nafees records a voice note for "future Montasir," to play when he is "being accurate and miserable." He gives it the title "Play This If I'm Dull." | [PLAYER] (the note's full text is delivered in Ch07) |
+| 1 | 3 Mar | 17:40 | Nafees records a nine-second greeting for "future Montasir," which he calls "the trailer." The title is "Play This If I'm Dull." He says the full note will come "when you need it." | [PLAYER] (the trailer only; the full note is recorded on Day 11, 16:30, and delivered in Ch07) |
 | 1 | 3 Mar | 19:10 | The coastal relay goes silent for 40 minutes. | [PLAYER] |
 | 1 | 3 Mar | 19:50 | The relay returns. A civil frequency carries a looped, flat voice reading place names, then cuts out. The team does not know the source. **Cause:** a misconfigured automated alert in the Joint Cell's sector, playing a test list through a civil relay. **ASSUMPTION** | [PLAYER] for the event; the cause is named by Rezwan in the Ch01 briefing (Day 2, 08:00). |
 
@@ -76,6 +77,7 @@
 | 5 | 7 Mar | 23:30 approx. | (Offscreen) Parveen's neighbour sees the relay truck leave the shore. The neighbour tells Parveen. | [OFFSCREEN] [revealed Ch03 in Parveen's own words; full timing Ch06] |
 | 6 | 8 Mar | 02:10 | Parveen posts in her neighbourhood group chat: "The soldiers have gone and left the people on the shore." The group admin forwards it to two other groups. | [PARTIAL] Ch02, as a screenshot the squad sees. |
 | 6 | 8 Mar | 08:30 | Jahid Sarkar, who runs the account Coast Truth Desk, sees the screenshot. He decides to build a "soldier's voice" clip. | [OFFSCREEN] [revealed Ch06] |
+| 6 | 8 Mar | 06:00 | Team check. Montasir may tell Taisir that the Day 5 civil notice was never sent (decision D1). If he does, Taisir writes it in the unit log that morning. | [PLAYER] (Choice) |
 | 6 | 8 Mar | 09:00 | Ahanaf is at the post as usual, quiet. Nafees makes a joke about the relay. Montasir and Ahanaf speak about Shirin. | [PLAYER] |
 | 6 | 8 Mar | 11:00–18:30 | Jahid extracts ten seconds of Ahanaf's voice from the public recruitment video. He runs them through a consumer voice tool, types a 40-second script built from Parveen's rumour, exports the file and removes the tool's provenance tag with a second tool. He does not check the output against any real recording. | [OFFSCREEN] [revealed Ch06] |
 | 6 | 8 Mar | 14:00 | The Mridha household's relative calls the unit's public line. The household is stranded in a low riverside residential area. Jamal Mridha went out in a small boat for his mother's medicine and has not returned. Rokeya, Amena and Rafi are upstairs. | [PARTIAL] Ch02: Taisir takes the call. The player hears the first half. |
@@ -96,6 +98,7 @@
 | 7 | 9 Mar | 06:20 | Taisir calls a team meeting. She says: "We have a missing soldier and a false recording. Those are two problems. We solve them in that order." | [PLAYER] |
 | 7 | 9 Mar | 08:00 | Rezwan's staff forward the clip upward "for information," with a memo that refers to "reports of abandonment by Detachment Nine." | [OFFSCREEN] [revealed Ch06 (memo) and hinted Ch03 ("referred to Civil Affairs")] |
 | 7 | 9 Mar | 09:30 | Nafees and Montasir argue in the squad channel. Nafees defends Ahanaf. Montasir says he has to report the forward. | [PLAYER] |
+| 7 | 9 Mar | 12:00 | **Only if D2 = squad only:** Shirin forwards the clip to Heba's aid group with "is this him" written on it. Heba's group receives it. | [OFFSCREEN] for the player until Heba's Ch04 line (variant) |
 | 7 | 9 Mar | 14:00 | Rezwan's office asks Taisir for "one clean sentence about the post." Taisir refuses to give a statement before verification. | [OFFSCREEN] [revealed Ch04 when Taisir mentions the call; memo in Ch06] |
 | 8 | 10 Mar | 10:00 | The Joint Cell opens a review of Detachment Nine. | [PLAYER] |
 
@@ -107,14 +110,15 @@
 |---|---|---|---|---|
 | 8 | 10 Mar | 11:30 | Montasir goes to the Civil Affairs records office with Nafees. The records clerk requires a form for each name. Nafees does the clerk's voice, which Montasir finds funny for the first time since Day 6. | [PLAYER] |
 | 8 | 10 Mar | 14:00 | The Joint Cell's "unit-unaccounted" list shows "Abrar, A." The list has no entry for the Mridha household. | [PLAYER] |
+| 8 | 10 Mar | 15:30 | A Joint Cell liaison phones Taisir to ask whether "concern is circulating within the unit." Taisir asks where the phrase came from. The liaison does not say. | [PARTIAL] Ch03 (Taisir mentions it to Montasir). Plant P-24 for Twist T2. |
 | 8 | 10 Mar | 16:00 | Heba's ground list, which she publishes in the aid group, includes the Mridha household with the note "three, upper floor, last seen Day 6." | [PLAYER] |
 | 8 | 10 Mar | 18:20 | Montasir notices that more than thirty posts about the clip use the same phrase, "left the people on the water." Heba says this is common in scheduled posting. Montasir begins to suspect that the clip is synthetic. | [PARTIAL] (Plant: the account is one operator, not a network.) |
 | 9 | 11 Mar | 09:00 | Montasir speaks to Parveen Akhter at the community hall. She admits she passed on the rumour. A neighbour told her the truck had left. She is ashamed. She also says a soldier with a dead radio came to the Mridha house on the night of Day 6, and a neighbour's son saw him. | [PLAYER] (Plant: Ahanaf's whereabouts.) |
 | 9 | 11 Mar | 11:15 | **Ch03 decision point (D3):** Montasir must choose the list for tomorrow's search: the Joint Cell's official stranded list or Heba's ground list. The official list is the one the Cell and Taisir have endorsed. | [PLAYER] (Choice.) |
 | 9 | 11 Mar | 15:00 | Shirin visits the community hall and asks Montasir to believe her son. | [PLAYER] |
-| 9 | 11 Mar | 18:00 | The Cell confirms the clip has been "referred to Civil Affairs." | [PLAYER] |
+| 9 | 11 Mar | 18:00 | The Cell confirms the clip has been "referred to Civil Affairs," and adds that "concern is circulating within the unit." | [PLAYER] |
 | 10 | 12 Mar | 06:30 | Montasir and Sohel search the riverside block marked on the official list. It is the wrong block. They find no one. | [PLAYER] (Consequence of D3 if the official list was chosen.) |
-| 10 | 12 Mar | 07:00 | Heba's volunteers search the block on her list. They do not reach the shed. | [OFFSCREEN] [revealed Ch06] |
+| 10 | 12 Mar | 07:00 | Path-dependent (D3). **Heba's list path:** Montasir and Sohel reach the right bank, see a torch flash on the mudflat, and lose the crossing to the tide at about 10:00. Ahanaf sees their lamps and waves; they do not see him. **Official list path:** see the 06:30 row. Heba's volunteers search the block on her list later and do not reach the shed. | [PLAYER] (Heba path); [OFFSCREEN] (volunteers, revealed Ch06) |
 | 10 | 12 Mar | 16:00 | The Mridha neighbour walks the river bank at low tide and sees a faint light on the mudflat. He is not sure it is a torch. He mentions it to a volunteer, and the message is lost in the queue. | [OFFSCREEN] [revealed Ch06; the lost message is mentioned by Heba in Ch04] |
 | 10 | 12 Mar | 20:00 | Montasir and Nafees talk on the sea wall. Nafees asks Montasir to stop checking everything and start sleeping. | [PLAYER] |
 
@@ -125,15 +129,16 @@
 | Day | Date | Time | Event | Visibility |
 |---|---|---|---|---|
 | 9 | 11 Mar | 06:00 | The school shelter, which had 120 people on Day 6, has 61. Families have withdrawn because they heard "the soldiers left." | [PLAYER] |
-| 9 | 11 Mar | 10:00 | Heba's transfer list has a pregnant woman (Shahana) waiting for a boat. Shahana's husband says he will walk her out on the Coast Road edge himself. | [PLAYER] |
+| 9 | 11 Mar | 10:00 | Heba's transfer list has a pregnant woman (Shahana) waiting for a boat. Shahana's husband says he will walk her out on the shore road edge himself. | [PLAYER] |
 | 9 | 11 Mar | 14:00 | Heba confronts Taisir: "Your silence is emptying my queue." Taisir says the unit has no statement, and the Cell has asked for one clean sentence. Heba: "Then give them the truth, it's shorter." | [PLAYER] |
-| 9 | 11 Mar | 16:00 | Heba tells Montasir what his forward did: "It went into my group. People started deciding for themselves who to trust, and some of them went onto the water on their own." | [PLAYER] (Forward consequence.) |
+| 9 | 11 Mar | 16:00 | Heba tells Montasir what the clip did to her queue. **If he forwarded to her group (D2):** "It went into my group from you. People started deciding for themselves who to trust, and some of them went onto the water on their own." **If he sent it to the squad only:** "It came into my group on Day 7 from Shirin, with 'is this him' written on it. You didn't send it to me, but you were in the chain." | [PLAYER] (Consequence; variant by D2.) |
 | 10 | 12 Mar | 09:00 | Heba's boat owners' group (a fictional fishermen's cooperative **ASSUMPTION**) agrees to run two boats on her list if the unit provides a radio link. | [PLAYER] |
 | 10 | 12 Mar | 15:00 | Joint Cell surge warning issued for the night of Day 11. | [PLAYER] |
 | 10 | 12 Mar | 19:00 | Nafees and Montasir argue about the boat assignment. Nafees volunteers to lead the boat crew. Montasir tells him no. | [PLAYER] |
-| 11 | 13 Mar | 09:00 | **Ch04 decision point (D4):** Taisir decides the boat team's assignment. Option one: the Joint Cell's list for the Coast Road edge (seventeen names). Option two: Heba's list (twenty-two names, some on the same stretch, some different). | [PLAYER] (Choice.) |
+| 11 | 13 Mar | 09:00 | **Ch04 decision point (D4):** Taisir decides the boat team's assignment. Option one: the Joint Cell's list for the shore road edge (seventeen names). Option two: Heba's list (twenty-two names, some on the same stretch, some different). | [PLAYER] (Choice.) |
+| 11 | 13 Mar | 16:30 | At the boat ramp, Nafees records the full "Play This If I'm Dull" note on his phone. It mentions the shore road wall. Montasir pretends not to watch. | [PLAYER] (Plant P-23; delivered in Ch07) |
 | 11 | 13 Mar | 17:30 | Nafees says goodbye to Montasir at the boat. His last words before going out are a joke about Montasir's jacket. The player may choose to answer it or not. | [PLAYER] |
-| 11 | 13 Mar | 18:10 | The boat team (Nafees, Rumi, a civilian boatman named Kamal) leaves for the Coast Road edge. | [PLAYER] |
+| 11 | 13 Mar | 18:10 | The boat team (Nafees, Rumi, a civilian boatman named Kamal) leaves for the shore road edge. | [PLAYER] |
 
 ---
 
@@ -141,7 +146,7 @@
 
 | Day | Date | Time | Event | Visibility |
 |---|---|---|---|---|
-| 11 | 13 Mar | 20:15 | The surge arrives earlier than forecast. Waves come over the Coast Road wall section. | [PLAYER] |
+| 11 | 13 Mar | 20:15 | The surge arrives earlier than forecast. Waves come over the shore road wall section. | [PLAYER] |
 | 11 | 13 Mar | 20:40 | The boat reaches the wall. It is capsized near the edge. Nafees gets Lamia (eight years old) onto a rope and the wall section. | [PLAYER] (non-graphic) |
 | 11 | 13 Mar | 20:44 | Rumi is pulled from the water injured. Kamal swims to the wall. | [PLAYER] |
 | 11 | 13 Mar | 20:46 | Nafees's last radio call: "Got her. Tell Montasir I'm fine." | [PLAYER] |
@@ -166,8 +171,8 @@
 | 13 | 15 Mar | 09:00 | Ahanaf explains: the radio went off on Day 6 to save battery. The phone was lost on Day 7. He stayed for the boat. He did not know about the clip until today. | [PLAYER] |
 | 13 | 15 Mar | 14:00 | Ahanaf is taken to the aid post and then to the hospital in the city. | [PLAYER] |
 | 14 | 16 Mar | 09:00 | Civil Affairs, under inquiry, supplies the server logs for Coast Truth Desk. The logs show one operator and a scheduler. | [PLAYER] (summarised by Heba and Taisir) |
-| 14 | 16 Mar | 10:30 | The voice-tool export has no provenance tag. The tag was removed by a second tool. The voice matches the recruitment video. | [PLAYER] **[REVEAL: fabrication method]** |
-| 14 | 16 Mar | 11:00 | The squad channel and Shirin's message are compared. The forward is confirmed. | [PLAYER] **[REVEAL: Montasir's forward]** |
+| 14 | 16 Mar | 10:30 | The voice-tool export has no provenance tag. The tag was removed by a second tool. The voice matches the recruitment video. The export file's creation time is 18:30 on Day 6, about three hours before Ahanaf walked out. Heba and Taisir agree it is bad luck: the clip was built from the rumour, and Ahanaf was only the voice on the file. | [PLAYER] **[REVEAL: fabrication method]** |
+| 14 | 16 Mar | 11:00 | The squad channel and Shirin's message are compared. The forward is confirmed. The squad screenshot reached a clerk in the Cell's press office through a squad member's cousin, which is how "concern circulating within the unit" (P-24) reached the Cell. | [PLAYER] **[REVEAL: Montasir's forward]** |
 | 14 | 16 Mar | 13:00 | The handover sheet is reviewed. Montasir's tick for "Notify civil contacts" is in the log. Taisir reads it out. | [PLAYER] **[REVEAL: the abandonment is partly true; the missing half is the tick]** |
 | 14 | 16 Mar | 14:30 | Taisir admits that she refused Ahanaf's night movement twice. | [PLAYER] **[REVEAL: Taisir's refusal]** |
 | 14 | 16 Mar | 16:00 | Rezwan's memo is obtained through the inquiry. The memo refers to "reports of abandonment" a day before any report from the unit. The memo asks for "one clean sentence." | [PLAYER] **[REVEAL: Rezwan's deflection]** |

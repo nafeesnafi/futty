@@ -1,6 +1,6 @@
 # LAST SIGNAL: CHATTOGRAM — Themes
 
-**Status:** DRAFT, UNDER REVIEW. Not COMPLETE.
+**Status:** UNDER REVIEW
 **Task ID:** MISSING (see SYNOPSIS.md, section 13).
 **Companion documents:** `SYNOPSIS.md`, `PLOT_STRUCTURE.md`, `TIMELINE.md`.
 
@@ -103,7 +103,7 @@ Each theme below names the characters who carry it, the events that test it, and
 - **Detachment Nine** is an institution too. Its handover sheet is a good idea that depends on someone ticking a box honestly. Its command chain produced the refusal and the relocation order. Taisir is the unit's conscience, and she is still inside the institution.
 - **Heba's network** is the counter-model: a civilian institution built from fishermen, volunteers and a community hall. It works, and it also has its own exclusions.
 
-**The test.** The Coast Road list. The official list that failed the Mridha household. The one-clean-sentence request. The review that opens on Day 8.
+**The test.** The shore road list. The official list that failed the Mridha household. The one-clean-sentence request. The review that opens on Day 8.
 
 **The endings.** Ending A makes the institution answer for its own process, and the review cites Montasir and the handover procedure. Ending B makes the institution accept a verified account and a finding against the procedure. Ending C lets the institution close its review on a line about lessons. The cost in Ending C is paid by the families, not by the Cell.
 

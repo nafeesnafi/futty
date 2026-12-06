@@ -3,46 +3,49 @@
 **Document:** 09_TECHNICAL_DESIGN / TECHNICAL_ARCHITECTURE
 **Owner:** Engineering Director (DIR-08), under the CTO (EX-02)
 **Status:** DRAFT, UNDER REVIEW. Not approved. Not COMPLETE.
-**Task-board ID:** Not assigned.
-**Depends on:** `GAME_ENGINE_EVALUATION.md` (engine decision pending, DEC to be assigned), `SYSTEM_REQUIREMENTS.md`, `ASSET_PIPELINE.md`
-**Governing brief:** `LAST_SIGNAL_CHATTOGRAM/CANON_BRIEF.md`
-**Gameplay source:** `LAST_SIGNAL_CHATTOGRAM/04_GAMEPLAY/` does not exist yet (PENDING). Gameplay-dependent parts below are marked ASSUMPTION.
+**Task-board ID:** Not assigned in `GAME_STUDIO/PROJECT_MANAGEMENT/TASK_BOARD.md`. The production plan tracks the related work as LST-TSK-087 (narrative systems), LST-TSK-088 (branching and dialogue runtime), LST-TSK-089 (save and persistence), and LST-TSK-093 (build pipeline). Those are planned, not started.
+**Depends on:** `GAME_ENGINE_EVALUATION.md` (engine decision pending), `SYSTEM_REQUIREMENTS.md`, `ASSET_PIPELINE.md`
+**Design sources:** `04_GAMEPLAY/` (GAMEPLAY_DESIGN, PLAYER_SYSTEMS, USER_INTERFACE, ACCESSIBILITY, MISSION_DESIGN, INTERACTION_SYSTEMS), `05_BRANCHING_NARRATIVE/` (DECISION_SYSTEM, NARRATIVE_VARIABLES, ENDINGS), `07_ENVIRONMENT/AUDIO_BIBLE.md`, `08_CHATTOGRAM_GEOGRAPHY/`, and canon in `CANON_BRIEF.md`. All of these are UNDER REVIEW and not QA-approved.
 
 ---
 
 ## 1. Design principles
 
-1. **Engine-neutral data.** All narrative, dialogue, decision, save, geography, and cinematic data is stored as JSON in files that any engine or the existing web stack can read. Engine-specific objects reference these data files by ID and never own the story data.
-2. **JSON at runtime, authoring format is optional.** The current host has no build step (VERIFIED, `games/vanguard/index.html` loads scripts directly). JSON is parsed natively in browsers and in every engine. YAML may be used by writers as an authoring format only if a converter runs in the asset pipeline and writes JSON. No YAML parser is shipped to the runtime.
-3. **Story logic is data, not code.** Scenes, conditions, and effects are declared in data. Code provides the interpreter. This lets Narrative and Creative change outcomes without an engineering change, subject to the decision-register rule (constitution section 3, rule 4).
-4. **Stable IDs everywhere.** Every line, scene, decision, character, variable, geography area, and cinematic shot has an ID that never changes once approved. Renaming an ID is a change to an approved specification and must be logged first.
-5. **Save data is the single source of truth for player state.** Engines hold a cache of state. The persistent store is the save record. See section 6.
-6. **Non-graphic and cinematic.** Combat in the campaign is non-graphic. No weapon-handling, tactical, or attack-route data is stored in any system in this architecture (CANON_BRIEF section 0, rule 4).
-7. **Separation of source and design geography.** Source geographic data is immutable. Gameplay adjustments live in a separate, labelled design layer (CANON_BRIEF section 6).
+1. **Engine-neutral data.** Narrative, dialogue, decision, save, geography, and cinematic data are JSON files that any engine, or the existing web stack, can read. Engine objects reference data by ID and never own story data.
+2. **JSON at runtime.** The current host has no build step (VERIFIED: `games/vanguard/index.html` loads scripts with `<script src>`). JSON is parsed natively in browsers and in every candidate engine. Writers may author in another format only through a converter in the asset pipeline that writes JSON. No parser for another format ships with the game.
+3. **Story logic is data, not code.** Scenes, conditions, and effects are declared in data. Code provides the interpreter. The interpreter must reject any data it cannot evaluate, rather than guessing.
+4. **Stable IDs.** Every line, scene, decision, character, flag, geography area, keepsake, and shot has an ID that does not change after approval. Renaming an ID is a change to an approved specification and is logged first (constitution section 3, rule 4).
+5. **The save record is the source of truth for player state.** Engines keep a cache. The persistent store is the save record (section 6).
+6. **No hidden timers except the ones the design names.** The design has two time windows (section 4.3). Nothing else expires, and no decision has a timer.
+7. **Non-graphic.** Combat in the campaign is non-graphic and cinematic. No weapon-handling, tactical, positional, or route data is stored in any system (`GAMEPLAY_DESIGN.md` section 8, rules 1 to 3).
+8. **Source geography is immutable.** Gameplay adjustments live in a separate, labelled design layer (CANON_BRIEF section 6).
+9. **No network, no microphone, no multiplayer in the campaign.** The campaign has no runtime network dependency (`GAMEPLAY_DESIGN.md` section 8, rules 11 and 12). The host's online layer (`net.js`, `voice.js`, `api/turn.js`) is not used by the campaign.
 
 ## 2. Systems overview
 
-Each system is tagged REQUIRED (needed for the vertical slice and the full game) or OPTIONAL (valuable, but the game can ship without it). The tags are used identically in `SYSTEM_REQUIREMENTS.md`.
+Each system is tagged REQUIRED (needed for the vertical slice and the full game) or OPTIONAL (valuable, deferrable, or dependent on an open owner decision). The same tags are used in `SYSTEM_REQUIREMENTS.md`.
 
-| ID | System | Tag | One-line role |
-|---|---|---|---|
-| SYS-01 | Narrative system | REQUIRED | Chapter and scene sequencing, progression gates, prologue and chapter order |
-| SYS-02 | Dialogue system | REQUIRED | Line playback, speaker identity, radio and voice modes, subtitles, conditional lines |
-| SYS-03 | Branching decision system | REQUIRED | Timed and untimed player decisions, consequences, variable changes, ending rules |
-| SYS-04 | Save system | REQUIRED | Persistent state, slots, integrity checks, migration, export |
-| SYS-05 | Character systems | REQUIRED | Character presence, status (ACTIVE, MISSING, LOST, FOUND), relationships, schedules, animation hooks |
-| SYS-06 | World environment | REQUIRED | Level streaming, weather, time of day, props, interactables, navigation |
-| SYS-07 | Audio system | REQUIRED | Music, ambience, voice playback, radio processing, cue tables, mixing |
-| SYS-08 | Cinematic system | REQUIRED | Shot lists, camera cuts, letterbox, scripted sequences, title cards |
-| SYS-09 | UI system | REQUIRED | HUD, objectives, subtitles, menus, accessibility settings, input remapping |
-| SYS-10 | Geographic environment | REQUIRED | Chattogram data layers, coverage status, design layer, sensitive-site flags, tile loading |
-| SYS-11 | Localisation (Bangla and other languages) | OPTIONAL | Text tables, font fallback, shaping checks |
-| SYS-12 | Deathmatch host integration | OPTIONAL | Keeps the existing online deathmatch running beside the campaign (DEC-004 assumption) |
-| SYS-13 | Browser build target | OPTIONAL | Web export of the campaign, depends on engine decision |
-| SYS-14 | Facial performance | OPTIONAL | Blendshape or performance-capture playback for dialogue scenes |
-| SYS-15 | Telemetry | OPTIONAL | Local, opt-in, anonymised playtest counters. No personal data. |
+| ID | System | Tag | Role | Design source |
+|---|---|---|---|---|
+| SYS-01 | Narrative system | REQUIRED | Prologue and chapter sequencing, scene order, progression gates, endings resolver | `05` DECISION_SYSTEM, ENDINGS |
+| SYS-02 | Dialogue system | REQUIRED | Topic and line playback, conditional lines, speaker identity, radio and voice modes, subtitles, captions | `03_SCREENPLAY`, `04` INTERACTION_SYSTEMS, USER_INTERFACE section 7 |
+| SYS-03 | Branching decision system | REQUIRED | Decisions, silence, deferral, variable writes, flags, decision records | `05` DECISION_SYSTEM, NARRATIVE_VARIABLES |
+| SYS-04 | Save system | REQUIRED | Checkpoints, manual slots, integrity, migration, settings separation | `04` PLAYER_SYSTEMS section 9 |
+| SYS-05 | Character systems | REQUIRED | Character status (ACTIVE, MISSING, LOST, FOUND), pair relationships, presence in scenes | `02_CHARACTER_BIBLE`, NARRATIVE_VARIABLES section 2.6 |
+| SYS-06 | World environment | REQUIRED | Scene kit loading, time of day, weather, interactables, navigation, collision | `07_ENVIRONMENT`, GAMEPLAY_DESIGN section 9.1 |
+| SYS-07 | Audio system | REQUIRED | Music, ambience, voice playback, radio processing, cue table, ducking, recording playback | `07` AUDIO_BIBLE |
+| SYS-08 | Cinematic system | REQUIRED | Shot lists, camera cuts, letterbox, scripted sequences, title cards, skip rules | `06_CINEMATICS` (NOT PRESENT at time of writing; cinematic direction is pending), ACCESSIBILITY section 5 |
+| SYS-09 | UI system | REQUIRED | HUD, objective line, decision prompts, menus, settings, input remapping, accessibility | USER_INTERFACE, ACCESSIBILITY |
+| SYS-10 | Geographic environment | REQUIRED | Layer manifest, coverage status, design layer, sensitive-site flags, area loading | `08_CHATTOGRAM_GEOGRAPHY`, CANON_BRIEF section 6 |
+| SYS-11 | Localisation (Bangla and English) | REQUIRED | String table, subtitle language modes, font coverage, reading time | ACCESSIBILITY section 2.3 |
+| SYS-12 | Information layer | REQUIRED | Tidemark messages, radio log, Recordings playback, Source Check, Keepsakes, Journal, Contacts | PLAYER_SYSTEMS sections 4 to 8, USER_INTERFACE sections 3 to 5, 9 |
+| SYS-13 | Deathmatch host integration | OPTIONAL | Keeps the existing online deathmatch running beside the campaign (DEC-004 assumption, not yet logged) | Canon section 1 |
+| SYS-14 | Browser build target | OPTIONAL | Web export of the campaign, depends on the engine decision | `GAME_ENGINE_EVALUATION.md` section 9 |
+| SYS-15 | Facial performance | OPTIONAL | Blendshape or captured-performance playback in dialogue scenes | Owner decision |
+| SYS-16 | Telemetry | OPTIONAL | Local, opt-in, anonymised playtest counters. No personal data. | Owner decision |
+| SYS-17 | Text-to-speech | OPTIONAL | Opt-in reading of messages, transcripts, captions, and the Journal | ACCESSIBILITY section 6 |
 
-Note on the tags: SYS-01 to SYS-10 cover the ten systems named in the brief. SYS-11 to SYS-15 are extensions that the Owner may choose to defer.
+SYS-12 and SYS-17 are added here because the GDD gives the phone, Source Check, and text-to-speech their own rules. They are not in the brief's list of ten systems, and they are tagged on their own.
 
 ## 3. System interaction
 
@@ -52,13 +55,13 @@ flowchart LR
         SC[Scene scripts<br/>SYS-01]
         DL[Dialogue files<br/>SYS-02]
         DC[Decision definitions<br/>SYS-03]
-        CS[Cinematic shot lists<br/>SYS-08]
-        GL[Geo data layers and manifest<br/>SYS-10]
-        AC[Audio cue table<br/>SYS-07]
-        LC[Localisation tables<br/>SYS-11]
+        CS[Shot lists<br/>SYS-08]
+        GL[Geo manifest and layers<br/>SYS-10]
+        AC[Cue table<br/>SYS-07]
+        LC[String tables<br/>SYS-11]
     end
 
-    VS[(Variable store<br/>SYS-03 schema)]
+    VS[(Variable store and flags<br/>SYS-03 schema)]
     SAVE[(Save records<br/>SYS-04)]
 
     NAR[Narrative runner<br/>SYS-01] --> VS
@@ -80,95 +83,117 @@ flowchart LR
     GEO --> WE
     LC --> DLG
     LC --> UI
+    INF[Information layer<br/>SYS-12] --> VS
+    VS --> INF
+    INF --> UI
     VS <--> SAVE
     UI -->|settings| SAVE
     WE -->|interactables| NAR
 ```
 
-**Reading the diagram.** Arrows show the direction of data or control. The variable store is the hub for all state. Authored data flows in from the top. Presentation systems (dialogue, audio, cinematics, UI) consume state and never write to it, except through the decision runner or a narrative effect. Presentation is therefore replaceable without changing story results.
+**Reading the diagram.** Arrows show data or control. The variable store and flags are the hub for story state. Authored data flows in from the top. Presentation systems (dialogue, audio, cinematics, UI, information layer) read state. They write state only through a decision, a dialogue effect, or a narrative effect, never directly. Presentation can therefore change without changing a story result.
 
 ## 4. Data flow descriptions
 
 ### 4.1 Narrative flow (SYS-01)
 
-1. On load, the narrative runner reads the chapter index (`chapters.json`). The index lists the prologue and the seven chapters by ID, in canon order: PRO, CH01 to CH07.
-2. Each chapter lists scenes. A scene is a sequence of blocks: dialogue, cinematic, decision, world gate, and effect.
-3. A world gate waits until a condition is true. Conditions read the variable store. Example: a gate that opens an area only after a flag is set.
-4. The runner executes blocks in order. A decision block pauses the sequence until the decision runner returns a choice ID.
-5. At the end of CH07, the ending rule table (section 5.4) selects END_A, END_B, or END_C. The runner then plays the ending scene set.
-6. Every completed block writes a checkpoint marker to the save record (SYS-04), so a restore resumes at the last completed block and not at the last saved frame.
+1. On load, the narrative runner reads the chapter index. It lists PRO (THE FIRST DAY), CH01 (THE STATIC), CH02 (UNVERIFIED), CH03 (NAMES ON THE LIST), CH04 (THE HUMAN QUEUE), CH05 (THE QUIET HOUR), CH06 (THE SOURCE), and CH07 (THE LAST SIGNAL), in canon order.
+2. Each chapter lists scenes. A scene is an ordered list of blocks: dialogue, decision, cinematic, mission step, world gate, effect, and checkpoint.
+3. A world gate waits for a condition on the variable store or a flag. The runner does not poll for unrelated state.
+4. A decision block pauses the sequence until the decision runner returns a choice, a deferral, or a silence record (section 4.3).
+5. Each scene start writes a checkpoint (section 6.1). Checkpoints are never written during a decision prompt.
+6. At the end of CH07, the resolver (section 5.4) selects END_A, END_B, or END_C. The rules are total and deterministic. No random roll is used.
+7. Canon events are scripted blocks, not decisions. The forwarding of the fabricated recording in CH02, the loss of Nafees in CH05, and the finding of Ahanaf in CH06 always occur. Variables change how the player responds to them, never whether they occur (`NARRATIVE_VARIABLES.md` section 1).
 
 ### 4.2 Dialogue flow (SYS-02)
 
 1. The runner requests a dialogue file by scene ID.
-2. The dialogue system filters each line by its `conditions` and skips lines whose conditions are false.
-3. Each remaining line is passed to playback. Playback requests: the text key (SYS-11), the voice clip ID (SYS-07), the speaker display name, the mode (`voice`, `radio`, or `internal`), and the subtitle timing.
-4. The UI displays the subtitle. Audio plays the voice clip. If the clip is missing, the subtitle still shows, and an error is logged. Dialogue must never stall on a missing asset.
-5. Each line's `effects` run after playback. Effects change the variable store, set flags, or trigger a character state change.
+2. The dialogue system evaluates each line's conditions. A line whose conditions are false is skipped.
+3. The playback step requests the text (SYS-11), the voice clip (SYS-07), the display name, the mode (`voice`, `radio`, `recording`, or `internal`), and the reading time.
+4. Subtitles show the speaker label. An unidentified speaker shows "Unknown voice" until the story names them. A missing voice clip does not stop the line. The subtitle still shows and the failure is logged.
+5. Effects run after playback. They change variables, set flags, or change a character's status.
+6. Radio mode applies a band-limit filter and a squelch cue. The text and meaning do not change (AUDIO_BIBLE section 1.3).
 
-### 4.3 Decision flow (SYS-03)
+### 4.3 Decision and time-window flow (SYS-03)
 
-1. The narrative runner reaches a decision block with a decision ID.
-2. The decision runner loads the decision definition. It checks each option's `requires` conditions against the variable store.
-3. The UI presents available options. Timed decisions show a visible countdown. Untimed decisions wait.
-4. The chosen option's `effects` are applied atomically. All variable changes, flag changes, and mission changes for that choice are written in one transaction.
-5. The decision record (section 5.3) is appended to the save record. A decision record is never edited after it is written. A later decision that changes an earlier outcome adds a new record.
-6. The narrative runner resumes at the option's `next` scene.
+1. The runner reaches a decision block with a decision ID.
+2. The decision runner loads the definition (section 5.3) and evaluates each option's `requires`. A locked option is shown greyed, with no number, as `DECISION_SYSTEM.md` section 2.3 requires.
+3. The player chooses an option, chooses "Say nothing", or chooses "Decide later" where the definition allows deferral.
+4. "Say nothing" writes the silence record listed in the definition. It never writes zero and it never closes a later option.
+5. "Decide later" marks the decision as Deferred. A later scene resolves it through a named character, and that character's choice is shown on screen.
+6. The chosen option's effects apply as one transaction. Variable writes, flags, and mission changes are committed together.
+7. A decision record is appended to the Journal and to the save record. Records are append-only and use game time, so pausing does not change them (section 5.3).
+8. **Time windows.** The design has two windows, and only these. (a) A caller or queue line in CH01 and CH04 stays open for about 12 seconds of play time, shown as a line of static at the screen edge, not as a number. When it closes, the call is recorded as unanswered (`MIN-01` and `MIN-07`). (b) The team's speculation in CH02 runs for a fixed length of dialogue. This is conversational pressure and is not a timer. No window runs during CH05, during the CH06 reveal once confrontation begins, or during the CH07 Patenga scene.
+9. Windows pause with the game.
 
-### 4.4 Save flow (SYS-04)
+### 4.4 Information layer flow (SYS-12)
 
-1. A checkpoint is written at each completed narrative block and at each decision. Manual saves write the same record format to a player-chosen slot.
-2. The save writer serialises the variable store, flags, character states, decision records, current scene, and settings (section 6).
-3. The write is validated by a checksum. A failed write is reported to the UI. A silent failure is not allowed (see section 6.4, the gap in `game.js` lines 7-8).
-4. On load, the checksum is verified. A failed check offers the previous backup record. A migration runs if the schema version is older than the current one.
+1. Messages, radio traffic, and recordings arrive through scripted events. The phone has no network. "No signal" is a status line with no effect on play.
+2. Each item carries a source label (sender, route, time, place of origin). A missing field is stored as the value `unknown`. It is never stored as empty, because a gap is part of the verification puzzle.
+3. Source Check: the player selects an item, sends it to the Sources panel, marks sources as Compared, and sets one of four results: Confirmed, Partly confirmed, Unconfirmed, or Contradicted. The result is stored with the item and with the list of compared sources.
+4. A changed result is marked Revised. The earlier result stays visible on the Sources panel.
+5. Recordings support play, pause, rewind 10 seconds, and restart, at fixed speed. Every recording has a transcript. The disputed CH02 recording is never removed from the store, even after it is exposed.
+6. Keepsakes: at most six at any time. Story events add and remove them. The player cannot drop one unless a scene allows it.
+7. The Journal shows decisions by ID (for example `M2-D1`), the chosen option, and the people affected. It never shows variable values.
 
 ### 4.5 Character flow (SYS-05)
 
-1. Each character has a record in the character table (section 5.5): an ID, display name, role, status, and relationship references.
-2. Status changes are made only by narrative effects, never by the character system alone. The character system reads status to decide presence, animation set, and dialogue eligibility.
-3. Relationship values are stored in `CHARACTER_RELATIONSHIPS` in the variable store and are read by dialogue conditions.
-4. A character with status LOST is never shown in a live scene. The loss is depicted through dialogue, radio, and absence, not through graphic depiction (CANON_BRIEF section 3, Nafees Abrar). This is a content rule, enforced by the scene data.
+1. Each character has a record (section 5.5) with an ID, display name, role key, default status, and callsign key.
+2. Status changes are made only by narrative effects. Ahanaf's status changes to MISSING in CH02 and to FOUND in CH06. Nafees's status changes to LOST in CH05.
+3. A character with status LOST is never shown alive in a later live scene. The loss is delivered through dialogue, radio, the last voice note, and absence (`MISSION_DESIGN.md`, Mission 5). Death is not depicted graphically (CANON_BRIEF section 3).
+4. Pair relationships are read from the variable store. Ahanaf's pairs are frozen while the team has no contact with him. Nafees's pairs move only through remembered events in CH07, at most ±1 each (`NARRATIVE_VARIABLES.md` section 2.6).
 
 ### 4.6 World environment flow (SYS-06)
 
-1. The world environment loads the area set for the current scene from the geographic loader (SYS-10).
-2. Time of day, weather, and lighting are set from the scene data. Weather state is part of the save record only when it affects the story (ASSUMPTION).
-3. Interactables send events to the narrative runner through the same effect format used by dialogue.
+1. The world environment loads the scene kit piece named by the scene. Kit pieces are reused across scenes with different lighting, people, and props (GAMEPLAY_DESIGN section 9.1).
+2. Time of day, weather, and lighting are set per scene from data. The save record stores the scene, not the weather state, unless a story flag depends on it.
+3. Interactables send events to the narrative runner through the same effect format as dialogue.
+4. Doors that a scene keeps closed are scripted. The game explains the closure in the world (a shutter, a locked office, a crowd).
 
 ### 4.7 Audio flow (SYS-07)
 
-1. Audio cues are referenced by ID from the cue table. The cue table lists the file, bus, loop state, and mixing ducking rules.
-2. Radio mode applies a band-limit filter and a squelch cue at the start and end of each radio line. The filter is a presentation effect and does not change the line's text or meaning.
-3. Music is driven by scene tags. It never overrides dialogue ducking.
+1. Every sound is referenced by ID through the cue table (section 5.10).
+2. Music is driven by scene tags. Music ducks under dialogue. Water and wind never mask dialogue. Water drops 4 to 6 dB under a speaking voice (AUDIO_BIBLE section 4).
+3. The grief passage after Nafees is lost uses room tone and distant sea. Music enters only in its final form (AUDIO_BIBLE section 1.2).
+4. Pausing keeps ambient audio and radio playing by default. Recordings stop on pause. Both are settings (ACCESSIBILITY section 9, item 4).
 
 ### 4.8 Cinematic flow (SYS-08)
 
-1. A cinematic block refers to a shot-list file. The shot list defines shots: camera position reference, duration, transitions, and the dialogue or audio cues that play within the shot.
-2. The cinematic runner pauses gameplay input, enables letterbox, and plays the shots in order.
-3. The player may skip the visual part of a cinematic if the accessibility setting allows it (SYS-09). Dialogue text is still delivered in the skip path.
+1. A cinematic block refers to a shot list (section 5.7).
+2. The cinematic runner disables gameplay input, enables letterbox if the setting allows, and plays the shots in order.
+3. Scene skip (skip-to-read) shows the scene's text form and then gives the same choices. It never skips a decision, a required memory's content, or a required line of information (ACCESSIBILITY section 10). This is a different feature from the visual skip of a cinematic. Both are separate settings.
 
 ### 4.9 UI flow (SYS-09)
 
-1. The UI reads the settings record (subtitle size, contrast, motion, remapping, flash limit). It applies them to all presentation systems.
-2. The UI displays objectives, decision prompts, subtitles, and menus. It never changes the variable store directly.
+1. The UI reads the settings record (section 5.9) and applies it to every presentation system.
+2. The HUD has at most three elements: the interaction prompt, the objective line, and the unread indicator. The campaign HUD layer is separate from the deathmatch HUD in `hud.js`, so no combat indicator appears in campaign scenes (USER_INTERFACE section 11).
+3. No element shows a timer, a countdown, a score, or a variable value. No notification uses red or warning styling.
+4. Menus are text-based: Title, Pause, Settings, Save slots, Journal, and Chapters (replay in current state, past decisions not changed).
 
 ### 4.10 Geographic flow (SYS-10)
 
-1. The geographic loader reads the layer manifest (section 5.6). It loads only the layers referenced by the active area.
-2. Each area carries a coverage status (VERIFIED, PARTIALLY VERIFIED, UNVERIFIED, MISSING, OUTDATED) and a sensitive-site flag. An area with a status below VERIFIED is never presented as a verified location in any player-facing or review output.
-3. The design layer is applied on top of the source layer at load time. The source layer files are never edited by the runtime or by gameplay tools.
+1. The loader reads the layer manifest (section 5.6) and loads only the layers for the active area.
+2. Each area carries a coverage status (VERIFIED, PARTIALLY VERIFIED, UNVERIFIED, MISSING, OUTDATED) and a sensitive-site flag. The UI displays the status of any area it names. An area below VERIFIED is never presented as verified.
+3. The design layer is applied over the source layer at load time. The runtime and the gameplay tools never write to a source file.
+4. Attribution text for ODbL-derived data is written to the credits and to the in-game map-data panel (`MAP_LICENSE_AND_ATTRIBUTION.md` section 3).
+
+### 4.11 Localisation flow (SYS-11)
+
+1. Every player-facing string is keyed in the string table. Subtitles, transcripts, menus, Journal text, and text-to-speech read from the same table.
+2. The subtitle language setting selects English, Bangla, or both (Bangla line with English beneath). The default is English subtitles. The "both" mode is the default for players who choose Bangla as their reading language (ACCESSIBILITY section 2.3).
+3. Bangla text must render with correct conjunct forms. The font must be checked by Engineering before the layout is locked (UNVERIFIED).
 
 ## 5. Data formats
 
-All formats are JSON, UTF-8, with a `schema` field and a `version` field on every file.
+All formats are UTF-8 JSON with a `schema` field and a `version` field.
 
 ### 5.1 Dialogue file and line IDs
 
-ID pattern: `<CHAPTER>.<SCENE>.<LINE>`, for example `CH02.S003.L012`. Chapter codes: `PRO`, `CH01` to `CH07`, and ending codes `END_A`, `END_B`, `END_C`. Scene codes are three digits. Line codes are three digits. IDs are never reused.
+ID pattern: `<CHAPTER>.<SCENE>.<LINE>`, for example `CH02.S003.L012`. Chapter codes: `PRO`, `CH01` to `CH07`, and ending codes `END_A`, `END_B`, `END_C`. Scene and line codes are three digits. IDs are never reused.
 
-Speaker codes: `MONTASIR`, `NAFEES`, `HEBA`, `AHANAF`, `TAISIR`. Non-player speakers use `NPC.<code>`. Radio speakers use the unit's callsign from the character table, with a channel tag.
+Speaker codes: `MONTASIR`, `NAFEES`, `HEBA`, `AHANAF`, `TAISIR`. Other speakers use `NPC.<code>`. Radio speakers use a channel code (`UNIT_NET` or `CIVIL_NET`). The recording speaker is `RECORDING`. Unknown speakers use `UNKNOWN`.
 
-Example dialogue file (sample content written for the format; it is not approved script):
+Example (the text is a format example and is not approved script; text is keyed and lives in the string table):
 
 ```json
 {
@@ -180,6 +205,7 @@ Example dialogue file (sample content written for the format; it is not approved
       "id": "CH02.S003.L001",
       "speaker": "TAISIR",
       "mode": "radio",
+      "channel": "UNIT_NET",
       "text_key": "ch02.s003.l001",
       "voice": "vo_taisir_ch02_s003_l001",
       "conditions": [],
@@ -192,118 +218,185 @@ Example dialogue file (sample content written for the format; it is not approved
       "text_key": "ch02.s003.l002",
       "voice": "vo_montasir_ch02_s003_l002",
       "conditions": [
-        { "var": "TEAM_BOND", "op": ">=", "value": 40 }
+        { "var": "TEAM_BOND", "op": ">=", "value": 4 }
       ],
       "effects": [
-        { "op": "add", "var": "TEAM_BOND", "value": -5 }
+        { "op": "add", "var": "TEAM_BOND", "value": -1 }
       ]
     }
   ]
 }
 ```
 
-The text itself lives in the localisation table keyed by `text_key` (SYS-11). This keeps story text out of code and allows translation without touching scene data.
+The variable and threshold in the second line are format examples. The actual conditions come from the Narrative Director's files.
 
 ### 5.2 Variable store schema
 
-The variable store holds the persistent variables named in CANON_BRIEF section 5 with the exact canon names. No alias is allowed.
+The persistent variables use the exact canon names. Ranges and starting values come from `NARRATIVE_VARIABLES.md` (design targets, to be playtested).
 
 ```json
 {
   "schema": "lsc.vars",
   "version": 1,
-  "vars": {
-    "TRUST":                 { "type": "int", "min": 0, "max": 100, "default": 50 },
-    "ACCOUNTABILITY":        { "type": "int", "min": 0, "max": 100, "default": 0 },
-    "TEAM_BOND":             { "type": "int", "min": 0, "max": 100, "default": 60 },
-    "CIVILIAN_TRUST":        { "type": "int", "min": 0, "max": 100, "default": 50 },
-    "TRUTH_DISCLOSED":       { "type": "enum", "values": ["NONE", "PARTIAL", "FULL"], "default": "NONE" },
-    "CHARACTER_RELATIONSHIPS": { "type": "map", "key": "PAIR", "value": { "value": "int(-100..100)", "last_scene": "string" } }
+  "scalars": {
+    "TRUST":           { "type": "int", "min": 0, "max": 10, "start": 5 },
+    "ACCOUNTABILITY":  { "type": "int", "min": 0, "max": 10, "start": 1, "monotonic": "non-decreasing" },
+    "TEAM_BOND":       { "type": "int", "min": 0, "max": 10, "start": 6 },
+    "CIVILIAN_TRUST":  { "type": "int", "min": 0, "max": 10, "start": 5 },
+    "TRUTH_DISCLOSED": { "type": "int", "min": 0, "max": 10, "start": 0, "derived": true }
   },
-  "flags": { "type": "set<string>", "default": [] },
-  "chapter": { "type": "string", "default": "PRO" }
+  "relationships": {
+    "type": "int", "min": -3, "max": 3,
+    "start": {
+      "AHANAF|HEBA": 0, "AHANAF|MONTASIR": 2, "AHANAF|NAFEES": 2, "AHANAF|TAISIR": 1,
+      "HEBA|MONTASIR": 0, "HEBA|NAFEES": 1, "HEBA|TAISIR": 0,
+      "MONTASIR|NAFEES": 3, "MONTASIR|TAISIR": 0, "NAFEES|TAISIR": 1
+    }
+  },
+  "chapter": "PRO"
 }
 ```
 
-**Defaults marked ASSUMPTION.** The numeric defaults and ranges are engineering placeholders for the data format. The Narrative Director sets the real values through the decision register. Engineering does not hard-code any value.
+**Rules.**
 
-**Pair keys.** Relationship keys are unordered pairs of character codes in alphabetical order, joined by `|`. Example: `AHANAF|MONTASIR`. Canon note: the shared surnames are not treated as a relationship (DEC-005 default: no relation). The variable store does not infer kinship from surnames.
+- Values are clamped at the range ends on every write. Every write is recorded in the save record (`NARRATIVE_VARIABLES.md` section 1, rule 3).
+- ACCOUNTABILITY is non-decreasing. The runtime rejects any write that lowers it.
+- Pair keys are unordered pairs in alphabetical order, joined with `|`. The ten keys are the complete set. Surnames never imply a relation (DEC-005 default: no relation).
+- TRUTH_DISCLOSED is derived, not typed. It is recomputed on each write that affects an input: `min(10, 4 if chapter is CH06 or later) + stance points + 3 if AHANAF_PRIVACY is EXPOSED + 1 if QUEUE_STATE is PUBLISHED`, where stance points are NAMED 3, UNIT 2, DEFLECTED 0, SILENT 0 (`NARRATIVE_VARIABLES.md` sections 2.5 and 4). Engineering checks this formula with a test (SYSTEM_REQUIREMENTS, REQ-094).
+- The variable values are never shown to the player (`PLAYER_SYSTEMS.md` section 8.1). The QA build may show them.
 
-**Flags.** Flags are event markers. Example: `RECORDING_FORWARDED` is set by the scripted canon event in CH02 (CANON_BRIEF section 2). Whether the forwarding is a player choice is an ASSUMPTION for the Narrative Director to confirm. The flag name is reserved.
+### 5.3 Flags
 
-### 5.3 Decision definition and record
+Flags are discrete states. They are not persistent variables and are listed here because the resolver reads them.
 
-Each decision follows the eight fields required by CANON_BRIEF section 5: situation, options, immediate consequence, long-term consequence, affected characters, variable changes, mission changes, and ending influence.
+```json
+{
+  "schema": "lsc.flags",
+  "version": 1,
+  "flags": {
+    "FORWARD_STANCE":      { "values": ["NAMED", "UNIT", "DEFLECTED", "SILENT"], "start": null },
+    "AHANAF_PRIVACY":      { "values": ["KEPT", "EXPOSED"], "start": "KEPT", "undecided_marker": true },
+    "PRIVATE_CONFESSION":  { "values": ["FULL", "PARTIAL", "DENIED", "SILENT"], "start": null },
+    "SELF_CHECK":          { "values": ["TRUE", "FALSE"], "start": null },
+    "NAFEES_HANDLING":     { "values": ["SHARED", "OFFICIAL", "SOLITARY", "UNSPOKEN"], "start": null },
+    "QUEUE_STATE":         { "values": ["PUBLISHED", "HELD", "REFERRED", "HEBA_INDEPENDENT"], "start": null },
+    "CALLER_UNANSWERED":   { "values": ["TRUE", "FALSE"], "start": "FALSE" },
+    "QUEUE_SILENCE":       { "values": ["TRUE", "FALSE"], "start": "FALSE" },
+    "NOTE_HELD":           { "values": ["TRUE", "FALSE"], "start": "FALSE" },
+    "RECORDING_FORWARDED": { "values": ["TRUE"], "start": "FALSE", "set_by": "CH02 scripted event" }
+  }
+}
+```
 
-Definition format:
+`RECORDING_FORWARDED` is a scripted canon event and is not a player choice in this format. Whether the forwarding has a player-facing decision is an open item for the Narrative Director (section 10).
+
+### 5.4 Decision definition and record
+
+Each decision carries the eight fields required by CANON_BRIEF section 5: situation, options, immediate consequence, long-term consequence, affected characters, variable changes, mission changes, and ending influence. The definition holds the mechanical fields. The prose fields are referenced by key.
 
 ```json
 {
   "schema": "lsc.decision",
   "version": 1,
-  "id": "D02.VERIFY_RECORDING",
-  "chapter": "CH02",
-  "situation_key": "d02.situation",
-  "timed": true,
-  "time_limit_seconds": 20,
-  "affected": ["MONTASIR", "TAISIR", "NAFEES"],
+  "id": "MAJ-04",
+  "chapter": "CH06",
+  "situation_key": "maj04.situation",
+  "affected": ["MONTASIR", "TAISIR", "HEBA", "AHANAF"],
+  "deferrable": false,
   "options": [
     {
-      "id": "OPT_A",
-      "text_key": "d02.opt_a",
+      "id": "NAMED",
+      "text_key": "maj04.a",
       "requires": [],
-      "effects": [{ "op": "add", "var": "TRUST", "value": 5 }],
-      "mission_changes": ["M02_VERIFY_OPEN"],
-      "long_term": "ENDING_WEIGHT_TRUTH",
-      "next": "CH02.S004"
+      "gate": { "var": "ACCOUNTABILITY", "op": ">=", "value": 5, "on_fail": { "record_as": "UNIT", "status": "stopped_short" } },
+      "effects": [
+        { "op": "add", "var": "TRUST", "value": 2, "extra_if": { "flag": "PRIVATE_CONFESSION", "value": "DENIED", "extra": -1 } },
+        { "op": "add", "var": "CIVILIAN_TRUST", "value": -2 },
+        { "op": "add", "var": "ACCOUNTABILITY", "value": 1 },
+        { "op": "set_flag", "flag": "FORWARD_STANCE", "value": "NAMED" }
+      ],
+      "mission_changes": ["MAJ04_OFF_OPERATIONAL_MORNING"],
+      "next": "CH06.S008"
+    },
+    {
+      "id": "UNIT",
+      "text_key": "maj04.b",
+      "requires": [],
+      "effects": [
+        { "op": "add", "var": "TRUST", "value": 1 },
+        { "op": "add", "var": "CIVILIAN_TRUST", "value": -1 },
+        { "op": "set_flag", "flag": "FORWARD_STANCE", "value": "UNIT" }
+      ],
+      "next": "CH06.S008"
+    },
+    {
+      "id": "DEFLECTED",
+      "text_key": "maj04.c",
+      "requires": [],
+      "effects": [
+        { "op": "add", "var": "TRUST", "value": -2, "extra_if": { "flag": "PRIVATE_CONFESSION", "value": "FULL", "extra": -1 } },
+        { "op": "add", "var": "CIVILIAN_TRUST", "value": -2 },
+        { "op": "set_flag", "flag": "FORWARD_STANCE", "value": "DEFLECTED" }
+      ],
+      "next": "CH06.S008"
     }
   ],
-  "ending_influence": ["END_A", "END_B"]
+  "silence": { "text_key": "maj04.silence", "record_as": "SILENT", "effects": [
+    { "op": "add", "var": "TRUST", "value": -1 },
+    { "op": "add", "var": "CIVILIAN_TRUST", "value": -1 },
+    { "op": "set_flag", "flag": "FORWARD_STANCE", "value": "SILENT" }
+  ] },
+  "ending_influence": ["resolver R1", "resolver R2", "resolver R5"]
 }
 ```
 
-The sample values above are format examples. Option text, effects, and weights are PENDING the Narrative Director's review and are not canon.
+The values above reproduce the writes in `NARRATIVE_VARIABLES.md` section 5 for MAJ-04. The `extra_if` field adds the stated amount when the named flag has the stated value. It is part of this format and is evaluated before the clamp. Option UNIT is abbreviated, and the full definition is in the Narrative files.
 
-Decision record format, appended to the save record when a choice is made:
+**Gate and stopped-short rule.** A gate that fails does not block the option. It records the option under the stated fallback, and the scene shows Montasir stopping mid-sentence. The player is not told the threshold (DECISION_SYSTEM section 6, MAJ-04).
+
+**Deferral.** `deferrable: true` adds a "Decide later" option, which sets the decision to Deferred in the Journal. A later scene names the character who resolves it.
+
+**Decision record.** Appended when a choice, silence, or deferral is recorded:
 
 ```json
 {
   "schema": "lsc.decision_record",
   "version": 1,
-  "decision": "D02.VERIFY_RECORDING",
-  "option": "OPT_A",
-  "scene": "CH02.S003",
-  "timestamp_game": 1843.2,
-  "vars_before": { "TRUST": 50 },
-  "vars_after": { "TRUST": 55 },
-  "flags_set": [],
-  "flags_cleared": []
+  "decision": "MAJ-04",
+  "outcome": "UNIT",
+  "status": "stopped_short",
+  "scene": "CH06.S007",
+  "game_time_s": 1843.2,
+  "vars_before": { "TRUST": 4, "ACCOUNTABILITY": 4, "CIVILIAN_TRUST": 5 },
+  "vars_after": { "TRUST": 5, "ACCOUNTABILITY": 4, "CIVILIAN_TRUST": 4 },
+  "flags_set": { "FORWARD_STANCE": "UNIT" }
 }
 ```
 
-Records are append-only. `timestamp_game` is game time, not wall-clock time, so pausing does not change the record.
+Records are append-only. A later decision that changes an earlier outcome adds a new record and does not edit the old one.
 
-### 5.4 Ending rule table
+### 5.5 Ending resolver
 
-Endings are chosen by a rule table, not by code.
+The resolver is evaluated once, after MAJ-06 at the end of CH07. The rules are applied in order and are total. The first matching rule wins. Source: `ENDINGS.md` section 1.2.
 
 ```json
 {
   "schema": "lsc.endings",
   "version": 1,
-  "evaluated_at": "CH07.end",
+  "evaluated_at": "CH07.after_MAJ06",
   "rules": [
-    { "ending": "END_B", "priority": 1, "when": [ { "var": "TRUTH_DISCLOSED", "op": "==", "value": "PARTIAL" } ] },
-    { "ending": "END_A", "priority": 2, "when": [ { "var": "TRUTH_DISCLOSED", "op": "==", "value": "FULL" }, { "var": "ACCOUNTABILITY", "op": ">=", "value": 60 } ] },
-    { "ending": "END_C", "priority": 3, "when": [ { "var": "TRUTH_DISCLOSED", "op": "==", "value": "NONE" } ] }
-  ],
-  "fallback": "END_C"
+    { "id": "R1", "when": [ { "flag": "FORWARD_STANCE", "op": "==", "value": "NAMED" } ], "ending": "END_A" },
+    { "id": "R2", "when": [ { "flag": "FORWARD_STANCE", "op": "==", "value": "UNIT" }, { "flag": "AHANAF_PRIVACY", "op": "==", "value": "KEPT" }, { "var": "TEAM_BOND", "op": ">=", "value": 3 } ], "ending": "END_B" },
+    { "id": "R3", "when": [ { "flag": "FORWARD_STANCE", "op": "==", "value": "UNIT" }, { "flag": "AHANAF_PRIVACY", "op": "==", "value": "KEPT" }, { "var": "TEAM_BOND", "op": "<=", "value": 2 } ], "ending": "END_C" },
+    { "id": "R4", "when": [ { "flag": "FORWARD_STANCE", "op": "==", "value": "UNIT" }, { "flag": "AHANAF_PRIVACY", "op": "==", "value": "EXPOSED" } ], "ending": "END_C" },
+    { "id": "R5", "when": [ { "flag": "FORWARD_STANCE", "op": "in", "value": ["DEFLECTED", "SILENT"] } ], "ending": "END_C" }
+  ]
 }
 ```
 
-The rules above are a format example. The real conditions are PENDING the Narrative Director. The engine must support ordered rules with a fallback. A missing fallback is a build error.
+The build validates that the rules cover every combination of FORWARD_STANCE, AHANAF_PRIVACY, and TEAM_BOND. A gap fails the build. The engine never produces a state outside END_A, END_B, or END_C.
 
-### 5.5 Character table
+### 5.6 Character table
 
 ```json
 {
@@ -313,37 +406,15 @@ The rules above are a format example. The real conditions are PENDING the Narrat
     { "id": "MONTASIR", "name": "Montasir Mustafa", "age": 24, "role_key": "role.montasir", "status_default": "ACTIVE", "callsign_key": "call.montasir" },
     { "id": "NAFEES",   "name": "Nafees Abrar",     "age": 25, "role_key": "role.nafees",   "status_default": "ACTIVE", "callsign_key": "call.nafees" },
     { "id": "HEBA",     "name": "Dr Heba",          "age": 27, "role_key": "role.heba",     "status_default": "ACTIVE", "callsign_key": null },
-    { "id": "AHANAF",   "name": "Ahanaf Abrar",     "age": 24, "role_key": "role.ahanaf",   "status_default": "ACTIVE", "callsign_key": "call.ahanaf" },
+    { "id": "AHANAF",   "name": "Ahanaf Abrar",     "age": 24, "role_key": "role.ahanaf",   "status_default": "ACTIVE", "callsign_key": "call.ahanaf", "scripted_status": [ { "chapter": "CH02", "status": "MISSING" }, { "chapter": "CH06", "status": "FOUND" } ] },
     { "id": "TAISIR",   "name": "Taisir Mustafa",   "age": 29, "role_key": "role.taisir",   "status_default": "ACTIVE", "callsign_key": "call.taisir" }
   ]
 }
 ```
 
-Status values: `ACTIVE`, `MISSING`, `LOST`, `FOUND`. Transitions are set by narrative effects only. The table stores display names as canon. `Dr Heba` has no callsign in this sample because none is set in canon (ASSUMPTION, to be confirmed by the Character Director).
+Status values: `ACTIVE`, `MISSING`, `LOST`, `FOUND`. Nafees's change to LOST is scripted in CH05. Dr Heba has no callsign key because none is set in the character files; the Character Director confirms this (section 10).
 
-Taisir is a woman. The character table has no gender field that could contradict this, and no pronoun data is generated from the surname or from any other field.
-
-### 5.6 Geographic layer manifest
-
-Each geographic layer is listed in a manifest with its source, licence record ID, coverage status, and sensitivity flag. The full rules are in `ASSET_PIPELINE.md`.
-
-```json
-{
-  "schema": "lsc.geo_manifest",
-  "version": 1,
-  "area": "PATENGA_COAST_SLICE",
-  "status": "UNVERIFIED",
-  "source_layers": [
-    { "id": "GEO.SRC.OSM_BUILDINGS.PATENGA", "source": "OpenStreetMap extract (ODbL)", "licence_record": "LIC-PENDING", "coverage": "UNVERIFIED", "sensitive": false }
-  ],
-  "design_layers": [
-    { "id": "GEO.DES.PATENGA.ADJUST_01", "base": "GEO.SRC.OSM_BUILDINGS.PATENGA", "change_log": "DEC-PENDING" }
-  ],
-  "ambient_only_sites": []
-}
-```
-
-The area name and vertical-slice choice are PENDING DEC-006. `LIC-PENDING` is a placeholder that the import validator rejects (see `ASSET_PIPELINE.md`). The manifest cannot be loaded until the licence record exists.
+Taisir Mustafa is a woman (CANON_BRIEF section 3). No field in this table, and no text generated from it, implies otherwise.
 
 ### 5.7 Cinematic shot list
 
@@ -351,96 +422,169 @@ The area name and vertical-slice choice are PENDING DEC-006. `LIC-PENDING` is a 
 {
   "schema": "lsc.shots",
   "version": 1,
-  "scene": "PRO.END",
+  "scene": "CH07.END",
   "letterbox": true,
+  "skippable_visual": true,
   "shots": [
-    { "id": "PRO.END.S001", "camera_ref": "CAM.PATENGA.WIDE_DUSK", "duration_s": 12.0, "transition_in": "fade", "audio": ["amb_coast_dusk"], "dialogue": [] },
-    { "id": "PRO.END.S002", "camera_ref": "CAM.PATENGA.CLOSE_MONTASIR", "duration_s": 8.5, "transition_in": "cut", "audio": [], "dialogue": ["PRO.S010.L003"] }
-  ],
-  "skippable": true
+    { "id": "CH07.END.S001", "camera_ref": "CAM.PATENGA.WIDE_DUSK", "duration_s": 12.0, "transition_in": "fade", "audio": ["amb_coast_dusk"], "dialogue": [] },
+    { "id": "CH07.END.S002", "camera_ref": "CAM.PATENGA.CLOSE_MONTASIR", "duration_s": 8.5, "transition_in": "cut", "audio": [], "dialogue": ["CH07.S010.L003"] }
+  ]
 }
 ```
 
-Camera references are names of camera rigs in the scene. The shot IDs above are format examples. No shot is approved until the Animation Director and Creative Director sign the storyboard.
+Camera references name rigs in the scene. The shot IDs and durations are format examples. No shot is approved until the Animation Director and the Creative Director sign the storyboard.
 
-### 5.8 Settings record
+### 5.8 Geographic layer manifest
+
+```json
+{
+  "schema": "lsc.geo_manifest",
+  "version": 1,
+  "area": "PATENGA_COAST_SLICE",
+  "status": "PARTIALLY VERIFIED",
+  "source_layers": [
+    {
+      "id": "GEO.SRC.NOMINATIM.POINTS.PATENGA",
+      "source": "OpenStreetMap via Nominatim point records (ODbL 1.0)",
+      "source_date": "2026-12-06",
+      "licence_record": "LIC-PENDING",
+      "coverage": "PARTIALLY VERIFIED",
+      "sensitive": false,
+      "immutable": true
+    }
+  ],
+  "design_layers": [
+    { "id": "GEO.DES.PATENGA.ADJUST_01", "base": "GEO.SRC.NOMINATIM.POINTS.PATENGA", "change_log": "DEC-PENDING" }
+  ],
+  "ambient_only_sites": []
+}
+```
+
+`LIC-PENDING` and `DEC-PENDING` are deliberate failure-state examples. The validator rejects them: no licence record means no import (`ASSET_PIPELINE.md` section 8, step 3), and no decision reference means no design-layer change. The area is PARTIALLY VERIFIED because the Nominatim records are point records and the road and building layers are not yet obtained (`MAP_DATA_SOURCES.md` section 2). The Patenga slice choice is pending DEC-006 (CANON_BRIEF) and is tracked as OD-05 in the production plan.
+
+Google-derived sources are rejected by the validator (ASSET_PIPELINE section 8, step 6).
+
+### 5.9 Settings record
 
 ```json
 {
   "schema": "lsc.settings",
   "version": 1,
-  "subtitles": { "enabled": true, "size": "medium", "background": "high_contrast", "speaker_labels": true },
-  "motion": { "reduce": false, "camera_shake_scale": 1.0, "cinematic_skip": true },
-  "flash": { "limit_enabled": true, "max_per_second": 3 },
-  "input": { "remap": {} },
-  "language": "en"
+  "subtitles": {
+    "size_step": 2,
+    "size_steps_total": 4,
+    "background": "solid",
+    "speaker_labels": true,
+    "language": "en",
+    "reading_time_scale": 1.0,
+    "auto_advance": true
+  },
+  "motion": { "camera_sway": true, "camera_shake_scale": 1.0, "memory_reduced_form": false, "letterbox": true, "cinematic_visual_skip": true },
+  "flash": { "limit_per_second": 3, "limit_enabled": true },
+  "content": { "warnings": "full", "gentler_forms": true, "audio_description": false },
+  "tts": { "enabled": false, "read": ["messages", "transcripts", "captions", "journal"], "rate": 1.0 },
+  "pause": { "ambient_continues": true, "recordings_stop": true },
+  "assist": { "exploration": false, "reading": false, "interaction": false, "quiet_hour_objective": "hidden" },
+  "input": { "remap": {}, "hold_to_toggle": {}, "swap_confirm_cancel": false, "bindings_per_action": 2 },
+  "language_ui": "en"
 }
 ```
 
+Settings are stored under a key that is separate from campaign progress, so resetting progress keeps them (SYSTEM_REQUIREMENTS, REQ-041). `subtitles.language` accepts `en`, `bn`, or `bn_en`. The default for players who choose Bangla as their reading language is `bn_en` (ACCESSIBILITY section 2.3). Those players set it themselves. The default for everyone else is `en`.
+
+### 5.10 Cue table (summary)
+
+Each cue has an ID, a file reference, a bus, a loop flag, a ducking rule, and an optional source-licence reference. Example IDs: `amb_coast_dusk`, `vo_taisir_ch02_s003_l001`, `rad_squelch_unit_net`. The cue table is validated by the asset pipeline (`ASSET_PIPELINE.md` section 8).
+
 ## 6. Save system detail
 
-### 6.1 Storage
+### 6.1 Contents and slots
 
-The save system uses the browser's storage in the web build and the engine's file storage in other builds. The same JSON record format is used in both. A save record contains:
+The GDD defines two save kinds (`PLAYER_SYSTEMS.md` section 9). Both use the same record format.
 
-- `schema`: `lsc.save`, and `version` (integer, starting at 1)
-- `slot`: `AUTO`, `MANUAL_1` to `MANUAL_3`, or `BACKUP`
-- `chapter` and `scene`
-- `checkpoint`: the last completed narrative block ID
-- `vars`: the full variable store (section 5.2)
-- `decisions`: the list of decision records (section 5.3)
-- `characters`: status values (section 5.5)
-- `settings`: the settings record (section 5.8), stored in a separate key so it survives a reset of campaign progress
-- `checksum`: SHA-256 of the canonical JSON of all other fields (ASSUMPTION: the hash function is confirmed by the Backend Programmer during implementation)
+**Checkpoints (automatic).** One is written at the start of every scene. A checkpoint is never written during a decision prompt, so the checkpoint for a decision is the one written at scene start. The three most recent checkpoints are kept, so a player who loads one twice still has a valid restore point. A checkpoint contains:
 
-Storage key format: `lsc.v1.save.<slot>`. The campaign key must not reuse `fsg.vanguard.campaign6`, which belongs to the existing campaign (VERIFIED in `campaign.js` line 9).
+- chapter, scene, and position
+- scene state (who is present, which civilian is waiting)
+- Keepsakes (up to six IDs)
+- the variable store, flags, and character statuses
+- decision records and any open or Deferred decisions
+- phone state: thread read states, Source Check results, Revised marks
+- the chapter-local flags, which reset at chapter end unless a mission document says otherwise
+
+**Manual slots.** Three slots, available only at scene breaks, never inside the final scene of a chapter (`PLAYER_SYSTEMS.md` section 9). A slot stores the same state as a checkpoint plus a chapter name and scene name for the slot list.
+
+**Settings.** Stored separately (section 5.9).
+
+Storage key format: `lsc.v1.<kind>.<slot>`, for example `lsc.v1.ckpt.1` or `lsc.v1.manual.2`. The existing campaign key `fsg.vanguard.campaign6` is not reused (VERIFIED: `campaign.js` line 9; `PLAYER_SYSTEMS.md` section 9).
 
 ### 6.2 Integrity
 
-- The checksum detects accidental corruption and truncation. It is not a security measure against a player who edits their own save. The requirement is correct restore, not anti-cheat. The studio does not claim tamper-proofing.
-- Writes go to a temporary key first, then the slot key is replaced. A crash between the two steps leaves the previous slot intact.
-- Before an overwrite, the previous AUTO record is copied to BACKUP.
+- The checksum detects accidental corruption and truncation. It is not a defence against a player who edits their own save, and the studio makes no tamper-proofing claim.
+- Writes go to a temporary key first, then replace the slot. An interrupted write leaves the previous record intact.
+- Before an automatic checkpoint overwrites the oldest of the three, the record is kept until the new write succeeds.
+- The save writer returns success or failure. The UI shows a failure. The existing wrapper in `games/vanguard/js/game.js` (lines 7 to 8) discards every error. The campaign must not copy that pattern (VERIFIED).
+- "Save corruption triggers a message with the option to restore the previous checkpoint. The game never starts a new campaign silently" (`PLAYER_SYSTEMS.md` section 9).
 
 ### 6.3 Migration
 
-Each schema has a version. A loader that finds an older version runs the migration chain step by step. A loader that finds a newer version than it supports refuses to load and shows a message. It never truncates or rewrites a newer record.
+Each record carries a schema version. A loader migrates older records one step at a time. A record with a newer version than the loader supports is refused and is not overwritten.
 
 ### 6.4 Known gap in the existing code
 
-`games/vanguard/js/game.js` lines 7-8 implement `store.set` with a try-catch that discards every error, including quota errors. The new campaign save must not copy this pattern. The save writer must return a success or failure value, and the UI must show a failure. This is recorded here as a requirement, and this document does not modify the existing file (scope rule: no changes to `games/`).
+Save failures in `games/vanguard/js/game.js` are discarded silently. This is recorded as a requirement for the new save system. This document does not modify the existing file, because changes to `games/` need an approved task (CANON_BRIEF section 0).
 
 ## 7. Reuse and replacement assessment
 
 | Existing element | Verified location | Decision | Reason |
 |---|---|---|---|
-| Promise-based script helpers (`say`, `wait`, `card`) | `narrative.js` lines 21-58 | Reuse the pattern, not the code | The pattern suits top-to-bottom scripts. The text and variables are for another story. |
-| Psyche and Guilt matrix (`S.psyche`) | `narrative.js` lines 9-17 | Replace | Its variables (guiltLevel, civilianCasualties, squadTrust, brokenVows) are not the canon variables. Canon requires the variables in section 5.2. |
-| Campaign level code | `campaign.js` | Replace for the campaign | It builds an unrelated level from box primitives (F7). Canon requires the real Chattogram geography. |
-| Save key and wrapper | `game.js` lines 7-8, `campaign.js` line 9 | Replace | Silent failure (section 6.4) and a key that belongs to another campaign. |
-| Audio code | `audio.js` | Evaluate | Procedural sound design may be retained for UI and effects. Dialogue and music need the cue table in section 4.7. |
-| Deathmatch modules (`weapons.js`, `bots.js`, `net.js`) | `games/vanguard/js/` | Not part of the campaign | Deathmatch combat is out of scope for the narrative mode (ASSUMPTION, DEC-004). |
+| Promise-based script helpers (`say`, `wait`, `card`) | `narrative.js` lines 21 to 58 | Reuse the pattern | Matches the scene-by-scene authoring the GDD describes (GAMEPLAY section 9). ASSUMPTION: Engineering confirms reuse. |
+| Timed moral decisions, time dilation, tunnel vision | `narrative.js` (decision code) | Disable for the campaign | The GDD has no decision timers (GAMEPLAY section 9). ASSUMPTION: disabling it does not affect the deathmatch. |
+| Psyche and Guilt matrix (`S.psyche`) | `narrative.js` lines 9 to 17 | Replace | Its fields (guiltLevel, civilianCasualties, squadTrust, brokenVows) are not the canon variables. |
+| Subtitle and radio caption overlay | `narrative.js` lines 47 to 80 | Reuse the layout, restyle it | The GDD needs four sizes and three backgrounds (ACCESSIBILITY section 2). Timing model review needed (USER_INTERFACE section 11). |
+| Campaign level code | `campaign.js` | Replace for the campaign | Box-built levels (F7). The campaign uses the Chattogram geography. |
+| Save key and wrapper | `game.js` lines 7 to 8; `campaign.js` line 9 | Replace | Silent failure and a key that belongs to another story. |
+| Audio code | `audio.js` | Evaluate | Procedural sound may serve interface sounds. The GDD needs cue-driven dialogue, music, and recording playback. |
+| Speech path | `audio.js` | Evaluate | English voices only. Bangla availability is UNVERIFIED (ACCESSIBILITY section 6). |
+| HUD | `hud.js` | Separate campaign layer | Combat HUD elements must not appear in campaign scenes (USER_INTERFACE section 11). |
+| Deathmatch modules (`weapons.js`, `bots.js`, `net.js`, `voice.js`) | `games/vanguard/js/` | Not used by the campaign | Deathmatch only. The campaign has no firing (GAMEPLAY section 6.3, ASSUMPTION for owner confirmation). |
 
-## 8. Non-functional architecture constraints
+## 8. Scale and content volume
 
-- **Pause-safe timing.** Timers run on game time, as the existing story engine does (`narrative.js` line 3). Decision timers pause with the game.
-- **No blocking on assets.** A missing voice clip, texture, or geography layer degrades presentation and is logged. It never blocks a scene or a save.
-- **Deterministic story outcomes.** Given the same save and the same choices, the variable store and ending must be the same. Randomness is allowed only in presentation (glitch effects in radio lines), never in story state.
-- **Content separation.** The story text, the character table, and the ending rules are data. A content change does not need a code change.
-- **Logging.** Each system writes an error log entry with its ID on any failed load. Logs contain no personal data.
+The GDD estimates about 40 authored scenes across the Prologue and seven chapters, plus Mission 0 and Mission 5 variants and about 10 memory sequences (GAMEPLAY section 9.1). It is the top feasibility question. The architecture supports the scale through data, not through code:
 
-## 9. Open items and decisions
+- scene kit pieces are reused, and a scene refers to a kit piece by ID
+- a dialogue file holds one scene's lines, so a writer can edit one scene without touching the runtime
+- the gentler form of each marked scene is a separate scene with the same decision and effect IDs (ACCESSIBILITY section 7, item 4)
+
+The cut order in GAMEPLAY section 9.1 is an architectural input. Cuts remove data and kit pieces. They do not remove the variables, the required decisions, or the beach.
+
+## 9. Non-functional architecture constraints
+
+- **Pause-safe timing.** Timers and windows run on game time. Pausing stops them (section 4.3).
+- **No blocking on assets.** A missing voice clip, texture, or layer degrades presentation and is logged. It never blocks a scene or a save.
+- **Deterministic story.** Given the same save and the same choices, the variable store, flags, and ending are the same. Randomness is allowed only in presentation (radio glitch effects, AUDIO_BIBLE section 1.3).
+- **Content as data.** Story text, the character table, decisions, and the resolver are data. A content change does not require a code change.
+- **Offline.** The campaign makes no network request during play (section 1, principle 9).
+- **Privacy.** No personal data is stored. Logs record identifiers and error types, not text the player wrote (the campaign has no text input).
+- **Accessibility.** Every setting in section 5.9 is reachable from the title menu or the pause menu, and the first screen after the title offers subtitle and motion settings (ACCESSIBILITY section 1, principle 5).
+
+## 10. Open items and decisions
 
 | # | Item | Owner | Status |
 |---|---|---|---|
-| 1 | Engine choice | Owner (DEC to be assigned) | OPEN |
-| 2 | Browser build requirement (DEC-004) | Owner | OPEN |
-| 3 | Vertical-slice area (DEC-006) | Owner, with geographic research | OPEN |
-| 4 | Numeric variable ranges, defaults, and ending thresholds | Narrative Director | PENDING |
-| 5 | Whether the forwarding event is a choice | Narrative Director | ASSUMPTION |
+| 1 | Engine choice (LST-TSK-047, OD-13) | Owner, with a DEC ID from the CEO | OPEN |
+| 2 | Browser build requirement (DEC-004; OD-03 in the production plan) | Owner | OPEN |
+| 3 | Vertical-slice area (DEC-006; OD-05) | Owner, with geographic research | OPEN |
+| 4 | Whether the forwarding has a player-facing choice (`RECORDING_FORWARDED`) | Narrative Director | OPEN |
+| 5 | Content of ASSUMPTION A-1 (Ahanaf's private reason), which MAJ-05 needs | Narrative Director and Owner | OPEN |
 | 6 | Dr Heba callsign and role keys | Character Director | PENDING |
-| 7 | Hash function for save checksum | Backend Programmer | PENDING implementation |
-| 8 | Bangla localisation scope | Owner | OPEN |
+| 7 | Numeric values in NARRATIVE_VARIABLES (design targets) | Creative Director, after playtest | PENDING |
+| 8 | Hash function for the save checksum | Backend Programmer (WRK-ENG-03) | PENDING implementation |
+| 9 | Bangla scope and font (ACCESSIBILITY section 12) | Owner and Graphics Director | OPEN |
+| 10 | Mapping of the Psyche fields in the old campaign to canon variables | Creative Director and Engineering, logged in the Decision Register | NOT STARTED. The GDD says the mapping must be logged. |
+| 11 | Decision IDs DEC-003 to DEC-006 and publication D-007 | CEO | NOT PRESENT in the Decision Register (VERIFIED). The register uses D-0xx numbering. |
 
-## 10. Status
+## 11. Status
 
-This architecture is a proposal. It is not approved and is not COMPLETE. It must pass QA review (Gates 1 to 6 in `GAME_STUDIO/MANAGEMENT/QUALITY_GATES.md`) and be approved by the responsible executive before any system is implemented.
+This architecture is a proposal. It is not approved and is not COMPLETE. The design sources it relies on are UNDER REVIEW. It goes to QA for independent review against Gates 1 to 6 (`GAME_STUDIO/MANAGEMENT/QUALITY_GATES.md`) and then to the CTO for approval. No system is implemented until an assignment is given (constitution section 6).

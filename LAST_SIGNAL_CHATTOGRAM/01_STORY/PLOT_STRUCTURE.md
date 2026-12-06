@@ -1,6 +1,6 @@
 # LAST SIGNAL: CHATTOGRAM — Plot Structure
 
-**Status:** DRAFT, UNDER REVIEW. Not COMPLETE.
+**Status:** UNDER REVIEW
 **Task ID:** MISSING (see SYNOPSIS.md, section 13).
 **Source of truth:** `../CANON_BRIEF.md` sections 4 and 5. Chapter titles and the final question are canon and are used verbatim.
 **Companion documents:** `SYNOPSIS.md` (what happens), `TIMELINE.md` (when it happens, and what the player sees), `THEMES.md` (what it means).
@@ -157,7 +157,7 @@ Each chapter entry gives:
 **Beats.**
 
 1. Day 9, 06:00. The school shelter, which had 120 people on Day 6, now has 61. Families have left because they heard the soldiers left. The player walks through the shelter with Montasir and sees the empty mats.
-2. Day 9, 10:00. Shahana, pregnant, is on Heba's transfer list for a boat. Her husband says he will walk her out himself along the Coast Road edge if the boat does not come. Heba cannot promise a boat.
+2. Day 9, 10:00. Shahana, pregnant, is on Heba's transfer list for a boat. Her husband says he will walk her out himself along the shore road edge if the boat does not come. Heba cannot promise a boat.
 3. Day 9, 14:00. Heba confronts Taisir: "Your silence is emptying my queue." Taisir says the Cell has asked for one clean sentence about the post, and she will not give one until she has checked the facts. Heba says, "Then give them the truth, it's shorter." Taisir says, "I told the boy to wait for the dawn boat, and I'd tell him again." Heba does not reply. (**P-18**, plant for T5: Taisir's answer is not a full confession, and she names the refusal without saying she made it twice.) (**P-19**, plant for T6: the Cell's request for "one clean sentence.")
 4. Day 9, 16:00. Heba tells Montasir what the clip did to her queue. The line is said without anger, and it depends on D2.
     - **If Montasir forwarded to Heba's group (D2 = squad plus aid group):** "It went into my group from you. People started deciding for themselves who to trust. Some of them went onto the water on their own."
@@ -166,8 +166,8 @@ Each chapter entry gives:
 5. Day 10, 09:00. Heba's boat owners' group agrees to run two boats on her list if the unit provides a radio link. Heba turns to the unit for the radio because the Cell will not give her one. Her agency is shown: she is building a second network, not waiting for the first.
 6. Day 10, 12:00. Heba mentions a lost volunteer message from the riverside block, possibly a torch light, that went to a queue and was never worked. Nobody can say whose message it was. (**P-21**, plant for T3.)
 7. Day 10, 15:00. Joint Cell surge warning for the night of Day 11.
-8. Day 10, 19:00. Nafees volunteers to lead the boat crew. Montasir says no. Nafees says, "Somebody on the Coast Road is waiting on a boat, and you'd like me to check my sources first." He is not joking, and then he is. Montasir cannot stop him, and does not try very hard.
-9. Day 11, 09:00. **D4:** Taisir assigns the boat team to the Joint Cell's list (seventeen names on the Coast Road edge) or to Heba's list (twenty-two names, partly overlapping, partly not).
+8. Day 10, 19:00. Nafees volunteers to lead the boat crew. Montasir says no. Nafees says, "Somebody on the shore road is waiting on a boat, and you'd like me to check my sources first." He is not joking, and then he is. Montasir cannot stop him, and does not try very hard.
+9. Day 11, 09:00. **D4:** Taisir assigns the boat team to the Joint Cell's list (seventeen names on the shore road edge) or to Heba's list (twenty-two names, partly overlapping, partly not).
 9a. Day 11, 16:30. At the boat ramp, Nafees records the full "Play This If I'm Dull" note on his phone while Montasir pretends not to watch. The recording mentions the shore road wall where they will be working tonight. (**P-23**, plant for the devastating outcome, and the content of the Chapter 07 recording.)
 10. Day 11, 17:30. Nafees and Montasir at the boat. Nafees makes a joke about Montasir's jacket. The player may answer or not. Montasir does not answer properly, and the player will remember.
 11. Day 11, 18:10. The boat leaves with Nafees, Rumi and the civilian boatman Kamal.
@@ -182,7 +182,7 @@ Each chapter entry gives:
   - **Heba's list:** Shahana and her husband are in the first pickup. Shahana appears in Chapter 07 with her newborn daughter. CHARACTER_RELATIONSHIPS with Heba up. TRUST with the Cell down.
 
 **Clues planted.** P-18 to P-21, and P-22 (see below).
-- **P-22:** Nafees's answer to Montasir on Day 10 about "the Coast Road" anchors the place of his death (plant for the devastating outcome).
+- **P-22:** Nafees's answer to Montasir on Day 10 about "the shore road" anchors the place of his death (plant for the devastating outcome).
 
 ---
 
@@ -193,7 +193,7 @@ Each chapter entry gives:
 **Beats.**
 
 1. Day 11, 20:15. The surge arrives earlier than the forecast. The relay logs the rising water. The narration is short and exact.
-2. Day 11, 20:40. The boat reaches the Coast Road wall section near the edge. It capsizes in the surge. The player hears the radio, not the water. Nafees is in the water near a rope, and a girl, Lamia, eight years old, is held against the wall section by his arm. The scene is non-graphic. The player does not see anyone drown.
+2. Day 11, 20:40. The boat reaches the shore road wall section near the edge. It capsizes in the surge. The player hears the radio, not the water. Nafees is in the water near a rope, and a girl, Lamia, eight years old, is held against the wall section by his arm. The scene is non-graphic. The player does not see anyone drown.
 3. Day 11, 20:44. Rumi is pulled from the water with a broken arm. Kamal swims to the wall.
 4. Day 11, 20:46. Nafees's last radio call, from the wall: "Got her. Tell Montasir I'm fine."
 5. Day 11, 20:52. Radio contact with the boat team stops.
@@ -227,7 +227,7 @@ Each chapter entry gives:
 1. Day 13, 06:00. The Mridha neighbour walks the bank again, sees a torch signal, and calls Heba's volunteers.
 2. Day 13, 08:00. The shed is found. Ahanaf is alive. He has a broken lower leg, infected, and he is hypothermic. Rokeya and Rafi are alive. Rokeya tells Heba that Amena died on Day 9 and that Ahanaf buried her under a tarp above the tide line. Jamal is not there. (**Twist T8** lands here.)
 3. Day 13, 08:20. Montasir reaches the shed with Heba. Ahanaf's first words to him: "You forwarded it." The player sees the anger and the relief together.
-4. Day 13, 09:00. Ahanaf explains. The radio went off to save battery. The phone was lost. He stayed for the boat. He did not know about the clip until that morning. (**Twist T3** lands here.)
+4. Day 13, 09:00. Ahanaf explains. The radio went off to save battery. The phone was lost. He stayed for the boat. He did not know about the clip until that morning. On the Heba-list path he adds that he saw the team's lamps on the bank on Day 10 and waved, and thought they would come back. On the official path he says he saw a boat's light on Day 10 that never came closer. (**Twist T3** lands here.)
 5. Day 14, 09:00. Civil Affairs, under inquiry, supplies the server logs for Coast Truth Desk. One operator. A scheduler. (**Twist T7** lands here.)
 6. Day 14, 10:30. The voice-tool export has no provenance tag. A second tool removed it. The voice matches the recruitment video. The file's creation time is 18:30 on Day 6, which is about three hours before Ahanaf walked out at 21:30. Heba says it is bad luck, and nothing more: the clip was built from the rumour, and Ahanaf was only the voice on the file. Taisir adds that Jahid had no way of knowing where Ahanaf was. (**Twist T1** lands here.)
 7. Day 14, 11:00. The squad channel and Shirin's message confirm the forward. Heba's group copy shows whichever path the player took (the aid-group copy from Montasir, or Shirin's copy from Day 7). The inquiry also finds how the Cell got the phrase "concern circulating within the unit" (P-24): a squad screenshot went to a clerk in the Cell's press office through a squad member's cousin. The cousin is not named. (**Twist T2** lands here.)
@@ -271,7 +271,7 @@ Each chapter entry gives:
 6. Day 17, 07:00. Montasir plays Nafees's voice note, "Play This If I'm Dull," the full version recorded on Day 11 at the boat ramp (P-23). Its text is reproduced below. The player hears it in full. In A the squad hears it with him. In B he plays it to the squad alone. In C he plays it to himself on the beach.
 7. Day 18, 17:30. Dusk. Montasir sits on the sea wall. The narration asks the final question: **"When the war ends, who takes responsibility for the stories it leaves behind?"** The question is asked of the player, not answered by a character.
 
-**Nafees's recording (canon: delivered in full in Chapter 07).** The text below is the content of "Play This If I'm Dull." It is recorded in Nafees's voice and runs about two minutes.
+**Nafees's recording (canon: delivered in full in Chapter 07).** The text below is the content of "Play This If I'm Dull." It is recorded in Nafees's voice at the boat ramp on Day 11, at about 16:30, and runs about two minutes. The Day 1 trailer is the only other part of it the player has heard.
 
 > Montasir. If you're listening to this, you've been accurate and miserable again. That's your default setting, and I say it with love.
 >
@@ -289,6 +289,8 @@ Each chapter entry gives:
 >
 > And the jacket is a crime. Buy a new one.
 >
+> I'm at the boat ramp tonight, and tomorrow I'm on the shore road wall, which Sohel says is the least sensible place for me to be. He's right, which is annoying, and I'm going anyway, because somebody is on the wall waiting for a boat.
+>
 > If I'm lost, don't build a shrine. A shrine is just a man standing in one place being sad at a building. Make tea, bring it to somebody on the wall, and tell them I did the Colonel's voice badly on purpose so they'd laugh. He's a fool, and so am I, and the sea doesn't care which of us is the bigger one.
 >
 > Right. That's enough accuracy for one day. Go and sleep.
@@ -299,7 +301,7 @@ Each chapter entry gives:
 
 **Decisions and variables.** Final reconciliation outcomes are set by D5 and by Chapter 04's D4. Ahanaf's presence, Taisir's acknowledgement, Heba's trust and Sohel's transfer request are resolved here.
 
-**Clues paid off.** P-03, P-04, P-02, P-22; the final question.
+**Clues paid off.** P-02, P-03, P-04, P-22, P-23; the final question.
 
 ---
 
@@ -319,7 +321,7 @@ Every twist in the story, the chapter where it lands, and the earlier clue that 
 | **T8** | **Amena Mridha died on Day 9, in the shed, and Ahanaf buried her.** The family was alive at the time he was. The death is not shown to the player until it is revealed. | Ch06 (Day 13, 08:00) | **Ch02, Day 6 14:00 call:** the caller says Jamal went out in a boat for his mother's medicine, and that the grandmother is frail. **Ch03, P-14:** Heba's ground list note, "dialysis interrupted." (The dialysis detail is first visible on the list, not in the call.) | Ahanaf kept the family alive for three more days, and lost one of them. |
 | **T9** | **Unresolved origin of the first rumour line.** This is deliberately not resolved. It is a twist of absence, not revelation. | Ch06 (Day 14, 18:00) and not resolved | **Ch02, P-13:** the squad's earliest screenshot is Parveen's group message, shown beside the clip. **Ch03, Day 9:** Parveen says she heard the line from a neighbour, and the neighbour from "the bus stand." | Nobody can say where the sentence began. |
 
-**Devastating outcome (not a twist, but a fixed event).** Nafees is lost on Day 11 while helping civilians on the Coast Road edge. The death is non-graphic. It has multiple causes: the surge, which arrived early; a boat sent to a list built from an incomplete picture; residents who went onto the water on their own because the clip had told them the unit would not come; and Nafees's choice to go. It is planted in **P-04** (the trailer), **P-23** (the full note recorded at the boat ramp, which mentions the shore road wall), **P-11** (his radio pattern), **P-22** (his answer to Montasir about the shore road), and **P-20** (Heba's account of people going onto the water). It is paid off in **Ch05**. It cannot be prevented by any decision in the game. It can be made to cost more, or less, through D4.
+**Devastating outcome (not a twist, but a fixed event).** Nafees is lost on Day 11 while helping civilians on the shore road edge. The death is non-graphic. It has multiple causes: the surge, which arrived early; a boat sent to a list built from an incomplete picture; residents who went onto the water on their own because the clip had told them the unit would not come; and Nafees's choice to go. It is planted in **P-04** (the trailer), **P-23** (the full note recorded at the boat ramp, which mentions the shore road wall), **P-11** (his radio pattern), **P-22** (his answer to Montasir about the shore road), and **P-20** (Heba's account of people going onto the water). It is paid off in **Ch05**. It cannot be prevented by any decision in the game. It can be made to cost more, or less, through D4.
 
 ---
 
@@ -330,5 +332,5 @@ Every twist in the story, the chapter where it lands, and the earlier clue that 
 - The shared surnames are treated as unrelated (DEC-005, ASSUMPTION).
 - No real state, company, platform or official is named.
 - No street, landmark or distance is invented. Exact locations are UNVERIFIED.
-- Combat is not depicted. The Coast Road scene is a non-graphic rescue and capsizing.
+- Combat is not depicted. The shore road scene is a non-graphic rescue and capsizing.
 - The canon chapter names and the final question are used verbatim.

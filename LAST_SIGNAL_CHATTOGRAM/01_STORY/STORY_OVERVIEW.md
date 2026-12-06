@@ -1,6 +1,6 @@
 # LAST SIGNAL: CHATTOGRAM — Story Overview
 
-**Status:** DRAFT, UNDER REVIEW. Not COMPLETE.
+**Status:** UNDER REVIEW
 **Department:** Story and Narrative (DIR-04)
 **Task ID:** MISSING (see SYNOPSIS.md, section 13).
 **Canon:** `../CANON_BRIEF.md` is binding. Official title: LAST SIGNAL: CHATTOGRAM. The alternate title candidate (DEC-003) is not used in this document.
@@ -41,7 +41,7 @@ The tone is serious, with dark humour and warmth. The reference points are the s
 
 The narration is first person, dry and observant. Montasir notices small things: the state of a handset, the shape of a cloud over the river, the way Ahanaf stops speaking before a sentence ends. He is not always fair to himself, and the player learns to read his self-criticism as a clue.
 
-The violence is non-graphic. Combat is not the story. The Coast Road rescue is shown through radio, water and rope, not through bodies. The game is about the damage that a sentence can do before anyone checks it.
+The violence is non-graphic. Combat is not the story. The shore road rescue is shown through radio, water and rope, not through bodies. The game is about the damage that a sentence can do before anyone checks it.
 
 ## Structure
 
@@ -52,7 +52,7 @@ The game has a prologue and seven chapters, using the canon names:
 - **Chapter 02, UNVERIFIED.** Ahanaf goes out to find a stranded family. The clip appears. Shirin asks, "Is this him?" Montasir forwards the clip to the squad before he checks it. The squad splits.
 - **Chapter 03, NAMES ON THE LIST.** Records, lists and civilian accounts. The Joint Cell's list is missing a family. Montasir searches the wrong block. Parveen admits she started the rumour, and says a soldier with a dead radio came to a house on the river.
 - **Chapter 04, THE HUMAN QUEUE.** The shelter empties. Heba confronts Taisir. Montasir learns what his forward did to the people in Heba's queue. The boat team is assigned. Nafees volunteers.
-- **Chapter 05, THE QUIET HOUR.** The surge. The boat capsizes at the Coast Road wall. Nafees is lost while getting a child onto a rope. The team grieves differently. Montasir cannot speak.
+- **Chapter 05, THE QUIET HOUR.** The surge. The boat capsizes at the shore road wall. Nafees is lost while getting a child onto a rope. The team grieves differently. Montasir cannot speak.
 - **Chapter 06, THE SOURCE.** Ahanaf is found alive in a fish-drying shed, with the family he went for. The clip is exposed: a voice from a public video, a consumer tool, a scheduler, a rival officer's memo. Montasir's forward and his tick are revealed. Taisir admits her refusals. Ahanaf's first words are "You forwarded it." The public statement decision comes at the end of the chapter.
 - **Chapter 07, THE LAST SIGNAL.** Patenga Sea Beach. The consequences arrive. Taisir takes her share in front of the squad. Montasir plays Nafees's recording. The final question is asked.
 
@@ -87,6 +87,6 @@ The story asks the player to hold two ideas at once. The first is that careful p
 
 - **OPEN (owner, DEC-005):** the shared surnames of Nafees Abrar and Ahanaf Abrar, and of Montasir Mustafa and Taisir Mustafa. This document assumes no relations.
 - **OPEN (owner):** whether the title and the alternate title candidate are settled (DEC-003).
-- **OPEN (geography, folder 08):** the shore post, the Mridha household, the shed, the Coast Road edge and the approach to Patenga Sea Beach. All are UNVERIFIED.
+- **OPEN (geography, folder 08):** the shore post, the Mridha household, the shed, the shore road edge and the approach to Patenga Sea Beach. All are UNVERIFIED.
 - **OPEN (EX-05):** the canon brief cites DEC-003 to DEC-006. The studio register uses D-001 to D-007, and those IDs are not in it. Reported to the director, not changed.
 - **OPEN (process):** no TASK_BOARD ID exists for this assignment. This document is UNDER REVIEW, not COMPLETE, until QA and the responsible executive approve it.
