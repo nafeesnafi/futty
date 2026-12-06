@@ -29,7 +29,8 @@ Overall verdict: **FAILED**. The full QA verdict is in `11_QUALITY_ASSURANCE/FIN
 6. **Azan clue (FP-04).** The clue in chapter 1 conflicts with CINEMATIC_BIBLE.md.
 7. **Gorilla Bahini host and publication (DEC-004; D-007).** Whether the narrative mode lives in the host game, and whether the studio folder and OpenStreetMap-derived data are published with the site.
 8. **Commit 091532d authority (RC-02).** Ruling needed on the earlier commit that changed the project's scope.
-9. **Section 19 acceptance criteria.** The owner's full criteria must be placed in the repository so Gate 1 can be checked verbatim.
+10. **Narrator frame (new, critical for D-008).** Montasir's narration is written from after the events in about 20 places (for example CHAPTER_02 line 165 "I've replayed it", CHAPTER_03 line 333 "I have been asked, since", CHAPTER_05 "I have read the line a great many times since", CHAPTER_04 C04-10/11 "since the loss", PROLOGUE line 638 "I've never told her"). Under the finale directive the narrator dies at Patenga, so these lines imply survival. Options: (a) narration is a notebook kept up to the morning of the surge, with no retrospective tense; (b) narration is the recovered unit signal log; (c) remove retrospective narration. Narrative Director recommends (a). Not yet edited.
+11. **Section 19 acceptance criteria.** The owner's full criteria must be placed in the repository so Gate 1 can be checked verbatim.
 
 ## 3. Open items that are not owner decisions
 - **Cultural reviewer.** A named Bangladeshi cultural reviewer is required before any release (Gate 6).
