@@ -1,0 +1,33 @@
+url,check_type,date,result,outcome_class,saved_file_or_note
+https://nominatim.openstreetmap.org/status,status (plain),2026-12-06,"HTTP 200, body OK",REACHABLE,
+https://nominatim.openstreetmap.org/status?format=json,status (JSON),2026-12-06,HTTP 200; data_updated 2026-12-06T08:55:48+00:00,REACHABLE,evidence/nominatim_status.json
+https://overpass-api.de/api/status,status,2026-12-06,no HTTP response; curl exit 35 (Recv failure: connection reset by peer); agent-proxy: ws_closed_mid_exchange,UNREACHABLE (egress tunnel closed),bare re-probe with [agent-proxy] line
+https://overpass-api.de/api/interpreter,status,2026-12-06,no HTTP response; curl exit 35,UNREACHABLE (egress tunnel closed),
+https://overpass.kumi.systems/api/status,"status (mirror, not an original candidate)",2026-12-06,HTTP 500,UNREACHABLE (server error),licence and terms not checked
+https://download.geofabrik.de/asia/bangladesh-latest.osm.pbf.md5,download (checksum),2026-12-06,"no HTTP response; curl exit 35; bare probe agent-proxy: ws_closed_mid_exchange (tunnel closed before exchange completed). Earlier verbose trace: CONNECT 200, then reset",UNREACHABLE (egress tunnel closed),bare re-probe with [agent-proxy] line
+https://download.geofabrik.de/asia/bangladesh.html,download index,2026-12-06,no HTTP response; curl exit 35,UNREACHABLE (egress tunnel closed),
+https://www.geofabrik.de/,homepage,2026-12-06,HTTP 200,REACHABLE (homepage only),
+https://www.openstreetmap.org/copyright,licence text,2026-12-06,HTTP 200,REACHABLE,evidence/source_pages/_osm_copyright_page.html
+https://opendatacommons.org/licenses/odbl/1-0/,licence text,2026-12-06,HTTP 200,REACHABLE,evidence/source_pages/_odbl_1_0_page.html
+https://wiki.openstreetmap.org/wiki/Main_Page,background,2026-12-06,HTTP 200,REACHABLE (homepage only),
+https://operations.osmfoundation.org/policies/nominatim/,usage policy,2026-12-06,HTTP 200,REACHABLE,evidence/source_pages/nominatim_usage_policy.html
+https://osmfoundation.org/wiki/Licence/Licence_and_Legal_FAQ,licence FAQ,2026-12-06,HTTP 200,REACHABLE,evidence/source_pages/osmf_licence_faq.html
+https://ccc.gov.bd/,official boundary source (city corporation),2026-12-06,no HTTP response; curl exit 60 (certificate verification; ssl_verify_result 20); also exit 60 with --cacert /root/.ccr/ca-bundle.crt,REACHABLE-UNVALIDATED (TLS),UNRESOLVED DISCREPANCY: openssl s_client -CAfile the same bundle reports verify return code 0 for ccc.gov.bd; curl does not. Reported to operator
+http://www.ccc.gov.bd/,official boundary source (plain HTTP),2026-12-06,HTTP 503 on first probe; HTTP 301 to https://ccc.gov.bd/ on a later probe,REACHABLE-UNVALIDATED (TLS),status varied between probes
+http://chittagong.gov.bd/,legacy municipal address (from Wikidata),2026-12-06,HTTP 503,UNREACHABLE (service unavailable),
+https://bbs.gov.bd/,statistics bureau (not geometry),2026-12-06,no HTTP response; curl exit 60 (certificate verification),REACHABLE-UNVALIDATED (TLS),
+https://lgd.gov.bd/,local government homepage,2026-12-06,HTTP 200,REACHABLE (homepage only),
+https://data.gov.bd/,open data portal homepage,2026-12-06,HTTP 200,REACHABLE (homepage only),
+https://cda.gov.bd/,CDA homepage,2026-12-06,HTTP 308 on http://cda.gov.bd/; https://cda.gov.bd/ no HTTP response; curl exit 60,REACHABLE-UNVALIDATED (TLS),
+https://planning.cda.gov.bd/,"CDA planning subdomain (GUESSED hostname, not located in any search result)",2026-12-06,no HTTP response; curl exit 56,UNREACHABLE; hostname not sourced,
+http://www.gis.gov.bd/en/gis_file.php?id=10,national GIS catalogue (from WebSearch result),2026-12-06,HTTP 404,NOT FOUND (stale link),
+http://www.gis.gov.bd/en/search.php?id=view,national GIS catalogue (from WebSearch result),2026-12-06,HTTP 404,NOT FOUND (stale link),
+https://data.humdata.org/dataset/cod-ab-bgd,OCHA COD admin boundaries (from WebSearch result),2026-12-06,"HTTP 202, empty body (twice, with and without -L)",NO CONTENT RETURNED,evidence/source_pages/hdx_cod_ab_bgd.html (0 bytes)
+https://data.humdata.org/dataset/geoboundaries-admin-boundaries-for-bangladesh,geoBoundaries (from WebSearch result),2026-12-06,"HTTP 202, empty body",NO CONTENT RETURNED,evidence/source_pages/hdx_geoboundaries_bgd.html (0 bytes)
+https://geodash.gov.bd/layers/geonode:administrative_boundary_of_bangladesh_upazila_level,GeoDASH upazila layer (from WebSearch result),2026-12-06,"proxy CONNECT failed, response 502; no HTTP response from origin",UNREACHABLE (proxy CONNECT 502),not a 403/407; report to operator
+https://file-chittagong.portal.gov.bd/,Chittagong government file portal (from WebSearch result),2026-12-06,"proxy CONNECT failed, response 502",UNREACHABLE (proxy CONNECT 502),
+https://geobd.com/best-open-geospatial-data-sources-for-bangladesh-a-researchers-curated-guide/,secondary guide,2026-12-06,HTTP 200,"REACHABLE (secondary source, not authoritative)",not saved as evidence
+https://epsg.io/3106 ; https://epsg.io/32646 ; https://epsg.io/9680,CRS registry,2026-12-06,HTTP 200 each,REACHABLE,evidence/source_pages/epsg_*.html
+https://qgis.org/,tool homepage,2026-12-06,HTTP 200,REACHABLE (homepage only),
+https://gdal.org/,tool homepage,2026-12-06,HTTP 302 (not followed),REACHABLE (redirect),
+https://www.google.com/robots.txt,connectivity probe only; no Google Maps content used,2026-12-06,HTTP 200,NOT USED FOR DATA,
