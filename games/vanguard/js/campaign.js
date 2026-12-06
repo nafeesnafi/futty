@@ -715,7 +715,7 @@
       ['NARRATION', 'Dusk. The boats were tied up at the ramp, the relay lamp was green, and in my pocket was a file Nafees had recorded before he went out on the water.'],
     ]); guard(tk);
     // the recording, once
-    await S.say([
+    await say([
       ['NAFEES (RECORDING)', 'Professor. You didn\'t turn round just now, so I\'m saying this to your back. If you\'re listening to this, you\'ve been accurate and miserable again. I say it with love.', true],
       ['NAFEES (RECORDING)', 'Three things, in order, because you like order.', true],
       ['NAFEES (RECORDING)', 'One. Check the source. Every time. Even when it\'s your mother, even when it\'s me. Check the check.', true],
