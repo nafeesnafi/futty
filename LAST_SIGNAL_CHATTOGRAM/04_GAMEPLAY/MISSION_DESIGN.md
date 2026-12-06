@@ -240,10 +240,10 @@
 
 **Civilian assistance.** The shelter hall task in scene 1 is the only required assistance. It is warm, not tactical, and it is not a timer.
 
-**Verification (Source Check 0b, "the stock room").** During scene 1 a volunteer's message says the children's fever medicine has been moved to the store room at the back of the shelter hall. Source set: the message; the hall attendant's stock note (dated the previous day); the family's own account of where they were told to go; a second volunteer's remark.
+**Verification (Source Check 4b, "the stock room").** During scene 1 a volunteer's message says the children's fever medicine has been moved to the store room at the back of the shelter hall. Source set: the message; the hall attendant's stock note (dated the previous day); the family's own account of where they were told to go; a second volunteer's remark.
 - Correct result: **Partly confirmed.** The stock note is a day old, and the attendant's remark confirms the move. The basis line names both.
 - Partly correct: **Unconfirmed**, with the attendant's remark not compared.
-- Wrong result: **Confirmed** on the message alone. Accepted. Consequence: the family walks to the wrong room. A volunteer walks them back, and the scene is a quiet alternate beat of a few lines. CIVILIAN_TRUST down, small. Nothing else moves.
+- Wrong result: **Confirmed** on the message alone. Accepted. Consequence: the family walks to the wrong room. A volunteer walks them back, and the scene is a quiet alternate beat of a few lines. No variable changes.
 - This check is mundane by design. It concerns no one on the team and no decision of the mission, and it cannot cause a loss.
 - No other verification is required. Source Check remains available for any open item.
 
@@ -254,7 +254,7 @@
 **Failure variations (not failure states).**
 - *Arriving late at the civilian task.* If the player is slow to reach the shelter hall, the family has already been helped by a volunteer. The scene is the same, with a different person present. Rejoin at scene 3.
 - *Not examining the tiffin carrier.* The memory is required for the chapter, so it is presented in scene 5 regardless, by Taisir picking up the carrier and handing it to the player. Rejoin at scene 6.
-- *Wrong stock room.* Handled by Source Check 0b. Alternate beat: a volunteer walks the family back. Rejoin at scene 2.
+- *Wrong stock room.* Handled by Source Check 4b. Alternate beat: a volunteer walks the family back. Rejoin at scene 2.
 - *Leaving the team room early.* The scene ends at the player's choice. The team has no further lines that day. Rejoin at Mission 6 scene 1.
 
 **Chapter-end condition.** Nafees's loss has been delivered (scene 4); the tiffin memory has been shown (scene 5); M5-D1 has been resolved or deferred.
@@ -271,7 +271,7 @@
 **Design statement.** There is no mastermind. The chain: a missing man is misidentified in a list; a volunteer shares his phone with a civilian; old voice notes of Ahanaf are edited into a new message by a community volunteer who wanted attention; a relief coordinator passes on the unverified message; Montasir forwards it. Each link is small. The game does not have a character who explains the whole chain. The player assembles it from fragments.
 
 **Scene sequence**
-1. *A delayed message, then news from a clinic.* When the network returns, Tidemark delivers a message from Nafees that was sent during Mission 5 and held while signal was down. It is mundane and warm: a joke about the tiffin carrier and a request to bring tea to the approach. It contains no evidence and the game never treats it as evidence. Then Dr Heba's team reports a man matching Ahanaf's description in a civilian clinic in another area. The team goes (scripted, non-graphic).
+1. *A delayed message, then news from a clinic.* When the network returns, Tidemark delivers a message from Nafees that was sent during Mission 5 and held while signal was down. It is mundane and warm: a joke about the tiffin carrier and a request to bring tea to the approach. It contains no evidence and the game never treats it as evidence. No Lighten reply is offered to this message in any scene; the player may answer in Plain or Serious, or not at all. Then Dr Heba's team reports a man matching Ahanaf's description in a civilian clinic in another area. The team goes (scripted, non-graphic).
 2. *Ahanaf found alive.* Reserved, exhausted, alive. He has his own account and is not a plot device. He is angry and grieving about Nafees.
 3. *The chain.* Ahanaf and the civilian volunteer who had his phone explain. The volunteer is contrite. The community editor is a Contacts entry, not an antagonist on screen.
 4. *Source Check 5, the full exposure.* The player assembles the sources. The fabrication is shown. The civilian group that received the recording is then given the verified account. If CIVILIAN_TRUST is high, they read it and ask one question. If it is low, they ask to see the named source first, and the player can show the basis line from Source Check 5 or Dr Heba's clinic note. Either way the group's reply is recorded and read in Mission 7.
@@ -375,7 +375,7 @@ Every persistent variable is written by at least one decision or check and read 
 | TRUST | M2-D1 (option b), M2 Source Check 2 (wrong result), M3-D1, M6-D1 | M4-D2 (whether Taisir's order is questioned before it is followed); M6-D1 (the confrontation's tone); M7 scene 2 (reconciliation with Taisir) |
 | ACCOUNTABILITY | M2-D1 (option a up, option b down), M4-D2 (option c up), M6-D2 (up in both internal options) | M5-D1 (how much Montasir is able to say about his part); M7-D1 gate for Ending C; M7-D1 epilogue |
 | TEAM_BOND | M0-D1, M1-D1, M2-D1, M2-D2, M4-D2, M5-D1, M6-D2 (option c) | M2 scene 5 (Nafees's defence); M5 scene 6 (the team room); M7-D1 gate for Ending B |
-| CIVILIAN_TRUST | M0 Source Check 0 (wrong result), M1 Source Check 1, M1-D1, M2-D1, M4-D2, M5 Source Check 0b, M5-D2 | M2 civilian woman's answer; M3 search point; M4 queue (whether families accept the list); M6 scene 4 (the civilian group's reply); M7 scene 1 (families on the beach) |
+| CIVILIAN_TRUST | M0 Source Check 0 (wrong result), M1 Source Check 1, M1-D1, M2-D1, M4-D2, M5-D2 | M2 civilian woman's answer; M3 search point; M4 queue (whether families accept the list); M6 scene 4 (the civilian group's reply); M7 scene 1 (families on the beach) |
 | TRUTH_DISCLOSED | M6-D2 (none to partial, internal); M7-D1 option A (full); M7-D1 option B (full, private details withheld) | M7-D1 gate for Ending B (at least partial); M7 epilogue variant |
 | CHARACTER_RELATIONSHIPS (Taisir Mustafa) | M0-D1, M1-D2 (indirect), M3-D1, M5-D1 (Plain speech), M6-D1, M7-D2 | M4-D2 scene 4 (Taisir's order); M6 scene 5 (confrontation); M7 scene 2 (reconciliation) |
 | CHARACTER_RELATIONSHIPS (Dr Heba) | M1-D2, M4-D3, M5-D1 (Serious speech), M7-D2 | M4 scene 3 (her triage and request); M6 scene 6 (her challenge on the forward); M7 scene 3 |
