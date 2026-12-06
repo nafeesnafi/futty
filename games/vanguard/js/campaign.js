@@ -1,12 +1,12 @@
-// OPERATION: ASHES OF VERDAN — single-player story campaign.
-// Three chapters, each a small hand-built level plus a top-to-bottom async script. Choices feed the
-// Psyche & Guilt matrix (VG.Story.psyche), which changes later dialogue, who is still alive, the
-// world's colour (VG.Trauma) and which of the three endings you reach.
+// LAST SIGNAL: CHATTOGRAM — single-player story campaign (a playable slice of four missions).
+// Each mission is a small hand-built level plus a top-to-bottom async script. Timed moral decisions
+// (narrative.js) feed the Psyche & Guilt matrix (VG.Story.psyche), which changes the squad's lines and
+// the world's colour (VG.Trauma). Progress is saved after each mission.
 (function () {
   const VG = window.VG, G = VG.Game, P = VG.Phys, N = VG.Nav, A = VG.Audio, FX = VG.FX, S = VG.Story, T = VG.Trauma;
   const $ = (id) => document.getElementById(id);
   const C = VG.Campaign = {};
-  const SAVE = 'fsg.vanguard.campaign6';
+  const SAVE = 'fsg.vanguard.lastsignal1';
   const PI = Math.PI;
 
   let run = 0, cp = { x: 0, y: 0, z: 0, yaw: 0 }, conds = [], tasks = [], level = null, flags = {};
@@ -152,12 +152,12 @@
     return b;
   }
   function insurgent(x, y, z, yaw, wpn) {
-    const b = mkBot('Insurgent', 1, x, y, z, yaw, wpn || (Math.random() < 0.5 ? 'ar' : 'smg'));
+    const b = mkBot('Armed man', 1, x, y, z, yaw, wpn || (Math.random() < 0.5 ? 'ar' : 'smg'));
     b.hold = true; b.holdYaw = yaw; style(b, 'insurgent');
     return b;
   }
   function squaddie(name, x, y, z, yaw, fx, fz) {
-    const b = mkBot(name, 0, x, y, z, yaw, name === 'Kovač' ? 'smg' : 'ar');
+    const b = mkBot(name, 0, x, y, z, yaw, name === 'Sohel' ? 'smg' : 'ar');
     b.follow = G.player; b.fx = fx; b.fz = fz; b.immortal = true; b.dmgMul = 0.6;
     style(b, 'squad'); nameTag(b, name.toUpperCase()); squad.push(b);
     return b;
@@ -213,7 +213,7 @@
     // shooting people who were not fighting is never free
     S.psyche.civilianCasualties++; S.guilt(14); S.trust(-10);
     T.remember('Hold fire. Hold your fire.');
-    S.say([{ who: 'KOVAČ', text: 'Civilian! Hold fire, Miller. Hold your fire!' }]);
+    S.say([{ who: 'TAISIR', text: 'Civilian! Hold fire, Montasir. Hold your fire!' }]);
   };
   // ---------- more helpers for the longer campaign ----------
   function child(name, x, y, z, yaw) { const f = figure(name, x, y, z, yaw); f.baseScale = 0.72; f.tH = 1.3; return f; }
@@ -280,12 +280,12 @@
   };
 
   // ---------- campaign flow ----------
-  const CHAPTERS = [prologue, chapter1, market, chapter2, kaserna, chapter3];
-  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+  const CHAPTERS = [mission1, mission2, mission3, mission4];
+  const MISSION_NAMES = ['PROLOGUE', 'CHAPTER 01', 'CHAPTER 02', 'CHAPTER 07'];
   C.open = function () {
     const sv = G.store.get(SAVE, null);
     $('campContinue').classList.toggle('hidden', !sv || !sv.chapter);
-    if (sv && sv.chapter) $('campContinue').textContent = `CONTINUE · CHAPTER ${ROMAN[sv.chapter]}`;
+    if (sv && sv.chapter) $('campContinue').textContent = `CONTINUE · ${MISSION_NAMES[sv.chapter]}`;
     $('menu').classList.add('hidden'); $('campWarn').classList.remove('hidden');
   };
   C.begin = function (fromSave) {
@@ -314,7 +314,7 @@
       document.body.classList.add('campaign');
       CHAPTERS[n].build();
       const pl = G.player;
-      pl.team = 0; pl.name = 'Miller'; pl.id = 'me'; pl.cur = 'ar';
+      pl.team = 0; pl.name = 'Montasir'; pl.id = 'me'; pl.cur = 'ar';
       pl.kills = pl.deaths = pl.score = pl.shots = pl.hits = 0;
       G.actors.unshift(pl); G.byId.set('me', pl);
       VG.HUD.init(G); VG.HUD.setDeath(false); VG.HUD.showBoard(false);
