@@ -17,8 +17,10 @@ Applied on the Owner's approved decisions B to E, against CHAPTER_07 (C07-08 to 
 
 **Other folders changed by this revision:** `05_BRANCHING_NARRATIVE/ENDINGS.md` (see `../05_BRANCHING_NARRATIVE/REVISION_LOG.md` section 8) and `06_CINEMATICS/` (see `../06_CINEMATICS/REVISION_LOG.md` section 7).
 
-**Narration (Decision F).** No file in this folder describes Montasir's narration as written after the events. No change was needed here.
+**Narration (D-011).** Checked with a bounded grep that shows the full matching text. No owned 01_STORY file describes Montasir's narration as written after the surge. The C07-10 line that begins "I have been asked since" is in the screenplay. It is routed (see `../06_CINEMATICS/REVISION_LOG.md` section 7).
+
+**Register.** Applied decisions are D-009 (finale at dawn Day 19, recording at dusk Day 18), D-010 (card order), D-011 (notebook frame) and the coda dates from the approved set (E).
 
 **Unresolved.** The Chapter 07 reply (C07-10) timing in `06_CINEMATICS/FINAL_SEQUENCE.md` still places the reply on the Day 19 morning. It is not changed here. See `../06_CINEMATICS/REVISION_LOG.md` section 7.
 
-**Not edited (outside this brief's owned list).** `STORY_OVERVIEW.md` lines 57 and 70 still say "dawn on Day 18" for the finale. Routed to EX-05 for the file's owner. `THEMES.md` was not checked. `CANON_BRIEF.md` line 179 (chapter table, outside section 5.0) still says "Day 17–18 (19–20 Mar)" for Chapter 07. Routed to EX-05.
+**Not edited (outside this brief's owned list).** `STORY_OVERVIEW.md` lines 57 and 70 still say "dawn on Day 18" for the finale. Routed to EX-05 for the file's owner. `THEMES.md` was not checked. `CANON_BRIEF.md` was checked: section 5.0 names no conflicting day or card order, so it is unchanged. The "Day 17–18" chapter row is in this folder's `SYNOPSIS.md` and was corrected above.
