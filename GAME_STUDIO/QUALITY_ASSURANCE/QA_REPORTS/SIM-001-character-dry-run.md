@@ -65,7 +65,7 @@ Not executed. Routing only; no output files were produced.
 
 ## 7. Review and QA (simulated)
 - Step 7 (director review): would occur before each submission. Not performed.
-- Step 8 (QA): T12 would run Gates 1–4 with the QA positions. Not performed.
+- Step 8 (QA): in a real run, T12 would run Gate 1 (requirements), Gate 3 (technical), Gate 4 (integration), and Gate 5 (DIR-09 QA Director). Gates 2 and 6 are director and executive gates, not QA's. Not performed here; section 8 explains why each gate is marked as it is.
 - Step 9 (approval): per APPROVAL_MATRIX.md. Not performed.
 
 ## 8. Gate status for SIM-001
@@ -79,10 +79,17 @@ Not executed. Routing only; no output files were produced.
 | 6 Executive approval | Not applicable | No deliverable to approve; establishment test only |
 
 ## 9. Step 10 — Owner report
-Written in `PROJECT_MANAGEMENT/PROGRESS_REPORTS/` as part of the establishment report. Routing covered; nothing executed; no character created.
+**Not yet written.** No file exists in `PROJECT_MANAGEMENT/PROGRESS_REPORTS/` for this run. The Owner report will be written when the establishment closes, and it will state that routing was covered, nothing was executed, and no character was created.
 
 ## 10. Independent QA result (first review)
 The read-only QA agent returned **FAIL** on A (ID typo), D (Graphics selected with no task; Audio gated on an assumption), E (T5 dependency mismatch), F (no Step 10; claim of execution), and G (gate and approval inconsistencies, including EX-02 missing from T11 approval). Each is corrected above.
 
-## 11. Re-review
-Pending. Recorded here after the same agent re-checks the corrected file. Until that re-review passes, SIM-001 is **QA FAILED → revised**, not QA PASSED.
+## 11. Re-review (second independent QA)
+Result: **FAIL on three points.**
+1. Section 9 claimed a Step 10 report existed. Corrected above: not yet written.
+2. Section 7 and section 8 disagreed on which gates T12 runs. Corrected above.
+3. Gate 5 is not satisfied. The independent QA was run by a general-purpose agent, not the QA Director (DIR-09), because the position agents are not loadable in this session. This gate stays open until DIR-09 reviews the trace in a session where its agent is available.
+
+Checks A–E and the Gate 6 and T11 approval fixes passed on re-review.
+
+**SIM-001 status: REVISION REQUIRED.** It cannot reach QA PASSED in this session. Items 1 and 2 are fixed; item 3 needs DIR-09.
