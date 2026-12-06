@@ -101,7 +101,7 @@ AHANAF: You don't get to decide when I say it. You decided the first part for me
 MONTASIR: The reason is yours.
 AHANAF: (two taps on the table) It stays where it is. You were right to ask me first. Don't make it a headline.
 AHANAF: (after a pause) And I'm not forgiving you tonight. I want to be clear. I'm tired, and I'm not angry in the same way anymore. That's a different thing.
-NARRATION: He had done the arithmetic on the bank, eleven minutes. Now he was doing a different sum, with a longer answer, and I could see him working on it. I did not interrupt him.
+NARRATION: He had done the arithmetic in the shed, eleven minutes. Now he was doing a different sum, with a longer answer, and I could see him working on it. I did not interrupt him.
 PLAYER INTERACTION: The player chooses Montasir's reply:
 (a) "Then I'll wait for the rest, however long it takes." Ahanaf: "That's the first useful thing you've said since the shed." No write.
 (b) "You can still say it. Whenever." Ahanaf: "Yes. That's the first half." No write.
@@ -190,9 +190,9 @@ MONTASIR: That's fair.
 HEBA: It's accurate, which is different. (She folds the card and puts it in the sleeve with the register.) Check the next route yourself. Don't send me a route you haven't walked.
 NARRATION: She had said the same thing about people's names on Day 1: write it, spell it back. I wrote the sentence that cost me the most, and she put it in a plastic sleeve with the names of people she had decided not to forget, and it was the closest thing to a promise that Heba would make.
 PLAYER INTERACTION: The player chooses what Montasir writes on the card:
-(a) The full sentence, as written. Write: M–H +1.
+(a) The full sentence, as written. No write.
 (b) The public account only. Heba: "Then I'll ask you again tomorrow." No write.
-(c) Say nothing. Heba takes the card and reads it aloud, slowly, herself. Write: M–H −1.
+(c) Say nothing. Heba takes the card and reads it aloud, slowly, herself. No write.
 EMOTIONAL OBJECTIVE: Trust is earned on paper and in practice. The player should feel that Heba is neither forgiving nor cold, and that the card is the start.
 TRANSITION: Heba walks out into the hall. The queue sees her and stands up. Cut to the squad's kitchen, three evenings later.
 
@@ -214,11 +214,11 @@ SOHEL: (not turning round) It's not forgiveness. It's tea.
 MONTASIR: I know.
 SOHEL: Good. Keep it that size.
 AHANAF: (two taps) That's the first thing you've both said to each other this week. I counted.
-SOHEL: Shut up, Hanu.
-AHANAF: (almost a smile) That's the nickname. He doesn't use it on you, Sohel. Don't.
+SOHEL: Shut up, Ahanaf.
+AHANAF: (almost a smile) Good. Keep the old names for the people who earned them.
 NARRATION: Sohel sat down at the far corner with his own mug, and the three of us sat in the kitchen without the radio, which was the first silence in a week that was not made of grief. We did not talk about the forward. We did not talk about the leave. We drank the tea, and it was too sweet, and somebody had put the sugar in without asking.
 PLAYER INTERACTION: The player chooses Montasir's response:
-(a) Drinks the tea and says "Thanks, Sohel." Write: TEAM_BOND +1.
+(a) Drinks the tea and says "Thanks, Sohel." No write.
 (b) Says "I'm sorry for the tick." Sohel: "I know. Drink the tea." No write.
 (c) Says nothing. Sohel drinks his own tea and leaves the cup where it is. No write.
 EMOTIONAL OBJECTIVE: The brotherhood keeps its shape in small gestures. The player should feel that the unit is quieter and warmer, and that nothing is erased.
@@ -248,7 +248,7 @@ AHANAF: (two taps, a pause) He'd have wanted the boat, not the medal. Montu, say
 MONTASIR: The wall is the least sensible place to be.
 AHANAF: That's it. That's the whole sentence.
 PLAYER INTERACTION: The player chooses what Montasir does with the recording:
-(a) Plays one line more, the jacket line, for the group. Write: TEAM_BOND +1 (warm version).
+(a) Plays one line more, the jacket line, for the group. No write.
 (b) Keeps the rest of the voice notes private. This is the choice the ending asks for. No write; the other notes remain on the phone and are not played.
 (c) Says nothing and lets the sea close the scene. No write.
 EMOTIONAL OBJECTIVE: The brotherhood survives, with a cost. The player should feel that protecting Ahanaf's private reason is also a way of keeping faith with him, and that the funniest friend in the unit is still making the group laugh.
@@ -344,7 +344,7 @@ NARRATION: He did not forgive me, and he did not leave. He left a flask between 
 PLAYER INTERACTION: The player chooses Montasir's response:
 (a) "I'll open it next time." Ahanaf: "Next time's a sentence. Say the whole of it." No write.
 (b) "The desk is where I can think." Ahanaf: "Yes. That's why it's quiet." No write.
-(c) Say nothing. Ahanaf waits, then picks up the crutches. Write: M–A −1.
+(c) Say nothing. Ahanaf waits, then picks up the crutches. No write.
 EMOTIONAL OBJECTIVE: Isolation is the cost, and it is shown as a quiet door that stays open. The player should feel the loneliness and the chance that is not taken.
 TRANSITION: Ahanaf walks slowly to the gate. The flask stays on the bench. Cut to the sea.
 
@@ -373,7 +373,7 @@ AHANAF: (quietly) That's the whole sentence. I'm not going to say it again.
 NARRATION: The recording was in my phone, in Nafees's voice, and I played it to nobody but myself. The request was the last thing I heard: make tea, and bring it to somebody on the wall. I did not bring it to anyone. The flask was in my hand, and it was still closed.
 [IF EXPOSED (R4): Ahanaf does not come down. He stands at the top of the steps. The camera stays with him, and the line "You can still ask me" is said from the top of the beach, not from the sand.]
 PLAYER INTERACTION: The player chooses Montasir's last action:
-(a) Opens the flask and holds it out to Ahanaf. (This is the first step. It is available only if M–A is 1 or above. Otherwise the option is shown greyed, with Ahanaf looking away.) Write: M–A +1.
+(a) Opens the flask and holds it out to Ahanaf. This is the first step, and it is open to the player in every run. Ahanaf takes the cup and says nothing for a breath, then: "Now it's a sentence." No write.
 (b) Holds the flask closed. (As written.) No write.
 (c) Puts the phone away. No write.
 EMOTIONAL OBJECTIVE: Ending C is humane. Montasir is alone, aware of it, and not destroyed. The player should leave with the open door and the unanswered question, and should not feel that the scene is a punishment.

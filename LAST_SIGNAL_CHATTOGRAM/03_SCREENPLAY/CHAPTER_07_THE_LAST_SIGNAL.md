@@ -13,7 +13,16 @@
 
 **Recording timing (ASSUMPTION).** The recording is delivered at dusk on Day 18, at the Patenga sequence described in `ENDINGS.md` section 2. `PLOT_STRUCTURE.md` places it at 07:00 on Day 17. The timing here follows the resolver. Logged as CQ-7.
 
-**Recording correction.** The text in `PLOT_STRUCTURE.md` says "tomorrow I'm on the shore road wall." On the timeline the boat leaves at 18:10 on Day 11, the same day as the recording (16:30). The line is corrected here to "tonight." Logged as CQ-8.
+**Recording deviations from `PLOT_STRUCTURE.md` (full list, logged as CQ-8 and CQ-15).** The spoken text in C07-09 is not a verbatim copy of the `PLOT_STRUCTURE.md` text. Every change is listed here:
+
+1. **Opening.** Added "Professor." and a line about Montasir not turning round, which echoes the ramp scene in `CHAPTER_04_THE_HUMAN_QUEUE.md` (C04-10). Not in `PLOT_STRUCTURE.md`.
+2. **Ramp line.** The `PLOT_STRUCTURE.md` text reads "I'm at the boat ramp tonight, and tomorrow I'm on the shore road wall." The timeline puts the boat leaving at 18:10 on Day 11, the same day as the recording (16:30), so "tomorrow" is corrected to "tonight." The Chapter 04 fragment "tomorrow, or tonight, depends on the wall" is the source of the change. The flask line is kept, now "tonight with a flask", and "after this" is added to the wall line.
+3. **"Two."** Reworded from "They're scared too" to "The person who sent you the thing was probably frightened of the silence, same as you." The meaning is unchanged.
+4. **"Three."** Expanded. The `PLOT_STRUCTURE.md` text is kept ("you're going to have to do it in front of people"), with the demand added: say it first, out loud, to the people it landed on, and only then let yourself off. "Do it on a wall, out loud" replaces "Do it on a wall, with someone...". The recording does not absolve him.
+5. **Added lines.** "Ahanaf... listen to the whole sentence" is kept. Added: the Sohel line ("right about the wall"), the Heba line, the "check the check" phrasing, the shrine and tea line, and the "somebody on that wall" line with its shout. None of these is in `PLOT_STRUCTURE.md`.
+6. **Length.** `PLOT_STRUCTURE.md` says the recording runs "about two minutes." The spoken text in C07-09 runs about three minutes. Logged as CQ-15. Trimming is open for the Narrative Director.
+
+The recording's delivery time (dusk, Day 18) and the final question's speaker are separate points, logged as CQ-5 and CQ-7.
 
 **Ending C staging.** Ahanaf is present at the beach in every ending. He is absent from the dawn group and from the clinic sessions. In Ending C he sits one step away at the end. This follows `ENDINGS.md` and rejects the `STORY_OVERVIEW` line that he leaves the unit. Logged as CQ-4.
 
@@ -84,7 +93,7 @@ TAISIR: Sir, the lessons column needs names.
 REZWAN: The lessons column is for the Cell.
 TAISIR: Then it is false in the general way, sir. A column with no names in it is a column that can be read by anyone.
 MONTASIR: (quietly) Did you correct it when you knew?
-REZWAN: (a long beat) The sector relay failed on the sixth, during a test I signed. It was logged as transient. It is in the annex you have read.
+REZWAN: (a long beat) The sector relay failed on Day six, during a test I signed. It was logged as transient. It is in the annex you have read.
 MONTASIR: At seven thirty-five.
 REZWAN: Yes. At seven thirty-five. (He does not look at Haq.) Yes.
 HAQ: (from the back, flat) The annex is attached to the review, sir.
@@ -117,7 +126,7 @@ MONTASIR: No. I'm sorry.
 SHIRIN: (variant A, NAMED) (She steps down one stair, then hits his chest once with her open hand. Then she takes his hand and holds it, hard.) Tumi bolecho. Ekhon bolo, sob ta. [You said it. Now say the rest of it.]
 SHIRIN: (variant B, UNIT) Dhonyobad. [Thank you.] For the paper. (Beat.) Ki bolte bhulche? [What are you not saying?]
 MONTASIR: (variant B) Hanu's reason. It's his. I'm keeping it.
-SHIRIN: (variant B) (She nods slowly.) Thik ache. Ami jeno bujhte pari, eta ta-r shobcheye bhalo rasta. [All right. I want you to understand that's his choice.]
+SHIRIN: (variant B) (She nods slowly.) Thik ache. Ami chai tumi bujho, eta tar nijer siddhanto. [All right. I want you to understand, it is his decision.]
 SHIRIN: (variant C, DEFLECTED or SILENT) Thik ache, Montasir. Matter ta bondho. [All right, Montasir. The matter is closed.] (She closes the door, politely, without a slam.)
 NARRATION: The door shut quietly, which was worse than a slam. I stayed on the stair until the bulb clicked off on its timer. Then I stood in the dark and counted my own breathing until I could stop.
 PLAYER INTERACTION: The player chooses Montasir's first words:
@@ -143,7 +152,7 @@ LIGHTING: First pale light. The sea reflects the sky. The fishing boat lamps are
 ENVIRONMENTAL AUDIO: Waves breaking on the foot of the wall. Gulls. A boat engine starting and stopping. Sohel's breath. The rattle of a flask lid.
 CHARACTER ACTION: Taisir sits without looking at anyone. Heba checks the boat owners' list against a card. Rumi shifts his arm and winces. Kamal looks at Montasir for a moment and then nods, once, and goes back to the boats. Montasir stands on the sand below the wall, holding the shirt, and does not climb up at once.
 DIALOGUE:
-HEBA: (to the boat owners, in Bangla, then English for Montasir) Dui-ta nouka aaj jabe. Onnyo-ta-te aaj shokal. [Two boats today. The others tomorrow.]
+HEBA: (to the boat owners, in Bangla, then English for Montasir) Dui-ta nouka aaj jabe. Baki-gulo kal. [Two boats today. The rest tomorrow.]
 RUMI: Sir? (He calls up to Montasir from the wall, with the grin he has had since the prologue.) Apnar jacket ta kothay? [Where's your jacket?]
 MONTASIR: (a small laugh, surprised) Onek dore amar kache. [It's been with me a long time.]
 NARRATION: Rumi had been pulled from the water with a broken arm and was grinning at me, and I did not know whether I was allowed to grin back. I did not. I held the shirt, which was folded, yellow and teal, and it smelled of the cupboard in the flat where Nafees had left it on Day 10.
@@ -177,7 +186,7 @@ TAISIR: No. (She looks out at the boats.) Now stop. Don't make it a speech.
 MONTASIR: I wasn't going to.
 TAISIR: You were going to say three more things and a fourth. (The quick, short laugh again.) Sohel. Rumi. Come down, please. Doctor, you as well.
 NARRATION: She did not wait for them to reach the sand. She spoke over the water, and her voice carried the way it did on the net when she wanted a room to stop moving.
-TAISIR: (calling up to the squad) The refusal was mine. Twice. Fourteen thirty and twenty forty on the eighth. It is in the log and I have said it in the inquiry. I'm saying it here because you should hear it from me.
+TAISIR: (calling up to the squad) The refusal was mine. Twice. Fourteen thirty and twenty forty on Day six. It is in the log and I have said it in the inquiry. I'm saying it here because you should hear it from me.
 SOHEL: (from the wall) We know, Boss.
 TAISIR: Now you know it from me. (She turns back to Montasir.) And you. Stop calling yourself "the one who did it." You did one thing. I did two. We are not the same size, and you don't get to be the only person on this beach who is sorry.
 MONTASIR: I'm not asking to be.
@@ -204,9 +213,9 @@ LIGHTING: Daylight through a high window, diffuse and white. Warm lamp by the re
 ENVIRONMENTAL AUDIO: A child whispering. A chair creaks. Heba's voice steady and low. A distant ambulance boat horn on the river, once.
 CHARACTER ACTION: Heba reads each name and waits. When a family member lifts a hand, she nods and writes the reply in the margin. When she reaches Nafees's name, she stops and looks at his mother before she reads.
 DIALOGUE:
-HEBA: Nafees Abrar. Pahartali. Lost on the eleventh, going out to a boat on the shore road wall. He got a child onto a rope before the water took him. His mother asked me to say his name at this session, so I'm saying it. (Beat.) Ami ei naam ta-i pore thakbo. [I'll keep saying this name.]
+HEBA: Nafees Abrar. Pahartali. Lost on Day eleven, going out to a boat on the shore road wall. He got a child onto a rope before the water took him. His mother asked me to say his name at this session, so I'm saying it. (Beat.) Ami ei naam bolte thakbo. [I'll keep saying this name.]
 NAFEES'S MOTHER: (quietly) Ami ki ekhon jaite pari? [Can I go now?] (Heba: "Ektu boshen." [Sit a little.] She sits.)
-HEBA: (reading on) Shahana Begum. Eastern block. Transferred on the thirteenth. She's on the boat list and her husband's on the list too. Both consented.
+HEBA: (reading on) Shahana Begum. Eastern block. Transferred on Day thirteen. She's on the boat list and her husband's on the list too. Both consented.
 HEBA: (not reading) The Mridha household is not on this list. Their family asked. We do not read their names here.
 HEBA: (to Montasir, without turning) Apologies are a start. You're standing at the back. Come and sit where I can see you.
 MONTASIR: (sits on the end of a bench) I'm sorry, Doctor Heba. For the forward, and for the names you didn't want on the page.
@@ -214,10 +223,10 @@ HEBA: Thank you. Here is the condition. You stop asking me for names you won't w
 MONTASIR: Yes.
 HEBA: And the northern post. You'll ask. Don't. I haven't said yes. I'll say when the corridor is built, and not before.
 PLAYER INTERACTION: The player chooses how Montasir answers Heba's condition:
-(a) "I'll write them on my card and spell them back." Heba nods once. Write: M–H +1.
-(b) "The names are yours, not mine." Heba: "They are the families'. Write them down anyway." Write: none.
-(c) Say nothing. Heba continues reading. Write: M–H −1.
-Consent is the route to the Chapter 07 reconciliation. The apology is conditional. If M–H is at or below −2, Heba does not sit with Montasir at the dusk wall (ASSUMPTION, per NARRATIVE_VARIABLES).
+(a) "I'll write them on my card and spell them back." Heba nods once. No write.
+(b) "The names are yours, not mine." Heba: "They are the families'. Write them down anyway." No write.
+(c) Say nothing. Heba continues reading. No write.
+Consent is the route to the Chapter 07 reconciliation. The apology is conditional. Heba's attendance at the dusk wall is her own choice in the script and is not gated by any variable. M–H is not defined in DECISION_SYSTEM and is not written here. See CQ-14.
 EMOTIONAL OBJECTIVE: Heba's objective is the families' version of what is known, and she has it. The player should feel that reconciliation with her is earned through consent, not through the apology alone.
 TRANSITION: Heba closes the register and puts the card into her coat pocket. Cut to the clinic bench outside.
 
@@ -235,7 +244,7 @@ LIGHTING: Afternoon sun through leaves, broken into shifting spots. Warm and sof
 ENVIRONMENTAL AUDIO: Drying blankets flapping lightly. A crow. Someone rinsing a cup at the tap. The distant engines of the boats coming in.
 CHARACTER ACTION: Ahanaf taps the bench arm twice with one finger, and then stops. He looks at the tea. Montasir takes the thermos out, sets it between them, and does not pour.
 DIALOGUE:
-AHANAF: Nafees went looking for me on the seventh. The eastern road. Before the clip. A volunteer told me after. He came back with nothing and didn't report it, because I'd have been in trouble for being unreachable, and he knew that.
+AHANAF: Nafees went looking for me on Day seven. The eastern road. Before the clip. A volunteer told me after. He came back with nothing and didn't report it, because I'd have been in trouble for being unreachable, and he knew that.
 MONTASIR: He never said.
 AHANAF: He wouldn't. That was the joke. (He does not smile.) I've kept it quiet because it's his, and because it's the only thing he did on Day 7 that was for me and not for the list.
 AHANAF: Hear what I'm saying, Montu. Keep the reason where it is. The house. The names. My leave is mine. The board can have the leave.
@@ -246,7 +255,7 @@ AHANAF: He'd have made it on the wall. (The shadow of the tree moves over his fa
 AHANAF: I'll come to the sand on the last evening, when you're all there. I'll come last. I want to see the sea without a torch.
 NARRATION: He did not say he forgave me. He did not say he didn't. He said he would come last, and I understood that the choice of the last place was itself a sentence, and that I had to listen to the whole of it.
 PLAYER INTERACTION: The player chooses Montasir's reply on the bench:
-(a) "I'll keep it where it is. You'll tell me when you want it open." Write: M–A +1 if AHANAF_PRIVACY is KEPT. (The check is made against the flag set in C06-15.)
+(a) "I'll keep it where it is. You'll tell me when you want it open." No write. The reply reads the privacy flag set in C06-15 and matches the line to it.
 (b) "The board will want the reason too." Ahanaf: "Then they'll ask me, and I'll say no." Write: none.
 (c) Say nothing. Ahanaf waits, then says: "Good. You're learning the second half." Write: none.
 EMOTIONAL OBJECTIVE: The player should feel that Ahanaf is still on Montasir's side in the only way he can be, and that his loyalty has a cost he has chosen to pay.
@@ -265,6 +274,12 @@ CAMERA DIRECTION: Wide shot from the top of the beach as Montasir walks down. Th
 LIGHTING: Dusk. The sea is pink-grey. The wet sand reflects the sky. Lamps on the boats.
 ENVIRONMENTAL AUDIO: Waves at the wall. Children's voices. A distant call to prayer from a mosque beyond the road. The rattle of the paper bag. Crutch tips on the sand.
 CHARACTER ACTION: Montasir stops at the bottom of the steps and looks at the group. He puts the shirt on for a minute and takes it off again. Taisir looks up and nods once. Heba holds out the bag without a word. Sohel does not put the phone away. Ahanaf stops at the edge of the group, where the sand starts. He does not come closer.
+BAND READ (ASSUMPTION; thresholds are a proposal for the Narrative Director, logged as CQ-16). The scene reads two values on arrival and changes three beats. The values are read from the state at this point, not written here.
+- CIVILIAN_TRUST 2 or below: Heba holds out the bag, then takes it back and gives it to Rumi. Nobody on the sand explains it. Narration: "The bag went to someone else. I had earned that."
+- CIVILIAN_TRUST 7 or above: Kamal lifts one hand from the boats, once, and goes back to the nets. Nobody on the sand says thank you, and nobody needs to.
+- TRUST 4 or above: when Taisir stands in the TRANSITION, she adds: "We'll hear it together, and then we'll read the page together." The account is read by the group, not by Montasir alone, in C07-09.
+- Otherwise, the scene plays as written.
+
 DIALOGUE:
 HEBA: (holding out the bag) Khan. [Eat.]
 MONTASIR: Thanks.
@@ -278,7 +293,7 @@ MONTASIR: (turns) Hanu.
 AHANAF: Say what you're going to say first, and then I'll come up the sand.
 PLAYER INTERACTION: The player chooses what Montasir does as Ahanaf waits:
 (a) Walks back up the sand to the edge and says "Come on," or "Stay where you are." Ahanaf answers from the position he chooses. Opens the KEPT or EXPOSED reading.
-(b) Says nothing. Ahanaf waits for the length of a breath and then comes up the sand alone. Write: M–A +1 if AHANAF_PRIVACY is KEPT. No write otherwise.
+(b) Says nothing. Ahanaf waits for the length of a breath and then comes up the sand alone. No write.
 (c) Wipes his glasses and puts them on. (He hasn't worn them on the sand.) Ahanaf says: "You're going to read it, aren't you." Write: none.
 EMOTIONAL OBJECTIVE: The unit is present, changed, and still in pieces. Ahanaf's arrival is the first sign of the dusk's real weight.
 TRANSITION: Taisir stands and says, to the group, "Sit down, all of you. We're going to hear it." Cut to the phone in Montasir's hand.
@@ -298,17 +313,17 @@ ENVIRONMENTAL AUDIO: The recording at close range, with breath, no music. Under 
 CHARACTER ACTION: Montasir presses play and does not move. Rumi laughs once at the first joke, then covers his mouth. Sohel closes his eyes. Heba's hands are still on the paper bag. Taisir leans forward, both forearms on her knees. Ahanaf does not look at the phone. He taps his knee twice at the Colonel line, then stops.
 DIALOGUE:
 (The recording is spoken by NAFEES ABRAR. Subtitled in English. His speech mixes Bangla and English. It is rendered in English here, for the shape of the recording.)
-NAFEES (recording): Montasir. If you're listening to this, you've been accurate and miserable again. That's your default setting, and I say it with love.
+NAFEES (recording): Professor. You didn't turn round just now, so I'm saying this to your back. I'm recording the full one, the one I promised on the first day. If you're listening to this, you've been accurate and miserable again. That's your default setting, and I say it with love.
 NAFEES (recording): Three things, in order, because you like order and I want to give you something you'll actually use.
 NAFEES (recording): One. Check the source. Every time. Even when it's your mother. Even when it's Ahanaf. Even when it's me. I know you check. I know you check the wrong things sometimes, so check the check.
 NAFEES (recording): Two. Forgive the source. The person who sent you the thing was probably frightened of the silence, same as you. Don't make them your enemy because it's easier than making them your friend.
-NAFEES (recording): Three. Forgive yourself. This is the hard one, and you're going to have to earn it, which I know is the part you hate most. Forgiving yourself is not the same as telling yourself it wasn't you. It was you. You say that first, out loud, to the people it landed on. Then you let yourself off, and not one minute before. Don't do it in the group chat. Do it on a wall, with somebody who can tell you when you're being dramatic.
+NAFEES (recording): Three. Forgive yourself. This is the hard one, and you're going to have to do it in front of people, which I know is the part you hate most. Forgiving yourself is not the same as telling yourself it wasn't you. It was you. You say that first, out loud, to the people it landed on. Then you let yourself off, and not one minute before. Don't do it in the group chat. Do it on a wall, out loud, with somebody who can tell you when you're being dramatic.
 NAFEES (recording): Ahanaf is the quiet one. When he says something, listen to the whole sentence, not the first word. He's been saying the important thing for years, and you keep answering the first word.
 NAFEES (recording): Taisir is right more often than either of us wants to admit. Let her be right. It's good for her.
 NAFEES (recording): Sohel is right about the wall. Don't tell him I said so.
 NAFEES (recording): Heba will tell you you're explaining her job to her. Let her. Then ask what she needs and do it without a speech.
 NAFEES (recording): And the jacket is a crime. Buy a new one.
-NAFEES (recording): I'm at the boat ramp right now with a flask that is definitely cold. And tonight I'm on the shore road wall, which is the least sensible place for me to be. Sohel says so. He's right, which is annoying, and I'm going anyway, because somebody is on that wall waiting for a boat, and I'm the one who'll shout at the right moment.
+NAFEES (recording): I'm at the boat ramp tonight with a flask that is definitely cold. And tonight, after this, I'm on the shore road wall, which is the least sensible place for me to be. Sohel says so. He's right, which is annoying, and I'm going anyway, because somebody is on that wall waiting for a boat, and I'm the one who'll shout at the right moment.
 NAFEES (recording): If I'm lost, don't build a shrine. A shrine is just a man standing in one place being sad at a building. Make tea. Bring it to somebody on the wall, and tell them I did the Colonel's voice badly on purpose so they'd laugh. He's a fool, and so am I, and the sea doesn't care which of us is the bigger one.
 NAFEES (recording): Right. That's enough accuracy for one day. Go and sleep.
 PLAYER INTERACTION: No choice in the playback. The player may pause the recording once, before the "Three" line, or let it run. If paused, the scene holds until the player resumes. No write.
@@ -347,6 +362,19 @@ TRANSITION: Chapter end. Black screen with the question. The resolver runs. The 
 
 ---
 
+## Canon questions raised by this chapter
+
+- **CQ-4 (Ahanaf in Ending C).** `STORY_OVERVIEW` and `SYNOPSIS` have Ahanaf leave the unit. `ENDINGS.md` has him present at the sand and saying "You can still ask me." This chapter follows `ENDINGS.md`. Narrative Director to rule. Routed to EX-05.
+- **CQ-5 (the final question's speaker, E-3).** `PLOT_STRUCTURE` and `TIMELINE` have narration ask the question. `ENDINGS.md` E-3 has Nafees ask it in the recording. This chapter has narration ask it, once, and the recording does not. The Narrative Director must confirm. The question text matches `STORY_OVERVIEW`, `SYNOPSIS` and `TIMELINE` verbatim.
+- **CQ-6 (the 2025 apology line).** The character bible's Nafees Secret 3 says he apologised for 2025 on the third message. Not used here. Logged for the Narrative Director and the Character Director (DIR-07).
+- **CQ-7 (timing of the recording).** `PLOT_STRUCTURE` says Day 17 at 07:00, and the recording was made on Day 11 at about 16:30. `ENDINGS.md` says the dusk sequence on Day 18. This chapter uses the dusk. Routed to EX-05.
+- **CQ-8 (recording deviations).** The recording text differs from `PLOT_STRUCTURE.md` in six listed ways (see the header of this file). The main change is "tomorrow" to "tonight", to match the timeline (boat leaves 18:10 on Day 11). The `PLOT_STRUCTURE.md` text itself is not edited here. Owner or Narrative Director to approve the set of deviations.
+- **CQ-9 (number of voice notes).** The character bible describes three outage messages. `PLOT_STRUCTURE` has one full note on the ramp. This chapter treats the ramp note as the third one, and the other two are not played here. Needs one count.
+- **CQ-10 (Bangla lines).** Short phrases from the bibles and from this draft. Native review required before any production use.
+- **CQ-14 (M–A and M–H are not defined in DECISION_SYSTEM).** Earlier drafts wrote M–A and M–H changes and gates. DECISION_SYSTEM and NARRATIVE_VARIABLES do not define them as writes in the scenes. Those writes were removed in Chapter 06 (C06-15) and Chapter 07 (C07-06, C07-07, C07-08). Narrative Director to decide whether M–A and M–H should exist as variables. Routed to EX-05.
+- **CQ-15 (recording length).** `PLOT_STRUCTURE` says about two minutes. The spoken text in C07-09 runs about three minutes after the additions. Owner or Narrative Director to choose: trim the text, or accept the longer recording and update the PLOT_STRUCTURE note.
+- **CQ-16 (band read thresholds in C07-08).** The CIVILIAN_TRUST and TRUST bands (≤2 cold, ≥7 thanks, TRUST ≥4 read together) are a proposal from the advisor review, not from DECISION_SYSTEM. Narrative Director to confirm the cut-offs.
+
 ## FORESHADOWING / PAYOFF LOG (Chapter 07)
 
 | Clue or variable | Planted in | Paid off in this chapter (scene) | Status |
@@ -377,12 +405,3 @@ TRANSITION: Chapter end. Black screen with the question. The resolver runs. The 
 
 ---
 
-## Canon questions raised by this chapter
-
-- **CQ-4 (Ahanaf in Ending C).** `STORY_OVERVIEW` and `SYNOPSIS` have Ahanaf leave the unit. `ENDINGS.md` has him present at the sand and saying "You can still ask me." This chapter follows `ENDINGS.md`. Narrative Director to rule.
-- **CQ-5 (the final question's speaker, E-3).** `PLOT_STRUCTURE` has narration ask the question. `ENDINGS.md` E-3 has Nafees ask it in the recording. This chapter has narration ask it, once, and the recording does not. The Narrative Director must confirm.
-- **CQ-6 (the 2025 apology line).** The character bible's Nafees Secret 3 says he apologised for 2025 on the third message. Not used here. Logged for the Narrative Director and the Character Director (DIR-07).
-- **CQ-7 (timing of the recording).** `PLOT_STRUCTURE` says Day 17 at 07:00. `ENDINGS.md` says the dusk sequence. This chapter uses the dusk.
-- **CQ-8 (the "tomorrow" correction).** The recording line changed to "tonight" to match the timeline (boat leaves 18:10 on Day 11). The original in `PLOT_STRUCTURE.md` is not edited here.
-- **CQ-9 (number of voice notes).** The character bible describes three outage messages. `PLOT_STRUCTURE` has one full note on the ramp. This chapter treats the ramp note as the third one, and the other two are not played here. Needs one count.
-- **CQ-10 (Bangla lines).** Short phrases from the bibles. Native review required before any production use.

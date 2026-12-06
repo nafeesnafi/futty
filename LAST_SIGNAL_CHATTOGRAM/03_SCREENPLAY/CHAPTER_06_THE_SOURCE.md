@@ -2,8 +2,8 @@
 
 **Status:** UNDER REVIEW. Not QA-approved. Not COMPLETE.
 **Task ID:** MISSING. No TASK_BOARD entry matches this assignment. Raised to EX-05 in the director report.
-**Department:** Story and Narrative (DIR-04). Writing team: Narrative Director with Scriptwriter, Dialogue Writer and Narrative Editor.
-**Canon basis:** `../CANON_BRIEF.md` sections 2, 3, 4 and 5 (binding). Character voice, gesture and clothing from the character bibles (binding). Plot facts, twists and clue IDs from `../01_STORY/PLOT_STRUCTURE.md`, `TIMELINE.md` and `SYNOPSIS.md`. Decision IDs, variable writes and resolver from `../05_BRANCHING_NARRATIVE/` (DECISION_SYSTEM, NARRATIVE_VARIABLES, ENDINGS).
+**Department:** Story and Narrative (DIR-04).
+**Canon basis:** `../CANON_BRIEF.md` sections 2, 3, 4 and 5 (binding). Character voice, gesture and clothing from the character bibles (binding). Plot facts, twists and clue IDs from `../01_STORY/PLOT_STRUCTURE.md`, `TIMELINE.md` and `SYNOPSIS.md`. Decision IDs, variable writes and resolver from `../05_BRANCHING_NARRATIVE/` (DECISION_SYSTEM, NARRATIVE_VARIABLES, ENDINGS). Sibling chapters (PROLOGUE, Chapters 01, 03 and 04) reconciled to their text where they set facts used here. Chapters 02 and 05 are not yet in the folder; their payoffs rest on PLOT_STRUCTURE only.
 
 ---
 
@@ -11,22 +11,26 @@
 
 **Seam.** Chapter 06 ends at the two Chapter 06 decisions: MAJ-05 (Ahanaf's privacy) and MAJ-04 (the public statement). FORWARD_STANCE and AHANAF_PRIVACY are set here. Chapter 07 raises the stance at the Patenga reply (MAJ-06). The resolver runs after that, and `ENDING_SCENES.md` begins after it. **ASSUMPTION.**
 
-**Decision crosswalk.** The story files and the 05 files number decisions differently. This chapter uses the 05 IDs for variable writes and the story-file numbers for variants.
+**Writes.** Only writes defined in `NARRATIVE_VARIABLES.md` section 5 and `DECISION_SYSTEM.md` are shown. Every other choice is marked "No write."
+
+**Decision crosswalk.** The story files and the 05 files number decisions differently.
 
 | Story file | 05 system | Where in this chapter |
 |---|---|---|
-| D1 (Day 6, 06:00: did Montasir tell Taisir the notice was not sent) | Variant. Sets PRIVATE_CONFESSION. MAJ-01 is placed at end of Chapter 03 in DECISION_SYSTEM. **See canon question CQ-3.** | C06-08 |
-| D2 (Day 6, 23:53: squad only, or squad plus Heba's group) | Variant. Affects CIVILIAN_TRUST and CHARACTER_RELATIONSHIPS with Heba. | C06-07 |
-| D3 (Day 9: official list or Heba's list) | Variant. Affects the torch line. | C06-04 |
-| D4 (Day 11: boat list) | Variant. Affects the empty place on the wall. | Chapter 07, C07-04 |
+| D1 (Day 6, 06:00: did Montasir tell Taisir the notice was not sent) | Variant. Sets PRIVATE_CONFESSION (MAJ-01 values, applied late). The Chapter 01 Option A line writes "Civil notice, Day 5. Not sent. M. Mustafa." to the log. MAJ-01 sits at end of Chapter 03 in DECISION_SYSTEM. **See CQ-3.** | C06-08 |
+| D2 (Day 6, 23:53: squad only, or squad plus Heba's group) | Variant. Text only; no write in this chapter. | C06-07 |
+| D3 (Day 9: official list or Heba's list) | Variant. Text only. Tagged by branch. | C06-04 |
+| D4 (Day 11: boat list) | Variant. Text only. | Chapter 07, C07-04 |
 | D5 (Day 15, 18:00: public statement) | MAJ-04 (stance) and MAJ-05 (privacy) | C06-15, C06-16 |
+
+**Date convention.** Spoken dates use "Day" and an ordinal word: "Day six," "Day eleven." Screenplay headers use "DAY 13" and a calendar date in brackets (ASSUMPTION: Day N = N+2 March 2027).
 
 **Assumptions (creative, flagged for review):**
 
-- **A-1 (ruled in this draft; supersedes the health-crisis draft in DECISION_SYSTEM).** Ahanaf's reason is the story-file reason. He went to the Mridha household after being refused twice. The private material that MAJ-05 protects is the family's names and circumstances, Amena's dialysis and death, Jamal's disappearance, the burial, and the unauthorised leave with its reasons. The health-crisis draft is not used. **Pending Narrative Director entry in the decision register.**
-- **A-3.** Nafees went looking for Ahanaf on the eastern road on Day 7 without authorisation. Ahanaf learns of it later. This comes from the character bible and is held for Chapter 07 (C07-07).
-- **A-4.** Jamal Mridha is not found. He is presumed lost in the water on Day 6. The story files do not settle this.
-- **A-5.** The clip's last section contains the two-note sound of a city bus horn. Montasir heard it at 23:41 and did not check it. This detail comes from the character bible and is consistent with the file creation time in TIMELINE.
+- **A-1 (ruled in this draft; supersedes the health-crisis draft in DECISION_SYSTEM).** Ahanaf's reason is the story-file reason. He went to the Mridha household after being refused twice. The private material that MAJ-05 protects is the family's names and circumstances (Amena's dialysis and death, Jamal's disappearance), the burial, and the unauthorised leave with its reasons. **Pending a Narrative Director entry in the decision register.**
+- **A-3.** Nafees went looking for Ahanaf on the eastern road on Day seven without authorisation. Ahanaf learns of it later. Held for Chapter 07 (C07-07).
+- **A-4.** Jamal Mridha is not found. He is presumed lost in the water on Day six.
+- **A-5.** The clip's last section contains the two-note sound of a city bus horn. Montasir heard it at 23:41 and did not check it. Parveen (Chapter 03) describes a long bus horn at the bus stand on the night of the rumour. Whether the two are connected is left open (T9).
 - **A-6.** Bangla lines are short and common. They need native review.
 - **A-7 (injury).** Ahanaf's injury is the broken lower leg in the story files. The bible's wrist, sling and shelter are not used. See CQ-1.
 
@@ -39,17 +43,17 @@
 | Scene | Day and time | Beat | Twist or clue |
 |---|---|---|---|
 | C06-01 | Day 13, 06:00 | The torch on the mudflat | Sets up T3 |
-| C06-02 | Day 13, 08:00 | The shed. Ahanaf alive. Amena dead. Nafees dead | T8, T3 |
+| C06-02 | Day 13, 08:00 | The shed. Ahanaf alive. Amena dead. Nafees dead | T8 (P-14), T3 |
 | C06-03 | Day 13, 08:20 | "You forwarded it." | T3, T2 |
-| C06-04 | Day 13, 09:00 | Ahanaf's account. Eleven minutes. The torch (D3) | T3, P-10, P-21 |
-| C06-05 | Day 14, 09:00 | The inquiry: one operator, one scheduler | T7 |
-| C06-06 | Day 14, 10:30 | The export: no provenance tag, creation time, the horn | T1 |
-| C06-07 | Day 14, 11:00 | The forward confirmed. The cousin. The group copy (D2) | T2, P-24, P-20 |
-| C06-08 | Day 14, 13:00 | The handover tick | T4, P-07, P-09 |
-| C06-09 | Day 14, 14:30 | Taisir's two refusals | T5, P-10, P-18 |
-| C06-10 | Day 14, 16:00 | Rezwan's memo (read by Taisir) | T6, P-05, P-19 |
-| C06-11 | Day 14, 18:00 | Parveen. The first line has no face | T9, P-16 |
-| C06-12 | Day 14, 20:00 | Hospital. The page. "You didn't read the page." | T3, P-12 |
+| C06-04 | Day 13, 09:00 | Ahanaf's account. Eleven minutes. The torch (D3). The lost message | T3, P-10, P-21 |
+| C06-05 | Day 14, 09:00 | The inquiry: one operator, one scheduler, identical phrasing | T7 (P-13, P-15) |
+| C06-06 | Day 14, 10:30 | The export: no provenance tag, creation time, the horn, the 23:58 line | T1 (P-01, P-02) |
+| C06-07 | Day 14, 11:00 | The forward confirmed. The cousin. The group copy (D2). "Verify, then forward" | T2 (P-03, P-08, P-20, P-24) |
+| C06-08 | Day 14, 13:00 | The handover tick. "Confirm before you tick." | T4 (P-07, P-09) |
+| C06-09 | Day 14, 14:30 | Taisir's two refusals | T5 (P-10, P-18) |
+| C06-10 | Day 14, 16:00 | Rezwan's memo (read by Taisir) | T6 (P-05, P-09, P-19) |
+| C06-11 | Day 14, 18:00 | Parveen. The first line has no face | T9 (P-13, P-16) |
+| C06-12 | Day 14, 20:00 | Hospital. The page. "You didn't read the page." | T3 (P-12) |
 | C06-13 | Day 15, 09:00 | Heba and Rokeya. The names stay out | Consent |
 | C06-14 | Day 15, 14:00 | Taisir and Montasir on the statement | MAJ-04 setup |
 | C06-15 | Day 15, 16:30 | Ahanaf's answer about his privacy | MAJ-05 |
@@ -62,14 +66,14 @@
 SCENE ID: C06-01
 CHAPTER: 06 — THE SOURCE
 LOCATION: Karnaphuli River bank, low-tide mudflat edge. River corridor PARTIALLY VERIFIED. The Mridha house and the bank path: street not yet verified. Distance to the shed: UNVERIFIED.
-TIME: DAY 13 (15 March 2027, ASSUMPTION), 06:00. First grey light. Falling tide, about two hours before the bank is covered again.
+TIME: DAY 13 (15 March), 06:00. First grey light. Falling tide, about two hours before the bank is covered again.
 CHARACTERS: MONTASIR MUSTAFA; DR HEBA; MOSHARRAF (Mridha neighbour, sixties); VOLUNTEER (aid team, radio operator).
 SCENE PURPOSE: Reopen the search after the wrong block of Day 10. A civilian sighting sends Montasir and Heba to the bank at low water. The first sign that Ahanaf is alive is a torch signal that Montasir recognises from childhood.
-VISUAL DESCRIPTION: Mudflat grey and silver under a low sky. Old fishing-net stakes lean in the mud. A line of wet footprints comes down from the embankment track. The river has pulled back and left shining channel water. A small wooden boat lies on its side, not in use. Far out, a low shed with a tin roof sits on the high ground at the edge of the mud, with a pale tarpaulin weighted by stones beside its door.
+VISUAL DESCRIPTION: Mudflat grey and silver under a low sky. Old fishing-net stakes lean in the mud. A line of wet footprints comes down from the embankment track. The river has pulled back and left shining channel water. A small wooden boat lies on its side, not in use. Far out, a low shed with a tin roof sits on high ground at the edge of the mud, with a pale tarpaulin weighted by stones beside its door.
 CAMERA DIRECTION: Handheld, at Montasir's shoulder. He takes his glasses off and folds them into his shirt pocket before he speaks, as he does when something matters. A wide static shot of the mud when the torch first flashes. Then a slow push onto Montasir's face as he counts.
 LIGHTING: Cool blue-grey before sunrise, then a flat pale gold. The torch is a hard white pulse against the grey.
 ENVIRONMENTAL AUDIO: Gulls. The slap of water turning in the channel. A volunteer radio on Mosharraf's belt crackling. Wind in the net stakes. An engine far off on the river.
-CHARACTER ACTION: Heba checks her watch against the tide card on her clipboard. Mosharraf points across the mud and keeps pointing. Montasir grips the bank wall. The torch flashes two short, a pause, two short, then one long. Montasir rubs the healed scar on his right thumb. He says the rhythm aloud under his breath. He does not run.
+CHARACTER ACTION: Heba checks her watch against the tide card on her clipboard. Mosharraf points across the mud and keeps pointing. Montasir grips the bank wall. The torch flashes two short, a pause, two short, then one. Montasir rubs the healed scar on his right thumb. He says the rhythm aloud under his breath. He does not run.
 DIALOGUE:
 MOSHARRAF: Oi dike. Oi dike, torch ta dekhun. [That side. That side, look at the torch.]
 HEBA: Ektu thamun. Ami gunchi. [Wait a moment. I'm counting.]
@@ -77,11 +81,11 @@ MONTASIR: Dui. Thamo. Dui. Ek. [Two. Pause. Two. One.]
 NARRATION: Two taps and one. Hanu had used that rhythm on the table at the tea stall since we were eight years old. Two for yes. One for the other thing. It is not a signal anyone in the detachment uses. Nobody else alive knows it.
 HEBA: Apni nishchit? [Are you sure?]
 MONTASIR: Ami nishchit noy. Kintu ami cheni. [I'm not sure. But I know it.]
-HEBA: Tahole aage matir hishab, tarpor nouka. [Then the mud first, the boat after. Count the route before you trust the light.]
+HEBA: Tahole age matir rasta, tarpor nouka. [Then the mud route first, the boat after. Count the route before you trust the light.]
 VOLUNTEER (radio, English): Team two, bank. Light on the left, shed side. Repeat, light on the left, shed side, possible person.
-PLAYER INTERACTION: Montasir is asked by Heba: "Are you sure?" The player chooses:
+PLAYER INTERACTION: Heba asks: "Are you sure?" The player chooses:
 (a) "I know it. Let's go." Montasir moves before the route is counted. Heba notes the risk. No write.
-(b) "Let's check the tide and the route first." Heba's respect for him rises. Write: M–H +1.
+(b) "Let's check the tide and the route first." Heba nods, and counts with him. No write.
 (c) Say nothing. The team moves on the volunteer's call. No write.
 EMOTIONAL OBJECTIVE: Hope that is still a question. Montasir's old habit, believing a pattern is a fact, is visible. This time he chooses hope and knows it is a choice.
 TRANSITION: The torch goes out. Cut to the footprints, a straight line of boots across the mud toward the shed.
@@ -107,10 +111,11 @@ AHANAF: A. H. A. N. A. F. Abrar. A. B. R. A. R. [Spelled in English letters.]
 HEBA: Paa ta dekhi. [Let me see the leg.]
 AHANAF: Paa ta bhenge geche. Ami thik achi. [The leg is broken. I'm all right.]
 HEBA: Thik achen na. [You're not all right.] (She says it flatly and does not look up.)
-ROKEYA: Amena ma... Char din aage mara geche. Ahanaf bhai nijer haate maati diyechen. [Amena died four days ago. Brother Ahanaf put the soil on her with his own hands.]
+ROKEYA: Amar shashuri... Amena ma. Dialysis ta bondho hoye gelo. Char din aage mara geche. Ahanaf bhai nijer haate maati diyechen. [My mother-in-law. Amena. Her dialysis stopped. She died four days ago. Brother Ahanaf put the soil on her with his own hands.]
+HEBA: On my list it says dialysis interrupted, three upstairs. I wrote that on Day eight. (She writes on her forearm, in the same hand as the name.)
 HEBA: (English, to Ahanaf) There is a recording. Your voice is on it, saying the unit left the shore. Did anyone tell you?
 AHANAF: (a long pause) No.
-HEBA: Nafees Abrar died on the eleventh. On the shore road wall, going to a boat. He got a child onto a rope before the water took him. The girl is alive.
+HEBA: Nafees Abrar died on Day eleven. On the shore road wall, going to a boat. He got a child onto a rope before the water took him. The girl is alive.
 AHANAF: (eyes closed) Nafees.
 He taps the crate twice. Yes. He has heard it. He does not speak again for a while.
 MONTASIR: (from the threshold, quietly) Ami ki kichu korte pari? [Can I do something?]
@@ -126,8 +131,8 @@ CHAPTER: 06 — THE SOURCE
 LOCATION: Fish-drying shed, threshold and interior. UNVERIFIED.
 TIME: DAY 13, 08:20.
 CHARACTERS: MONTASIR MUSTAFA; AHANAF ABRAR; DR HEBA (beside the door, not interrupting).
-SCENE PURPOSE: The first confrontation. Anger and relief in one face. Ahanaf's first words to Montasir are the accusation, and Montasir answers only the first part of it. Nafees's rule about listening to the whole sentence is set up here.
-VISUAL DESCRIPTION: Montasir stands in the doorway with the grey light behind him. His face has no glasses, and his jacket is still the clean uniform his mother ironed and sent. The room is close and smells of salt and smoke. Ahanaf sits upright on the crate with the leg propped on a folded blanket.
+SCENE PURPOSE: The first confrontation. Anger and relief in one face. Ahanaf's first words to Montasir are the accusation, and Ahanaf finishes the sentence Montasir tries to cut short. Nafees's rule about listening to the whole sentence is set up here.
+VISUAL DESCRIPTION: Montasir stands in the doorway with the grey light behind him. His glasses are in his pocket. He wears the clean uniform his mother ironed and sent. The room is close and smells of salt and smoke. Ahanaf sits upright on the crate with the leg propped on a folded blanket.
 CAMERA DIRECTION: Shot-reverse-shot over Heba's shoulder, then a single locked frame on the two men. No music under the first exchange.
 LIGHTING: The doorway light is grey-white. Ahanaf's face is half in shadow. The lamp catches the cracks on his lips.
 ENVIRONMENTAL AUDIO: Water under the boards. Rafi's soft breathing. A radio hiss from Heba's pouch.
@@ -137,14 +142,13 @@ AHANAF: Ki re, Montu. Tui eshechish. [Hey, Montu. You came.]
 AHANAF: (English, flat and clear) You forwarded it.
 MONTASIR: Hanu, I—
 AHANAF: Montu. You didn't finish the sentence. Let me finish it for you. You forwarded it before you checked it. You wrote "verify now" at the top of it and sent it to the squad. My voice was in it. I was in the dark with a family, and you sent it.
-MONTASIR: Yes.
-AHANAF: Good. Then you're the one who can say it.
-NARRATION: He said "Yes" back to me in my own word, the way he used to correct my sums. I had come to the shed to say sorry. He had said the thing first, and I had answered the first word. That was the whole of my defence, and I knew it was not one.
-PLAYER INTERACTION: Montasir's reply is chosen by the player:
-(a) "Yes." The short answer. The word that Ahanaf finishes. Recorded as a direct acknowledgement. Write: M–A +1.
-(b) "I was afraid. I didn't check because I was afraid." Honest but reaches for a reason. Write: no change to M–A. Heba notes the reason.
-(c) "I was checking." The Day 6 phrase, repeated. Ahanaf closes his eyes and taps twice. Write: M–A −1.
-(d) Say nothing. The silence stays on the record. No write.
+MONTASIR: [Montasir's reply is chosen by the player. See PLAYER INTERACTION.]
+NARRATION: I had come to the shed to say sorry. He had finished the sentence for me, and I was about to answer the first word of it again. I could feel the old reflex: a reason, a number, a rule. I did not know yet which of my answers would be the true one.
+PLAYER INTERACTION: Montasir's reply:
+(a) "Yes." Ahanaf: "Good. Then you're the one who can say it." No write.
+(b) "I was afraid. I didn't check because I was afraid." Ahanaf: "Afraid is a reason. It isn't a check." Heba notes the reason. No write.
+(c) "I was checking." The Day 6 phrase, repeated. Ahanaf closes his eyes and taps once, for the other thing. No write.
+(d) Say nothing. Ahanaf waits for the length of a breath, then says: "Okay." The silence stays on the record. No write.
 EMOTIONAL OBJECTIVE: Montasir's shame and his old reflex to explain are both visible. Ahanaf's anger is controlled and exact, and it is a form of care.
 TRANSITION: Heba says the tide is turning. Ahanaf asks for his radio. There is no radio. He looks at Montasir's hands. Cut.
 
@@ -155,23 +159,24 @@ CHAPTER: 06 — THE SOURCE
 LOCATION: Fish-drying shed, the doorway and the mud beyond. UNVERIFIED.
 TIME: DAY 13, 09:00. The tide is returning. Heba counts the minutes on her watch.
 CHARACTERS: AHANAF ABRAR; MONTASIR MUSTAFA; DR HEBA; VOLUNTEER (at the door with the stretcher, waiting).
-SCENE PURPOSE: Ahanaf explains where he was and why, and why nobody could hear him. The time line becomes exact: eleven minutes. The D3 variant lands here, with the torch on the bank.
+SCENE PURPOSE: Ahanaf explains where he was and why, and why nobody could hear him. The time line becomes exact: eleven minutes. The D3 variant lands here, with the light on the bank on Day ten.
 VISUAL DESCRIPTION: The door is open now, and Montasir sits outside on the step with his back to the frame, so he can see the mud. Ahanaf is inside, leaning back on the racks. The stretcher is at the door, ready. Far out, the water is a thin shine.
 CAMERA DIRECTION: Montasir in the foreground, out of focus, as Ahanaf speaks. Ahanaf in the middle distance, steady. Then a close shot on Ahanaf's hands, folding the corner of a page that is not there.
 LIGHTING: Morning light, lower and warmer as the sun clears the embankment.
 ENVIRONMENTAL AUDIO: Water returning in small slaps. Gulls. A distant motor boat that does not come closer.
 CHARACTER ACTION: Ahanaf folds the corner of an imaginary page, then flattens his hand on the crate. Montasir pulls his knees up and rests his forehead on them for one beat, then looks up.
 DIALOGUE:
-AHANAF: Radio went off at quarter past ten. Battery was at forty percent. I turned it off so the family's torch would last longer. The phone went in the water on the seventh. There is no signal on this mud.
+AHANAF: Radio went off at quarter past ten. Battery was at forty percent. I turned it off so the family's torch would last longer. The phone went in the water on Day seven. There is no signal on this mud.
 AHANAF: I went because a child was upstairs. Rafi is seven. The rota said boats were coming. I had a torch, and I had the house on a map I'd drawn from memory in the afternoon.
 MONTASIR: The official list did not have this house.
 AHANAF: No. Heba's did. (Beat.) I said the boats were coming, Montu. I did not say who would be on them. That is the part I would like back.
 HEBA: (from the door) Ten minutes. Then the boat or the stretcher.
-MONTASIR: Yesterday. On the bank. We had a light. I told the team it was a torch.
+MONTASIR: On Day ten, on the bank, we had a light. I told the team it was a torch.
 AHANAF: (variant, D3 Heba's list) I saw your lamps. Two of them, on the bank, from the shed side. I waved. I thought you'd come back.
 MONTASIR: The tide turned before we could cross.
 AHANAF: I know. I watched it turn.
-AHANAF: (variant, D3 official list) I saw a boat's light on the water yesterday. It never came closer. I waved at that too.
+HEBA: (from the door) And a volunteer's message about a light on the mudflat went into our queue on Day ten. Nobody worked it. I'm sorry for that.
+AHANAF: (variant, D3 official list) I saw a boat's light on the water on Day ten. It never came closer. I waved at that too.
 AHANAF: She sent it at twenty-three forty-one. You sent it at twenty-three fifty-two. Eleven minutes. Heba's volunteer read me the times off a phone this morning. I did the arithmetic in this shed with my leg in a box. Eleven minutes, Montu.
 MONTASIR: I know the number.
 AHANAF: I know you do. That's why I'm not shouting.
@@ -187,20 +192,20 @@ TRANSITION: The volunteer lifts the stretcher. Heba says, "Now." Cut to the bank
 SCENE ID: C06-05
 CHAPTER: 06 — THE SOURCE
 LOCATION: Detachment Nine civil-support room. Fictional unit; location not mapped.
-TIME: DAY 14 (16 March 2027, ASSUMPTION), 09:00.
+TIME: DAY 14 (16 March), 09:00.
 CHARACTERS: TAISIR MUSTAFA; MONTASIR MUSTAFA; SOHEL (corporal, signals); DR HEBA (on the civil desk line, in the room); CAPTAIN NASRIN HAQ (fictional Civil Affairs inquiry officer, with a laptop and a folder).
 SCENE PURPOSE: Civil Affairs supplies the server logs for the account that posted the clip. The inquiry finds one operator and a scheduler, not a network. This is T7. Montasir's own phrase from the earlier "poor bloke with a spreadsheet" joke comes back to him in grief.
 VISUAL DESCRIPTION: A narrow room with the ops table pushed to one wall. A screen shows a timeline of posts in a flat grey font. The chairs are not enough. Sohel stands by the door with his arms crossed. Taisir sits with her hands flat on the table and her reading glasses on their cord.
 CAMERA DIRECTION: Start on the timeline, slow scroll down the screen. Cut to the faces. Hold on Montasir when the number is read.
 LIGHTING: Strip light, slightly green. Daylight from the window is grey.
-ENVIRONMENTAL AUDIO: The fan. Keyboards. A phone buzzing somewhere under a folder. The distant chant of the shore-road radio, a sound that will not stop.
+ENVIRONMENTAL AUDIO: The fan. Keyboards. A phone buzzing somewhere under a folder. The distant chatter of the shore-road radio, a sound that will not stop.
 CHARACTER ACTION: Haq clicks through the timeline. Heba writes the times on her forearm. Taisir rubs the three pen marks on the back of her left hand. Sohel does not sit.
 DIALOGUE:
-HAQ: One operator. One scheduler. The account pushed the post to forty-one linked accounts between twenty-three ten and twenty-three twenty-five. The forty accounts were the scheduler. There is no network and no coordinator in the file.
+HAQ: One operator. One scheduler. The account pushed the post to forty-one linked accounts between twenty-three ten and twenty-three twenty-five. The forty accounts were the scheduler. There is no network and no coordinator in the file. The identical phrasing in the thirty posts is the scheduler's copy, not a coordinated message.
 HEBA: One man with a schedule.
 SOHEL: One man. (He hits the wall once with the flat of his hand.)
 MONTASIR: (quietly, before he can stop) Some poor bloke with a spreadsheet.
-NARRATION: It was Nafees's line. He had said it on Day 8 at the sea wall, making the room laugh, when the clip had thirty posts with the same phrase in them. I had not thought of it since. Now it came out in my voice, and nobody in the room laughed, and nobody was meant to.
+NARRATION: It was Nafees's line. He had said it on Day eight, making the room laugh, when the clip had thirty posts with the same phrase in them. I had not thought of it since. Now it came out in my voice, and nobody in the room laughed, and nobody was meant to.
 SOHEL: Don't.
 MONTASIR: I'm not joking.
 SOHEL: I know you're not. That's worse.
@@ -218,28 +223,30 @@ CHAPTER: 06 — THE SOURCE
 LOCATION: Detachment Nine civil-support room. Not mapped.
 TIME: DAY 14, 10:30.
 CHARACTERS: CAPTAIN NASRIN HAQ; TAISIR MUSTAFA; MONTASIR MUSTAFA; DR HEBA; SOHEL.
-SCENE PURPOSE: Fabrication method (T1). The clip is built from a ten-second public video, a consumer voice tool, and a second tool that removed the provenance tag. The creation time shows the file existed before Ahanaf left. Montasir admits the horn he heard and did not check (A-5).
+SCENE PURPOSE: Fabrication method (T1). The clip is built from a ten-second public video, a consumer voice tool, and a second tool that removed the provenance tag. The creation time shows the file existed before Ahanaf left. Montasir admits the horn he heard and did not check (A-5). Sohel recalls Nafees's 23:58 warning, which the team did not believe (P-02).
 VISUAL DESCRIPTION: The screen shows the export's properties in flat text. Haq points to the creation time with a pen. The recruitment video frame appears beside it: a man in olive-grey reading a status line into a microphone, half-turned, a small patch on his left shoulder. The frame is still. We do not see the tool's interface.
 CAMERA DIRECTION: Locked medium shot of the screen. Then a slow push to Montasir's face as he reads the timestamp.
 LIGHTING: The screen is cold white. The room's strip light makes the faces look tired.
 ENVIRONMENTAL AUDIO: Keyboard taps. The fan. A single phone vibrating on the table. Sohel's breathing.
 CHARACTER ACTION: Haq taps the timestamp twice. Heba leans in and reads it aloud. Taisir takes her glasses off, folds them, and puts them on the table. Montasir rubs his scar.
 DIALOGUE:
-HAQ: The export has no provenance tag. A second tool removed it. The voice matches the recruitment video. Ten seconds of clean speech is enough for a tool like that, the analysts tell me. The file's creation time is eighteen thirty on the sixth.
+HAQ: The export has no provenance tag. A second tool removed it. The voice matches the recruitment video. Ten seconds of clean speech is enough for a tool like that, the analysts tell me. The file's creation time is eighteen thirty on Day six.
 MONTASIR: Eighteen thirty. He walked out at twenty-one thirty.
+MONTASIR: (the recruitment frame on the screen) I filmed that. He read one line for the camera. "Detachment Nine, Abrar. All stations clear." I told him he sounded like a railway announcer. He said it was the only line he had been given.
 HEBA: So the clip was made three hours before he left. From the rumour and the video. He was only the voice on the file. (She taps her forearm.) Bad luck about the voice. Nothing more.
 TAISIR: Bad luck, yes. Whoever built it had the rumour and the video. Not him. And the operator had no way of knowing where Ahanaf was. Nobody did.
 MONTASIR: There's a horn. At the end, after the last line. Two notes. A city bus horn.
 SOHEL: (sharp) What?
-MONTASIR: I heard it at twenty-three forty-one. I thought it was the main road. I didn't check whether a bus could be on the river road that night. I had the clip open for eleven minutes and I didn't check the horn.
+MONTASIR: I heard it at twenty-three forty-one. I thought it was the main road. I didn't check whether a bus could be on the river road that night. Parveen said there was a bus horn at the stand that night. I didn't connect the two. I had the clip open for eleven minutes and I didn't check the horn.
 SOHEL: So you heard a horn.
 MONTASIR: I heard a horn. I didn't check it.
+SOHEL: (quietly) Nafees said the "r" was wrong. Eleven fifty-eight, on the night. He wrote, "That's a bad copy, I did his voice for a week, I'd know." We laughed at him, because he does voices.
 TAISIR: Then say that in the room where it matters, not in this one. (Her voice is level. It is not kind and it is not cruel. It is the first fair hit of the chapter, and it lands on Montasir.)
 PLAYER INTERACTION: The player chooses what Montasir says about the horn:
 (a) "I heard it and didn't check it. I'll say so in the statement." No write. The line is logged for MAJ-04 text.
 (b) "The bus was probably on the main road. I'm sure of it." A deflection. Taisir looks at him for a long second. No write. The line is logged as partial.
 (c) Say nothing. No write.
-EMOTIONAL OBJECTIVE: The clip's cruelty is that it was made from the rumour and the video, and Ahanaf's voice was only the material. The player should feel that the lie was assembled, not invented from nothing, and that Montasir heard the joint and did not look.
+EMOTIONAL OBJECTIVE: The clip's cruelty is that it was made from the rumour and the video, and Ahanaf's voice was only the material. The player should feel that the lie was assembled, not invented from nothing, and that the warning had been given and not heard.
 TRANSITION: Haq opens the next file. The timestamps for the account's own messages appear. Cut to the timeline of 23:41.
 
 ---
@@ -260,14 +267,16 @@ HAQ: Twenty-three forty-one, a contact sends the link to the account Montasir Mu
 MONTASIR: (reading) "Verify NOW, do not share."
 HEBA: You told them to verify it. You didn't verify it.
 MONTASIR: Yes.
-HEBA: (on the variant) Your copy came into my group at twenty-three fifty-three. [D2 variant, if the player forwarded to Heba's group.] It was in the morning list of a hundred and six before the first clinic shift. People started deciding for themselves who to trust. Some of them went onto the water on their own. I told you that on the twelfth.
-HEBA: (variant, if the player forwarded to the squad only) Shirin's copy came into my group on the seventh, with "is this him" written on it. People trusted it because she's a mother. You didn't send it to me, Montasir. But you were in the chain.
+TAISIR: "We verify, then we forward." I said that to you about the port road on Day five, on the team channel. You apologised. You meant it. It didn't stick.
+NARRATION: On the first morning I had told Nafees I had a rule: verify, then forward. He called it my hobby. I had said it as a joke about my own sense of order, and I had thought the joke was the rule.
+HEBA: (on the variant, if the player forwarded to Heba's group) Your copy came into my group at twenty-three fifty-three. It was in the morning list of a hundred and six before the first clinic shift. People started deciding for themselves who to trust. Some of them went onto the water on their own. I told you that on Day twelve.
+HEBA: (variant, if the player forwarded to the squad only) Shirin's copy came into my group on Day seven, with "is this him" written on it. People trusted it because she's a mother. You didn't send it to me, Montasir. But you were in the chain.
 HAQ: The squad screenshot of the channel reached a clerk in the Cell's press office through a cousin of a squad member. The clerk used the squad's wording. That is where the phrase "concern circulating within the unit" came from.
 SOHEL: (turning) Which one of us?
 TAISIR: I'm not asking who. The inquiry has the name, and it does not need to be yours to carry. (Beat.) The phrase went upstairs from our own wording. That part is ours.
 PLAYER INTERACTION: The player chooses Montasir's first response:
 (a) "The forward is mine. I'm the link." No write.
-(b) "Shirin sent it to me first. I was frightened for him." Taisir answers: "Shirin is a mother. The forward is yours." Montasir cannot argue. No write. The line is recorded as deflection in tone; it affects MAJ-04 text if chosen there.
+(b) "Shirin sent it to me first. I was frightened for him." Taisir answers: "Shirin is a mother. The forward is yours." Montasir cannot argue. No write. The line is recorded as deflection in tone and affects MAJ-04 text if chosen there.
 (c) Say nothing. The room waits. No write.
 EMOTIONAL OBJECTIVE: The chain is visible now, and Montasir's link is in it, in his own words. The player should feel Heba's rightness without relief.
 TRANSITION: Taisir asks for the handover sheet. Sohel turns from the window. Cut to the sheet.
@@ -279,29 +288,31 @@ CHAPTER: 06 — THE SOURCE
 LOCATION: Detachment Nine civil-support room. Not mapped.
 TIME: DAY 14, 13:00.
 CHARACTERS: TAISIR MUSTAFA; MONTASIR MUSTAFA; SOHEL; DR HEBA; CAPTAIN NASRIN HAQ (silent, at the back).
-SCENE PURPOSE: The handover tick (T4). The unit's abandonment was half true. The civil notice was on the sheet, ticked by Montasir at 22:50 on Day 5, and never sent. This is the loudest confrontation of the chapter. Both sides land a fair hit and take one.
-VISUAL DESCRIPTION: A photograph of the handover sheet, with the line "Notify civil contacts of post status before any relay move." A small tick in blue pen. Below it, the log entry for Day 5: relay truck departure at 22:40, post unmanned for about three hours.
+SCENE PURPOSE: The handover tick (T4). The unit's abandonment was half true. The civil notice was on the sheet, ticked by Montasir at 22:50 on Day five, and never sent. This is the loudest confrontation of the chapter. Both sides land a fair hit and take one.
+VISUAL DESCRIPTION: A photograph of the handover sheet, with the line "Notify civil contacts of post status before any relay move." A small tick in blue pen. Below it, the log entry for Day five: relay truck departure at 22:40, post unmanned for about three hours.
 CAMERA DIRECTION: Close on the tick. Then a medium two-shot of Taisir and Montasir across the table. A static frame. Then a handheld reverse as Sohel stands up.
 LIGHTING: The room is harsher now. The clouds outside are heavy and the window light is thin.
 ENVIRONMENTAL AUDIO: A chair scrape. Sohel's breathing. Heba's phone on the table, ringing once, then silent.
 CHARACTER ACTION: Taisir reads the line aloud in a level voice. Montasir stares at the tick. He puts his hand flat on the table to stop it moving. Sohel steps forward. Taisir raises one hand without looking at him.
 DIALOGUE:
-TAISIR: "Notify civil contacts of post status before any relay move." (Beat.) Your tick. Twenty-two fifty, the seventh.
+TAISIR: "Notify civil contacts of post status before any relay move." (Beat.) Your tick. Twenty-two fifty, Day five.
 MONTASIR: Yes.
+TAISIR: I told you to confirm before you tick. I said it in the yard, in front of the team. You said, "Confirm before you tick."
+MONTASIR: I believed the morning channel would carry it.
 TAISIR: The civil line rang at twenty-three thirty. It rang for forty minutes. Doctor Heba's line. You were on the truck radio.
 HEBA: It rang for forty minutes, and nobody on the shore post picked up, because there was nobody on the shore post.
-MONTASIR: I believed the morning channel would carry it. The channel was down. I didn't check the channel. I checked everything else on that sheet.
+MONTASIR: The channel was down. I didn't check the channel. I checked everything else on that sheet.
 SOHEL: You ticked a box, Montasir. And I'm the one who had to tell the clinic why the relay went dark.
-TAISIR: (variant, D1 told, Day 6 06:00) You told me on the sixth. At six in the morning. I wrote "Day 5 civil notice not sent, M. Mustafa" into the log before you finished the sentence. It's on the page. Read the page.
+TAISIR: (variant, D1 told) You told me on Day six. At six in the morning. I wrote "Civil notice, Day 5. Not sent. M. Mustafa" into the log before you finished the sentence. It's on the page. Read the page.
 TAISIR: (variant, D1 not told) You didn't tell me. Nobody told me. The first I knew of it was this sheet, on Day fourteen.
 MONTASIR: I didn't think it mattered once the relay was back.
 TAISIR: It mattered at twenty-three thirty. You don't get to be the only one who's sorry.
 MONTASIR: I'm not asking to be.
 SOHEL: Then stop being quiet about it.
 PLAYER INTERACTION: The player chooses Montasir's account of the tick:
-(a) "I didn't send it. I ticked it. Those are two different things, and I did both." Full account. If D1 was not told, this sets PRIVATE_CONFESSION to FULL on the spot, as a late confession. Write: TRUST +1 (per MAJ-01 (a) applied as late). Note: CQ-3.
-(b) "The channel was down. The sheet was wrong." Partial. The team hears the deflection and Taisir names it. Write: TRUST −2 when discovered, PRIVATE_CONFESSION set to PARTIAL (MAJ-01 (b)).
-(c) Say nothing. Taisir waits, then says: "Then I'll write that you said nothing." Write: M–T −1 (MAJ-01 (d) equivalent).
+(a) "I didn't send it. I ticked it. Those are two different things, and I did both." Full account. If D1 was not told, this sets PRIVATE_CONFESSION to FULL as a late confession (MAJ-01 (a) flag; CQ-3). No value write here.
+(b) "The channel was down. The sheet was wrong." Partial. The team hears the deflection and Taisir names it. Write: PRIVATE_CONFESSION set to PARTIAL and TRUST −2 when discovered (MAJ-01 (b)).
+(c) Say nothing. Taisir waits, then says: "Then I'll write that you said nothing." Write: M–T −1 and flag SILENT (MAJ-01 (d)).
 EMOTIONAL OBJECTIVE: The unit's anger is real and fair. Taisir's control is cracking, and her fairness holds. Montasir's guilt is exact, which is the thing he has always been proud of, and it is now the thing that hurts him.
 TRANSITION: Taisir says, "Now the refusals." Sohel sits down, slowly. Cut to the log.
 
@@ -323,6 +334,7 @@ TAISIR: I refused him twice. Fourteen thirty, I told him to wait for the dawn bo
 SOHEL: You told him to wait. And then again.
 TAISIR: Yes.
 TAISIR: The Cell restricted river movement at sixteen forty-five. At nineteen twenty the dawn boat was re-tasked to a ward evacuation. I knew that before he asked the second time. I didn't tell him. I didn't tell him because I didn't want him to go, and I told myself the boat was the reason. The boat was a reason. It was not the whole of it.
+TAISIR: I told the boy to wait for the dawn boat, and I'd tell him again. I said that in the queue, and it was true, and it was only half of it.
 HEBA: Thank you.
 TAISIR: Don't. Thanking me is a way of letting me off, and I want to be on the page.
 MONTASIR: You'd have said wait. I'd have said wait.
@@ -342,19 +354,20 @@ LOCATION: Detachment Nine civil-support room. Not mapped.
 TIME: DAY 14, 16:00.
 CHARACTERS: TAISIR MUSTAFA (reads the memo aloud); MONTASIR MUSTAFA; DR HEBA; SOHEL; CAPTAIN NASRIN HAQ.
 SCENE PURPOSE: Rezwan's deflection memo (T6). The memo refers to "reports of abandonment" a day before the unit made any report. It cites "internal circulation within the unit." It asks Detachment Nine for "one clean sentence." Its annex hides the Day 4 relay failure. Taisir reads it aloud, not Rezwan. The memo is never shown to be invented. It is shown to be used.
-VISUAL DESCRIPTION: A printed memo on Joint Coordination Cell letterhead, which is a plain grey heading with no emblem. The date stamp is Day 7, 08:00. A paragraph highlighted in yellow. An annex page with a table: "Sector relay: transient failure, 6 March. Not reported."
+VISUAL DESCRIPTION: A printed memo on Joint Coordination Cell letterhead, which is a plain grey heading with no emblem. The date stamp is Day seven, 08:00. A paragraph highlighted in yellow. An annex page with a table: "Sector relay: transient failure, Day six. Not reported."
 CAMERA DIRECTION: Medium shot of Taisir reading. Cut to the highlighted line. Cut to Heba's face as she reads the annex upside down.
 LIGHTING: Afternoon grey through the window. The highlighted paper is the brightest thing in the room.
 ENVIRONMENTAL AUDIO: The fan. Taisir's voice, steady. Sohel breathing through his nose.
 CHARACTER ACTION: Taisir reads each sentence and stops after the key phrases. Montasir stands. Heba takes the annex and reads the table twice.
 DIALOGUE:
-TAISIR: (reading) "Reports of abandonment by Detachment Nine circulating from the seventh. Internal circulation within the unit is noted. Request one clean sentence from Detachment Nine regarding the post."
+TAISIR: (reading) "Reports of abandonment by Detachment Nine circulating from Day seven. Internal circulation within the unit is noted. Request one clean sentence from Detachment Nine regarding the post."
 HAQ: The date on that is Day seven, eight in the morning. The review opened on Day eight.
+MONTASIR: On Day two he told us the flat voice was a test list that should not have reached the civil side. He didn't say whose list.
 MONTASIR: He had the clip before we'd said a word.
 TAISIR: He had it, and he sent it upward. He didn't make it.
 MONTASIR: He didn't correct it.
 TAISIR: No. He didn't.
-HEBA: (reading the annex) "Transient, not reported." (Her voice is quiet and exact.) On the sixth. Nine hours of coordination delay on the sixth, and the reason is in this table. And he asked for a sentence from us.
+HEBA: (reading the annex) "Transient, not reported." (Her voice is quiet and exact.) On Day six. Nine hours of coordination delay on Day six, and the reason is in this table. And he asked for a sentence from us.
 SOHEL: So the lessons column is his.
 TAISIR: The lessons column is the review's. (Beat.) I don't want to hear it used for either of us.
 PLAYER INTERACTION: The player chooses Montasir's position on the memo:
@@ -370,7 +383,7 @@ SCENE ID: C06-11
 CHAPTER: 06 — THE SOURCE
 LOCATION: Community hall, aid post. Street not yet verified.
 TIME: DAY 14, 18:00.
-CHARACTERS: PARVEEN AKHTER (civilian, thirties; the first sender of the rumour); DR HEBA; MONTASIR MUSTAFA; CIVIL AFFAIRS OFFICER (unnamed, with a notebook).
+CHARACTERS: PARVEEN AKHTER (civilian, thirties; administrator of the neighbourhood group; the first sender of the rumour); DR HEBA; MONTASIR MUSTAFA; CIVIL AFFAIRS OFFICER (unnamed, with a notebook).
 SCENE PURPOSE: The earliest traceable source of the rumour (T9). Parveen cannot trace the first line of her own sentence beyond a bus-stand conversation. The origin stays open. The soldier with a dead radio is confirmed (P-16). The truck left at night, and that part was true (T4 half-truth).
 VISUAL DESCRIPTION: The hall has folding chairs and a map of the river pinned to the wall with rubber bands. A tea urn in the corner. Parveen sits with a handbag on her knees and a phone face-down beside it. Her hands are red at the knuckles.
 CAMERA DIRECTION: Two-shot of Parveen and Montasir, with Heba at the edge of frame. A slow dolly on Parveen's hands as she speaks.
@@ -378,15 +391,15 @@ LIGHTING: Warm electric light. The river map casts a faint shadow on the wall.
 ENVIRONMENTAL AUDIO: The urn ticking. A child's voice in another room. Rain on the tin roof, light.
 CHARACTER ACTION: Parveen turns the phone face-down again every time she speaks. Heba takes a card from her coat, writes a name on it, and sets it between them.
 DIALOGUE:
-PARVEEN: Ami likhechilam. Ami likhechilam, "The soldiers have gone and left the people on the shore." [I wrote it. I wrote it.] (English for the sentence.)
+PARVEEN: Ami likhechilam, Day six, two in the morning, in our group. "The soldiers have gone and left the people on the shore." [I wrote it.] (English for the sentence.)
 MONTASIR: Where did the first line come from?
-PARVEEN: A neighbour. She said the truck had gone from the shore at night. And I said... I said the people on the shore, and that's what I wrote. I didn't know where she heard it. Someone at the bus stand, she said. (Beat.) I can't find the bus stand. I can't find who said it first.
+PARVEEN: A neighbour. Her sister-in-law. She said the truck had gone from the shore at night. And I wrote the people on the shore, and that's what I posted. I didn't know where she heard it first. Someone at the bus stand, she said. (Beat.) I can't find the bus stand. I can't find who said it first. There was a horn at the stand that night. A long bus horn. People were shouting, and I don't know what they said.
 HEBA: Apni ektu bhalo kore bhabun. [Think about it carefully.]
 PARVEEN: Ami bhabchi. Ami bhabchi. [I'm thinking. I'm thinking.]
 PARVEEN: The truck did leave at night. That part was true.
 MONTASIR: Yes. That part was true. And the notice to the civil line was not sent.
 PARVEEN: (looking at him properly for the first time) Ami dukkhito. [I'm sorry.] I was ashamed for weeks. I still am.
-PARVEEN: A soldier came to the Mridha house on the night of the sixth. Did they tell you that? A soldier with a radio that wasn't working. My neighbour's boy saw him, with a torch under his arm.
+PARVEEN: A soldier came to the Mridha house on the night of Day six. Did they tell you that? A soldier with a radio that wasn't working. My neighbour's boy saw him, with a torch under his arm.
 MONTASIR: Did you see him?
 PARVEEN: No. I only heard about him after.
 CIVIL AFFAIRS OFFICER: The first line remains untraced.
@@ -395,7 +408,7 @@ HEBA: It always has a face, Montasir. Sometimes the face is a bus stand.
 NARRATION: Nafees used to say that about rumours, that they always arrive with a face, and if you find the face you find the liar. I had wanted this woman to be the face. She was. She was also the first person I had met who had nothing to add to her own sentence except shame.
 PLAYER INTERACTION: The player chooses:
 (a) "Thank you for telling me." Parveen cries quietly. No write.
-(b) "You started it." Heba stops him with one hand on the table. Write: M–H −1.
+(b) "You started it." Heba stops him with one hand on the table. No write.
 (c) Say nothing. No write.
 EMOTIONAL OBJECTIVE: The chain has no villain at its start, only a frightened woman and an untraced sentence. The player should feel that the origin is left open on purpose, and that this is harder to live with than a name.
 TRANSITION: Montasir walks out into the wet street. He does not check his phone. Cut to the city hospital corridor, that evening.
@@ -416,7 +429,7 @@ CHARACTER ACTION: Montasir sets the thermos on the table beside the logbook phot
 DIALOGUE:
 AHANAF: You didn't read the page. It was there.
 MONTASIR: I read the heading. "A. Abrar, post stand-down." I thought it was an old line.
-AHANAF: It's pencil. It's at the bottom of the previous day, because I wrote it at twenty-one thirty and I wrote it on the wrong page. But it's my handwriting, Montu. You know my handwriting. You've been reading it for fifteen years.
+AHANAF: It's pencil. It's at the bottom of the previous day, because I wrote it at twenty-one thirty and I wrote it on the wrong page. But it's my handwriting, Montu. You know my handwriting. You've been reading it since we were children.
 MONTASIR: I know.
 AHANAF: You read the first word. And you stopped.
 NARRATION: I had read the first word of every line that week. A. Abrar. A. Abrar. I was looking for the name, because the name was the thing that frightened me. The rest of the sentence was not frightening. It was the answer, and I did not stay for it.
@@ -427,8 +440,8 @@ MONTASIR: Lamia. She's alive. Heba treated her on the wall.
 AHANAF: (closing his eyes) Good.
 AHANAF: Don't bring the tea in. Put it down. I'll drink it when I'm sure what it is.
 PLAYER INTERACTION: The player chooses what Montasir says about the page:
-(a) "I should have read the whole page. It's my fault." Ahanaf says: "Yes. And now you know which page." No write. Logged as sincere for the M–A check at C06-15.
-(b) "I read the heading, Hanu. I'm telling you what I saw." Ahanaf: "I know what you saw. That's the problem." No write. Logged as partial.
+(a) "I should have read the whole page. It's my fault." Ahanaf says: "Yes. And now you know which page." No write.
+(b) "I read the heading, Hanu. I'm telling you what I saw." Ahanaf: "I know what you saw. That's the problem." No write.
 (c) Say nothing. Ahanaf turns to the window. No write.
 EMOTIONAL OBJECTIVE: Ahanaf's anger is exact and affectionate. Montasir's guilt has a page number. The player should feel that the truth was available, and that the friend he is talking to has been carrying it for seven days.
 TRANSITION: Heba says quietly from the door that the statement is due in two days. Montasir takes the thermos back. Cut to the aid post, morning.
@@ -438,7 +451,7 @@ TRANSITION: Heba says quietly from the door that the statement is due in two day
 SCENE ID: C06-13
 CHAPTER: 06 — THE SOURCE
 LOCATION: Community hall, aid post. Street not yet verified.
-TIME: DAY 15 (17 March 2027, ASSUMPTION), 09:00.
+TIME: DAY 15 (17 March), 09:00.
 CHARACTERS: DR HEBA; ROKEYA MRIDHA; MONTASIR MUSTAFA (at the door with a clipboard, not speaking until asked); RAFI MRIDHA (eating a biscuit on the bench).
 SCENE PURPOSE: The consent principle, made concrete (Objective C). Heba asks whether the Mridha names may be published. Rokeya says no. Heba respects it. The names stay out of the statement.
 VISUAL DESCRIPTION: A corner of the hall with a folding table, a register open, and a plastic sheet on the floor. Rafi swings his feet on the bench. The biscuit wrapper is torn in half.
@@ -480,7 +493,7 @@ MONTASIR: And if I say only that the unit left on an order?
 TAISIR: Then I'll say the rest myself, in the room, in the same voice. I'm not going to let the Cell's phrase be the last thing anyone reads about this unit.
 MONTASIR: That's a threat.
 TAISIR: It's a schedule. (A short laugh, quick and surprised, which makes Montasir look up.) Say what you did. Not what it means.
-PLAYER INTERACTION: The player chooses which statement Montasir takes into the room at 18:00. This does not write a variable. It prepares MAJ-04:
+PLAYER INTERACTION: The player chooses which statement Montasir takes into the room at 18:00. This writes nothing. It prepares MAJ-04:
 (a) "Name the forward and the tick." (Prepares NAMED.)
 (b) "The unit left on an order. Keep the rest for the inquiry." (Prepares UNIT.)
 (c) "I'll decide in the room." (Prepares the stance from the room, with no prepared line.)
@@ -494,7 +507,7 @@ CHAPTER: 06 — THE SOURCE
 LOCATION: City hospital, the ward. Unnamed. Category only.
 TIME: DAY 15, 16:30.
 CHARACTERS: AHANAF ABRAR; MONTASIR MUSTAFA; DR HEBA (in the corridor, out of the room).
-SCENE PURPOSE: MAJ-05. Ahanaf's private material and whether it stays private. The reason is the Mridha household and its circumstances, the burial, and the unauthorised leave with its reasons (A-1). Ahanaf's answer depends on M–A (the check in C06-03 and C06-12). This sets AHANAF_PRIVACY.
+SCENE PURPOSE: MAJ-05. Ahanaf's private material and whether it stays private. The reason is the Mridha household and its circumstances, the burial, and the unauthorised leave with its reasons (A-1). Ahanaf's answer depends on M–A (built in C06-03 and C06-12). This sets AHANAF_PRIVACY.
 VISUAL DESCRIPTION: The same ward, lit by the afternoon. Ahanaf sits up. His grey top is buttoned. The logbook photo is face-down on the bed. The thermos is on the sill, lid closed.
 CAMERA DIRECTION: Medium shot on Ahanaf, a slow push as he answers. The shot holds on his face in the "keep it" version and on his back in the "do what you have to" version.
 LIGHTING: Late gold, then the lamp is switched on.
@@ -505,13 +518,14 @@ MONTASIR: The review board wants your reason for the leave. The press wants the 
 AHANAF: My reason is the house. It's not a story. It's a child upstairs and a woman with dialysis, and a man who went out for medicine and didn't come back. (Beat.) And a burial. Heba's card has their names. Don't put the names on a page.
 AHANAF: I left without authorisation. Write that down. Let the board write me up. I'll sign under it. It isn't the family's shame, and it isn't Rafi's.
 MONTASIR: And the rest?
-AHANAF: (variant, if M–A is at least 1) Keep it. Keep it where it is. You were right to ask me first, Montu.
-AHANAF: (variant, if M–A is below 1) Do what you have to. (He turns his head to the window.) I already know what you have to.
+AHANAF: (variant, if the player asked Ahanaf) Keep it. Keep it where it is. You were right to ask me first, Montu.
+AHANAF: (variant, if the player did not ask) Do what you have to. (He turns his head to the window.) I already know what you have to.
 PLAYER INTERACTION: The player chooses MAJ-05:
-(a) Protect. Montasir keeps the private reason out of every statement and asks the board to withhold it. Write: AHANAF_PRIVACY = KEPT. No M–A change.
-(b) Ask Ahanaf. The answer depends on M–A. At M–A 1 or above, Ahanaf asks that it be kept private: AHANAF_PRIVACY = KEPT, M–A +1. Below 1, Ahanaf says "Do what you have to": AHANAF_PRIVACY = EXPOSED, M–A −1, TRUST −1.
-(c) Expose. Montasir releases the reason himself. Write: AHANAF_PRIVACY = EXPOSED, TRUTH_DISCLOSED +3 (derived), M–A −2, TRUST −1.
-(d) Say nothing. The default is KEPT, flagged UNDECIDED. Write: M–A −1.
+(a) Protect. Montasir keeps the private reason out of every statement and asks the board to withhold it. Write: AHANAF_PRIVACY = KEPT. No other write.
+(b) Ask Ahanaf. Ahanaf asks that it be kept private. Write: AHANAF_PRIVACY = KEPT. No other write.
+(c) Expose. Montasir releases the reason himself. Write: AHANAF_PRIVACY = EXPOSED, TRUTH_DISCLOSED +3 (derived), TRUST −1.
+(d) Say nothing. No write. The privacy flag stays at its default, KEPT, and is marked UNDECIDED in the log.
+Note: M–A is not written in this scene. The variant lines above are chosen by the player's own choice, not by a stored value. The 05 system's MAJ-05 does not define an M–A gate. See CQ-14.
 EMOTIONAL OBJECTIVE: The player should feel that Ahanaf's privacy is a form of loyalty and a cost to him. The "ask" is the first time Montasir asks someone else what they need.
 TRANSITION: Heba knocks on the open door. "Eighteen hundred," she says. Cut to the statement room.
 
@@ -529,8 +543,8 @@ LIGHTING: The room is lit from above, flat and white. The red light is the only 
 ENVIRONMENTAL AUDIO: The red light's faint click. The duty officer's pen. A phone vibrating in someone's pocket. Breathing.
 CHARACTER ACTION: Montasir puts both hands on the podium. He takes his glasses from his pocket, folds them, and puts them down. Taisir stands at his shoulder, not touching him. Heba does not move from the door.
 DIALOGUE:
-MONTASIR: (begins, in the statement voice) "I forwarded the recording before I checked it."
-The dialogue wheel opens. Four lines are offered in Montasir's voice.
+MONTASIR: (The dialogue wheel opens before he speaks. The line he chooses is shown below, and the outcome follows it.)
+The four lines offered in Montasir's voice:
 (a) NAMED: "I forwarded the recording before I checked it. I was wrong, and I said so before anyone made me."
 (b) UNIT: "The unit forwarded an unverified recording. The error was ours to fix, and it is fixed."
 (c) DEFLECTED: "The recording circulated through an unknown channel. The unit acted in good faith."
@@ -550,32 +564,35 @@ TRANSITION: The red light clicks off. Montasir is still standing at the podium. 
 
 ---
 
+## Canon questions raised by this chapter
+
+- **CQ-1 (Ahanaf's injury and place).** The character bible has a broken wrist, a sling and a shelter clinic. The story files have a broken lower leg, a shed and a hospital. This chapter uses the story files. Owner or Character Director to confirm.
+- **CQ-2 (AHANAF_PRIVACY content, A-1).** DECISION_SYSTEM A-1 is a health-crisis draft. The story files give the Mridha rescue. This chapter uses the story files and defines the private material. Requires a Narrative Director entry in the register. Routed to EX-05; the register was not edited.
+- **CQ-3 (D1 and MAJ-01).** Story files place the tell-Taisir decision on Day 6 at 06:00. DECISION_SYSTEM places MAJ-01 at the end of Chapter 03. Chapter 01 (Option A) already writes the late-stated fact into the log. This chapter treats D1 as a variant that can be triggered late (C06-08 option (a)). Needs one timing. Routed to EX-05.
+- **CQ-4 (what the clip is built from).** The character bible and DECISION_SYSTEM A-2 say a private voice note of Ahanaf's was used. The story files and T1 say the public recruitment video. This chapter follows T1.
+- **CQ-5 (MISSION_DESIGN Mission 6 chain).** The mission design describes a different chain (a misidentified list, a shared phone, a volunteer editor, an unchecked relay). It is not used. The story chain is.
+- **CQ-6 (Ahanaf's whereabouts in the decision wording).** DECISION_SYSTEM says Ahanaf is "found in a civilian clinic" in one place. The shed is used here.
+- **CQ-14 (M–A and M–H writes).** Earlier drafts wrote M–A and M–H changes in C06-03, C06-15 and later scenes. DECISION_SYSTEM and NARRATIVE_VARIABLES do not define those writes. They were removed. MAJ-05 now sets AHANAF_PRIVACY only. Narrative Director to decide whether M–A and M–H should exist. Routed to EX-05.
+- **CQ-17 (Day numbering for the refusals).** Taisir's refusals (14:30 and 20:40) are on Day six, the day Ahanaf went out. Chapter 07 (C07-05) is corrected to match. Ahanaf's own leave, at 21:30 on Day six, is the basis for the time in C06-06. Not yet checked line by line against TIMELINE.md; the day is taken from the scene text.
+
+---
+
 ## FORESHADOWING / PAYOFF LOG (Chapter 06)
 
 | Clue or twist | Planted in | Paid off in this chapter (scene) | Status |
 |---|---|---|---|
-| **T1** fabrication method | P-01 (recruitment video shoot, Prologue), P-02 (Nafees's officer voice), P-06 (Heba's voice-note warning, Ch01), P-15 (identical phrasing, Ch03) | C06-05 (the one operator and scheduler), C06-06 (ten seconds, the removed tag, the match) | PAID |
-| **T2** Montasir's forward | P-08 (port-road rumour, "We verify, then we forward"), P-03 (verify-then-forward rule), P-24 (Cell's "concern circulating within the unit"), P-20 (Heba's queue consequence) | C06-03, C06-07 (the forward confirmed; the squad screenshot via a cousin; P-24 traced to the unit's own wording; D2 variant) | PAID |
-| **T3** Ahanaf's whereabouts and reasons | P-10 (Day 6, 14:30 "wait for the dawn boat"), P-12 (logbook page), P-16 (soldier with a dead radio), P-17 (Shirin: he always goes back), P-21 (lost torch message) | C06-01 (torch), C06-02 (shed), C06-03/04 (account, D3 variant, eleven minutes), C06-12 (pencil page) | PAID |
-| **T4** the abandonment was half true | P-07 (handover line), Day 5 relocation order, Day 5 22:50 tick, P-16 (truck left at night) | C06-08 (the tick; the forty-minute line; D1 variant), C06-11 (Parveen: "The truck did leave at night. That part was true.") | PAID |
-| **T5** Taisir refused twice | P-10 (14:30 refusal), P-18 ("I told the boy to wait for the dawn boat, and I'd tell him again") | C06-09 (14:30 and 20:40, the 19:20 re-tasking, "I didn't tell him") | PAID |
-| **T6** Rezwan's deflection memo | P-05 (test list), P-09 (delay), P-19 ("one clean sentence"), Day 9 "referred to Civil Affairs" | C06-10 (Taisir reads the memo; the annex's Day 4 failure) | PAID |
-| **T7** one operator, not a network | P-13 (several feeds at once), P-15 (identical phrasing), Ch03 "scheduled posting" and Nafees's "poor bloke with a spreadsheet" | C06-05 (forty-one linked accounts; one operator) | PAID |
-| **T8** Amena died on Day 9, Ahanaf buried her | Ch02 Day 6 call (Jamal went for medicine), P-14 (Heba's list: "dialysis interrupted") | C06-02 (Rokeya: "Char din aage mara geche"; the tarpaulin; Heba's card) | PAID |
-| **T9** unresolved origin of the first line | P-13 (earliest screenshot is Parveen's group), Ch03 Parveen's neighbour and "the bus stand" | C06-11 (untraced; "Then it has no face." / "Sometimes the face is a bus stand.") | DELIBERATELY OPEN |
-| P-04 / P-11 / P-22 / P-23 (Nafees's radio pattern, trailer, shore-road answer, ramp note) | Prologue, Ch02, Ch04 | Referred to in C06-02 (Heba tells Ahanaf of Nafees's death), C06-12 (Lamia), C06-10. The ramp note is not played in this chapter. | HELD for Chapter 07 |
+| **T1** fabrication method | P-01 (recruitment video shoot, Prologue; "All stations clear"), P-02 (Nafees's officer voice; 23:58 warning), P-06 (Heba's voice-note warning, Ch01), P-15 (identical phrasing, Ch03) | C06-05 (one operator, scheduler, identical phrasing), C06-06 (ten seconds, removed tag, creation time, the recruitment line, Sohel's recall of 23:58) | PAID |
+| **T2** Montasir's forward | P-08 (port-road rumour, "We verify, then we forward"), P-03 (verify-then-forward rule), P-24 (Cell's "concern circulating within the unit"), P-20 (Heba's queue consequence) | C06-03, C06-07 (forward confirmed; P-08 and P-03 spoken; squad screenshot via a cousin; P-24 traced to the unit's wording; D2 variant; P-20) | PAID |
+| **T3** Ahanaf's whereabouts and reasons | P-10 (Day 6, 14:30 "wait for the dawn boat"), P-12 (logbook page), P-16 (soldier with a dead radio), P-17 (Shirin: he always goes back), P-21 (lost light message) | C06-01 (torch), C06-02 (shed), C06-03 and C06-04 (account, D3 variant, eleven minutes, the lost light message P-21), C06-09 (P-10 wait), C06-11 (P-16), C06-12 (P-12). **P-17 is not on screen in Chapter 06, and Chapter 07 as drafted does not carry it either. Shirin's line in C07-03 needs a P-17 line, or P-17 is moved to Chapter 05.** | PARTIAL (P-17 open) |
+| **T4** the abandonment was half true | P-07 (handover line), Day 5 relocation order, Day 5 22:50 tick, P-09 (delay), P-16 (truck left at night) | C06-08 (the line, the tick, "Confirm before you tick", D1 variant with the log line), C06-10 (P-09), C06-11 ("The truck did leave at night. That part was true.") | PAID |
+| **T5** Taisir refused twice | P-10 (14:30 refusal), P-18 ("I told the boy to wait for the dawn boat, and I'd tell him again") | C06-09 (14:30 and 20:40; the 19:20 re-tasking; P-18 spoken in full) | PAID |
+| **T6** Rezwan's deflection memo | P-05 (test list), P-09 (delay), P-19 ("one clean sentence"), Day 7 "referred to Civil Affairs" | C06-10 (memo read by Taisir; P-05 spoken; the annex's Day 6 failure; P-09 delay; P-19 request) | PAID |
+| **T7** one operator, not a network | P-13 (several feeds at once), P-15 (identical phrasing), Ch03 "scheduled posting" and Nafees's "poor bloke with a spreadsheet" | C06-05 (forty-one linked accounts; identical phrasing is the scheduler's; the spreadsheet line) | PAID |
+| **T8** Amena died on Day 9, Ahanaf buried her | Ch02 Day 6 call (Jamal went for medicine), P-14 (Heba's list: "dialysis interrupted") | C06-02 (Rokeya: dialysis stopped, died four days ago, the tarpaulin; Heba: "dialysis interrupted" on her list) | PAID |
+| **T9** unresolved origin of the first line | P-13 (earliest screenshot is Parveen's group), Ch03 Parveen, neighbour's sister-in-law, "the bus stand" and "a long bus horn" | C06-11 (Day six, two in the morning; untraced; the horn at the stand). C06-06 links the clip's horn to the stand without resolving it. | DELIBERATELY OPEN |
+| P-11 (Nafees's radio call, 22:14) | Ch02 (not in folder; PLOT_STRUCTURE only) | Not on screen in this chapter. | HELD for Chapter 07 |
+| P-22, P-23 | Ch04 (ramp, shore road) | Not on screen in this chapter. | HELD for Chapter 07 |
 | Montasir's "eleven minutes" (bible) | Bible, Montasir Secret 1 | C06-04 (23:41 to 23:52) | PAID |
 | Bus horn (bible) | Bible, Montasir Secret 1 | C06-06 (A-5) | PAID |
-| Nafees's search on the eastern road (bible) | Bible, Nafees Secret 2 | C06-04 (held as the question in the player's option (b)) | HELD for C07-07 (A-3) |
+| Nafees's search on the eastern road (bible) | Bible, Nafees Secret 2 | C06-04 (option (b) held) | HELD for C07-07 (A-3) |
 | Heba's "silence is a useful thing" (bible) | Ch01, Heba and Ahanaf | Not used in this chapter. | UNUSED |
-
----
-
-## Canon questions raised by this chapter
-
-- **CQ-1 (Ahanaf's injury and place).** The character bible has a broken wrist, a sling and a shelter clinic. The story files have a broken lower leg, a shed and a hospital. This chapter uses the story files. Owner or Character Director to confirm.
-- **CQ-2 (AHANAF_PRIVACY content, A-1).** DECISION_SYSTEM A-1 is a health-crisis draft. The story files give the Mridha rescue. This chapter uses the story files and defines the private material. Requires a Narrative Director entry in the register.
-- **CQ-3 (D1 and MAJ-01).** Story files place the tell-Taisir decision on Day 6 at 06:00. DECISION_SYSTEM places MAJ-01 at the end of Chapter 03. This chapter treats D1 as a variant that can be triggered late (C06-08 option (a)). Needs one timing.
-- **CQ-4 (what the clip is built from).** The character bible and DECISION_SYSTEM A-2 say a private voice note of Ahanaf's was used. The story files and T1 say the public recruitment video. This chapter follows T1.
-- **CQ-5 (MISSION_DESIGN Mission 6 chain).** The mission design describes a different chain (a misidentified list, a shared phone, a volunteer editor, an unchecked relay). It is not used. The story chain is.
-- **CQ-6 (Ahanaf's whereabouts in the decision wording).** DECISION_SYSTEM says Ahanaf is "found in a civilian clinic" in one place. The shed is used here.
