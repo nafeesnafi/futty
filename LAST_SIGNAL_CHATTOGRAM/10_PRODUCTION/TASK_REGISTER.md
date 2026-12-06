@@ -241,9 +241,9 @@ Starts only after M1 exit and Owner authorisation of asset and code production (
 
 ---
 
-## 10. Document records for existing documents (LST-TSK-139 to 204, 223 to 226)
+## 10. Document records for existing documents (LST-TSK-139 to 204, 223 to 228)
 
-**Basis.** On 2026-12-06, every document under `LAST_SIGNAL_CHATTOGRAM/` had no task ID of its own. The only LST-TSK references in those files named planned tasks, not their own IDs. This section gives each document one record ID. Folder `evidence/` is one row. `10_PRODUCTION/` is excluded because its five planning files already have IDs (128 to 132), and `BUDGETS.md` and `REVISION_LOG.md` in this folder are recorded with the revision work. Four working logs (223 to 226) were found on a later re-check of the folder and were added at the end, so their IDs are the highest numbers.
+**Basis.** On 2026-12-06, every document under `LAST_SIGNAL_CHATTOGRAM/` had no task ID of its own. The only LST-TSK references in those files named planned tasks, not their own IDs. This section gives each document one record ID. Folder `evidence/` is one row. `10_PRODUCTION/` is excluded because its five planning files already have IDs (128 to 132), and `BUDGETS.md` and `REVISION_LOG.md` in this folder are recorded with the revision work. Six working logs (223 to 228) were found on later re-checks of the folders and were added at the end, so their IDs are the highest numbers. The folders are being edited by other departments while this set is open, so the list is a snapshot. A later re-check may find more documents, and each would be added at the next free ID.
 
 **Rules for this section.**
 1. **Status** is the document's real state. QA FAILED means the document is in the set that `11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md` failed on 2026-12-06 (VERDICT: FAILED). Gate-level results are in `PROJECT_STATUS.md` section 1. Gate 3 is recorded as CONDITIONAL PASS in `GEOGRAPHIC_VALIDATION_REPORT.md`, and Canon check 6 (cultural) is FAIL, blocked, in `CULTURAL_VALIDATION_REPORT.md`.
@@ -323,7 +323,12 @@ Starts only after M1 exit and Owner authorisation of asset and code production (
 | LST-TSK-225 | `08_CHATTOGRAM_GEOGRAPHY/REVISION_LOG.md` | Geographic (interim) | WRK-CRE-05 | OD-07 | UNDER REVIEW | OD-07 | 032 | Producer self-check. States that it does not clear QA's Gate 3 conditional pass. Asks EX-01 to check the PROJECT_STATUS line 14 and the COO to add the task-board geography entry (222). |
 | LST-TSK-226 | `09_TECHNICAL_DESIGN/REVISION_LOG.md` | Engineering | WRK-ENG-01 (DIR-08) | OD-13 | UNDER REVIEW | OD-13 | 047, 087, 088, 089, 093, 095 | Says the spike time-box is "set by COO". No time-box has been set. It is open (section 12, item on the spike). |
 
-Counts: 56 QA FAILED (rows 142 to 197), 13 UNDER REVIEW (139 to 141, 198 to 203, 223 to 226), 1 OWNER INPUT (204). Total 70.
+| LST-TSK-227 | `03_SCREENPLAY/REVISION_LOG_ENDINGS.md` | Narrative | DIR-04 (log owner) | none | UNDER REVIEW | OD-14, OD-15 (routed) | 207, 215 | Narrative Director's log for the Chapter 07 and ENDING_SCENES revision under section 5.0. Says it is not QA-approved. Register entries (P-D8a, P-D8b, P-23) are proposals to EX-01. Routes PLOT, SYNOPSIS, STORY_OVERVIEW, ENDINGS and 02 bibles to their owners. |
+| LST-TSK-228 | `04_GAMEPLAY/REVISION_LOG.md` | Creative | EX-05 (log owner) | none | UNDER REVIEW | — | 212, 166 to 170 | CPO-owned log. Records a rewrite of MISSION_DESIGN (revision 2) including the M7 finale under section 5.0. Says the 05 side (ENDINGS, DECISION_SYSTEM, PLOT D5) is routed to DIR-03 and not edited. Not QA-approved. |
+
+Counts: 56 QA FAILED (rows 142 to 197), 15 UNDER REVIEW (139 to 141, 198 to 203, 223 to 228), 1 OWNER INPUT (204). Total 72.
+
+**Status note on 206, 207 and 212.** Records 227 and 228 show revision drafts already written in folders 03 and 04. Those tasks are marked IN PROGRESS, not COMPLETE. Their drafts have no QA test and no director or CPO review. The 05 side of 206 (ENDINGS.md, DECISION_SYSTEM.md, and PLOT D5) is still open, so 206 is not complete.
 
 ---
 
