@@ -133,7 +133,7 @@ VISUAL DESCRIPTION: The cabin, lamp and screens. Taisir stands at the centre of 
 CAMERA DIRECTION: Medium on Taisir, standing, the lamp below her face. Over-the-shoulder on Montasir and the wall board. Close on Taisir's hand on the desk when she gives each of the three confirmations.
 LIGHTING: Lamp and amber screen. The room is cold and clear.
 ENVIRONMENTAL AUDIO: The wash, lower now. Heba's voice through her handset, fast and clear, with a generator behind it. A child crying, then quiet, then asking for her mother. Rumi's breathing, hurt. Kamal's voice, low, close to a man's shoulder. Rain thinning.
-CHARACTER ACTION: Taisir gives her three orders in the same order each time. She does not raise her voice. The room stops moving when she speaks. Heba speaks from the wall in short sentences, one thing at a time.
+CHARACTER ACTION: Taisir gives her three orders in the same order each time. She does not raise her voice. The room stops moving when she speaks. Heba speaks from the wall in short sentences, one thing at a time. (ASSUMPTION: Kamal's palm is cut across and bound with cloth.)
 DIALOGUE:
 TAISIR (on the net, level): "Relay, Lieutenant Mustafa. Confirm the wall. Confirm the rope. Confirm the boatman."
 HEBA (handset, from the wall, quick and clear): "Heba. I'm at the wall. The wall section is holding at the top. The rope is holding on the lower post. Kamal is here, he's out of the water, he's cold, he's talking."
@@ -175,7 +175,7 @@ SOHEL: "You don't know. You're sitting in a box with a radio, and you don't know
 MONTASIR: "On the wall. The wall section. The boat went over. He had Lamia."
 SOHEL: "I know what happened. I was in the shelter, and I heard it on the net. Don't tell me what happened."
 (Montasir looks at him. He does not answer.)
-SOHEL: "Shirin told me. She rang the shelter at nine and asked if we'd found her son. And then she told me the rest. She said you told her you were checking. On the sixth. She said you wrote, 'I'm checking.' And then you sent it to us. And then you sent it to the Doctor. Didn't you."
+SOHEL: "Shirin told me. She rang the shelter at nine and asked if we'd found her son. And then she told me the rest. She said you told her you were checking. On the sixth. She said you wrote, 'I'm checking.' And then you sent it to us. [IF D2 = SQUAD AND AID GROUP] And then you sent it to the Doctor. [END D2 = SQUAD AND AID GROUP] Didn't you."
 MONTASIR: "Sohel."
 SOHEL: "Didn't you?"
 MONTASIR: "Yes."
@@ -209,7 +209,7 @@ ENVIRONMENTAL AUDIO: The bucket drip, slow, irregular. The sea, a low wash. A gu
 CHARACTER ACTION: Montasir holds the flask out. Rumi looks at it, then takes it with his good hand and holds it against his chest. Neither speaks for a long time. Montasir rubs the scar on his right thumb until it is red.
 DIALOGUE:
 RUMI: "Is that his?"
-MONTASIR: "The spare. He left it on the boat locker. I found it this morning."
+MONTASIR: "The spare. He left it on the boat locker. I found it on the boat locker last night."
 RUMI (turning the flask in his hand): "He always had two. One for him and one for the person he was going to make drink it."
 MONTASIR: "Did he say anything? On the boat?"
 RUMI: "He talked the whole way. About the jacket. He said you were going to buy a new one out of pure spite, once someone told you the jacket was a crime."
@@ -227,6 +227,7 @@ MONTASIR: "Don't."
 RUMI: "I'm saying what happened."
 MONTASIR: "I know. Don't say the might-have-been. It's a sentence with no answer in it, and he hated those."
 (Rumi looks at him. Something in his face gives way for a second. He covers his eyes with the flask.)
+(Rumi hands the flask back. Montasir clips it to his pouch.)
 PLAYER INTERACTION:
 - Prompt 1. Montasir answers Rumi's guilt. (a) "You did what he asked. It was his call." Design: M–N +1 (memory of Nafees, shared), no TRUST write; Rumi takes the line and keeps it. (b) "It wasn't your fault, Rumi." Design: no write; the line is kind but generic. (c) "Don't." (as drafted). Design: no write; the player's shortness is the cost, and Rumi is the one who pays it.
 - Prompt 2. Montasir can tell Rumi about the boat's log entry (no write), or say nothing about the log.
@@ -276,7 +277,7 @@ VISUAL DESCRIPTION: The cabin, crowded for the first time since the boat left. F
 CAMERA DIRECTION: Wide, static, from the door, showing all five. Then one-shot of Taisir reading the log. Then medium on each character as she invites them. Hold on Montasir's face in the middle of the room. Close on the flask.
 LIGHTING: Morning light through the window, grey and clean. Two lamps on, the room is warm and small.
 ENVIRONMENTAL AUDIO: The room is quieter than it has ever been. Radio stage D: a single squelch from the far handset, then nothing. The cabin fan. Breath. A chair scrapes once. The sea, distant, behind glass.
-CHARACTER ACTION: Taisir reads the log entry aloud a second time, slowly. Then she turns to the lessons column of the log, which is blank, and sits with her pen above it for a long moment. She writes a single word, then draws a line through it. She writes three words on the back of her left hand, in pen, as she does before a major order, and does not explain them. Sohel stands with his arms folded. Rumi holds the flask from the desk without drinking. Kamal says nothing. Heba watches the room the way she watches a queue.
+CHARACTER ACTION: Taisir reads the log entry aloud a second time, slowly. Then she turns to the lessons column of the log, which is blank, and sits with her pen above it for a long moment. She writes a single word, then draws a line through it. She goes over the three pen marks on the back of her left hand with a fresh line of pen, as she does before a major order, and does not explain them. Sohel stands with his arms folded. Rumi holds the flask from the desk without drinking. Kamal says nothing. Heba watches the room the way she watches a queue.
 DIALOGUE:
 TAISIR: "Abrar, Nafees. Specialist. Recovered at oh-seven-thirty, downriver of the relay site. Deceased. The Joint Cell has notification pending. Before anything else, I'm going to say what this unit does next, and then I'm going to ask you to choose how we do it. The mission is the relay. The relay stays up. That is not a comfort. It's a duty, and he would say so."
 (She pauses. Her hand rests on the log.)
@@ -288,7 +289,7 @@ PLAYER INTERACTION:
   (b) OFFICIAL HONOUR: Montasir says: "I'll file the citation. The unit's words, the unit's form." Design: TEAM_BOND +1; CIVILIAN_TRUST +1; flag NAFEES_HANDLING = OFFICIAL. Heba leaves before the end of the reading of the citation.
   (c) SOLITARY KEEPING: Montasir says nothing, takes the pen, and asks for the night watch on every post. Design: TEAM_BOND −2; TRUST −1; M–T −1; M–H −1; flag NAFEES_HANDLING = SOLITARY. ACCOUNTABILITY is not raised. Taisir takes the watch back and sends him to sleep.
   (d) UNSPOKEN (also the default if the player says nothing): Montasir does nothing. The room waits. Taisir says "Thank you," and the next radio check goes out on time, and nobody looks up. Design: TEAM_BOND −1; flag NAFEES_HANDLING = UNSPOKEN.
-- MIN-08, the boat note. Sohel asks: "Did he send anything? Anything at all?" Montasir has the 18:04 voice note from the boat (fourteen seconds, untitled, recorded from the water; its content is not played in full here). The player may:
+- MIN-08, the boat note. Sohel asks: "Did he send anything? Anything at all?" Montasir has the 18:04 voice note (fourteen seconds, untitled, recorded at the ramp before the boat left; its content is not played in full here). The player may:
   (a) PLAY IT TO THE ROOM. Design: TEAM_BOND +1; the room hears the note (a short line about the tea, and a laugh that stops). Flag NOTE_HELD = FALSE.
   (b) KEEP IT. Montasir says, "Later." Design: M–N +1; flag NOTE_HELD = TRUE. The note is replayed in Chapter 07 as the first item.
   (c) SAY NOTHING. Design: no write; NOTE_HELD unset (defaults to TRUE in Chapter 07).
@@ -310,7 +311,7 @@ LIGHTING: Flat white daylight, very even, no shadow.
 ENVIRONMENTAL AUDIO: The sea, distant, a low pulse. A gull. The aid post's generator. Children's voices from under the tarpaulin, then quiet. Heba's voice, clear, the steady clinical pace. No radio.
 CHARACTER ACTION: Heba does not look at Montasir for the first half of the scene. She looks at the names on her forearm. Montasir does not move. She stands, once, to shift the coat on her arm, then sits again.
 DIALOGUE:
-DR HEBA: "I'm going to say one thing, and then I'm going to go back to the tent, because there is a child in there who has been asking for her mother for three hours and I'm the only one who's allowed to tell her what the answer is."
+DR HEBA: "I'm going to say one thing, and then I'm going to go back to the tent, because there is a child in there who has been asking for her mother since last night and I'm the only one who's allowed to tell her what the answer is."
 MONTASIR: "Yes."
 [IF D2 = SQUAD AND AID GROUP]
 DR HEBA: "Your forward made more people go onto the water themselves."
@@ -350,7 +351,7 @@ SCENE ID: C05-10
 CHAPTER: 05 — THE QUIET HOUR
 LOCATION: Operations cabin, coastal relay site (Patenga coastal zone; street not yet verified). Later, the cabin's step, where Montasir's phone shows a message.
 TIME: DAY 12, 15:00 to 15:20 (14 March 2027).
-CHARACTERS: TAISIR MUSTAFA. CORPORAL SOHEL. MONTASIR MUSTAFA. (The rumour message is read on screen; the sender is an unknown neighbourhood account, not named.)
+CHARACTERS: TAISIR MUSTAFA. CORPORAL SOHEL. MONTASIR MUSTAFA. PRIVATE RUMI (voice only, from inside the cabin). (The rumour message is read on screen; the sender is an unknown neighbourhood account, not named.)
 SCENE PURPOSE: Two beats. First, Sohel asks for a transfer, and Taisir keeps it on file. Second, a rumour arrives on Montasir's phone: the boat "went out too late and the soldiers drowned for nothing; the unit left them." Sohel wants to forward it. Montasir refuses. This is the first visible change in Montasir since the loss, and it is a refusal to forward.
 VISUAL DESCRIPTION: The cabin, daylight fading. Sohel stands at the desk in front of Taisir, his cap in both hands. Taisir is seated, the log open. The transfer form lies between them, one line filled in. In the second half, Montasir sits on the cabin step outside, the door open, his phone on his knee. The message is on screen: a long block of capitals, a photo of the sea wall from a distance (taken from the approach, the wall's shape unclear, no faces), and the words "THE UNIT TOOK THE BOAT OUT TOO LATE. THE SOLDIERS DROWNED FOR NOTHING. THE UNIT LEFT THEM." Forward button under the message, bright.
 CAMERA DIRECTION: Medium two-shot of Sohel and Taisir inside, static. Cut outside to Montasir on the step, close on the phone screen. Insert on the forward button. Hold on Montasir's thumb not pressing. Pull back to the sea.
@@ -369,7 +370,7 @@ SOHEL (to Montasir, not stopping): "Forward the thing, Professor. Go on. Tell th
 (He is gone. Outside, the sea. Montasir looks at the phone.)
 RUMI (from inside, on the net, or in the doorway): "Is the message real?"
 MONTASIR (to the phone, quietly): "I don't know yet."
-SOHEL (returning briefly to the door, the phone in his own hand, lit): "Then find out, and forward it. You've got the forward button, you know where it is."
+SOHEL (returning briefly to the door, the phone in his own hand, lit, the same message open on its screen): "Then find out, and forward it. You've got the forward button, you know where it is."
 MONTASIR: "Not until we know."
 SOHEL: "Know what? That the boat went out? It went out."
 MONTASIR: "That the soldiers drowned for nothing. That we left them. That's not a fact. It's a sentence that's going to be read to his mother."
@@ -419,7 +420,7 @@ TAISIR: "I'll tell him."
 (She puts the handset down. She does not sit. She stands with her hand on the phone for a long moment, then turns and writes the father's call into the log, in full.)
 PLAYER INTERACTION:
 - Prompt 1. Montasir answers Kamal. (a) "Thank you. Keep the rope. He'd want you to keep the rope." Design: no write; Kamal nods and goes. (b) "Don't tell anyone where you found it." Design: no write. (c) Say nothing. Design: Kamal waits, then walks away without another word.
-- Prompt 2. Montasir puts on the lanyard. Design: no write. It is his first physical act of carrying Nafees, and it is the bible's Chapter 07 object. Taking it off again is not offered here.
+- Prompt 2. None. Montasir ties the lanyard on his left wrist as Kamal speaks; the action is scripted. Design: no write. It is his first physical act of carrying Nafees, and it is the bible's Chapter 07 object. Taking it off again is not offered here.
 - Prompt 3. Montasir may go to the landline (no write). Taisir hands it to him. He says "Uncle, it's Montasir" and the father says "Tell me what the tide's doing." Design: M–A (the father is not tracked), no write. The scene allows the player to speak to Ahanaf's father directly; it is a gift and not a decision.
 EMOTIONAL OBJECTIVE: Two people who love Ahanaf and Nafees speak to the team in a quiet voice. The player should feel that the missing and the dead are both still waiting, and that the unit is not able to answer either.
 TRANSITION: The landline goes quiet. The lamp on the pole flickers once. Cut to C05-12 at 22:00.
@@ -438,7 +439,7 @@ LIGHTING: One desk lamp, warm and low. The rest of the room is dark. The window 
 ENVIRONMENTAL AUDIO: The post's small fan. The electrical hum. The sea, far off, pulsing. No radio. No voices. GRIEF SILENCE for the final period, up to the defined limit, then room tone only, as the chapter ends (AUDIO_BIBLE 9.4 and 11).
 CHARACTER ACTION: Montasir's thumb moves over the screen, stops, moves again. He does not press play. He reads the titles aloud under his breath, once each. He closes his eyes. He opens them. He takes the pen and writes one line under the heading in the notebook. The camera does not read it.
 DIALOGUE:
-NARRATION: The voice-note list has five things on it. I have not played any of them. I want that on the record, since I'm bad at records now. The first is a nine-second thing from the first day, titled "Play This If I'm Dull," which I know because I was sitting beside him when he recorded it and he said it was the trailer. The second is a joke about the tea stall, forty-one seconds, from the outage. The third is about a drain and a fish, a minute and twelve. The fourth is fourteen seconds long and was sent from the water at four minutes past six, before the boat's last check. The fifth is the one he recorded on the jetty, while I stood with my back to him holding a rope I was not using. It is titled the same as the first. It is two minutes and fourteen seconds long.
+NARRATION: The voice-note list has five things on it. I have not played any of them. I want that on the record, since I'm bad at records now. The first is a nine-second thing from the first day, titled "Play This If I'm Dull," which I know because I was sitting beside him when he recorded it and he said it was the trailer. The second is a joke about the tea stall, forty-one seconds, from the outage. The third is about a drain and a fish, a minute and twelve. The fourth is fourteen seconds long and was recorded at the ramp at four minutes past six, before the boat left. The fifth is the one he recorded at the boat ramp, while I stood with my back to him holding a rope I was not using. It is titled the same as the first. It is two minutes and fourteen seconds long.
 NARRATION: The fourth one I can hear without playing it. It's the one with the wind in it. I am not going to play it yet. I am saying so out loud to an empty room, which is the only thing a man in my position can still do in front of anyone.
 (Montasir touches the list. He presses nothing. The cursor blinks on the first item. He turns the phone face down on the desk, beside the flask.)
 NARRATION: I thought about Ahanaf, who is somewhere on a mudflat with a radio that does not work, and whose father is reading tide tables because he wants one thing to come out right. I thought about Heba's forearm, and about Sohel's word, which was "forward," and about Rumi's hand on the post. I thought: he would have made a joke about the lanyard. He would have said, "Professor, it's still a crime, and you're still wearing it." I did not laugh. I did not need to. I had the lanyard on my wrist, and the lamp was on, and the sea was where it had always been.
@@ -450,7 +451,7 @@ PLAYER INTERACTION:
 - Prompt 2. Montasir may write one line in the notebook (the camera does not read it). Design: no write. The line is shown in Chapter 07 as the only thing he has written since the sixth.
 - No timer. The grief silence runs to its limit, then the scene ends.
 EMOTIONAL OBJECTIVE: The loss has changed the man who is still here. The player should feel that Montasir has stopped checking and started waiting, and that waiting is harder.
-TRANSITION: MISSION END (night relay watch, Chapter 05 mission "The Quiet Hour"). The watch closes at 22:00 with the boat team unreturned and Nafees's position unconfirmed. The voice-note list is left unplayed, and the mission closes as "watch held, unit unresolved." Hard cut to black. Title card: DAY 13, 06:00. Cut to Chapter 06, THE SOURCE (Mridha neighbour's torch call). Chapter 06 is written by another author.
+TRANSITION: MISSION END (night relay watch, Chapter 05 mission "The Quiet Hour"). The watch closes at 22:00 with the boat team returned and Nafees recovered at 07:30 on Day 12. The voice-note list is left unplayed, and the mission closes as "watch held, unit unresolved." Hard cut to black. Title card: DAY 13, 06:00. Cut to Chapter 06, THE SOURCE (Mridha neighbour's torch call). Chapter 06 is written by another author.
 
 ---
 
@@ -462,8 +463,8 @@ FORESHADOWING LOG (Chapter 05)
 | P-04 (payoff) | C05-12 | Prologue trailer "Play This If I'm Dull" | The list's first item. Not played. |
 | P-11 (payoff) | C05-03 | Nafees's radio pattern (answering, then silence) | "Tell Montasir I'm fine." Montasir calls for position; no reply. |
 | P-22 (payoff) | C05-02, C05-06 | Nafees's answer on the shore road ("check my sources") | Montasir's "Don't" to Rumi echoes "a sentence with no answer in it." |
-| P-23 (payoff) | C05-12 | Chapter 07 recording | The fifth item, 2:14, recorded on the jetty. Titled as the trailer. Not played. |
-| MIN-08 | C05-08 | Chapter 07 delivery order (NOTE_HELD) | The fourth item, 0:14, from the water at 18:06. Played or kept. |
+| P-23 (payoff) | C05-12 | Chapter 07 recording | The fifth item, 2:14, recorded at the boat ramp. Titled as the trailer. Not played. |
+| MIN-08 | C05-08 | Chapter 07 delivery order (NOTE_HELD) | The fourth item, 0:14, recorded at the ramp at 18:04, before the boat left. Played or kept. |
 | MAJ-03 | C05-08 | NAFEES_HANDLING (read in Chapter 06 and 07) | Five routes. Default UNSPOKEN. |
 | T5 (second refusal, partial echo) | C05-04 | T5 (Taisir's refusal) | Taisir's line on the net does not mention the refusal. The reader knows only the Chapter 03 and 04 lines. |
 | T4 (echo) | C05-05, C05-09 | T4 (the tick; the forward) | Sohel names the forward but not the tick. Heba names the forward. The tick is not named by anyone in this chapter. |
@@ -472,7 +473,7 @@ FORESHADOWING LOG (Chapter 05)
 | Lamia | C05-02, C05-04, C05-06, C05-09 | Named victim; the child Nafees held | Eight years old, cut hand, asks for her mother. Heba treats her. Not graphic. |
 | Kamal's lanyard | C05-11 | Chapter 07 object (Montasir wears it) | Green cloth, frayed, metal clasp. |
 | Ahanaf's father | C05-11 | Ahanaf's Chapter 06 return | The father reads tide tables; asks whether Ahanaf is eating. Ahanaf is not told of Nafees (he does not yet know). |
-| Taisir's three letters on the hand | C05-08 | Taisir's characterisation | Unexplained, as the bible requires. |
+| Taisir's three pen marks on the hand | C05-08 | Taisir's characterisation | Unexplained, as the bible requires. |
 
 **Open canon questions raised in this file:**
 1. Death off-screen. The log line (C05-07) gives "Recovered downriver... Deceased." The Narrative Editor should confirm that "Deceased" is the only description. No body, no image. The Animation Director confirms the off-screen handling (CANON_BRIEF section 0.4).
