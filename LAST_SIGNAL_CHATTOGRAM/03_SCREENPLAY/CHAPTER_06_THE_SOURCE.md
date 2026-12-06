@@ -3,7 +3,7 @@
 **Status:** UNDER REVIEW. Not QA-approved. Not COMPLETE.
 **Task ID:** MISSING. No TASK_BOARD entry matches this assignment. Raised to EX-05 in the director report.
 **Department:** Story and Narrative (DIR-04).
-**Canon basis:** `../CANON_BRIEF.md` sections 2, 3, 4 and 5 (binding). Character voice, gesture and clothing from the character bibles (binding). Plot facts, twists and clue IDs from `../01_STORY/PLOT_STRUCTURE.md`, `TIMELINE.md` and `SYNOPSIS.md`. Decision IDs, variable writes and resolver from `../05_BRANCHING_NARRATIVE/` (DECISION_SYSTEM, NARRATIVE_VARIABLES, ENDINGS). Sibling chapters (PROLOGUE, Chapters 01, 03 and 04) reconciled to their text where they set facts used here. Chapters 02 and 05 are not yet in the folder; their payoffs rest on PLOT_STRUCTURE only.
+**Canon basis:** `../CANON_BRIEF.md` sections 2, 3, 4 and 5 (binding). Character voice, gesture and clothing from the character bibles (binding). Plot facts, twists and clue IDs from `../01_STORY/PLOT_STRUCTURE.md`, `TIMELINE.md` and `SYNOPSIS.md`. Decision IDs, variable writes and resolver from `../05_BRANCHING_NARRATIVE/` (DECISION_SYSTEM, NARRATIVE_VARIABLES, ENDINGS). Sibling chapters reconciled to their text where they set facts used here: PROLOGUE, Chapters 01, 02, 03 and 04. Chapter 02 is in the folder and was checked for the squad room, the horn, the 23:58 channel message, the Day 6 refusal, the 23:41 to 23:52 forward, and the Nafees search. Chapter 05 (`CHAPTER_05_THE_QUIET_HOUR.md`) is in the folder but was not reconciled in this pass; payoffs that rest on it (Sohel's transfer request, Lamia's rope, Kamal) are marked accordingly.
 
 ---
 
@@ -28,9 +28,9 @@
 **Assumptions (creative, flagged for review):**
 
 - **A-1 (ruled in this draft; supersedes the health-crisis draft in DECISION_SYSTEM).** Ahanaf's reason is the story-file reason. He went to the Mridha household after being refused twice. The private material that MAJ-05 protects is the family's names and circumstances (Amena's dialysis and death, Jamal's disappearance), the burial, and the unauthorised leave with its reasons. **Pending a Narrative Director entry in the decision register.**
-- **A-3.** Nafees went looking for Ahanaf on the eastern road on Day seven without authorisation. Ahanaf learns of it later. Held for Chapter 07 (C07-07).
+- **A-3.** Nafees went looking for Ahanaf on the eastern road without authorisation, after the squad fight in the small hours of Day seven, and came back at first light with nothing (`CHAPTER_02_UNVERIFIED.md`, the first-light yard scene, and the character bible's Nafees Secret 2). Ahanaf learns of it later. Held for Chapter 07 (C07-07).
 - **A-4.** Jamal Mridha is not found. He is presumed lost in the water on Day six.
-- **A-5.** The clip's last section contains the two-note sound of a city bus horn. Montasir heard it at 23:41 and did not check it. Parveen (Chapter 03) describes a long bus horn at the bus stand on the night of the rumour. Whether the two are connected is left open (T9).
+- **A-5.** The clip's last section contains the two-note sound of a city bus horn (Chapter 02 places it at about 0:31 of the clip). Montasir heard it during the squad's first playback, about 23:10 to 23:25 on Day six, and did not check it. Parveen (Chapter 03) describes a long bus horn at the bus stand on the night of the rumour. Whether the two are connected is left open (T9).
 - **A-6.** Bangla lines are short and common. They need native review.
 - **A-7 (injury).** Ahanaf's injury is the broken lower leg in the story files. The bible's wrist, sling and shelter are not used. See CQ-1.
 
@@ -138,7 +138,7 @@ LIGHTING: The doorway light is grey-white. Ahanaf's face is half in shadow. The 
 ENVIRONMENTAL AUDIO: Water under the boards. Rafi's soft breathing. A radio hiss from Heba's pouch.
 CHARACTER ACTION: Montasir takes a step in. Ahanaf lifts his good hand, palm out. Montasir stops. Ahanaf's hand drops to his knee and grips the cloth on his leg. He taps once on the crate, then holds his hand still.
 DIALOGUE:
-AHANAF: Ki re, Montu. Tui eshechish. [Hey, Montu. You came.]
+AHANAF: (opening line, chosen from M–A as MIN-04 requires. At M–A 1 or above:) Ki re, Montu. Tui eshechish. [Hey, Montu. You came.] (Below 1, he does not greet him. He looks at Montasir's hands.)
 AHANAF: (English, flat and clear) You forwarded it.
 MONTASIR: Hanu, I—
 AHANAF: Montu. You didn't finish the sentence. Let me finish it for you. You forwarded it before you checked it. You wrote "verify now" at the top of it and sent it to the squad. My voice was in it. I was in the dark with a family, and you sent it.
@@ -236,11 +236,12 @@ MONTASIR: (the recruitment frame on the screen) I filmed that. He read one line 
 HEBA: So the clip was made three hours before he left. From the rumour and the video. He was only the voice on the file. (She taps her forearm.) Bad luck about the voice. Nothing more.
 TAISIR: Bad luck, yes. Whoever built it had the rumour and the video. Not him. And the operator had no way of knowing where Ahanaf was. Nobody did.
 MONTASIR: There's a horn. At the end, after the last line. Two notes. A city bus horn.
-SOHEL: (sharp) What?
-MONTASIR: I heard it at twenty-three forty-one. I thought it was the main road. I didn't check whether a bus could be on the river road that night. Parveen said there was a bus horn at the stand that night. I didn't connect the two. I had the clip open for eleven minutes and I didn't check the horn.
+SOHEL: (variant, if the player raised the horn in the squad room on Day 6, Chapter 02 C02-07) (flat) I told you that night. There's a bus horn every minute, Professor. It's Chattogram.
+SOHEL: (variant, if the player did not raise it) (sharp) What?
+MONTASIR: I heard it that night, in the squad room, when the clip played to the team at about twenty-three fifteen. I thought it was the main road. I didn't check whether a bus could be on the river road after nine. Parveen said there was a bus horn at the stand that night. I didn't connect the two. I heard it and I didn't check it.
 SOHEL: So you heard a horn.
 MONTASIR: I heard a horn. I didn't check it.
-SOHEL: (quietly) Nafees said the "r" was wrong. Eleven fifty-eight, on the night. He wrote, "That's a bad copy, I did his voice for a week, I'd know." We laughed at him, because he does voices.
+SOHEL: (quietly) Nafees said on the squad channel, at eleven fifty-eight, that it was a bad copy. The "r" was wrong. He never rolls it, he flicks it. He said there was no fan in the room on the clip, and he was right about that. We laughed at him, because he does voices.
 TAISIR: Then say that in the room where it matters, not in this one. (Her voice is level. It is not kind and it is not cruel. It is the first fair hit of the chapter, and it lands on Montasir.)
 PLAYER INTERACTION: The player chooses what Montasir says about the horn:
 (a) "I heard it and didn't check it. I'll say so in the statement." No write. The line is logged for MAJ-04 text.
@@ -310,7 +311,7 @@ TAISIR: It mattered at twenty-three thirty. You don't get to be the only one who
 MONTASIR: I'm not asking to be.
 SOHEL: Then stop being quiet about it.
 PLAYER INTERACTION: The player chooses Montasir's account of the tick:
-(a) "I didn't send it. I ticked it. Those are two different things, and I did both." Full account. If D1 was not told, this sets PRIVATE_CONFESSION to FULL as a late confession (MAJ-01 (a) flag; CQ-3). No value write here.
+(a) "I didn't send it. I ticked it. Those are two different things, and I did both." Full account. If D1 was not told, this is applied as a late confession. Write (MAJ-01 (a), applied at this point; CQ-3): TRUST +1; ACCOUNTABILITY +2; M–T +2; PRIVATE_CONFESSION = FULL.
 (b) "The channel was down. The sheet was wrong." Partial. The team hears the deflection and Taisir names it. Write: PRIVATE_CONFESSION set to PARTIAL and TRUST −2 when discovered (MAJ-01 (b)).
 (c) Say nothing. Taisir waits, then says: "Then I'll write that you said nothing." Write: M–T −1 and flag SILENT (MAJ-01 (d)).
 EMOTIONAL OBJECTIVE: The unit's anger is real and fair. Taisir's control is cracking, and her fairness holds. Montasir's guilt is exact, which is the thing he has always been proud of, and it is now the thing that hurts him.
@@ -507,7 +508,7 @@ CHAPTER: 06 — THE SOURCE
 LOCATION: City hospital, the ward. Unnamed. Category only.
 TIME: DAY 15, 16:30.
 CHARACTERS: AHANAF ABRAR; MONTASIR MUSTAFA; DR HEBA (in the corridor, out of the room).
-SCENE PURPOSE: MAJ-05. Ahanaf's private material and whether it stays private. The reason is the Mridha household and its circumstances, the burial, and the unauthorised leave with its reasons (A-1). Ahanaf's answer depends on M–A (built in C06-03 and C06-12). This sets AHANAF_PRIVACY.
+SCENE PURPOSE: MAJ-05. Ahanaf's private material and whether it stays private. The reason is the Mridha household and its circumstances, the burial, and the unauthorised leave with its reasons (A-1). Ahanaf's answer depends on what the player asks him (no stored value). This sets AHANAF_PRIVACY.
 VISUAL DESCRIPTION: The same ward, lit by the afternoon. Ahanaf sits up. His grey top is buttoned. The logbook photo is face-down on the bed. The thermos is on the sill, lid closed.
 CAMERA DIRECTION: Medium shot on Ahanaf, a slow push as he answers. The shot holds on his face in the "keep it" version and on his back in the "do what you have to" version.
 LIGHTING: Late gold, then the lamp is switched on.
@@ -518,14 +519,14 @@ MONTASIR: The review board wants your reason for the leave. The press wants the 
 AHANAF: My reason is the house. It's not a story. It's a child upstairs and a woman with dialysis, and a man who went out for medicine and didn't come back. (Beat.) And a burial. Heba's card has their names. Don't put the names on a page.
 AHANAF: I left without authorisation. Write that down. Let the board write me up. I'll sign under it. It isn't the family's shame, and it isn't Rafi's.
 MONTASIR: And the rest?
-AHANAF: (variant, if the player asked Ahanaf) Keep it. Keep it where it is. You were right to ask me first, Montu.
-AHANAF: (variant, if the player did not ask) Do what you have to. (He turns his head to the window.) I already know what you have to.
-PLAYER INTERACTION: The player chooses MAJ-05:
-(a) Protect. Montasir keeps the private reason out of every statement and asks the board to withhold it. Write: AHANAF_PRIVACY = KEPT. No other write.
-(b) Ask Ahanaf. Ahanaf asks that it be kept private. Write: AHANAF_PRIVACY = KEPT. No other write.
-(c) Expose. Montasir releases the reason himself. Write: AHANAF_PRIVACY = EXPOSED, TRUTH_DISCLOSED +3 (derived), TRUST −1.
-(d) Say nothing. No write. The privacy flag stays at its default, KEPT, and is marked UNDECIDED in the log.
-Note: M–A is not written in this scene. The variant lines above are chosen by the player's own choice, not by a stored value. The 05 system's MAJ-05 does not define an M–A gate. See CQ-14.
+AHANAF: (variant, M–A 1 or above) Keep it. Keep it where it is. You were right to ask me first, Montu.
+AHANAF: (variant, M–A below 1) Do what you have to. (He turns his head to the window.) I already know what you have to.
+PLAYER INTERACTION: The player chooses MAJ-05. Writes are as defined in DECISION_SYSTEM, MAJ-05 section 6:
+(a) Protect. Montasir keeps the private reason out of every statement and asks the board to withhold it. Write: AHANAF_PRIVACY = KEPT.
+(b) Ask Ahanaf. The answer depends on M–A. At M–A 1 or above, Ahanaf asks that it be kept private: AHANAF_PRIVACY = KEPT, M–A +1. Below 1, Ahanaf says "Do what you have to": AHANAF_PRIVACY = EXPOSED, M–A −1, TRUST −1.
+(c) Expose. Montasir releases the reason himself. Write: AHANAF_PRIVACY = EXPOSED, TRUTH_DISCLOSED +3 (derived), M–A −2, TRUST −1.
+(d) Say nothing. Write: AHANAF_PRIVACY = KEPT, marked UNDECIDED; M–A −1.
+Note: the M–A value is set by MIN-04 in Chapter 02 and by the earlier writes in this chapter. See CQ-14.
 EMOTIONAL OBJECTIVE: The player should feel that Ahanaf's privacy is a form of loyalty and a cost to him. The "ask" is the first time Montasir asks someone else what they need.
 TRANSITION: Heba knocks on the open door. "Eighteen hundred," she says. Cut to the statement room.
 
@@ -555,7 +556,7 @@ The four lines offered in Montasir's voice:
 [IF (c) is chosen] The camera holds on him. A journalist's question about the channel follows. Taisir's jaw sets.
 [IF (d) is chosen] The duty officer reads the investigation's findings alone. Montasir stands at the podium. The silence is recorded.
 PLAYER INTERACTION: This is the Chapter 06 decision (D5, MAJ-04). The effects:
-(a) NAMED: TRUST +2 (−1 more if PRIVATE_CONFESSION is DENIED); CIVILIAN_TRUST −2; ACCOUNTABILITY +1; FORWARD_STANCE = NAMED; TRUTH_DISCLOSED +3 (derived). Completes only at ACCOUNTABILITY 5 or more. Below 5 it is recorded as UNIT.
+(a) NAMED: TRUST +2 (−1 more if PRIVATE_CONFESSION is DENIED); CIVILIAN_TRUST −2; ACCOUNTABILITY +1; FORWARD_STANCE = NAMED; TRUTH_DISCLOSED +3 (derived). Completes only at ACCOUNTABILITY 5 or more. Below 5 it is recorded as UNIT, stopped short, and the UNIT writes apply instead: TRUST +1; CIVILIAN_TRUST −1; TRUTH_DISCLOSED +2; FORWARD_STANCE = UNIT (DECISION_SYSTEM MAJ-04 (b)).
 (b) UNIT: TRUST +1; CIVILIAN_TRUST −1; TRUTH_DISCLOSED +2; FORWARD_STANCE = UNIT.
 (c) DEFLECTED: TRUST −2 (−3 if PRIVATE_CONFESSION is FULL); CIVILIAN_TRUST −2; TRUTH_DISCLOSED 0; FORWARD_STANCE = DEFLECTED.
 (d) SILENT: TRUST −1; CIVILIAN_TRUST −1; TRUTH_DISCLOSED 0; FORWARD_STANCE = SILENT.
@@ -572,7 +573,7 @@ TRANSITION: The red light clicks off. Montasir is still standing at the podium. 
 - **CQ-4 (what the clip is built from).** The character bible and DECISION_SYSTEM A-2 say a private voice note of Ahanaf's was used. The story files and T1 say the public recruitment video. This chapter follows T1.
 - **CQ-5 (MISSION_DESIGN Mission 6 chain).** The mission design describes a different chain (a misidentified list, a shared phone, a volunteer editor, an unchecked relay). It is not used. The story chain is.
 - **CQ-6 (Ahanaf's whereabouts in the decision wording).** DECISION_SYSTEM says Ahanaf is "found in a civilian clinic" in one place. The shed is used here.
-- **CQ-14 (M–A and M–H writes).** Earlier drafts wrote M–A and M–H changes in C06-03, C06-15 and later scenes. DECISION_SYSTEM and NARRATIVE_VARIABLES do not define those writes. They were removed. MAJ-05 now sets AHANAF_PRIVACY only. Narrative Director to decide whether M–A and M–H should exist. Routed to EX-05.
+- **CQ-14 (M–A writes and gate).** M–A is defined: MIN-04 (Chapter 02) writes it, MAJ-05 writes it, and the reunion's opening line reads it. This chapter applies MAJ-05 with its gate as written in DECISION_SYSTEM. An earlier draft had M–A writes in C06-03 that no decision defines; those were removed, and the reunion line in C06-03 now follows MIN-04. The Narrative Director should confirm that the reading of M–A at the reunion matches the Chapter 02 draft. Routed to EX-05 for the register only if the reading is changed.
 - **CQ-17 (Day numbering for the refusals).** Taisir's refusals (14:30 and 20:40) are on Day six, the day Ahanaf went out. Chapter 07 (C07-05) is corrected to match. Ahanaf's own leave, at 21:30 on Day six, is the basis for the time in C06-06. Not yet checked line by line against TIMELINE.md; the day is taken from the scene text.
 
 ---
@@ -581,7 +582,7 @@ TRANSITION: The red light clicks off. Montasir is still standing at the podium. 
 
 | Clue or twist | Planted in | Paid off in this chapter (scene) | Status |
 |---|---|---|---|
-| **T1** fabrication method | P-01 (recruitment video shoot, Prologue; "All stations clear"), P-02 (Nafees's officer voice; 23:58 warning), P-06 (Heba's voice-note warning, Ch01), P-15 (identical phrasing, Ch03) | C06-05 (one operator, scheduler, identical phrasing), C06-06 (ten seconds, removed tag, creation time, the recruitment line, Sohel's recall of 23:58) | PAID |
+| **T1** fabrication method | P-01 (recruitment video shoot, Prologue; "All stations clear"), P-02 (Nafees's officer voice; 23:58 warning), P-15 (identical phrasing, Ch03). **P-06 (Heba's voice-note warning, Ch01) is not on screen in Chapter 06 and is open.** | C06-05 (one operator, scheduler, identical phrasing), C06-06 (ten seconds, removed tag, creation time, the recruitment line, Sohel's recall of the 23:58 channel message) | PAID (P-06 open) |
 | **T2** Montasir's forward | P-08 (port-road rumour, "We verify, then we forward"), P-03 (verify-then-forward rule), P-24 (Cell's "concern circulating within the unit"), P-20 (Heba's queue consequence) | C06-03, C06-07 (forward confirmed; P-08 and P-03 spoken; squad screenshot via a cousin; P-24 traced to the unit's wording; D2 variant; P-20) | PAID |
 | **T3** Ahanaf's whereabouts and reasons | P-10 (Day 6, 14:30 "wait for the dawn boat"), P-12 (logbook page), P-16 (soldier with a dead radio), P-17 (Shirin: he always goes back), P-21 (lost light message) | C06-01 (torch), C06-02 (shed), C06-03 and C06-04 (account, D3 variant, eleven minutes, the lost light message P-21), C06-09 (P-10 wait), C06-11 (P-16), C06-12 (P-12). **P-17 is not on screen in Chapter 06, and Chapter 07 as drafted does not carry it either. Shirin's line in C07-03 needs a P-17 line, or P-17 is moved to Chapter 05.** | PARTIAL (P-17 open) |
 | **T4** the abandonment was half true | P-07 (handover line), Day 5 relocation order, Day 5 22:50 tick, P-09 (delay), P-16 (truck left at night) | C06-08 (the line, the tick, "Confirm before you tick", D1 variant with the log line), C06-10 (P-09), C06-11 ("The truck did leave at night. That part was true.") | PAID |

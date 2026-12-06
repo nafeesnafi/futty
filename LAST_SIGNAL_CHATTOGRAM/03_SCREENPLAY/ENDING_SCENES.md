@@ -388,7 +388,7 @@ TRANSITION: The camera holds on the two men and the sea. The final card is the q
 - **CQ-11 (Heba's northern post).** Declined in END-C-02 for Ending C. The bible leaves it open, so this is an ASSUMPTION. Character Director (DIR-07) to confirm.
 - **CQ-12 (the ending dates).** Endings run from Day 19 to Day 27 (21 to 29 March, ASSUMPTION, Day N = N+2 March). Timeline owner to confirm.
 - **CQ-13 (Sohel's transfer in Ending A).** Sohel stays in Ending A, without forgiving. This follows `SYNOPSIS` and `ENDINGS`. Not stated in `ENDINGS.md`. Narrative Editor to confirm.
-- **CQ-14 (variable writes after the resolver).** Earlier drafts wrote M–H, M–A and TEAM_BOND changes in the endings. DECISION_SYSTEM does not define those writes after the resolver. All were removed. The endings write nothing. The Ending C flask option (a) is open in every run and writes nothing. Narrative Director to decide whether post-resolver writes should exist.
+- **CQ-14 (variable writes after the resolver).** M–A, M–H and TEAM_BOND are defined and written by earlier decisions (MIN-04, MIN-01, MIN-03, MIN-06, MIN-09, MAJ-02, MAJ-06). No decision defines a write at these ending scenes, so the endings write nothing. Earlier drafts had writes here; those were removed. The Ending C flask option (a) is open in every run and writes nothing. Narrative Director to decide whether post-resolver writes should exist. Routed to EX-05 for the register only if they are added.
 - **CQ-18 (nickname convention).** Sohel now says "Ahanaf" in END-B-03, and "Hanu" is kept for Montasir's speech to Ahanaf. The bible convention for "Hanu" has not been checked in this pass. Character Director (DIR-07) to confirm.
 
 ## FORESHADOWING / PAYOFF LOG (Endings)

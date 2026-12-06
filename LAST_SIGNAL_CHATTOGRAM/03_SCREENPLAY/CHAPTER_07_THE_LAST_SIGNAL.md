@@ -15,12 +15,14 @@
 
 **Recording deviations from `PLOT_STRUCTURE.md` (full list, logged as CQ-8 and CQ-15).** The spoken text in C07-09 is not a verbatim copy of the `PLOT_STRUCTURE.md` text. Every change is listed here:
 
-1. **Opening.** Added "Professor." and a line about Montasir not turning round, which echoes the ramp scene in `CHAPTER_04_THE_HUMAN_QUEUE.md` (C04-10). Not in `PLOT_STRUCTURE.md`.
-2. **Ramp line.** The `PLOT_STRUCTURE.md` text reads "I'm at the boat ramp tonight, and tomorrow I'm on the shore road wall." The timeline puts the boat leaving at 18:10 on Day 11, the same day as the recording (16:30), so "tomorrow" is corrected to "tonight." The Chapter 04 fragment "tomorrow, or tonight, depends on the wall" is the source of the change. The flask line is kept, now "tonight with a flask", and "after this" is added to the wall line.
-3. **"Two."** Reworded from "They're scared too" to "The person who sent you the thing was probably frightened of the silence, same as you." The meaning is unchanged.
-4. **"Three."** Expanded. The `PLOT_STRUCTURE.md` text is kept ("you're going to have to do it in front of people"), with the demand added: say it first, out loud, to the people it landed on, and only then let yourself off. "Do it on a wall, out loud" replaces "Do it on a wall, with someone...". The recording does not absolve him.
-5. **Added lines.** "Ahanaf... listen to the whole sentence" is kept. Added: the Sohel line ("right about the wall"), the Heba line, the "check the check" phrasing, the shrine and tea line, and the "somebody on that wall" line with its shout. None of these is in `PLOT_STRUCTURE.md`.
-6. **Length.** `PLOT_STRUCTURE.md` says the recording runs "about two minutes." The spoken text in C07-09 runs about three minutes. Logged as CQ-15. Trimming is open for the Narrative Director.
+1. **Opening (added).** "Professor." and "You didn't turn round just now, so I'm saying this to your back. I'm recording the full one, the one I promised on the first day." Neither is in `PLOT_STRUCTURE.md`. They echo the ramp scene in `CHAPTER_04_THE_HUMAN_QUEUE.md` (C04-10), where Montasir does not turn round.
+2. **"One."** Same words as `PLOT_STRUCTURE.md`, split into separate sentences. No change in meaning.
+3. **"Two."** "They're scared too." is removed. The rest is the same.
+4. **"Three."** Added: "Forgiving yourself is not the same as telling yourself it wasn't you. It was you. You say that first, out loud, to the people it landed on. Then you let yourself off, and not one minute before." "Someone" is changed to "somebody". The `PLOT_STRUCTURE.md` text ("in front of people", "Do it on a wall, out loud") is kept.
+5. **Ramp paragraph.** `PLOT_STRUCTURE.md` reads "I'm at the boat ramp tonight, and tomorrow I'm on the shore road wall." The timeline puts the boat leaving at 18:10 on Day 11, the same day as the recording (16:30), so the text is changed to "I'm at the boat ramp tonight ... And tonight, after this, I'm on the shore road wall." The Chapter 04 fragment "tomorrow, or tonight, depends on the wall" is the source of this change. Also added: "with a flask that is definitely cold" (PLOT_STRUCTURE does not have the flask), "Sohel says so" as its own sentence, and "on that wall ... and I'm the one who'll shout at the right moment".
+6. **Two added lines.** "Sohel is right about the wall. Don't tell him I said so." and "Heba will tell you you're explaining her job to her. Let her. Then ask what she needs and do it without a speech." Neither is in `PLOT_STRUCTURE.md`.
+7. **Shrine paragraph.** Same words as `PLOT_STRUCTURE.md`, with "Make tea." split into its own sentence.
+8. **Length.** `PLOT_STRUCTURE.md` says the recording runs "about two minutes". The spoken text in C07-09 runs about three minutes. Logged as CQ-15. Trimming is open for the Narrative Director.
 
 The recording's delivery time (dusk, Day 18) and the final question's speaker are separate points, logged as CQ-5 and CQ-7.
 
@@ -30,7 +32,7 @@ The recording's delivery time (dusk, Day 18) and the final question's speaker ar
 
 **Ahanaf's private material (A-1 and A-3).** As in Chapter 06. A-3 is revealed in C07-07.
 
-**Nafees's recording.** Written to the `PLOT_STRUCTURE.md` text, with two changes: "tonight" (above), and a line that makes the third instruction a demand, not an absolution. The character bible's line about the 2025 argument is not used (CQ-6). The recording never asks the question, and it never tells Montasir the thing was not his fault.
+**Nafees's recording.** Written to the `PLOT_STRUCTURE.md` text, with the changes listed above. The third instruction is made a demand, not an absolution. The character bible's line about the 2025 argument is not used (CQ-6). The recording never asks the question, and it never tells Montasir the thing was not his fault.
 
 **Bangla.** Short, common phrases, romanised, with English in brackets. Flagged for native review.
 
@@ -45,7 +47,7 @@ The recording's delivery time (dusk, Day 18) and the final question's speaker ar
 | C07-03 | Day 16, 20:00 | Shirin's door | CIVILIAN_TRUST; "Is this him?" |
 | C07-04 | Day 17, 05:40 | Dawn on the sea wall. The empty place or Shahana | D4 variant; Ahanaf absent; Nafees's shirt |
 | C07-05 | Day 17, 06:10 | Montasir and Taisir at the water's edge | MIN-09; D1 variant |
-| C07-06 | Day 17, 11:00 | Heba and the listening session. Consented names | M–H reconciliation; northern post |
+| C07-06 | Day 17, 11:00 | Heba and the listening session. Consented names | Heba's consent condition; northern post |
 | C07-07 | Day 17, 16:00 | Ahanaf on the clinic bench | A-3; P-22 and the whole sentence |
 | C07-08 | Day 18, 17:30 | Patenga Sea Beach, dusk. Arrival | Ahanaf last; Sohel; Taisir first |
 | C07-09 | Day 18, 17:50 | Nafees's recording, in full, once | P-04, P-23 |
@@ -179,7 +181,7 @@ LIGHTING: Pale gold coming up behind the wall. The wet sand reflects it.
 ENVIRONMENTAL AUDIO: Thin wave sheets. Wind in her hair. A call from the wall. The fishing boats' engines beginning.
 CHARACTER ACTION: Montasir takes his glasses out of his pocket, looks at them, and does not put them on. Taisir rubs the three pen marks on the back of her hand.
 DIALOGUE:
-MONTASIR: Boss. I'm sorry for the forward. I'm sorry for the tick, and for letting the phrase stand in the room on the fifteenth without you asking me to say it.
+MONTASIR: Boss. I'm sorry for the forward. I'm sorry for the tick, and for letting the phrase stand in the room on Day fifteen without you asking me to say it.
 TAISIR: (after a pause) Thank you.
 MONTASIR: That's not a thank-you conversation.
 TAISIR: No. (She looks out at the boats.) Now stop. Don't make it a speech.
@@ -191,8 +193,8 @@ SOHEL: (from the wall) We know, Boss.
 TAISIR: Now you know it from me. (She turns back to Montasir.) And you. Stop calling yourself "the one who did it." You did one thing. I did two. We are not the same size, and you don't get to be the only person on this beach who is sorry.
 MONTASIR: I'm not asking to be.
 TAISIR: I know you're not. You're doing it anyway, because it's easier to carry than the rest.
-PLAYER INTERACTION: The player chooses Montasir's response to Taisir:
-(a) "Then I'll carry the part that's mine." Taisir: "Good. That's the only part that's yours." Write: TRUST +1 if MIN-09 (a) was taken. (MIN-09 is applied here: apology +1 ACCOUNTABILITY, +1 TEAM_BOND, +1 TRUST, M–T +2.)
+PLAYER INTERACTION: MIN-09 is the apology. Option (a) is the apology as written in the DIALOGUE above, and the lines after it are its branch. Options (b) and (c) replace the apology with their own lines and the exchange continues from there. The player chooses:
+(a) "Then I'll carry the part that's mine." Taisir: "Good. That's the only part that's yours." Write (MIN-09 (a), as defined in DECISION_SYSTEM): M–T +2; ACCOUNTABILITY +1; TEAM_BOND +1; TRUST +1. No other write.
 (b) "The unit's position is clear, Boss." (The professional line.) MIN-09 (b): no write. Taisir: "It's clear. It isn't enough."
 (c) Say nothing. MIN-09 (c): no write. Taisir waits, then nods to the wall.
 Variant (if D1 was told on Day 6): Taisir adds, quietly: "And I wrote it down the day you told me." This is the Chapter 07 line in the Chapter 06 record. Use this line only when PRIVATE_CONFESSION is FULL.
@@ -226,7 +228,7 @@ PLAYER INTERACTION: The player chooses how Montasir answers Heba's condition:
 (a) "I'll write them on my card and spell them back." Heba nods once. No write.
 (b) "The names are yours, not mine." Heba: "They are the families'. Write them down anyway." No write.
 (c) Say nothing. Heba continues reading. No write.
-Consent is the route to the Chapter 07 reconciliation. The apology is conditional. Heba's attendance at the dusk wall is her own choice in the script and is not gated by any variable. M–H is not defined in DECISION_SYSTEM and is not written here. See CQ-14.
+Consent is the route to the Chapter 07 reconciliation. The apology is conditional. Heba's attendance at the dusk wall is her own choice in the script and is not gated by any variable. No write here. See CQ-14.
 EMOTIONAL OBJECTIVE: Heba's objective is the families' version of what is known, and she has it. The player should feel that reconciliation with her is earned through consent, not through the apology alone.
 TRANSITION: Heba closes the register and puts the card into her coat pocket. Cut to the clinic bench outside.
 
@@ -244,7 +246,7 @@ LIGHTING: Afternoon sun through leaves, broken into shifting spots. Warm and sof
 ENVIRONMENTAL AUDIO: Drying blankets flapping lightly. A crow. Someone rinsing a cup at the tap. The distant engines of the boats coming in.
 CHARACTER ACTION: Ahanaf taps the bench arm twice with one finger, and then stops. He looks at the tea. Montasir takes the thermos out, sets it between them, and does not pour.
 DIALOGUE:
-AHANAF: Nafees went looking for me on Day seven. The eastern road. Before the clip. A volunteer told me after. He came back with nothing and didn't report it, because I'd have been in trouble for being unreachable, and he knew that.
+AHANAF: Nafees went looking for me after the squad fight, on the eastern road. He went out in the small hours of Day seven and came back at first light with nothing. A volunteer told me after. He didn't report it, because I'd have been in trouble for being unreachable, and he knew that. The last thing I heard on the radio was him, at ten fourteen on Day six. "Come back, Hanu. You've forgotten your tea." I was going to answer. I turned the radio off a minute later, to save the battery for the family's torch.
 MONTASIR: He never said.
 AHANAF: He wouldn't. That was the joke. (He does not smile.) I've kept it quiet because it's his, and because it's the only thing he did on Day 7 that was for me and not for the list.
 AHANAF: Hear what I'm saying, Montu. Keep the reason where it is. The house. The names. My leave is mine. The board can have the leave.
@@ -371,7 +373,7 @@ TRANSITION: Chapter end. Black screen with the question. The resolver runs. The 
 - **CQ-8 (recording deviations).** The recording text differs from `PLOT_STRUCTURE.md` in six listed ways (see the header of this file). The main change is "tomorrow" to "tonight", to match the timeline (boat leaves 18:10 on Day 11). The `PLOT_STRUCTURE.md` text itself is not edited here. Owner or Narrative Director to approve the set of deviations.
 - **CQ-9 (number of voice notes).** The character bible describes three outage messages. `PLOT_STRUCTURE` has one full note on the ramp. This chapter treats the ramp note as the third one, and the other two are not played here. Needs one count.
 - **CQ-10 (Bangla lines).** Short phrases from the bibles and from this draft. Native review required before any production use.
-- **CQ-14 (M–A and M–H are not defined in DECISION_SYSTEM).** Earlier drafts wrote M–A and M–H changes and gates. DECISION_SYSTEM and NARRATIVE_VARIABLES do not define them as writes in the scenes. Those writes were removed in Chapter 06 (C06-15) and Chapter 07 (C07-06, C07-07, C07-08). Narrative Director to decide whether M–A and M–H should exist as variables. Routed to EX-05.
+- **CQ-14 (M–H and M–A in Chapter 07).** M–H is written by MIN-01, MIN-03, MIN-06 and MAJ-02. M–A is written by MIN-04 and MAJ-05. Neither is written by any decision at C07-06, C07-07 or C07-08, so those scenes write nothing. Earlier drafts had writes and a threshold there; those were removed. Narrative Director to decide whether these scenes should carry M–H or M–A writes. Routed to EX-05 for the register only if the Narrative Director decides to add them.
 - **CQ-15 (recording length).** `PLOT_STRUCTURE` says about two minutes. The spoken text in C07-09 runs about three minutes after the additions. Owner or Narrative Director to choose: trim the text, or accept the longer recording and update the PLOT_STRUCTURE note.
 - **CQ-16 (band read thresholds in C07-08).** The CIVILIAN_TRUST and TRUST bands (≤2 cold, ≥7 thanks, TRUST ≥4 read together) are a proposal from the advisor review, not from DECISION_SYSTEM. Narrative Director to confirm the cut-offs.
 
@@ -384,9 +386,9 @@ TRANSITION: Chapter end. Black screen with the question. The resolver runs. The 
 | **P-04** the trailer, "Play This If I'm Dull" | Prologue (17:40, nine-second greeting, "the full note will come when you need it") | C07-09 (the full note, played once) | PAID |
 | **P-22** Nafees's answer about the shore road | Ch04 (Day 10, 19:00, "Somebody on the shore road is waiting on a boat") | C07-09 ("somebody is on that wall waiting for a boat") | PAID |
 | **P-23** the ramp note recorded on Day 11 at 16:30 | Ch04 (Day 11, 16:30, at the boat ramp) | C07-09 (the recording's mention of the ramp and the shore road wall, corrected to "tonight") | PAID |
-| **P-11** Nafees's radio pattern | Ch02 (Day 6, 22:14, "Abrar, moving to the river edge, radio low.") | Referred to in C07-07 (Ahanaf's account of Nafees on the eastern road) | PARTLY PAID |
-| **P-20** Heba: people went onto the water | Ch04 (Day 9, 16:00) | C07-06 (Heba's session); C06-07 (Heba's group copy, "I told you that on the twelfth") | PAID |
-| **P-18 / T5** Taisir's "I'd tell him again" | Ch04 | C07-05 (Taisir: "Twice. Fourteen thirty and twenty forty") | PAID |
+| **P-11** Nafees's 22:14 radio call | Ch02 (Day 6, 22:14, "Come back, Hanu. You've forgotten your tea.") | C07-07 (Ahanaf quotes the call and the radio going off; the eastern-road search after the squad fight) | PAID |
+| **P-20** Heba: people went onto the water | Ch04 (Day 9, 16:00) | C06-07 (Heba on the group copy and the people who went onto the water: "I told you that on Day twelve"). Not on screen in C07-06. | PAID (Ch06) |
+| **P-18 / T5** Taisir's "I'd tell him again" | Ch04 | C06-09 (P-18 spoken in full); C07-05 (the two refusal times repeated: "Fourteen thirty and twenty forty on Day six") | PAID |
 | **D4 variant** the boat list | Ch04 (Day 11, 09:00) | C07-04 (Shahana and her newborn, or the empty blanket) | PAID |
 | **D1 variant** the Day 6 tell | Ch01 (Day 6, 06:00) | C07-05 ("I wrote it down the day you told me") | PAID (if FULL) |
 | **MIN-09** apology to Taisir | Decision system | C07-05 | PAID |
@@ -395,7 +397,7 @@ TRANSITION: Chapter end. Black screen with the question. The resolver runs. The 
 | **T9** the untraced origin | Ch06 (C06-11) | Not reopened in this chapter. | DELIBERATELY OPEN |
 | **Heba's northern post** (bible) | Bible, Heba Secret 5 | C07-06 ("I haven't said yes") | OPEN BY DESIGN |
 | **Sohel's transfer request** (Ch05, Taisir keeps it on file) | Ch05 beat 11 | C07-08 ("I'm holding it") | OPEN; resolved per ending in ENDING_SCENES |
-| **Lamia** (the child on the rope) | Ch05 (20:40 to 20:46) | C07-06 (Heba's account); C06-12 (Ahanaf: "Did he get the child?") | PAID |
+| **Lamia** (the child on the rope) | Ch05 (20:40 to 20:46) | C06-12 (Montasir names Lamia; Ahanaf: "Did he get the child?"). C07-06 has Heba's unnamed account of the rope. | PAID (Ch06) |
 | **Nafees's green lanyard** (bible) | Bible, Montasir clothing Ch07 | C07-04 and C07-08 | PAID |
 | **Yellow-and-teal shirt** (bible) | Bible, Nafees clothing | C07-04 (folded), C07-08 (worn briefly) | PAID |
 | **Taisir's loose hair and teal kurta** (bible) | Bible, Taisir clothing Ch07 | C07-04, C07-05 | PAID |
