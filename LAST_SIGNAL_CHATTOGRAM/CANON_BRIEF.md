@@ -94,7 +94,12 @@ The file tree is defined in the owner directive and reproduced in `PROJECT_STATU
 | MASTER_GDD.md, PROJECT_STATUS.md, README.md | CEO (ex-01) |
 
 ## 10. Assumptions and open decisions
-See `../GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md` entries DEC-001 onward for this project. Open owner decisions: title (DEC-003), host project (DEC-004), shared surnames (DEC-005), vertical-slice area (DEC-006).
+Project decisions are defined here (the studio register uses D-0xx IDs; these DEC IDs are local to this project). All four are OPEN for the Owner.
+- **DEC-003 — Official title.** Open. Official title is LAST SIGNAL: CHATTOGRAM; "Chittagong: Capital of Economy" is an alternate candidate.
+- **DEC-004 — Host project.** Open. Proposed: narrative mode inside Gorilla Bahini (formerly Vanguard Web). Blocks the prototype build and the browser-build requirement.
+- **DEC-005 — Shared surnames.** Open. Proposed: no kinship between Nafees and Ahanaf Abrar, or between Montasir and Taisir Mustafa.
+- **DEC-006 — Vertical-slice area.** Open. Proposed: Patenga coastal zone. Blocked until road geometry is verified (see 08_CHATTOGRAM_GEOGRAPHY/GEOGRAPHIC_GAPS.md).
+Additional open owner decisions raised by the departments: engine choice and weighting (09_TECHNICAL_DESIGN), gameplay scope (about 40 scenes vs a three-level host campaign), Ahanaf's private reason (ASSUMPTION A-1), origin of the accusing recording (ASSUMPTION A-2), Nafees's off-screen death (assumed), publication of OpenStreetMap-derived data (D-007), and a geographic research position missing from the studio roster.
 
 ## 11. Reference images supplied by the owner
 - A **Google Maps screenshot** of Chattogram. Used as a **general orientation reference only**. It shows the city, Karnaphuli River, Patenga Sea Beach, Halishahar, Pahartali, Kotwali, and surrounding roads, and appears to show a dotted boundary. It is **not** a geometry source and must not be traced.
