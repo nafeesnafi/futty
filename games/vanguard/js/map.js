@@ -187,6 +187,22 @@
       cloth: std({ color: 0x8a7a68, roughness: 1 }),
       redlamp: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff5a3a).multiplyScalar(3) }),
     };
+    // photographic materials (Poly Haven, CC0) replace the procedural maps for the main surfaces
+    if (VG.PBR) {
+      const swap = (key, set, rep, extra) => {
+        const t = VG.PBR.set(set, rep); const m = mats[key];
+        m.map = t.map; m.normalMap = t.normalMap; m.roughnessMap = t.roughnessMap; m.roughness = 1; m.needsUpdate = true;
+        if (extra) Object.assign(m, extra);
+      };
+      swap('concrete', 'concrete_block_wall_02', 0.25, { color: new THREE.Color(0x9c978d) });
+      swap('brick', 'brick_4', 0.5);
+      swap('floor', 'concrete_block_wall_02', 0.2);
+      swap('trim', 'concrete_block_wall_02', 0.4);
+      swap('contRed', 'corrugated_iron_02', 0.6);
+      swap('contBlue', 'corrugated_iron_02', 0.6);
+      swap('contGreen', 'corrugated_iron_02', 0.6);
+      swap('contOrange', 'corrugated_iron_02', 0.6);
+    }
     if (gfx === 0) for (const k in mats) if (mats[k].map) mats[k].map.anisotropy = 1;
   }
 
@@ -221,8 +237,10 @@
 
     // ground
     const rep70 = (t) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(70, 70); return c; };
+    const gp = VG.PBR ? VG.PBR.set('asphalt_02', 60) : null; // photographic asphalt when available
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({
-      map: rep70(VG.Tex.asphalt()), normalMap: rep70(VG.Tex.normal('asphalt', 2.2)), roughnessMap: rep70(VG.Tex.rough('asphalt', 0.9, 0.08)), roughness: 1 }));
+      map: gp ? gp.map : rep70(VG.Tex.asphalt()), normalMap: gp ? gp.normalMap : rep70(VG.Tex.normal('asphalt', 2.2)),
+      roughnessMap: gp ? gp.roughnessMap : rep70(VG.Tex.rough('asphalt', 0.9, 0.08)), roughness: 1 }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
     scene.add(ground);
     // painted lines in the courtyard (visual only)
