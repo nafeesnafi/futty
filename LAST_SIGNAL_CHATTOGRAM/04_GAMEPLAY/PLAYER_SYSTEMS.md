@@ -109,7 +109,7 @@ Source Check has no timer and no penalty for taking longer.
 
 - Recordings are played through the **Recordings** app. The player can play, pause, rewind 10 seconds, and restart. Speed is fixed at normal.
 - Every recording has a **transcript** that is available as text. The transcript is authored and matches the audio. Subtitles follow the same text (see `USER_INTERFACE.md`, section 7).
-- Recordings have **metadata** (source route, upload-equivalent time in the fiction, file length, and a summary line). Metadata is incomplete for some recordings, and the gaps are part of the verification puzzle.
+- Recordings have **metadata** (source route, time as stated within the fiction, file length, and a summary line). Metadata is incomplete for some recordings, and the gaps are part of the verification puzzle.
 - Recording playback can be interrupted by a scene event. The player can resume from where they stopped.
 - The disputed recording in Chapter 02 is available for playback at any time after its first appearance. It is never deleted, even when it is exposed as fabricated.
 - ASSUMPTION: recordings are pre-rendered audio files authored by the Audio Director (dir-05). The game does not generate audio at runtime.

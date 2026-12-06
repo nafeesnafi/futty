@@ -128,7 +128,7 @@ No boat comes, because the one boat assigned to the river is committed to other 
 
 ### 6.7 Day 10 (12 March) — the wrong block
 
-Montasir, relying on the official list, searches the wrong riverside block with Sohel. He does not find the shed. Heba's ground volunteers later reach the Mridha neighbour, who had gone to the river edge at dawn to look for the family. The neighbour walks the bank and sees a torch signal on Day 13.
+Montasir, relying on the official list, searches the wrong riverside block with Sohel. He does not find the shed. On Day 10 the Mridha neighbour, who had gone to the river edge at low tide to look for the family, sees a faint light on the mudflat. He is not sure what it is, and his report to a volunteer is lost in the queue. On Day 13 he walks the bank again, sees a torch signal, and reaches Heba's volunteers by phone.
 
 ### 6.8 Day 11 (13 March) — the Coast Road edge
 

@@ -50,7 +50,7 @@
 **Verification.** None in full. The player is shown the Sources app for the first time, with one message and one source (the radio log). Result: Confirmed, Partly confirmed, Unconfirmed, Contradicted are all accepted; no result changes state. This is a tutorial for the workflow only.
 
 **Decisions**
-- **M0-D1 (minor): the morning rota.** Montasir may ask Taisir to change his shift so he can visit a civilian family, or accept the rota. Options: ask, or accept. Consequence: the player who asks gets a short scene with Taisir who agrees, with one line about discipline. Variables: TEAM_BOND small up if asked politely (Plain or Serious), CHARACTER_RELATIONSHIPS (Taisir) small down if asked with Lighten. Ending influence: none. Included so that the first decision has a visible cost.
+- **M0-D1 (minor): the morning rota.** Montasir may ask Taisir to change Montasir's shift so he can visit a civilian family, or accept the rota as set. Options: ask, or accept. Consequence: the player who asks gets a short scene with Taisir who agrees, with one line about discipline. Variables: TEAM_BOND small up if asked politely (Plain or Serious), CHARACTER_RELATIONSHIPS (Taisir) small down if asked with Lighten. Ending influence: none. Included so that the first decision has a visible cost.
 
 **Failure states**
 - None in the sense of this document. Variations: if the player ignores the team's joke, Nafees says it again later in the scene, slightly less cheerfully. If the player skips the relief-desk task, a different civilian reports to Taisir. Rejoin at scene 5.
