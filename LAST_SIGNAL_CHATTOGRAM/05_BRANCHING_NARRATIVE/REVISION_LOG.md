@@ -164,4 +164,5 @@ Each item names the owner and the file. Nothing below was edited by this departm
 
 - **Changed file:** `ENDINGS.md`, section 2 beats 1, 2, 3 and 4, and assumption E-4. The arrival (17:30), the recording (17:50) and the reply (18:10) are at dusk on Day 18, per CHAPTER_07 C07-08 to C07-10. The question and the surge are at dawn on Day 19 (05:40 to 06:10), per C07-11. The "morning arrival" wording is withdrawn.
 - **Not changed:** DECISION_SYSTEM.md. It does not name the finale day. Its note at line 302 (surge in the morning, screenplay at dusk) is now stale; the Narrative Director's routed note stands for the screenplay owner to confirm.
+- **Register basis:** D-009 (finale time) and D-008 (finale).
 - **Status:** UNDER REVIEW. Not QA-approved.
