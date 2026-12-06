@@ -198,10 +198,10 @@
       swap('brick', 'brick_4', 0.5);
       swap('floor', 'concrete_block_wall_02', 0.2);
       swap('trim', 'concrete_block_wall_02', 0.4);
-      swap('contRed', 'corrugated_iron_02', 0.6);
-      swap('contBlue', 'corrugated_iron_02', 0.6);
-      swap('contGreen', 'corrugated_iron_02', 0.6);
-      swap('contOrange', 'corrugated_iron_02', 0.6);
+      swap('contRed', 'corrugated_iron_02', 0.6, { metalness: 0.12 });
+      swap('contBlue', 'corrugated_iron_02', 0.6, { metalness: 0.12 });
+      swap('contGreen', 'corrugated_iron_02', 0.6, { metalness: 0.12 });
+      swap('contOrange', 'corrugated_iron_02', 0.6, { metalness: 0.12 });
     }
     if (gfx === 0) for (const k in mats) if (mats[k].map) mats[k].map.anisotropy = 1;
   }
