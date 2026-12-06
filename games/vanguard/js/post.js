@@ -133,7 +133,7 @@
     mats.final = mat(FINAL, {
       tScene: { value: null }, tVM: { value: null }, tAO: { value: null }, tBloom: { value: null }, res: { value: new THREE.Vector2() }, aoTexel: { value: new THREE.Vector2() },
       useAO: { value: 1 }, debugAO: { value: 0 }, bloomStr: { value: 0.5 }, exposure: { value: 1.15 }, time: { value: 0 }, ads: { value: 0 }, aspect: { value: 1.7 },
-      sat: { value: 1.04 }, sepia: { value: 0 }, contrast: { value: 1.06 }, bright: { value: 1 }, vig: { value: 0.38 }, ca: { value: 0.012 }, grain: { value: 0.035 },
+      sat: { value: 1.0 }, sepia: { value: 0 }, contrast: { value: 1.03 }, bright: { value: 1 }, vig: { value: 0.28 }, ca: { value: 0.003 }, grain: { value: 0.012 },
     });
     PP.u = mats.final.uniforms;
     PP.resize();
