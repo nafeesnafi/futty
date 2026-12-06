@@ -121,7 +121,7 @@ Consequence: the only geographic source currently in use is point data from Nomi
 | Characters | Native DCC file (`.blend` or `.fbx`), exported to glTF | glTF 2.0 binary (`.glb`) | An engine-specific import is allowed only after the engine decision. |
 | Textures | PNG, 16-bit where needed | Compressed format chosen per engine (ASSUMPTION: KTX2 or WebP for web, engine-native otherwise) | Power-of-two sizes are a warning, not a block. |
 | Environments and props | glTF or native DCC | glTF or engine scene format | Collision meshes are separate and named with the suffix `_col`. |
-| Audio (ambience, music, effects) | WAV, 48 kHz, 24-bit (ASSUMPTION: the sample rate and depth are proposed, not set by the Audio Director) | OGG Vorbis or Opus (ASSUMPTION, engine-dependent) | Loudness target set by the Audio Director. |
+| Audio (ambience, music, effects) | WAV, 48 kHz, 24-bit (ASSUMPTION: the sample rate and depth are proposed, not set by the Audio Director) | OGG Vorbis or Opus (ASSUMPTION, engine-dependent) | Loudness working targets in `AUDIO_BIBLE` section 11.3 (ASSUMPTION; final values set by the audio engineer). |
 | Voice and recordings | WAV, 48 kHz, 24-bit, mono | OGG Vorbis or Opus | One clip per line ID or recording ID. Recordings are pre-rendered (`PLAYER_SYSTEMS.md` section 7). |
 | Shot lists and story data | JSON, UTF-8 | JSON | Schemas are in the architecture document, section 5. Writers may author in another format only through a converter in this pipeline that writes JSON. |
 | Geographic source | GeoJSON or GeoPackage (`.gpkg`) | Processed by the engine's data tool into the runtime form | Storage CRS WGS 84 (EPSG:4326). Metric work in WGS 84 / UTM zone 46N (EPSG:32646), which covers the Chattogram longitude (ESTIMATE: confirm during the first import, `MAP_DATA_SOURCES.md` lists EPSG:32646 as a verified CRS definition). |
@@ -133,6 +133,8 @@ Consequence: the only geographic source currently in use is point data from Nomi
 Every asset has one provenance record, stored as a JSON sidecar with the same base name and the suffix `.prov.json`. An asset without a sidecar fails import.
 
 ### 6.1 Filled example (in-house asset)
+
+This record illustrates the format. The `CHR.MONTASIR` asset is not an existing asset, and this record is not a record of one.
 
 ```json
 {
@@ -239,7 +241,7 @@ The build runs these checks in order. The first failure stops the import for tha
     - ENV and PRP: collision mesh present where required, scale within expected bounds, no duplicate object names.
     - KSK and UI: dimensions and format as set by the Graphics Director.
     - FNT: licence permits embedding, and the font covers the glyphs used by the locale. For Bangla text this means the Bengali block.
-    - AUD, VO, and REC: sample rate and bit depth as specified, no clipping above 0 dBFS, and loudness within the Audio Director's target.
+    - AUD, VO, and REC: sample rate and bit depth as specified, no clipping above 0 dBFS, and loudness within the working targets in `AUDIO_BIBLE` section 11.3 (ASSUMPTION until the audio engineer sets final values).
     - VO and REC: the ID exists in the dialogue or recording data. For REC, the transcript exists and matches the audio, as checked at step 3 of section 7.
     - CIN: JSON validates against the shot-list schema, and every referenced camera rig and dialogue line exists.
     - DAT: JSON validates, every line ID is unique, every reference resolves, every resolver rule set is total (REQ-039), and no retired name appears.
@@ -251,6 +253,7 @@ The build runs these checks in order. The first failure stops the import for tha
     - The source layer's hash is recorded at import. A later change to a source layer fails the build unless it is recorded as a new source version. Design-layer changes never alter the source file (REQ-180).
     - Street, neighbourhood, and landmark names in the design layer are compared with the source. A name not in the source fails the import unless the change is recorded in the Decision Register.
     - An extract of OpenStreetMap-derived data carries the ODbL notice required by `MAP_LICENSE_AND_ATTRIBUTION.md` section 3.
+    - The research steps (acquire, stage, inspect, clip, reproject, validate, export, record) are defined in `08_CHATTOGRAM_GEOGRAPHY/GIS_IMPORT_PIPELINE.md`. Those steps run first. The checks here apply on top. Where the two documents differ, the stricter rule applies. That file also keeps any layer with an UNVERIFIED licence in staging, which matches rule 3 of section 2.2.
 12. **Attribution.** Every licence with an attribution requirement has an entry in the credits file. A missing entry fails the build (REQ-141).
 13. **Manifest.** The asset is added to the build manifest with its hash, ID, licence ID, and status. The build fails if the manifest and the file set differ.
 

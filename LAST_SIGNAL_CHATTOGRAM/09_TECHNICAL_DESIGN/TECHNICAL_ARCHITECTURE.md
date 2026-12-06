@@ -43,7 +43,7 @@ Each system is tagged REQUIRED (needed for the vertical slice and the full game)
 | SYS-14 | Browser build target | OPTIONAL | Web export of the campaign, depends on the engine decision | `GAME_ENGINE_EVALUATION.md` section 9 |
 | SYS-15 | Facial performance | OPTIONAL | Blendshape or captured-performance playback in dialogue scenes | Owner decision |
 | SYS-16 | Telemetry | OPTIONAL | Local, opt-in, anonymised playtest counters. No personal data. | Owner decision |
-| SYS-17 | Text-to-speech | OPTIONAL | Opt-in reading of messages, transcripts, captions, and the Journal | ACCESSIBILITY section 6 |
+| SYS-17 | Text-to-speech | REQUIRED | Opt-in reading of messages, transcripts, captions, and the Journal. Required because the accessibility rules in ACCESSIBILITY section 6 are a gate for Gameplay acceptance. | ACCESSIBILITY section 6 |
 
 SYS-12 and SYS-17 are added here because the GDD gives the phone, Source Check, and text-to-speech their own rules. They are not in the brief's list of ten systems, and they are tagged on their own.
 
@@ -262,7 +262,14 @@ The persistent variables use the exact canon names. Ranges and starting values c
 - Values are clamped at the range ends on every write. Every write is recorded in the save record (`NARRATIVE_VARIABLES.md` section 1, rule 3).
 - ACCOUNTABILITY is non-decreasing. The runtime rejects any write that lowers it.
 - Pair keys are unordered pairs in alphabetical order, joined with `|`. The ten keys are the complete set. Surnames never imply a relation (DEC-005 default: no relation).
-- TRUTH_DISCLOSED is derived, not typed. It is recomputed on each write that affects an input: `min(10, 4 if chapter is CH06 or later) + stance points + 3 if AHANAF_PRIVACY is EXPOSED + 1 if QUEUE_STATE is PUBLISHED`, where stance points are NAMED 3, UNIT 2, DEFLECTED 0, SILENT 0 (`NARRATIVE_VARIABLES.md` sections 2.5 and 4). The formula is specified by SYSTEM_REQUIREMENTS REQ-029 and tested by REQ-175.
+- TRUTH_DISCLOSED is derived, not typed. It is recomputed on each write that affects an input. It is the sum of four named terms, clamped once at the end:
+  - E (exposure): 4 if the current chapter is CH06 or later, otherwise 0.
+  - S (stance): NAMED 3, UNIT 2, DEFLECTED 0, SILENT 0, and 0 while FORWARD_STANCE is unset.
+  - P (privacy): 3 if AHANAF_PRIVACY is EXPOSED, otherwise 0.
+  - Q (queue): 1 if QUEUE_STATE is PUBLISHED, otherwise 0.
+  - TRUTH_DISCLOSED = min(10, E + S + P + Q).
+
+  Source: `NARRATIVE_VARIABLES.md` sections 2.5 and 4. The formula is specified by SYSTEM_REQUIREMENTS REQ-029 and tested by REQ-175.
 - The variable values are never shown to the player (`PLAYER_SYSTEMS.md` section 8.1). The QA build may show them.
 
 ### 5.3 Flags
@@ -412,7 +419,9 @@ The build validates that the rules cover every combination of FORWARD_STANCE, AH
 }
 ```
 
-Status values: `ACTIVE`, `MISSING`, `LOST`, `FOUND`. Nafees's change to LOST is scripted in CH05. Dr Heba has no callsign key because none is set in the character files; the Character Director confirms this (section 10).
+Status values: `ACTIVE`, `MISSING`, `LOST`, `FOUND`. Nafees's change to LOST is scripted in CH05.
+
+The `callsign_key` and `role_key` values are format examples. A search of `02_CHARACTER_BIBLE` for "callsign" and "call sign" found no matches, so the Character Bible defines no callsigns. Whether callsigns exist is a Character Director decision (section 10, item 6).
 
 Taisir Mustafa is a woman (CANON_BRIEF section 3). No field in this table, and no text generated from it, implies otherwise.
 
@@ -578,7 +587,8 @@ The cut order in GAMEPLAY section 9.1 is an architectural input. Cuts remove dat
 | 3 | Vertical-slice area (DEC-006; OD-05) | Owner, with geographic research | OPEN |
 | 4 | Whether the forwarding has a player-facing choice (`RECORDING_FORWARDED`) | Narrative Director | OPEN |
 | 5 | Content of ASSUMPTION A-1 (Ahanaf's private reason), which MAJ-05 needs | Narrative Director and Owner | OPEN |
-| 6 | Dr Heba callsign and role keys | Character Director | PENDING |
+| 6 | Callsigns: the Character Bible defines none (a search found no match). Decide whether callsigns exist, then replace the `callsign_key` format examples | Character Director | OPEN |
+| 12 | Traceability: `10_PRODUCTION/DEPENDENCY_MATRIX.md` expects `ENGINE_DECISION.md`, `NARRATIVE_SYSTEMS.md`, `RUNTIME_SPEC.md`, and `BUDGETS.md` in this folder. This folder holds `GAME_ENGINE_EVALUATION.md`, `TECHNICAL_ARCHITECTURE.md` (covering narrative systems and runtime), `SYSTEM_REQUIREMENTS.md`, and `ASSET_PIPELINE.md`. Nothing covers `BUDGETS.md`. Names are not changed here, because that is a COO traceability decision. | COO (traceability) | OPEN |
 | 7 | Numeric values in NARRATIVE_VARIABLES (design targets) | Creative Director, after playtest | PENDING |
 | 8 | Hash function for the save checksum | Backend Programmer (WRK-ENG-03) | PENDING implementation |
 | 9 | Bangla scope and font (ACCESSIBILITY section 12) | Owner and Graphics Director | OPEN |
