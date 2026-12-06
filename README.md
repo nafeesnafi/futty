@@ -196,24 +196,28 @@ wins (10-minute limit). Every sound is generated in the browser with the Web Aud
 | Hold breath while scoped | Shift |
 | Scoreboard · FPS counter · pause | Tab · F · Esc |
 
-**Campaign: Operation Ashes of Verdan** (content warning: military trauma, civilian casualties, moral distress).
-A six-chapter story (about 30 minutes) about rules of engagement and what survivors carry. You play Staff
-Sergeant Sean Miller, sent to hunt a "traitor" through a besieged city:
+**Campaign: LAST SIGNAL: CHATTOGRAM** (content warning: military trauma, civilian casualties, death, moral distress).
+A playable slice of four missions (about 25 minutes), set in Chattogram in a fictional 2027. You play Montasir
+Mustafa, a Specialist in a civil-support communications unit that keeps coastal relays working. This is not the
+whole story; it covers four missions:
 
-1. *Arrival*: Checkpoint Echo at dusk. A promise to Davis's mother, a boy at the wire, then the first attack.
-2. *Rules of Engagement*: a pitch-black tenement in a thunderstorm (night vision on N, flashlight on L).
-3. *The Boy Who Knew the Streets*: Mirko guides the squad through the old market's back alleys.
-4. *Collateral Protocol*: a hospital square under sniper fire, with an offered mortar strike.
-5. *Kaserna*: a village school at night, and the evidence of what happened there (E to examine).
-6. *The Cost of Survival*: flooded tunnels under the dam, and a reckoning.
+1. *Prologue. The First Day* (night, Patenga shore post): defend the relay from armed men while a flat civil-frequency
+   voice reads place names with no breath in it. Night vision on.
+2. *Chapter 01. The Static* (night, riverside block): a sector briefing, then a street search. A figure in a shop
+   doorway: fire or hold. Civilians are present and must not be shot. Night vision on.
+3. *Chapter 02. Unverified* (river edge and mudflat): search for Ahanaf, a tense stretch in the reeds, then a
+   recording attributed to him arrives. You can forward it now or hold and verify; either way it is forwarded at 23:52.
+   Only the squad's reaction changes.
+4. *Chapter 07. The Last Signal* (Patenga sea wall, dusk to dawn): a recording from Nafees, the four on the wall for the
+   last check-in, the final question, and a sudden sea surge. The finale is non-graphic and no one is shown surviving.
+   It ends on the unit's signal log: three check-ins confirmed lost, one not confirmed.
 
-Each chapter ends in a timed decision: time slows, sound drops away under a heartbeat and tinnitus, and you have a
-few seconds to press F, E (or Q) before the bar burns out. Doing nothing is also a choice. Choices feed a
-Psyche & Guilt matrix (guilt, civilian casualties, squad trust, broken vows) that changes who is still alive,
-what the squad says, how the world looks (colour drains away, hands shake when aiming at civilians, recoil gets
-heavier, whispers of what happened bleed into the sound) and which of three endings you reach. Progress is
-saved after each chapter. Code: `js/narrative.js` (decisions, subtitles), `js/trauma.js` (shell shock effects),
-`js/campaign.js` (levels and story scripts).
+Timed decisions use the same mechanic as before: time slows, sound drops under a heartbeat and tinnitus, and you have a
+few seconds to press the key shown (or tap) before the bar burns out. Doing nothing is also a choice. Choices feed the
+Psyche & Guilt matrix (guilt, civilian casualties, squad trust, broken vows), which changes the squad's lines and how the
+world looks (colour drains away, the screen tints with guilt). Progress is saved after each mission, under a separate
+save key from earlier builds, so old saves do not load. Code: `js/narrative.js` (decisions, subtitles), `js/trauma.js` (shell shock
+effects), `js/campaign.js` (levels and story scripts).
 
 **Online (1v1, 2v2, 4v4).** *Play Online → Create lobby* gives a 6-character code and an invite link.
 Friends join with the code; everyone can switch teams, and the host picks the format and starts the match.
