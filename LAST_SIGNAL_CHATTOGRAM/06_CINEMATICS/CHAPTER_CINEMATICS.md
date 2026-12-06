@@ -477,7 +477,7 @@
 
 ---
 
-## Unreconciled items affecting these cinematics (summary)
+## Open items affecting these cinematics (summary)
 1. **Chapter 05 to Chapter 06 hand-off** (C05-12 to C06-01): reconciled (CH05 log E-12, F-13). Hard cut to black in this folder.
 2. **Final question speaker** (CQ-5). Montasir's narration, verbatim, per CANON 5.0 (`FINAL_SEQUENCE.md`). AUDIO_BIBLE 9.5's unaccompanied voice is not used.
 3. **MUS-07B and C07-09** (recording music). Resolved: silence after the last line.
