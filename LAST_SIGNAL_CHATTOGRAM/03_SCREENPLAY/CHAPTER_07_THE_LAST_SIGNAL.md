@@ -246,7 +246,7 @@ LIGHTING: Afternoon sun through leaves, broken into shifting spots. Warm and sof
 ENVIRONMENTAL AUDIO: Drying blankets flapping lightly. A crow. Someone rinsing a cup at the tap. The distant engines of the boats coming in.
 CHARACTER ACTION: Ahanaf taps the bench arm twice with one finger, and then stops. He looks at the tea. Montasir takes the thermos out, sets it between them, and does not pour.
 DIALOGUE:
-AHANAF: Nafees went looking for me after the squad fight, on the eastern road. He went out in the small hours of Day seven and came back at first light with nothing. A volunteer told me after. He didn't report it, because I'd have been in trouble for being unreachable, and he knew that. The last thing I heard on the radio was him, at ten fourteen on Day six. "Come back, Hanu. You've forgotten your tea." I was going to answer. I turned the radio off a minute later, to save the battery for the family's torch.
+AHANAF: Nafees went looking for me after the squad fight, on the eastern road. He went out in the small hours of Day seven and came back at first light with nothing. A volunteer told me after. He didn't report it, because I'd have been in trouble for being unreachable, and he knew that. The last thing I heard on the radio was him, at ten fourteen on Day six. "Come back, Ahanaf. You've forgotten your tea." I was going to answer. I turned the radio off a minute later, to save the battery for the family's torch.
 MONTASIR: He never said.
 AHANAF: He wouldn't. That was the joke. (He does not smile.) I've kept it quiet because it's his, and because it's the only thing he did on Day 7 that was for me and not for the list.
 AHANAF: Hear what I'm saying, Montu. Keep the reason where it is. The house. The names. My leave is mine. The board can have the leave.
@@ -386,7 +386,7 @@ TRANSITION: Chapter end. Black screen with the question. The resolver runs. The 
 | **P-04** the trailer, "Play This If I'm Dull" | Prologue (17:40, nine-second greeting, "the full note will come when you need it") | C07-09 (the full note, played once) | PAID |
 | **P-22** Nafees's answer about the shore road | Ch04 (Day 10, 19:00, "Somebody on the shore road is waiting on a boat") | C07-09 ("somebody is on that wall waiting for a boat") | PAID |
 | **P-23** the ramp note recorded on Day 11 at 16:30 | Ch04 (Day 11, 16:30, at the boat ramp) | C07-09 (the recording's mention of the ramp and the shore road wall, corrected to "tonight") | PAID |
-| **P-11** Nafees's 22:14 radio call | Ch02 (Day 6, 22:14, "Come back, Hanu. You've forgotten your tea.") | C07-07 (Ahanaf quotes the call and the radio going off; the eastern-road search after the squad fight) | PAID |
+| **P-11** Nafees's 22:14 radio call | Ch02 (Day 6, 22:14, "Come back, Ahanaf. You've forgotten your tea.") | C07-07 (Ahanaf quotes the call and the radio going off; the eastern-road search after the squad fight) | PAID |
 | **P-20** Heba: people went onto the water | Ch04 (Day 9, 16:00) | C06-07 (Heba on the group copy and the people who went onto the water: "I told you that on Day twelve"). Not on screen in C07-06. | PAID (Ch06) |
 | **P-18 / T5** Taisir's "I'd tell him again" | Ch04 | C06-09 (P-18 spoken in full); C07-05 (the two refusal times repeated: "Fourteen thirty and twenty forty on Day six") | PAID |
 | **D4 variant** the boat list | Ch04 (Day 11, 09:00) | C07-04 (Shahana and her newborn, or the empty blanket) | PAID |

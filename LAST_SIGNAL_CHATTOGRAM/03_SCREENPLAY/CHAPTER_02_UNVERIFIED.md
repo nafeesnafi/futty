@@ -240,7 +240,7 @@ TAISIR: "Thank you."
 
 [Ahanaf stands. He takes his notebook and folds the corner of a page without writing on it, then goes out through the gap. Montasir, on the far side, stands in the doorway with his pencil over his notebook. Ahanaf passes him and taps the frame of the door twice, lightly.]
 
-AHANAF (to Montasir, low): "Montu. It's fine."
+AHANAF (to Montasir, low): "Montasir. It's fine."
 
 PLAYER INTERACTION:
 - The player may speak to Taisir before Ahanaf leaves the room. Option: "Boss, if the boat's committed, what do we tell the house?" Taisir: "We tell them the boat is coming at dawn, and that we'll ring at the hour the schedule says. Not before. Then we ring." This is the honest holding line.

@@ -265,7 +265,7 @@ SOHEL: "It was the crab."
 
 NAFEES: "It was the crab. We're not going to talk about the crab."
 
-AHANAF (quietly, to the tablet): "Montu. Watch."
+AHANAF (quietly, to the tablet): "Montasir. Watch."
 
 ON THE TABLET (the Civil Affairs recruitment film, February, a short public clip): A woman's voice offscreen says, "Ready when you are." A relay mast, the sea behind it. Ahanaf in olive uniform, in profile, reads from a card: "Detachment Nine, Abrar. All stations clear." The clip cuts to a wide of the sea with the words "Serve the people, serve the coast" in white.
 

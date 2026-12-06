@@ -138,10 +138,10 @@ LIGHTING: The doorway light is grey-white. Ahanaf's face is half in shadow. The 
 ENVIRONMENTAL AUDIO: Water under the boards. Rafi's soft breathing. A radio hiss from Heba's pouch.
 CHARACTER ACTION: Montasir takes a step in. Ahanaf lifts his good hand, palm out. Montasir stops. Ahanaf's hand drops to his knee and grips the cloth on his leg. He taps once on the crate, then holds his hand still.
 DIALOGUE:
-AHANAF: (opening line, chosen from M–A as MIN-04 requires. At M–A 1 or above:) Ki re, Montu. Tui eshechish. [Hey, Montu. You came.] (Below 1, he does not greet him. He looks at Montasir's hands.)
+AHANAF: (opening line, chosen from M–A as MIN-04 requires. At M–A 1 or above:) Ki re, Montasir. Tui eshechish. [Hey, Montasir. You came.] (Below 1, he does not greet him. He looks at Montasir's hands.)
 AHANAF: (English, flat and clear) You forwarded it.
 MONTASIR: Hanu, I—
-AHANAF: Montu. You didn't finish the sentence. Let me finish it for you. You forwarded it before you checked it. You wrote "verify now" at the top of it and sent it to the squad. My voice was in it. I was in the dark with a family, and you sent it.
+AHANAF: Montasir. You didn't finish the sentence. Let me finish it for you. You forwarded it before you checked it. You wrote "verify now" at the top of it and sent it to the squad. My voice was in it. I was in the dark with a family, and you sent it.
 MONTASIR: [Montasir's reply is chosen by the player. See PLAYER INTERACTION.]
 NARRATION: I had come to the shed to say sorry. He had finished the sentence for me, and I was about to answer the first word of it again. I could feel the old reflex: a reason, a number, a rule. I did not know yet which of my answers would be the true one.
 PLAYER INTERACTION: Montasir's reply:
@@ -169,7 +169,7 @@ DIALOGUE:
 AHANAF: Radio went off at quarter past ten. Battery was at forty percent. I turned it off so the family's torch would last longer. The phone went in the water on Day seven. There is no signal on this mud.
 AHANAF: I went because a child was upstairs. Rafi is seven. The rota said boats were coming. I had a torch, and I had the house on a map I'd drawn from memory in the afternoon.
 MONTASIR: The official list did not have this house.
-AHANAF: No. Heba's did. (Beat.) I said the boats were coming, Montu. I did not say who would be on them. That is the part I would like back.
+AHANAF: No. Heba's did. (Beat.) I said the boats were coming, Montasir. I did not say who would be on them. That is the part I would like back.
 HEBA: (from the door) Ten minutes. Then the boat or the stretcher.
 MONTASIR: On Day ten, on the bank, we had a light. I told the team it was a torch.
 AHANAF: (variant, D3 Heba's list) I saw your lamps. Two of them, on the bank, from the shed side. I waved. I thought you'd come back.
@@ -177,7 +177,7 @@ MONTASIR: The tide turned before we could cross.
 AHANAF: I know. I watched it turn.
 HEBA: (from the door) And a volunteer's message about a light on the mudflat went into our queue on Day ten. Nobody worked it. I'm sorry for that.
 AHANAF: (variant, D3 official list) I saw a boat's light on the water on Day ten. It never came closer. I waved at that too.
-AHANAF: She sent it at twenty-three forty-one. You sent it at twenty-three fifty-two. Eleven minutes. Heba's volunteer read me the times off a phone this morning. I did the arithmetic in this shed with my leg in a box. Eleven minutes, Montu.
+AHANAF: She sent it at twenty-three forty-one. You sent it at twenty-three fifty-two. Eleven minutes. Heba's volunteer read me the times off a phone this morning. I did the arithmetic in this shed with my leg in a box. Eleven minutes, Montasir.
 MONTASIR: I know the number.
 AHANAF: I know you do. That's why I'm not shouting.
 PLAYER INTERACTION: The player may ask Ahanaf one question. Choices:
@@ -430,7 +430,7 @@ CHARACTER ACTION: Montasir sets the thermos on the table beside the logbook phot
 DIALOGUE:
 AHANAF: You didn't read the page. It was there.
 MONTASIR: I read the heading. "A. Abrar, post stand-down." I thought it was an old line.
-AHANAF: It's pencil. It's at the bottom of the previous day, because I wrote it at twenty-one thirty and I wrote it on the wrong page. But it's my handwriting, Montu. You know my handwriting. You've been reading it since we were children.
+AHANAF: It's pencil. It's at the bottom of the previous day, because I wrote it at twenty-one thirty and I wrote it on the wrong page. But it's my handwriting, Montasir. You know my handwriting. You've been reading it since we were children.
 MONTASIR: I know.
 AHANAF: You read the first word. And you stopped.
 NARRATION: I had read the first word of every line that week. A. Abrar. A. Abrar. I was looking for the name, because the name was the thing that frightened me. The rest of the sentence was not frightening. It was the answer, and I did not stay for it.

@@ -38,3 +38,28 @@ These were found while checking VC-02 and VC-01. They were not edited because th
 6. **CHAPTER_07_THE_LAST_SIGNAL.md lines 252 and 256 ("Montu") and line 254 (no name).** Lines 252 and 256 use "Montu" in the C07-07 sand/tree scene. Line 249 is in the same scene, and the room state is not checked here. Montasir's "Hanu" at line 294 is his own private name for Ahanaf, which the bible allows, but its presence in company is a judgement for the director.
 7. **ENDING_SCENES.md CQ-18 (line 392).** This open question on the "Hanu" convention is supported by these fixes. The director may close it.
 8. **Approval status (checked 2026-12-06).** The headers of PROLOGUE.md, CHAPTER_02_UNVERIFIED.md, CHAPTER_07_THE_LAST_SIGNAL.md and ENDING_SCENES.md read "UNDER REVIEW" or "DRAFT, UNDER REVIEW". None is marked APPROVED. DECISION_REGISTER.md has no entries for these files. The edits therefore change draft text, not approved text. They still need a DECISION_REGISTER entry through DIR-04 before QA, because the constitution requires logging changes that affect others. No such entry was made by this editor.
+
+## 4. Follow-up edits (coordinator request, same date)
+
+Section 3 items 0, 1, 4 and 5 were resolved by the edits below. Room states were read from each scene's CHARACTERS field and the dialogue. Rule applied: "Montasir" when anyone else is in the room, "Montu" only when Montasir is alone with Ahanaf.
+
+| # | File | Line | Before | After | Reason |
+|---|---|---|---|---|---|
+| 6 | CHAPTER_07_THE_LAST_SIGNAL.md | 249 | "Come back, Hanu. You've forgotten your tea." (Ahanaf quoting the radio call) | "Come back, Ahanaf. You've forgotten your tea." | Matches the open-net line changed in edit 1. Fixes the verbatim payoff (section 3, item 0). |
+| 7 | CHAPTER_07_THE_LAST_SIGNAL.md | 389 (P-11 row) | "Come back, Hanu. You've forgotten your tea." | "Come back, Ahanaf. You've forgotten your tea." | Plant/payoff table quotes the same line. Must match the text. |
+| 8 | CHAPTER_02_UNVERIFIED.md | 243 | "Montu. It's fine." (to Montasir, low) | "Montasir. It's fine." | Taisir is in the scene (speaks at lines 231-239); Montasir is in the doorway. Company form. |
+| 9 | PROLOGUE.md | 268 | "Montu. Watch." (to the tablet) | "Montasir. Watch." | Nafees, Sohel and Hashem are present. Company form. |
+| 10 | CHAPTER_06_THE_SOURCE.md | 141 | "Ki re, Montu. Tui eshechish. [Hey, Montu. You came.]" | "Ki re, Montasir. Tui eshechish. [Hey, Montasir. You came.]" | C06-03: Heba is present beside the door. Vocative only. The Bangla register row B-19 (DIALOGUE_LIBRARY) needs native review. |
+| 11 | CHAPTER_06_THE_SOURCE.md | 144 | "Montu. You didn't finish the sentence." | "Montasir. You didn't finish the sentence." | C06-03: Heba present. |
+| 12 | CHAPTER_06_THE_SOURCE.md | 172 | "I said the boats were coming, Montu." | "I said the boats were coming, Montasir." | C06-04: Heba and a volunteer present. |
+| 13 | CHAPTER_06_THE_SOURCE.md | 180 | "Eleven minutes, Montu." | "Eleven minutes, Montasir." | C06-04: Heba and the volunteer present. |
+| 14 | CHAPTER_06_THE_SOURCE.md | 433 | "But it's my handwriting, Montu." | "But it's my handwriting, Montasir." | C06-12: Heba in the doorway. |
+
+**Kept as is (checked):**
+- CHAPTER_06_THE_SOURCE.md line 522 ("You were right to ask me first, Montu.") is in C06-15. Only Ahanaf and Montasir are in the room (Heba is in the corridor). Private, so "Montu" stays.
+- CHAPTER_06_THE_SOURCE.md line 81 is narration, not dialogue. "Hanu" stays.
+- CHAPTER_06_THE_SOURCE.md line 445 and CHAPTER_02_UNVERIFIED.md lines 247, 249 and 399 are player-option lines. They are the player's words, not Ahanaf's or Nafees's. Not edited; still open for DIR-04.
+- CHAPTER_07_THE_LAST_SIGNAL.md line 294 (Montasir: "Hanu") is Montasir's private name for Ahanaf, spoken in company. Not edited; still open for DIR-04.
+- The C07-07 "Montu" lines at 252 and 256 are in the private scene (Ahanaf and Montasir only, per the CHARACTERS field). They stay as "Montu".
+
+**Remaining judgement calls for DIR-04:** the Room states above were read from scene headers and dialogue. The C06 shelter scenes are UNVERIFIED locations. The rules are a proposal, not an approved decision. Log them in DECISION_REGISTER through DIR-04 before QA.
