@@ -56,7 +56,7 @@ She is authoritative without cruelty. She has never shouted at a subordinate in 
 - Being wrong in a way that other people pay for, while she is protected by her rank.
 - The team learning that she has hidden something from them.
 - Becoming the officer who justifies a decision by pointing to a report instead of looking at a person.
-- Her father's illness, which is a private, quiet fear in the background: he has a heart condition that she has not discussed with her team.
+- Her father's health, which is a private, quiet worry in the background: he is losing his eyesight and needs an operation she is paying for. She has not discussed it with her team.
 
 ## 8. Motivations
 - **Surface motivation:** keep the team and the civilian posts connected so that people can act on accurate information.
@@ -71,10 +71,10 @@ Dates before 2027 are ASSUMPTION unless marked CANON.
 2. **2016 (ASSUMPTION).** Age eighteen, a flood season in Kotwali. Her mother's bindery is damaged. Taisir spends a month hauling paper and rebuilding shelves with neighbours. She learns that she is good at organising people under strain, and that she dislikes being thanked for it.
 3. **2019 to 2021 (ASSUMPTION).** Civil-engineering degree, then the reserve officer course. She is commissioned in 2021 and posted to a civil-support unit in Patenga, then to the detachment in 2023 as a team leader. Her first team includes a young soldier whose name is held for the Narrative file's minor-character list (ASSUMPTION: this soldier is referred to only as "the soldier from her first team" in this bible).
 4. **September 2024 (ASSUMPTION).** She removes a soldier from her team after a breach: he shared unit location data with a private contact during a training exercise. She does it in private, reports it, and accepts the command's review. The soldier's career ends. She keeps a copy of his last report in her desk drawer and reads it once a year.
-5. **Late 2024 (ASSUMPTION).** Taisir receives Montasir, Nafees and Ahanaf into her team within the same month. She is told that the three already know each other, and she says she will decide what that means in the field.
+5. **Early and late 2024 (ASSUMPTION).** Taisir receives Nafees and Ahanaf into her team in early 2024. In late 2024 Montasir joins the team. She is told that the three men already know each other from the 2019 course, and she says she will decide what that means in the field.
 6. **August 2025 (ASSUMPTION).** She is present at the Karnaphuli embankment exercise. She hears Nafees and Montasir argue, sees the nine-day silence that follows, and does not intervene. She later tells Ahanaf that she did not intervene because she wanted to see whether they would fix it on their own. Ahanaf says she was right. She is not sure.
 7. **2026 (ASSUMPTION).** She writes a letter of resignation from the detachment, dated for the end of the year, and does not send it. The letter is in her desk drawer next to the report from September 2024.
-8. **16 February 2027 (prologue).** The first day. She gives the morning briefing, asks the team to check their handsets, and notices that Ahanaf is writing something down before anyone speaks. She asks him about it. He says he will tell her when it is confirmed.
+8. **Prologue day (2027).** The first day. She gives the morning briefing, asks the team to check their handsets, and notices that Ahanaf is writing something down before anyone speaks. She asks him about it. He says he will tell her when it is confirmed.
 
 ## 10. Relationships
 (Summary only. States at Chapter 07 are in RELATIONSHIP_MAP.md.)
@@ -86,9 +86,9 @@ Dates before 2027 are ASSUMPTION unless marked CANON.
 
 ## 11. Character secrets
 1. **She did not report the full timeline of the north road (revealed in Chapter 06).** After the surge, Taisir sent a partial relay-failure report to command that attributed Ahanaf's delay to an equipment fault. This was not a false statement, but it omitted the fact that Ahanaf had disobeyed her order to fall back. She did it to protect him from discipline in the middle of a crisis. When the truth comes out, it is not Ahanaf's disobedience that surprises the team; it is that she hid it.
-2. **She knew about the voice note before the recording was shared (revealed in Chapter 04).** Ahanaf sent her a copy of the status note from the relay site, and she read it. She did not think it was a report, and she did not forward it to command. She told herself the family at the north school was not the unit's business. She now knows that the voice note's words were the raw material of the recording.
+2. **She knew the substance of the voice note before the recording was shared (revealed in Chapter 04).** On the morning of the gate delay, Ahanaf told her in person that the north school families had been promised boats and that he did not know what to say to them. She did not treat it as a report and did not pass it to command. She told herself the families were the posts' business, not the unit's. She later learns that the recording's words were built from that same unease.
 3. **The unsent resignation (revealed in Chapter 03 or 04).** The letter in her drawer is dated for the end of the year and addressed to the detachment commander. She has never told anyone. It becomes a decision point in Chapter 06, where she has to choose whether to stay and carry the outcome.
-4. **Her father's heart (revealed in Chapter 04).** Her father is in cardiac care. She has been receiving reports from her sister and has not told the team. She takes a short leave in Chapter 04 that she does not explain.
+4. **Her father's eyes (revealed in Chapter 04).** Her father's eye operation has been postponed twice. She has been receiving reports from her sister and has not told the team. She takes a short leave in Chapter 04 that she does not explain.
 5. **The pull-back order (late secret, Chapter 06 to 07).** She was the one who first ordered the fall-back. She has never reconciled the fact that she issued the order at an hour when the surge was already on the road, and that Ahanaf's forty minutes at the gate might have been the difference between a delay and a casualty. She carries this without saying so, and it shapes her decision in Chapter 07.
 
 ## 12. Dialogue style
@@ -127,7 +127,7 @@ These are original and must not be used as stock phrases elsewhere.
 - **Chapter 01:** Present; coordinates the relay network under noise and assigns the shelter repair.
 - **Chapter 02:** Present; takes the incomplete recording to command, with caveats; decides the team's internal stance on the forward.
 - **Chapter 03:** Present; leads missing-person review; chooses the slower disclosure route.
-- **Chapter 04:** Present; makes the fuel and road decision; takes a short leave to see her father in care.
+- **Chapter 04:** Present; makes the fuel and road decision; takes a short leave to see her father before his eye operation.
 - **Chapter 05:** Present; approves Nafees's night operation and stays on the channel through the loss.
 - **Chapter 06:** Present; the omission about the north road is revealed; she makes the decision about the account.
 - **Chapter 07:** Present at Patenga Sea Beach; she gives the final account of the team's responsibility.
@@ -138,9 +138,10 @@ These are original and must not be used as stock phrases elsewhere.
 - **Silhouette:** Upright, clear shoulders, a notepad in the left hand, the radio pouch on the right hip. She moves slowly and deliberately, and she stops before entering a room.
 - **Distinctive marker:** Three faint pen marks on the back of her left hand, which she rubs when she is making a decision.
 - **Colour role:** Olive-grey on duty; deep teal or dark green off duty, which is the only colour she wears outside the uniform.
+- **Unit patch (fictional; identical wording in all uniformed character files):** A round fabric patch, about 7 cm across, with a dark grey-teal field, a single thin off-white horizontal wave line across the centre, and three small dots above it. No letters, animals, skulls, masks, weapons or real insignia. Worn on the left shoulder of the olive-grey field uniform.
 
 ## 17. Clothing (per chapter/state)
-- **Prologue:** Off-duty: a dark-green cotton kurta with a plain dupatta over one shoulder and dark trousers, flat shoes. On-duty: olive-grey field uniform, sleeves buttoned, a Lieutenant's shoulder tab in the unit's fictional colours, name tape reading MUSTAFA, the unit patch on the left shoulder.
+- **Prologue:** Off-duty: a dark-green cotton kurta with a plain dupatta over one shoulder and dark trousers, flat shoes. On-duty: olive-grey field uniform, sleeves buttoned, one fictional officer grade tab in the unit's colours on the shoulder (no real rank insignia), name tape reading MUSTAFA, the unit patch on the left shoulder.
 - **Chapter 01 to 03:** Field uniform, a waterproof olive jacket with the hood down, reading glasses on a cord under the collar.
 - **Chapter 04:** Field uniform with a light grey civilian shawl over the shoulders in the posts, out of respect for the families.
 - **Chapter 05:** Field uniform, damp at the cuffs from the channel room; the reading glasses are off.

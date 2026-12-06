@@ -96,9 +96,9 @@ Decisions occur at scene climaxes. Their design rules:
 
 - **Typical scene:** 12–20 minutes of play.
 - **Typical chapter:** 75–110 minutes, consisting of 4–6 scenes and a chapter-end sequence.
-- **Full campaign:** 9–11 hours including the Prologue and Chapters 01–07 (ASSUMPTION, to be tested in vertical slice).
+- **Full campaign:** 9–11 hours including the Prologue and Chapters 01–07. This is a RISK, not a commitment: it is an ASSUMPTION that depends on scene count and production scale (section 9.1), and it must be re-estimated after the vertical slice.
 - **Natural stopping points:** every scene break and every chapter end. The game never asks the player to stop mid-decision.
-- **Replay:** a full run is 9–11 hours. A replay that changes endings takes 7–9 hours because the player can skip previously seen memory sequences (see `PLAYER_SYSTEMS.md`).
+- **Replay length:** not estimated in this version (open item, section 10).
 
 ## 6. Design rules that shape every mission
 
@@ -175,10 +175,36 @@ These notes state what the design needs from the host. They are not implementati
 - **Save data** needs a new namespace. The host's existing campaign save key must not be reused for this narrative mode (see `PLAYER_SYSTEMS.md`).
 - **Vertical slice.** The Patenga coastal zone is proposed (DEC-006). Its geography is UNVERIFIED pending folder 08_CHATTOGRAM_GEOGRAPHY. Nothing in this design depends on a specific street layout. Gameplay areas must be authored from verified geography later and kept in a separate design layer (canon section 6).
 
+### 9.1 Scale and scene-kit budget (RISK)
+
+**Scale is the top feasibility question.** The host's existing campaign (`games/vanguard/js/campaign.js`) is three small hand-built levels. This design needs roughly 40 authored scenes across the Prologue and seven chapters, plus Mission 0 and Mission 5 variations and about 10 memory sequences. That is a large increase in authored content and must be sized by Engineering and Production (COO, ex-03) before any schedule is set.
+
+Reusable environments (the scene kit). Each is authored once and reused by several scenes with different lighting, people and props:
+
+| Kit piece | Used in | Notes |
+|---|---|---|
+| Team room | Prologue, 1, 2, 3, 5, 6 | Core kit; highest reuse. Must be built first. |
+| Relief desk and shelter hall | Prologue, 1, 2, 3, 4, 5 | Core kit. Shared with the search point and the queue. |
+| Clinic waiting area | 1, 4 | Reuses the shelter hall layout with different props. |
+| Street and approach road | Prologue, 1, 2, 5 | One linear strip, two states (day and quiet). |
+| Seafront approach and beach | Prologue (end card only), 5 (approach), 7 | Patenga Sea Beach. The only named location. Layout UNVERIFIED. |
+| Family room and tea stall | Prologue, 3, 4 | Small, optional kit pieces. |
+| Clinic in another area (Ahanaf found) | 6 | One additional kit piece. Non-graphic. |
+
+**Cut order if scale must be reduced** (first cut is the first listed):
+1. Optional memory sequences beyond the required set (keep the required memories listed in `MISSION_DESIGN.md`).
+2. The tea stall and the family room as separate kit pieces (fold into the street kit).
+3. The clinic waiting area, which becomes a variant of the shelter hall.
+4. Optional conversation topics that exhaust after one line.
+5. The approach road as a separate kit piece (fold into the beach approach).
+
+Do not cut: the team room, the relief desk and shelter hall, the beach (Mission 7 and the ending), the required memory in Mission 5, or any decision that changes a variable. Those are the minimum for the canon chapter structure and endings.
+
 ## 10. Open questions for the owner and CEO
 
-1. **Combat in the campaign.** Confirm the no-fire campaign stance (section 6.3) or specify the minimal combat you want.
-2. **Host project.** Confirm the narrative mode lives inside the Gorilla Bahini project (DEC-004). This determines whether the existing campaign content is retired.
-3. **Title.** Official title is LAST SIGNAL: CHATTOGRAM. DEC-003 remains open.
-4. **Session length.** Confirm the 9–11 hour target is acceptable.
-5. **Shared surnames.** The design assumes no relation between Montasir Mustafa and Taisir Mustafa, and between Nafees Abrar and Ahanaf Abrar (DEC-005). If that changes, the chapter 06 and 07 relationship scenes must be revised.
+1. **Scale (top feasibility question).** Is the authored scope in section 9.1 acceptable, and if not, which cuts apply? Engineering and COO must size it before the 9–11 hour figure is used.
+2. **Combat in the campaign.** Confirm the no-fire campaign stance (section 6.3) or specify the minimal combat you want.
+3. **Host project.** Confirm the narrative mode lives inside the Gorilla Bahini project (DEC-004). This determines whether the existing campaign content is retired.
+4. **Title.** Official title is LAST SIGNAL: CHATTOGRAM. DEC-003 remains open.
+5. **Session length and replay.** Confirm the 9–11 hour target is a risk to be re-estimated, and specify the replay-length target. Replay length is not estimated in this version.
+6. **Shared surnames.** The design assumes no relation between Montasir Mustafa and Taisir Mustafa, and between Nafees Abrar and Ahanaf Abrar (DEC-005). If that changes, the chapter 06 and 07 relationship scenes must be revised.

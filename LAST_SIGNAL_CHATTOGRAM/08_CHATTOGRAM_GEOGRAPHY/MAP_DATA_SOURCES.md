@@ -7,7 +7,7 @@
 ## 1. How the tests were run
 
 - Tool: `curl` from the research sandbox, through the approved egress proxy. Requests used the User-Agent `LastSignalGeoResearch/0.1 (game-studio documentation)`. No personal information is sent.
-- Nominatim queries were spaced at least 1.1 seconds apart, sequentially. About 33 search requests and 2 status requests were made to `nominatim.openstreetmap.org`. Raw responses are saved in `evidence/`.
+- Nominatim queries were spaced at least 1.1 seconds apart, sequentially. 32 search requests and 2 status requests were made to `nominatim.openstreetmap.org`. Raw responses are saved in `evidence/`.
 - A status code is recorded only when curl received an HTTP response. Where none arrived, the table says "no HTTP response" and gives the curl exit code. Earlier scratch output used "HTTP 000"; that is not a status code and is not used in the record.
 - TLS verification was never disabled (no `-k`, no `--insecure`), and `HTTPS_PROXY` was never unset.
 - Certificate-chain errors were retried once with the proxy CA bundle named in `/root/.ccr/README.md`. They still failed; see section 4.
@@ -19,7 +19,7 @@
 
 | Source | Role | Test made | Result | Dataset content inspected? | Status |
 |---|---|---|---|---|---|
-| OSM Nominatim search (`nominatim.openstreetmap.org/search`) | Point geocoding for named places | ~33 queries | HTTP 200 on all queries that returned JSON; one query returned a Cloudflare-style "629 Unknown Error" HTML page (CRB, first attempt, saved as `query_crb_chattogram_FAILED_http629.html`) | Yes, point records only | REACHABLE, used |
+| OSM Nominatim search (`nominatim.openstreetmap.org/search`) | Point geocoding for named places | 32 queries | HTTP 200 on all queries that returned JSON; one guessed-name query returned a non-standard HTTP status 629, with an HTML "Error 629 Unknown Error" page (saved as `query_crb_chattogram_FAILED_http629.html`) | Yes, point records only | REACHABLE, used |
 | OSM Nominatim status (`/status?format=json`) | Database freshness | 2 requests | HTTP 200; body `"status":0,"message":"OK"`, `data_updated: 2026-12-06T08:55:48+00:00` | Metadata only | REACHABLE |
 | OSM Overpass API (`overpass-api.de/api/status`, `/api/interpreter`) | Bulk road and feature queries | Status and interpreter endpoints | No HTTP response. curl exit 35: connection reset by peer during TLS | No | UNREACHABLE (no response) |
 | Overpass mirror (`overpass.kumi.systems/api/status`) | Alternative Overpass mirror, not in the original candidate list | 1 request | HTTP 500 | No | UNREACHABLE (server error). Mirror licence and terms not checked; not recommended without review |
@@ -28,7 +28,7 @@
 | OSM copyright page (`www.openstreetmap.org/copyright`) | Licence and attribution text | 1 request | HTTP 200 | Yes (saved in `evidence/source_pages/`) | REACHABLE |
 | OSM wiki (`wiki.openstreetmap.org`) | Tagging and licence background | 1 request | HTTP 200 | Homepage only | REACHABLE |
 | Open Data Commons ODbL 1.0 page (`opendatacommons.org/licenses/odbl/1-0/`) | Licence text | 1 request | HTTP 200 | Yes (saved in `evidence/source_pages/`) | REACHABLE |
-| Chattogram City Corporation (`ccc.gov.bd`, `www.ccc.gov.bd`) | Official municipal boundary, wards | HTTPS, HTTP and redirect follow | HTTP to HTTPS redirect (301, then `https://ccc.gov.bd/`). HTTPS handshake failed certificate verification (curl exit 60, `ssl_verify_result=20`, unable to get local issuer). Earlier plain-HTTP probe returned 503 | No | REACHABLE at network level only. TLS not validated. Boundary dataset not obtained |
+| Chattogram City Corporation (`ccc.gov.bd`, `www.ccc.gov.bd`) | Official municipal boundary, wards | HTTPS, HTTP and redirect follow | Two plain-HTTP probes of `http://www.ccc.gov.bd/` gave HTTP 503 first and HTTP 301 on the second attempt, redirecting to `https://ccc.gov.bd/`. The HTTPS handshake then failed certificate verification (curl exit 60, `ssl_verify_result=20`, unable to get local issuer), including with the proxy CA bundle | No | Answers at network level, but TLS not validated. Boundary dataset not obtained |
 | Legacy city site (`chittagong.gov.bd`) | Older municipal site address listed in Wikidata | 1 request | HTTP 503 | No | UNREACHABLE (service unavailable) |
 | Bangladesh Bureau of Statistics (`bbs.gov.bd`) | Census and statistical data, possible small-area references | HTTPS | No HTTP response (curl exit 60: certificate verification) | No | UNREACHABLE (TLS). Survey of Bangladesh was not tested |
 | CDA (`cda.gov.bd`, `planning.cda.gov.bd`) | Chattogram Development Authority planning information | HTTP and HTTPS | `cda.gov.bd` HTTP answered 308 to HTTPS, HTTPS failed certificate verification (curl exit 60). `planning.cda.gov.bd` no HTTP response (exit 56) | No | UNREACHABLE for data. Planning data NOT obtained |

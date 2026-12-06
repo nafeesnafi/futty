@@ -12,6 +12,8 @@
 
 **Template.** Every mission lists: objectives; scene sequence; civilian assistance; verification (source set and outcomes); decisions (ID, options, consequence, variable direction, ending influence); failure states (each with an alternate scene and rejoin point); and the chapter-end condition.
 
+**Memory cap.** The campaign contains no more than 10 memory sequences (`INTERACTION_SYSTEMS.md`, section 5.4). Two are required for story comprehension: the Ahanaf notebook sketch in Mission 2 and the tiffin carrier in Mission 5. The remaining eight are optional and assigned by the Narrative Director within this cap.
+
 **Decision IDs.** Format M{n}-D{k}. Each mission contains at least one decision that changes a persistent variable. Three decisions are major (they change the ending family): M2-D1, M4-D2, and M6-D2. The final decision M7-D1 resolves the endings.
 
 **Variables used.** TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED (none / partial / full), and CHARACTER_RELATIONSHIPS (four values: Taisir Mustafa, Dr Heba, Nafees Abrar, Ahanaf Abrar). No other persistent variable is used. Chapter-local flags are allowed (`PLAYER_SYSTEMS.md`, section 8.1).
@@ -41,19 +43,23 @@
 1. *Morning in the team room.* Montasir, Nafees and Ahanaf trade jokes about the rota. Nafees is funny and generous; Ahanaf is quiet and reads. Taisir enters with the day's order. Tone and humour are introduced. No crisis.
 2. *The street and a tea stall.* A walk through the civilian day. Ambient voices, a vendor, a child who asks about the radio. Optional conversation with the vendor (a Share topic about the weather and prices).
 3. *The unit's supply corridor.* A short task: Taisir asks Montasir to take a message to the relief desk. The message is routine. The player learns the phone and the Messages app.
-4. *Dr Heba is not yet introduced.* A civilian family at the relief desk asks about a bus that does not come. A brief Help topic.
+4. *The relief desk.* A civilian family asks about a bus that does not come, and about where they should wait. A brief Help topic. Dr Heba is not in this mission.
 5. *Evening on the seafront approach.* Nafees, Montasir and Ahanaf talk about the future. Humour and honesty. The first unusual radio silence, then a single garbled line on the unit net.
 6. *End card.* The garbled line recurs on the phone as an unknown message with no source label. Ends the Prologue.
 
 **Civilian assistance.** Relay a routine message to the relief desk and report back what the family says (Help topic, one line of response).
 
-**Verification.** None in full. The player is shown the Sources app for the first time, with one message and one source (the radio log). Result: Confirmed, Partly confirmed, Unconfirmed, Contradicted are all accepted; no result changes state. This is a tutorial for the workflow only.
+**Verification (Source Check 0, "the stop note").** After scene 3, the relief desk's note tells Montasir that a family's pickup is at one stop. The family's own card names another stop. Source set: the relief-desk note (written from an older sheet, shown by its date line); the family's card; a radio log line about the stop; a clerk's remark.
+- Correct result: **Partly confirmed.** The card is the family's own record; the note was copied from an earlier sheet. The basis line names both.
+- Partly correct: **Unconfirmed**, with the card not compared.
+- Wrong result: **Confirmed** on the note alone. Accepted. Consequence: in scene 4 the family returns from the wrong stop, tired but not angry, and says so. CIVILIAN_TRUST down, small. Nafees makes a joke that the sheet is older than the tea.
+- The stakes are deliberately low. The player learns the workflow where a wrong result costs a family a walk.
 
 **Decisions**
-- **M0-D1 (minor): the morning rota.** Montasir may ask Taisir to change Montasir's shift so he can visit a civilian family, or accept the rota as set. Options: ask, or accept. Consequence: the player who asks gets a short scene with Taisir who agrees, with one line about discipline. Variables: TEAM_BOND small up if asked politely (Plain or Serious), CHARACTER_RELATIONSHIPS (Taisir) small down if asked with Lighten. Ending influence: none. Included so that the first decision has a visible cost.
+- **M0-D1 (minor): the morning rota.** Montasir may ask Taisir to change Montasir's shift so he can visit a civilian family, or accept the rota as set. Options: ask, or accept. Consequence: the player who asks gets a short scene with Taisir who agrees, with one line about discipline. Variables: TEAM_BOND small up if asked politely (Plain or Serious), CHARACTER_RELATIONSHIPS (Taisir) small down if asked with Lighten. Ending influence: none. Later reads: Mission 1 scene 5 (Taisir's view of the unit's discipline) and Mission 3 scene 5 (Taisir's private question). Included so that the first decision has a visible cost.
 
 **Failure states**
-- None in the sense of this document. Variations: if the player ignores the team's joke, Nafees says it again later in the scene, slightly less cheerfully. If the player skips the relief-desk task, a different civilian reports to Taisir. Rejoin at scene 5.
+- None in the sense of this document. Variations: if the player ignores the team's joke, Nafees says it again later in the scene, slightly less cheerfully. If the player skips the relief-desk task, a different civilian reports to Taisir. If the player marks the stop note Confirmed, the family goes to the wrong stop (see Verification). Rejoin at scene 5.
 
 **Chapter-end condition.** Scene 6 has played; the garbled line is in the Messages app with no source label.
 
@@ -122,6 +128,9 @@
 
 **Decisions**
 - **M2-D1 (MAJOR): the caveat on the forward.** Options: (a) "Forwarding, not sure it's him, checking now." (b) "This is Ahanaf. Share it." (c) Forward with no comment (the default if the player does not write a caveat). Consequences: (a) is the most honest available at this point; CIVILIAN_TRUST down, small (the group is told it is unverified); ACCOUNTABILITY up, small; TEAM_BOND holds. (b) TEAM_BOND down sharply with Nafees and Taisir; TRUST down; ACCOUNTABILITY down. (c) TEAM_BOND down, small. Ending influence: (a) keeps Ending A and Ending B open; (b) makes Ending C more likely; (c) is neutral and is the baseline for C. The forward itself is not optional; the wording is. Canon note: the forward is fixed (canon section 2). What the player controls is what is said at the time and what follows.
+- **Affected characters:** Nafees (strongly), Taisir, Ahanaf (absent), the civilian group and the civilian woman at the search point.
+- **Later reads:** Mission 2 scene 2 (the civilian woman's answer, which reads CIVILIAN_TRUST); Mission 3 scene 4 (the search point, which reads CIVILIAN_TRUST and CHARACTER_RELATIONSHIPS for Nafees through his silence); Mission 6 scene 4 (the civilian group's reception of the verified account, which reads CIVILIAN_TRUST); Mission 7 scene 2 (Taisir's reference to the forward, which reads TRUST).
+- **Long-term consequence:** the wording becomes part of the record Montasir must answer for in Mission 6 and Mission 7. The forward itself is never undone.
 - **M2-D2: Nafees's defence.** Options: side with Nafees; side with Taisir; stay silent. Consequences: CHARACTER_RELATIONSHIPS (Nafees and Taisir) move in opposite directions for the two sides. Staying silent is recorded and both characters remember it. Variables: TEAM_BOND.
 
 **Failure states**
@@ -195,6 +204,9 @@
 
 **Decisions**
 - **M4-D2 (MAJOR): the release list.** Options: (a) release the full list as directed, unverified entries included (fast; some families are sent for names that are wrong); (b) hold the list until the flagged entries are checked (slower; Dr Heba's patients wait longer); (c) release a partial list of verified entries and flag the rest openly. Consequences: (a) CIVILIAN_TRUST down if an error follows; TEAM_BOND up with Taisir (she gets her order). (b) CIVILIAN_TRUST up; TEAM_BOND down with Taisir; CHARACTER_RELATIONSHIPS (Dr Heba) up. (c) balanced; the player is seen to take responsibility; ACCOUNTABILITY up small. Ending influence: (b) and (c) are the paths that keep Ending A and B open; (a), followed by an error, moves toward Ending C.
+- **Affected characters:** families in the queue, Dr Heba (her patients and her objective), Taisir (her order), Nafees (his reaction to the error, if one occurs).
+- **Later reads:** Mission 4 scene 6 (the transport, which reads CIVILIAN_TRUST); Mission 5 scene 6 (the team room, which reads TEAM_BOND and CHARACTER_RELATIONSHIPS for Taisir and Dr Heba); Mission 6 scene 4 (the civilian group, which reads CIVILIAN_TRUST); Mission 7 scene 5 (the families on the beach, which reads CIVILIAN_TRUST).
+- **Long-term consequence:** the option taken here decides whether the unit's first large public-facing act was accurate. Mission 6 reads that record when Montasir is asked to account for it.
 - **M4-D3: Dr Heba's objective.** Options: help her get a transport early; ask her what she needs; defer to Taisir. Consequence: CHARACTER_RELATIONSHIPS (Dr Heba) and TRUST.
 
 **Failure states**
@@ -228,15 +240,21 @@
 
 **Civilian assistance.** The shelter hall task in scene 1 is the only required assistance. It is warm, not tactical, and it is not a timer.
 
-**Verification.** None required. Source Check remains available for any open item. No new item is added in this mission.
+**Verification (Source Check 0b, "the stock room").** During scene 1 a volunteer's message says the children's fever medicine has been moved to the store room at the back of the shelter hall. Source set: the message; the hall attendant's stock note (dated the previous day); the family's own account of where they were told to go; a second volunteer's remark.
+- Correct result: **Partly confirmed.** The stock note is a day old, and the attendant's remark confirms the move. The basis line names both.
+- Partly correct: **Unconfirmed**, with the attendant's remark not compared.
+- Wrong result: **Confirmed** on the message alone. Accepted. Consequence: the family walks to the wrong room. A volunteer walks them back, and the scene is a quiet alternate beat of a few lines. CIVILIAN_TRUST down, small. Nothing else moves.
+- This check is mundane by design. It concerns no one on the team and no decision of the mission, and it cannot cause a loss.
+- No other verification is required. Source Check remains available for any open item.
 
 **Decisions**
-- **M5-D1: how Montasir speaks to the team.** Options: speak plainly about his part in the recording (Plain); speak with weight about Nafees (Serious); say nothing and leave. Consequence: TEAM_BOND, CHARACTER_RELATIONSHIPS (Taisir and Dr Heba). Honest speech raises CHARACTER_RELATIONSHIPS; silence lowers TEAM_BOND, but the team does not blame the player for the loss. Ending influence: honest speech here keeps Ending A and B open.
+- **M5-D1: how Montasir speaks to the team.** Options: speak plainly about his part in the recording (Plain); speak with weight about Nafees (Serious); say nothing and leave. Consequence: CHARACTER_RELATIONSHIPS and TEAM_BOND. Plain speech about the recording raises CHARACTER_RELATIONSHIPS with Taisir; Serious speech about Nafees raises it with Dr Heba. Silence moves no variable in either direction: the team reads it as grief, not as blame or praise. The choice is recorded in the Journal and read in Mission 6 scene 5 only as something that was or was not said. Ending influence: Plain speech supports Ending A and B. Silence does not move the ending.
 - **M5-D2: the tiffin carrier.** Options: keep it as a Keepsake; give it to Dr Heba to return to Nafees's family (a civilian-facing action); leave it in the team room. Consequence: TEAM_BOND and CIVILIAN_TRUST (small). None is wrong. Each shows a different way to carry the loss.
 
 **Failure variations (not failure states).**
 - *Arriving late at the civilian task.* If the player is slow to reach the shelter hall, the family has already been helped by a volunteer. The scene is the same, with a different person present. Rejoin at scene 3.
 - *Not examining the tiffin carrier.* The memory is required for the chapter, so it is presented in scene 5 regardless, by Taisir picking up the carrier and handing it to the player. Rejoin at scene 6.
+- *Wrong stock room.* Handled by Source Check 0b. Alternate beat: a volunteer walks the family back. Rejoin at scene 2.
 - *Leaving the team room early.* The scene ends at the player's choice. The team has no further lines that day. Rejoin at Mission 6 scene 1.
 
 **Chapter-end condition.** Nafees's loss has been delivered (scene 4); the tiffin memory has been shown (scene 5); M5-D1 has been resolved or deferred.
@@ -253,10 +271,10 @@
 **Design statement.** There is no mastermind. The chain: a missing man is misidentified in a list; a volunteer shares his phone with a civilian; old voice notes of Ahanaf are edited into a new message by a community volunteer who wanted attention; a relief coordinator passes on the unverified message; Montasir forwards it. Each link is small. The game does not have a character who explains the whole chain. The player assembles it from fragments.
 
 **Scene sequence**
-1. *News from a clinic.* Dr Heba's team reports a man matching Ahanaf's description in a civilian clinic in another area. The team goes (scripted, non-graphic).
+1. *A delayed message, then news from a clinic.* When the network returns, Tidemark delivers a message from Nafees that was sent during Mission 5 and held while signal was down. It is mundane and warm: a joke about the tiffin carrier and a request to bring tea to the approach. It contains no evidence and the game never treats it as evidence. Then Dr Heba's team reports a man matching Ahanaf's description in a civilian clinic in another area. The team goes (scripted, non-graphic).
 2. *Ahanaf found alive.* Reserved, exhausted, alive. He has his own account and is not a plot device. He is angry and grieving about Nafees.
 3. *The chain.* Ahanaf and the civilian volunteer who had his phone explain. The volunteer is contrite. The community editor is a Contacts entry, not an antagonist on screen.
-4. *Source Check 5, the full exposure.* The player assembles the sources. The fabrication is shown.
+4. *Source Check 5, the full exposure.* The player assembles the sources. The fabrication is shown. The civilian group that received the recording is then given the verified account. If CIVILIAN_TRUST is high, they read it and ask one question. If it is low, they ask to see the named source first, and the player can show the basis line from Source Check 5 or Dr Heba's clinic note. Either way the group's reply is recorded and read in Mission 7.
 5. *Confrontation with Taisir.* The player may confront Taisir about the handover and the directive. Taisir takes responsibility for her part in the release and does not forgive herself quickly.
 6. *Montasir's responsibility.* Dr Heba challenges Montasir on the forward. Nafees is not present; his absence is the consequence.
 7. *The disclosure decision.* M6-D2 is taken here.
@@ -271,7 +289,10 @@
 
 **Decisions**
 - **M6-D1: the confrontation.** Options: confront Taisir with the directive; ask her what she would do again; say nothing. Consequence: TRUST and CHARACTER_RELATIONSHIPS (Taisir).
-- **M6-D2 (MAJOR): disclosure.** Options: (a) disclose the full account to the unit and to civilians, including the forward and Montasir's part in it (sets TRUTH_DISCLOSED to full; ACCOUNTABILITY up); (b) present a verified account that states the fabrication and the chain, and protects Ahanaf's privacy and the names of civilians (sets TRUTH_DISCLOSED to partial; ACCOUNTABILITY up, small); (c) hold disclosure until Ahanaf agrees (TRUTH_DISCLOSED stays none for now; ACCOUNTABILITY unchanged; TEAM_BOND down if Taisir and Dr Heba disagree). Ending influence: (a) pushes to Ending A; (b) pushes to Ending B if TEAM_BOND holds; (c) keeps the decision open for Mission 7 and is the path most open to Ending C if the player avoids speaking later.
+- **M6-D2 (MAJOR): disclosure.** Options: (a) disclose the full account internally, to the unit and to command, including the forward and Montasir's part in it (sets TRUTH_DISCLOSED to partial; ACCOUNTABILITY up). This step is internal only; the public step belongs to M7-D1; (b) disclose the verified chain internally, to the unit and to command, with Ahanaf's privacy and the civilians' names protected and without the detail of Montasir's part (sets TRUTH_DISCLOSED to partial; ACCOUNTABILITY up, small); (c) hold disclosure until Ahanaf agrees (TRUTH_DISCLOSED stays none for now; ACCOUNTABILITY unchanged; TEAM_BOND down if Taisir and Dr Heba disagree). Ending influence: (a) keeps Ending A open and turns the public step in M7-D1 into a question of courage rather than of information; (b) keeps Ending B open if TEAM_BOND holds; (c) leaves TRUTH_DISCLOSED at none and is the path most open to Ending C if the player avoids speaking later.
+- **Affected characters:** Taisir (her part in the release), Dr Heba (who challenges Montasir), Ahanaf (whose privacy is at stake), Nafees (absent; his delayed message is read at scene 1).
+- **Later reads:** Mission 6 scene 4 (the civilian group, which reads CIVILIAN_TRUST); Mission 7 scene 2 (Taisir, which reads TRUST and TEAM_BOND); Mission 7 scene 6 and M7-D1 (the gates for Ending B and Ending C read TRUTH_DISCLOSED, TEAM_BOND and ACCOUNTABILITY).
+- **Long-term consequence:** sets the internal truth the unit holds. Ending B requires it; Ending C can only hold if the internal truth stays private.
 
 **Failure states**
 - *Confrontation ends badly.* If Taisir walks out during scene 5, the alternate scene is Montasir speaking to Dr Heba instead. The disclosure question is still asked. Rejoin at scene 6.
@@ -293,23 +314,27 @@
 - Montasir reflects on courage.
 
 **Scene sequence**
-1. *The beach approach.* Quiet, daylight, people walking. Civilian families and fishing boats in the distance. No threat.
+1. *The beach approach.* Quiet, daylight, people walking. Civilian families and fishing boats in the distance. No threat. Families from the shelter hall and the clinic are on the sand. Whether they come to Montasir (CIVILIAN_TRUST high), wait for him to approach (medium), or keep their distance (low) is read from CIVILIAN_TRUST, and it shapes the epilogue.
 2. *Taisir.* A conversation about the unit's future. Reconciliation is possible if TRUST and CHARACTER_RELATIONSHIPS allow.
 3. *Dr Heba.* Her work continues. She is not forgiving or unforgiving by default; the player's history decides her tone.
 4. *Ahanaf.* A conversation about the recording and about Nafees. Ahanaf is reserved; the scene does not resolve everything.
 5. *Nafees's recording.* Delivered on the Recordings app and played on the sand. It is an original message, not a copy of any existing work. It is about courage and about keeping faith with people you cannot see. It is not a speech about war.
-6. *The final decision.* M7-D1 is taken here.
+6. *The account, then the final decision.* Before M7-D1, Montasir checks the account he will present (Source Check 6). M7-D1 is then taken here.
 7. *Montasir's reflection.* The narration closes on the final thematic question, written exactly as canon: "When the war ends, who takes responsibility for the stories it leaves behind?"
 
 **Civilian assistance.** An optional final assistance task: help a family find the correct place on the beach to meet a relative. It is short and does not decide the ending.
 
-**Verification.** No new Source Check. The final decision uses the record from earlier missions. The Journal shows the decision history, not the ending.
+**Verification (Source Check 6, "the account").** The player checks the account Montasir will present before the final decision. Source set: the verified chain assembled in Mission 6; Ahanaf's statement; the volunteer's account; the editor's contact history; the original voice notes; the Mission 2 basis lines the player has already set.
+- Correct result: **Confirmed**, with the full basis: the recording is assembled from older notes, the chain has four links (misidentification, a shared phone, an edit, an unchecked relay), and Montasir's forward is dated correctly.
+- Partly correct: **Partly confirmed**, for example with the forward's date or the number of links missing. The presented account then contains a small error.
+- Wrong result: **Contradicted** or **Confirmed** on an unsupported point (for example, stating that the editor acted alone with intent, which the sources do not show). The presented account then contains an error, and Ahanaf or Dr Heba corrects it on the sand before the presentation. The correction is shown. It does not change the ending; it changes how the public hears it. The B gate still reads the verified account, which the correction makes accurate.
+- The Journal shows the decision history, not the ending.
 
 **Decisions**
 - **M7-D1 (MAJOR, ending decision).** Options:
-  - **(A) Acknowledge publicly.** Montasir states, to the unit and to the civilian group, his own part in forwarding the recording. This is the choice for THE TRUTH.
-  - **(B) Present the verified account and protect Ahanaf's privacy.** Montasir states the fabrication and its chain, does not expose Ahanaf's private details, and keeps the unit's bond. This is the choice for THE BROTHERHOOD.
-  - **(C) Protect the unit's name and refuse to accept his role.** Montasir keeps the unit's reputation and does not speak about his part. This is the choice for THE SILENCE.
+  - **(A) Acknowledge publicly.** Montasir states, to the civilian group and to the public channel, his own part in forwarding the recording. This sets TRUTH_DISCLOSED to full. This is the choice for THE TRUTH.
+  - **(B) Present the verified account and protect Ahanaf's privacy.** Montasir states the fabrication and its chain publicly, does not expose Ahanaf's private details, and keeps the unit's bond. This sets TRUTH_DISCLOSED to full, with private details withheld. This is the choice for THE BROTHERHOOD.
+  - **(C) Protect the unit's name and refuse to accept his role.** Montasir keeps the unit's reputation and does not speak about his part in public. TRUTH_DISCLOSED is not raised; the internal state from Mission 6 stays as it is. This is the choice for THE SILENCE.
 - **M7-D2: reconciliation.** Options: accept, conditionally accept, or refuse each character's apology. Consequence: CHARACTER_RELATIONSHIPS. Refusals are allowed and produce quieter endings for those characters.
 
 **Ending resolution rule.** The final choice is always offered. The cumulative record decides whether it resolves into its own ending:
@@ -340,6 +365,24 @@
 | 7 | THE LAST SIGNAL | M7-D1 (ending) | scene 6 |
 
 Three major decisions (M2-D1, M4-D2, M6-D2) plus M7-D1 meet canon section 5. Every mission has a variable-changing decision.
+
+## Variable register (written in, read in)
+
+Every persistent variable is written by at least one decision or check and read by at least one later scene. A variable without a read is removed (`GAMEPLAY_DESIGN.md`, section 6.5).
+
+| Variable | Written in | Read in |
+|---|---|---|
+| TRUST | M2-D1 (option b), M2 Source Check 2 (wrong result), M3-D1, M6-D1 | M4-D2 (whether Taisir's order is questioned before it is followed); M6-D1 (the confrontation's tone); M7 scene 2 (reconciliation with Taisir) |
+| ACCOUNTABILITY | M2-D1 (option a up, option b down), M4-D2 (option c up), M6-D2 (up in both internal options) | M5-D1 (how much Montasir is able to say about his part); M7-D1 gate for Ending C; M7-D1 epilogue |
+| TEAM_BOND | M0-D1, M1-D1, M2-D1, M2-D2, M4-D2, M5-D1, M6-D2 (option c) | M2 scene 5 (Nafees's defence); M5 scene 6 (the team room); M7-D1 gate for Ending B |
+| CIVILIAN_TRUST | M0 Source Check 0 (wrong result), M1 Source Check 1, M1-D1, M2-D1, M4-D2, M5 Source Check 0b, M5-D2 | M2 civilian woman's answer; M3 search point; M4 queue (whether families accept the list); M6 scene 4 (the civilian group's reply); M7 scene 1 (families on the beach) |
+| TRUTH_DISCLOSED | M6-D2 (none to partial, internal); M7-D1 option A (full); M7-D1 option B (full, private details withheld) | M7-D1 gate for Ending B (at least partial); M7 epilogue variant |
+| CHARACTER_RELATIONSHIPS (Taisir Mustafa) | M0-D1, M1-D2 (indirect), M3-D1, M5-D1 (Plain speech), M6-D1, M7-D2 | M4-D2 scene 4 (Taisir's order); M6 scene 5 (confrontation); M7 scene 2 (reconciliation) |
+| CHARACTER_RELATIONSHIPS (Dr Heba) | M1-D2, M4-D3, M5-D1 (Serious speech), M7-D2 | M4 scene 3 (her triage and request); M6 scene 6 (her challenge on the forward); M7 scene 3 |
+| CHARACTER_RELATIONSHIPS (Nafees Abrar) | M2-D2, M2-D1 (option b) | M2 scene 5 (his defence); M5 scene 1 (his absence); M6 scene 1 (his delayed message) |
+| CHARACTER_RELATIONSHIPS (Ahanaf Abrar) | M2-D2 (indirect), M6-D2 (privacy choice) | M6 scene 2 (his first conversation); M7 scene 4 (his conversation) |
+
+Chapter-local flags (for example, "the player checked the duty roster" or "the stop note was marked Confirmed") are not persistent variables and are not counted here.
 
 ## Open items for the Creative Director and Narrative Director
 

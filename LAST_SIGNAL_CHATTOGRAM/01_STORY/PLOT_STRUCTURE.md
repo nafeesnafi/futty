@@ -32,7 +32,7 @@ Each chapter entry gives:
 3. Montasir recalls filming the Civil Affairs recruitment video in February. Ahanaf had the one good line ("Detachment Nine, Abrar, all stations clear"). The video is up on the public page. It is a small joke between them.
 4. Lunch at a tea stall near the post. The radio talks about the crisis as if it were weather. A vendor says the coast is "the front of nothing." Civilian life is shown in its ordinary detail: prices, kids, a fishing boat coming in.
 5. A call with Montasir's mother, who asks whether the post has a roof.
-6. Nafees records a voice note for "future Montasir," titled "Play This If I'm Dull." The player is told it exists and sees him record it. Its contents are withheld until Chapter 07.
+6. Nafees records a nine-second greeting for "future Montasir," titled "Play This If I'm Dull." He calls it "the trailer" and says the full note will come "when you need it, which you will, because you're you." The title and the trailer are all the player hears. The full note is recorded on Day 11 (Chapter 04).
 7. Dusk. The coastal relay goes silent for forty minutes. It returns with a flat, looped voice reading place names on a civil frequency. Then the voice cuts out. Nobody knows what it was.
 
 **Key turning point.** The relay returns with the place-name voice. The team is unsettled, not frightened. This is the first sign.
@@ -45,7 +45,7 @@ Each chapter entry gives:
 - **P-01:** the recruitment video shoot and Ahanaf's status line (plant for the fabrication method, Twist T1).
 - **P-02:** Nafees's voice impressions, including the officer's voice (plant for the fabrication method and for Nafees's ear for voices in Ch02).
 - **P-03:** Montasir states his rule, "verify, then forward," to Nafees as a joke about his own sense of order (plant for Twist T2).
-- **P-04:** Nafees's voice note titled "Play This If I'm Dull," and his mention, in the recording's visible title screen, of "the Coast Road wall" (plant for the devastating outcome, Chapter 05; the phrase is seen but not explained).
+- **P-04:** Nafees's trailer for the voice note titled "Play This If I'm Dull," which he says he will finish "when you need it." This is the setup for the full note recorded in Chapter 04 (P-23), which pays off in Chapter 07.
 
 ---
 
@@ -72,7 +72,10 @@ Each chapter entry gives:
 **Emotional function.** Montasir is competent, and he is not as careful as he believes. The player should feel the tiny lie before they know it is one. Heba is introduced as a person with her own agenda, not as a helper of the hero.
 
 **Decisions and variables.**
-- **D1 (Day 5 morning):** tell Taisir about the tick, or say nothing. Telling her: ACCOUNTABILITY up, TRUST up with Taisir, TEAM_BOND holds. Silence: ACCOUNTABILITY stays down, and a later reveal lands harder.
+- **D1 (Day 6, 06:00 team check):** tell Taisir that the Day 5 notice was never sent, or say nothing. The concrete difference:
+  - **Told:** Taisir writes "Day 5 civil notice not sent (M. Mustafa)" in the unit log that morning. In Chapter 06 the tick is confirmed, not discovered. In Ending C, Montasir must tell the Joint Cell something Taisir has already written down, and Taisir's Chapter 07 line changes to "I wrote it down the day you told me."
+  - **Not told:** the log has no entry. The tick is discovered in Chapter 06 (Day 14, 13:00) and Taisir learns it from the sheet.
+  - Either way, the Chapter 01 tick happens. Only the Day 6 disclosure changes.
 - **Heba's objective** is set: get a relay slot and a boat corridor. Her CHARACTER_RELATIONSHIPS value with Montasir starts low.
 
 **Clues planted.** P-05 to P-09 as above.
@@ -98,8 +101,8 @@ Each chapter entry gives:
 11. Day 6, 23:58. Nafees: "That's a bad copy. The 'r' is wrong. I did his voice for a week, I'd know." Nafees is sure, and the team does not believe him.
 12. Day 7, 06:20. Taisir: "We have a missing soldier and a false recording. Those are two problems. We solve them in that order."
 13. Day 7, 09:30. Nafees and Montasir argue in the squad channel. Nafees defends Ahanaf. Montasir says he has to report the forward. Nafees calls him a coward and then apologises, and it is not clear which of them meant it.
-14. Day 7, 14:00. The Joint Cell opens a review. Its message is not shown to the player yet.
-15. Day 8, 10:00. The review is announced. The unit is "under review." The player learns the Cell has used the word "abandonment."
+14. Day 7, 14:00. Rezwan's office asks Taisir for "one clean sentence about the post." She refuses to give one before verification. The player does not hear this call; it is referred to in Chapter 04 (P-19).
+15. Day 8, 10:00. The Joint Cell opens a review of Detachment Nine. The unit is "under review." The player learns the Cell has used the word "abandonment."
 
 **Key turning point.** The forward at 23:52, or, if the player chose it, the forward to Heba at 23:53. The clip is now a fact in the world, and the unit has a suspect in the public mind.
 
@@ -301,7 +304,7 @@ Every twist in the story, the chapter where it lands, and the earlier clue that 
 | **T5** | **Taisir refused Ahanaf's night movement, twice.** She has said publicly that she told him to wait. She had not said she refused him again after he asked a second time. | Ch06 (Day 14, 14:30) | **Ch02, P-10:** the 14:30 refusal, shown. **Ch04, P-18:** Taisir says, "I told the boy to wait for the dawn boat, and I'd tell him again." She does not mention the second request. | Her refusal was not one decision made under pressure but two, and she owns both. |
 | **T6** | **Rezwan's deflection memo.** The memo refers to "reports of abandonment" a day before the unit had made any report, cites "internal circulation within the unit," and asks Detachment Nine for "one clean sentence." Rezwan's sector relay failure, which caused the coordination delay, is hidden in the same memo. | Ch06 (Day 14, 16:00) | **Ch01, P-05:** Rezwan calls the prologue voice "a test list that should not have reached the civil side." **Ch01, P-09:** Cell staff complain about the delay in the coordination report. **Ch03, Day 9:** the Cell says the clip was "referred to Civil Affairs." **Ch04, P-19:** Taisir reports the Cell's request for "one clean sentence." | Someone in an official position used the clip to deflect blame, and did not invent it. |
 | **T7** | **Coast Truth Desk was one operator with a scheduler, not a network.** The forty accounts were scheduled posts. There was no hidden coordinator. | Ch06 (Day 14, 09:00) | **Ch02, P-13:** the clip appears in several feeds at the same moment. **Ch03, P-15:** identical phrasing across posts; Heba's "scheduled posting" explanation; Nafees's "poor bloke with a spreadsheet" joke. | There is no omnipotent mastermind. |
-| **T8** | **Amena Mridha died on Day 9, in the shed, and Ahanaf buried her.** The family was alive at the time he was. The death is not shown to the player until it is revealed. | Ch06 (Day 13, 08:00) | **Ch02, Day 6 14:00 call:** Amena's medicine and her dialysis, mentioned by the caller. **Ch03, P-14:** Heba's ground list note, "dialysis interrupted." | Ahanaf kept the family alive for three more days, and lost one of them. |
+| **T8** | **Amena Mridha died on Day 9, in the shed, and Ahanaf buried her.** The family was alive at the time he was. The death is not shown to the player until it is revealed. | Ch06 (Day 13, 08:00) | **Ch02, Day 6 14:00 call:** the caller says Jamal went out in a boat for his mother's medicine, and that the grandmother is frail. **Ch03, P-14:** Heba's ground list note, "dialysis interrupted." (The dialysis detail is first visible on the list, not in the call.) | Ahanaf kept the family alive for three more days, and lost one of them. |
 | **T9** | **Unresolved origin of the first rumour line.** This is deliberately not resolved. It is a twist of absence, not revelation. | Ch06 (Day 14, 18:00) and not resolved | **Ch02, P-13:** the squad's earliest screenshot is Parveen's group message, shown beside the clip. **Ch03, Day 9:** Parveen says she heard the line from a neighbour, and the neighbour from "the bus stand." | Nobody can say where the sentence began. |
 
 **Devastating outcome (not a twist, but a fixed event).** Nafees is lost on Day 11 while helping civilians on the Coast Road edge. The death is non-graphic. It has multiple causes: the surge, which arrived early; a boat sent to a list built from an incomplete picture; residents who went onto the water on their own because the clip had told them the unit would not come; and Nafees's choice to go. It is planted in **P-04** (the Coast Road wall in his voice note), **P-11** (his radio pattern), **P-22** (his answer to Montasir about the Coast Road), and **P-20** (Heba's account of people going onto the water). It is paid off in **Ch05**. It cannot be prevented by any decision in the game. It can be made to cost more, or less, through D4.

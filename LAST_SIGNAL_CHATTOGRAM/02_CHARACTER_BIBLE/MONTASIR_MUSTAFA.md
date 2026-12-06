@@ -60,9 +60,9 @@ Each event is dated. Dates before 2027 are ASSUMPTION unless marked CANON.
 2. **July 2019 (ASSUMPTION).** He and Ahanaf Abrar both signed up for a six-week volunteer emergency-response course held in a community hall in Pahartali. Ahanaf was the one who took notes in clean handwriting. Montasir was the one who asked the instructor about the failure cases. Nafees was in the next row, making the instructor laugh so often that they were moved to the back. This was the first time Montasir and Nafees properly talked.
 3. **October 2020 (ASSUMPTION).** The first flood-season drill in Halishahar, where Montasir worked a radio for the first time under an actual schedule. He froze when a message came in with the wrong grid reference. Nafees took the handset from him, read the message back, found the error, and said, "Bhai, relax, the map is lying, not you." Montasir has never fully decided whether that was kindness or teasing. It was both.
 4. **March 2022 (ASSUMPTION).** Montasir's father's health declined; he was hospitalised for six weeks. Montasir spent nights at the hospital reading to him from the mathematics textbooks he had taught from. His father died in June 2022. Montasir left the detachment's training intake for three weeks and then returned. This loss is part of why he needs to be exact: his father liked the precision of numbers and hated being fooled by them.
-5. **Late 2024 (ASSUMPTION).** Montasir joins the unit full time after completing the enlistment course. Nafees and Ahanaf have been in the detachment for two years. Taisir Mustafa is already team leader. Montasir is assigned to her team, where he quickly becomes the one who checks everyone's logs.
-6. **August 2025 (ASSUMPTION).** The argument. During a flood-response exercise on the Karnaphuli embankment at training scale, a relayed message identified a civilian truck driver as a "looter." Montasir passed the name up the chain without checking the source, which was a single unsigned text in a group chat. The driver was not a looter. Nafees was the one who checked the source and found it was a rumour. He told Montasir in front of the team that he had "stopped being a fact-checker and started being a rumour machine." Montasir said something cruel back. For nine days they did not speak. They reconciled after Ahanaf shared a flask of tea at the end of a night shift, and nobody mentioned the argument again. Montasir privately wrote "Check the source. Check it twice. Check it when you want to be sure." in the notebook. It is the most important line in his notebook, and the player does not learn of it until Chapter 06.
-7. **16 February 2027 (CANON-adjacent: prologue).** The first day. The prologue begins on an ordinary training morning and ends with the first sign of something extraordinary: a ferry to an offshore island is recorded as departing, and then the harbour log and a civilian's account do not agree.
+5. **Late 2024 (ASSUMPTION).** Montasir joins the unit full time after completing the enlistment course. Nafees and Ahanaf have been in the detachment since early 2024. Taisir Mustafa is already team leader. Montasir is assigned to her team, where he quickly becomes the one who checks everyone's logs.
+6. **August 2025 (ASSUMPTION).** The argument. During a flood-response exercise on the Karnaphuli embankment at training scale, a relayed message identified a civilian truck driver as a "looter." Montasir passed the name up the chain without checking the source, which was a single unsigned text in a group chat. The driver was not a looter. Nafees was the one who checked the source and found it was a rumour. He told Montasir in front of the team that he had "stopped being a fact-checker and started being a rumour machine." Montasir said something cruel back. For nine days they did not speak. Nafees broke the silence by leaving a flask of tea and a note on the side of Montasir's chair: "Still a rumour machine. Still drink this." Nobody mentioned the argument again, and Montasir never said sorry in words. Montasir privately wrote "Check the source. Check it twice. Check it when you want to be sure." in the notebook. It is the most important line in his notebook, and the player does not learn of it until Chapter 06.
+7. **Prologue day (2027).** The first day. The prologue begins on an ordinary training morning and ends with the first sign of something extraordinary: a ferry to an offshore island is recorded as departing, and then the harbour log and a civilian's account do not agree.
 
 ## 10. Relationships
 (Summary only. Each state at Chapter 07 is listed in RELATIONSHIP_MAP.md.)
@@ -111,7 +111,7 @@ These are original to this bible and must not be used as stock phrases elsewhere
 
 ## 15. Chapter appearances
 - **Prologue:** Present, narrating from the first line.
-- **Chapter 01:** Present, narrating; first meets Dr Heba at the emergency post.
+- **Chapter 01:** Present, narrating; first properly meets Dr Heba at the north school triage point.
 - **Chapter 02:** Present; forwards the recording; the central decision point.
 - **Chapter 03:** Present; leads the missing-person records search and the civilian interviews.
 - **Chapter 04:** Present; works beside Dr Heba on the queue; reads the notebook entry about Ahanaf.
@@ -125,14 +125,15 @@ These are original to this bible and must not be used as stock phrases elsewhere
 - **Silhouette:** Narrow shoulders, a notebook strap across the chest, a radio pouch on the left hip.
 - **Distinctive marker:** A small healed scar on the right thumb from a cable clip; he rubs it when he is uncertain.
 - **Colour role:** Olive-grey on duty, faded blue and white off duty. His notebook is dark green.
+- **Unit patch (fictional; identical wording in all uniformed character files):** A round fabric patch, about 7 cm across, with a dark grey-teal field, a single thin off-white horizontal wave line across the centre, and three small dots above it. No letters, animals, skulls, masks, weapons or real insignia. Worn on the left shoulder of the olive-grey field uniform.
 
 ## 17. Clothing (per chapter/state)
-- **Prologue (off-duty in the morning, on-duty by midday):** Off-duty: a washed blue cotton shirt, khaki cargo trousers, canvas shoes. On-duty: the fictional unit's olive-grey field uniform, sleeves rolled, unit patch on the left shoulder, name tape reading MUSTAFA, no rank insignia beyond the Specialist chevron. Radio pouch and notebook.
-- **Chapter 01 to 03:** Field uniform, a grey wool beanie in the wet season, a cheap rain jacket in olive. The unit patch stitched slightly crooked.
+- **Prologue (off-duty in the morning, on-duty by midday):** Off-duty: a washed blue cotton shirt, khaki cargo trousers, canvas shoes. On-duty: the fictional unit's olive-grey field uniform, sleeves rolled, unit patch on the left shoulder, name tape reading MUSTAFA, and one fictional grade bar on the collar (Specialist grade; no national or real rank insignia). Radio pouch and notebook.
+- **Chapter 01 to 03:** Field uniform, a knit beanie on cool mornings, a lightweight waterproof jacket in olive. The unit patch stitched slightly crooked.
 - **Chapter 04:** Uniform with the sleeves permanently rolled, a torn pocket repaired with white thread (Dr Heba notices).
 - **Chapter 05:** Same uniform, one knee darkened by water; he keeps Nafees's spare thermos clipped to his pouch.
 - **Chapter 06:** Clean uniform, ironed by his mother and sent to him; he is wearing it because it is the only thing he can control.
-- **Chapter 07 (Patenga Sea Beach):** Off-duty clothes again: the faded blue shirt, sleeves down, with Nafees's green lanyard around his wrist.
+- **Chapter 07 (Patenga Sea Beach):** Off-duty clothes again: the faded blue shirt, sleeves down, with Nafees's green lanyard around his wrist. He carries Nafees's yellow-and-teal printed shirt folded over one arm, and puts it on for a few minutes during the beach scene before taking it off again.
 
 ## 18. Voice characteristics
 - Mid-range, dry, quick. He slows down when he is being honest and speeds up when he is hiding something.

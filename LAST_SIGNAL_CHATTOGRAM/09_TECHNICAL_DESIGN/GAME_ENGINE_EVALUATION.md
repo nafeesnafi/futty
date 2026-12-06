@@ -33,11 +33,13 @@ These were checked by reading the repository on 2026-12-06.
 | F4 | `api/turn.js` is a Vercel serverless function. It issues TURN credentials from Cloudflare, Metered, or a static configuration. It returns 503 if none is configured. | VERIFIED | Read of `api/turn.js` |
 | F5 | Save data uses `localStorage` through a wrapper that silently discards write failures. | VERIFIED | `games/vanguard/js/game.js` lines 7-8 |
 | F6 | An existing campaign script (`games/vanguard/js/campaign.js`) and story engine (`narrative.js`) exist. They belong to a different story and use a different save key. | VERIFIED | Read of both files. The campaign header names "OPERATION: ASHES OF VERDAN". |
-| F7 | Level geometry is built from box primitives with procedural textures. There is no imported model pipeline. | VERIFIED | `campaign.js` `box()` and `wallX()` helpers; `textures.js` |
-| F8 | The Chattogram GDD (`04_GAMEPLAY`) does not exist yet. | VERIFIED | Glob of `LAST_SIGNAL_CHATTOGRAM/**` returns only `CANON_BRIEF.md` |
-| F9 | `DEC-003` to `DEC-006` are referenced in the brief. They are not present in `GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md`. | VERIFIED | Grep returned no matches |
+| F7 | Level geometry is built from box primitives with procedural textures. A search of `games/` for `GLTFLoader`, `.glb`, `.gltf`, `OBJLoader` and `FBXLoader` found no model loader. | VERIFIED for box primitives (`campaign.js` `box()` and `wallX()`, `textures.js`). The absence of a model loader is a search result, not a full code review. | Grep of `games/` |
+| F8 | The gameplay design now exists in `LAST_SIGNAL_CHATTOGRAM/04_GAMEPLAY/` (GAMEPLAY_DESIGN, PLAYER_SYSTEMS, INTERACTION_SYSTEMS, USER_INTERFACE, ACCESSIBILITY, MISSION_DESIGN). It is UNDER REVIEW and not QA-approved. It estimates about 40 authored scenes plus about 10 memory sequences, and calls scale the top feasibility question. | VERIFIED (files read 2026-12-06) | `04_GAMEPLAY/GAMEPLAY_DESIGN.md` section 9.1 |
+| F9 | `DEC-003` to `DEC-006` are referenced in the brief. They are not in `GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md`, which uses the numbering `D-001` to `D-007`. The production plan uses `OD-01` to `OD-13` for open owner decisions. `D-007` (publication of `GAME_STUDIO/`) is open. | VERIFIED | Grep of the register and of `10_PRODUCTION/` |
 
 **Consequence for the evaluation.** The existing web stack is a working prototype base for the deathmatch mode. It is not yet a realistic-fidelity art or cinematic pipeline. Any option is therefore a new production build for the campaign, not a continuation of the existing level code. This matters for the "continue" option in section 4.
+
+**Scale.** The GDD estimates about 40 authored scenes, reusable scene kits, and a cut order (`GAMEPLAY_DESIGN.md` section 9.1). Authoring throughput is therefore a criterion (section 3), not a footnote. No engine has been tested against that volume.
 
 ## 3. Criteria and what they mean for this game
 
@@ -52,10 +54,11 @@ The brief sets a realistic and cinematic goal in a real city. The criteria below
 | Asset pipeline | Import of glTF or FBX models, textures, and audio; validation; versioning |
 | Character animation tooling | Humanoid rigging, retargeting, facial performance, and animation blending for dialogue scenes |
 | Cinematic tools | Timeline, camera cuts, sequencing of dialogue, and letterboxed scenes |
+| Authoring throughput | Ability to author about 40 scenes and their reusable scene kits (GDD section 9.1) without hand-coding each scene |
 | Development complexity | Effort for a small team to reach a vertical slice |
 | Hardware requirements (player side) | Minimum and recommended specification for players |
 | Licensing cost | Cost of the engine and any royalty or runtime fee for a commercial release |
-| Team fit | Languages, skills, and tooling the studio already has or can reasonably acquire |
+| Team fit | Whether the studio's worker positions (AI agents, see `GAME_STUDIO/DEPARTMENTS/ENGINEERING/README.md`) can author, import, and build the engine's assets as text files or from a command line. An editor-only or binary-asset workflow scores lower. This is not a question of hiring. |
 
 ## 4. The four options
 
@@ -87,6 +90,7 @@ The brief sets a realistic and cinematic goal in a real city. The criteria below
 - Web export is a first-party feature (UNVERIFIED). Threaded web builds need cross-origin isolation headers, which the current static host may not send.
 - Light footprint. Small-team friendly. Lower development complexity than Unity or Unreal (ESTIMATE).
 - glTF import is first-party (UNVERIFIED).
+- Scenes and scripts are plain text files, which suits worker positions that author and review as text. A headless command-line export is expected but UNVERIFIED and must be spiked.
 
 **Weaknesses against the criteria.**
 - Fidelity: the rendering pipeline is capable and improving, but its realistic-lighting ceiling is below Unreal and Unity HDRP at the same asset quality (UNVERIFIED comparison).
@@ -111,7 +115,7 @@ The brief sets a realistic and cinematic goal in a real city. The criteria below
 **Weaknesses against the criteria.**
 - Licensing: the engine licence is tiered by revenue and company size. Current thresholds and terms must be checked before a decision (UNVERIFIED). This is a real cost item for a commercial release.
 - Web export: WebGL builds are usually larger than a three.js page and need a build step outside the repository. The current repository has no build step (F1). Adopting Unity would change the hosting model for the campaign.
-- Team fit: C# and Unity editor work are new to the studio. The existing code is JavaScript (F1).
+- Team fit: the workflow is centred on the editor. Scenes are serialised as text, but normal authoring and builds run through the editor. Batch-mode builds from a command line are expected but UNVERIFIED and must be spiked. The existing code is JavaScript (F1), so C# is a new language for this repository.
 - Fidelity at the top end needs HDRP and higher-end hardware, which conflicts with the modest-hardware target.
 
 **Summary.** The most balanced option across the criteria. It has strong cinematic, animation, and geographic tooling at moderate cost, with an export path to the web that changes the hosting model.
@@ -132,7 +136,7 @@ The brief sets a realistic and cinematic goal in a real city. The criteria below
 - Hardware: Lumen and Nanite are demanding. Reaching the modest-hardware target needs aggressive scalability settings and may still fall short (ESTIMATE).
 - Development complexity: the highest of the four. It needs experienced engine programmers and large content teams for the ceiling to pay off.
 - Licensing: royalty terms apply above a revenue threshold (UNVERIFIED). Terms change, so they must be checked.
-- Team fit: C++ and Blueprint skills are new to the studio, and the content pipeline is heavy for an AI-agent studio.
+- Team fit: the core assets are binary (`.uasset` and related) and depend on the editor, so worker positions cannot author or diff most of the content as text. C++ and Blueprint are new to the repository.
 
 **Summary.** The best fidelity and cinematic tooling. It fails the web-target criterion and is the heaviest on modest hardware and team effort.
 
@@ -149,13 +153,14 @@ Scores run from 1 (weak) to 5 (strong). For the hardware row, higher means lower
 | Asset pipeline | 2 | 4 | 4 | 5 |
 | Character animation tooling | 2 | 3 | 4 | 5 |
 | Cinematic tools | 1 | 3 | 4 | 5 |
+| Authoring throughput (about 40 scenes, GDD 9.1) | 2 | 4 | 4 | 2 |
 | Development complexity (higher = easier) | 2 | 4 | 3 | 2 |
 | Hardware requirements for player (higher = lower need) | 4 | 4 | 3 | 1 |
 | Licensing cost (higher = cheaper or free) | 5 | 5 | 3 | 4 |
-| Team fit (existing skills and stack) | 4 | 3 | 3 | 2 |
-| **Total (of 55)** | **33** | **39** | **39** | **36** |
+| Team fit (text-authored, buildable from a command line by worker positions) | 4 | 4 | 3 | 1 |
+| **Total (of 60)** | **35** | **44** | **43** | **37** |
 
-**Reading the table.** Options B and C tie on the unweighted total (39 each). The total is not decisive by itself, and no weighting has been applied. Option C leads on the criteria that define the brief's realistic-cinematic goal (fidelity, geography, animation, and cinematic tools), while Option B leads on web performance, complexity, and player hardware. The web-target score for Option C is 3, not 5, and its licence cost is to be verified. Option D has the highest fidelity score and fails on web and modest hardware. Option A is strongest on web and cost and weakest on fidelity and tooling. The weighting between fidelity and web reach is the real question, and it belongs to the Owner (see section 9). No weighting has been applied to the totals in this document.
+**Reading the table.** Under equal weights, Option B (Godot) scores 44 and Option C (Unity) scores 43. The one-point difference is within the uncertainty of desk scoring, and the scores for B and C rest on UNVERIFIED vendor claims. The unweighted total therefore does not select an engine. The recommendation in section 6 depends on a weighting that the Owner must set. The goal criteria named in the brief (visual fidelity, geographic environment, animation, and cinematic tools) total 11 for B, 16 for C, 7 for A, and 19 for D. Option C is the strongest of the three options that run in a browser on that subset. Option B is stronger on licence cost, complexity, and team fit. The web-target score for Option C is 3, not 5, and its licence cost is to be verified. Option D has the highest fidelity score and fails on web and modest hardware. Option A is strongest on web and cost and weakest on fidelity and tooling. The weighting between fidelity and web reach is the real question, and it belongs to the Owner (see section 9). No weighting has been applied to the totals in this document.
 
 ## 6. Recommendation
 
@@ -167,7 +172,7 @@ Scores run from 1 (weak) to 5 (strong). For the hardware row, higher means lower
 2. **Cinematics and animation.** Timeline, Cinemachine, and Humanoid retargeting map directly to the brief's cinematic first-person, dialogue-heavy chapters. They reduce the custom tool work that Option A would require.
 3. **Geography.** Cesium for Unity supports city-scale 3D tiles. This fits the geographic-environment requirement in section 3, provided every data source passes the licence and provenance rules in `ASSET_PIPELINE.md`.
 4. **Web reach as a secondary target.** A WebGL build keeps the browser path open. The decision to ship a browser build is separate and is recorded as a condition in section 7.
-5. **Team fit and cost.** C# is a standard skill and easier to hire for than C++ (ASSUMPTION). The licence cost is real but tiered, and it can be checked before commitment.
+5. **Cost and workflow.** The licence cost is real but tiered, and it can be checked before commitment. Unity's scene files are text, which is better than Unreal's binary assets for worker positions, but its normal workflow is editor-driven. This is the weakest part of the recommendation. The spike must show that asset import and a build can run from a command line before the choice is confirmed.
 
 **What this recommendation does not do.** It does not start production. Constitution section 6 forbids game production before the Owner gives the first assignment. The recommendation is a proposal for the Owner's decision. No engine has been installed or chosen.
 
@@ -175,7 +180,7 @@ Scores run from 1 (weak) to 5 (strong). For the hardware row, higher means lower
 
 **Why not Option A.** Continuing the current stack is the cheapest path to a playable web build. It is not the best path to the realistic-cinematic goal, because most of the cinematic and geographic tooling would have to be built by the studio. It remains the right answer for the deathmatch mode, which is unaffected by this decision (DEC-004 assumption).
 
-**Why not Option B.** Godot is a strong candidate and is close in total score. It is weaker on geographic tooling and cinematic depth. If the Owner sets licence cost as the first priority and accepts a stylised ceiling, Godot becomes the preferred option.
+**Why not Option B.** Godot scores one point higher on the unweighted total and is the better fit for text-authored, command-line workflows and for licence cost. It is weaker on geographic tooling and on cinematic depth (section 5 subset: 11 against 16). If the Owner weights licence cost, team fit, and the browser target above fidelity and cinematic tools, Godot becomes the preferred option. That is a legitimate choice, and it is the Owner's to make.
 
 ## 7. What would change the recommendation
 
@@ -190,9 +195,11 @@ The recommendation should be reopened if any of the following is true. Each is a
 | 5 | Cesium for Unity cannot import the Chattogram OSM and elevation layers within the licence rules | Option D (Cesium for Unreal, same licence check) or a custom importer |
 | 6 | Checked licence terms for Unity change the cost above the Owner's budget | Option B or Option A |
 | 7 | The studio cannot produce realistic binary art at the target quality, whatever the engine | Engine choice matters less. The art pipeline becomes the blocker and the Art Director must reassess scope before any engine decision. |
-| 8 | Owner rejects a C# and Unity skill ramp for the team | Option B or Option A |
+| 8 | The spike cannot import assets and build the campaign from a command line without the editor | Option B (text-authored, headless build expected; UNVERIFIED) |
+| 9 | Owner weights licence cost, team fit, and the browser target above fidelity and cinematic tools | Option B (Godot), which leads the unweighted total by one point |
+| 10 | Scene-authoring spike shows the 40-scene scope cannot be authored at acceptable throughput in the chosen engine | Reopen scope (GDD 9.1 cut order) before any engine choice |
 
-**Spike exit criteria (proposed, to be run only after an assignment).** A spike of one Patenga block at ESTIMATE scale: import of one OSM building layer and one elevation layer, one Humanoid character with a dialogue animation, one 60-second Timeline cinematic, and a measured frame time and memory use on the reference hardware. The spike results replace every ESTIMATE in this document.
+**Spike exit criteria (proposed, to be run only after an assignment).** A spike of one Patenga block at ESTIMATE scale. It must include: import of one OSM-derived building layer and one elevation layer under the licence rules in `ASSET_PIPELINE.md`; one humanoid character with a dialogue animation; one 60-second cinematic sequence; a build of the spike produced from a command line with no editor interaction; a measured frame time and memory use on the reference hardware; and one dialogue scene authored by a worker position from the scene template, timed against the GDD's authoring estimate. The spike results replace every ESTIMATE in this document.
 
 ## 8. Risks specific to the recommendation
 
@@ -204,9 +211,11 @@ The recommendation should be reopened if any of the following is true. Each is a
 
 ## 9. Decision required from the Owner
 
-**DEC (ID to be assigned by the CEO): Choose the engine for the LAST SIGNAL: CHATTOGRAM narrative mode.**
+**DEC (ID to be assigned by the CEO): Choose the engine for the LAST SIGNAL: CHATTOGRAM narrative mode.** The production plan tracks this as task LST-TSK-047 (owner EX-02, open decision OD-13). The Decision Register uses D-0xx numbering and does not yet hold this entry. The CEO assigns the ID.
 
 Options to decide between: A (three.js), B (Godot 4), C (Unity 6 URP), D (Unreal 5).
+
+The Owner must also set the weighting of the criteria in section 5. The unweighted totals are a tie within uncertainty (B 44, C 43), so the weighting is itself the decision.
 
 The Owner must also decide the following, because they change the engine answer:
 

@@ -16,7 +16,7 @@
 | Mustafa | Montasir Mustafa, Taisir Mustafa | **No kinship assumed.** No family tie is stated or implied in any file. |
 | Abrar | Nafees Abrar, Ahanaf Abrar | **No kinship assumed.** Fellow soldiers and friends; no brother, cousin or family tie is stated or implied. |
 
-Both shared surnames are logged as an open owner question under DEC-005 (CANON_BRIEF §3). Until the Owner decides, no dialogue, joke, backstory or animation may imply a relation. The team's "the Abrars" and "the Mustafas" are not used as in-world jokes in any file.
+Both shared surnames are logged as an open owner question under DEC-005 (CANON_BRIEF §3). Until the Owner decides, no dialogue, joke, backstory or animation may imply a relation. No in-world joke or nickname in any file refers to either shared surname.
 
 ## 2. Pair-state vocabulary
 
@@ -43,7 +43,7 @@ Nafees is lost in Chapter 05, so every pair that includes him is evaluated on me
 | 2 | Montasir – Ahanaf | CLOSE, unspoken, held in gestures | REPAIRED, candid; apology accepted | RESTORED, protective; silence shared | ESTRANGED; second chair left empty | Ch 06 shelter confrontation ("eleven minutes") |
 | 3 | Montasir – Heba | NO CONTACT in working terms; antagonistic acquaintance from a 2024 exercise | GUARDED-RESPECT; accountable apology, conditionally accepted | WORKING TRUST; names kept private by agreement | ESTRANGED; her register dismissed | Ch 04 queue: Montasir reads a private voice note aloud; Heba stops him |
 | 4 | Montasir – Taisir | GUARDED respect; he admires her discipline, she unsettles him | STRAINED, then rebuilding; honest review | GUARDED, limited; mutual respect for the partial account | ESTRANGED; hierarchical distance, removal from the team | Ch 06 command review (Taisir's omission and Montasir's forward) |
-| 5 | Nafees – Ahanaf | WARM; quiet mutual respect | GRIEVING, acknowledged; both speak at the memorial | WARM, memorial; Ahanaf keeps Nafees's search private | ESTRANGED; Ahanaf withdraws and blames the jokes and himself | Ch 02 Nafees's channel defence of Ahanaf |
+| 5 | Nafees – Ahanaf | WARM; quiet mutual respect | GRIEVING, acknowledged; Ahanaf speaks at the memorial | WARM, memorial; Ahanaf keeps Nafees's search private | ESTRANGED; Ahanaf withdraws and blames himself | Ch 01 north school relay: Nafees hears the gate story and says "Tell me the names." |
 | 6 | Nafees – Heba | NO CONTACT in working terms; prior professional glimpse only (ASSUMPTION) | WARM-RESPECT; she speaks for him at the tribute | WARM; she keeps the tea argument alive | NO CONTACT after the loss; tribute refused | Ch 05 harbour aid point: she treats the boy he carried |
 | 7 | Nafees – Taisir | WARM with friction; "Boss," "Abrar," and the cabin wall | ACCOUNTED; she names her approval of the night operation | LOYAL-GRIEF; she keeps his words on the wall | CLOSED; the wall painted over; official account only | Ch 05 approval of the night operation |
 | 8 | Ahanaf – Heba | NO CONTACT (first met on the Ch 01 north school gate morning) | HONEST WITNESS; gate testimony given in full | GUARDED-CONSENT; testimony limited to what the family agrees | NO CONTACT in use; gate sighting not used by command | Ch 01 north school gate and the "useful thing" remark |
@@ -100,7 +100,7 @@ Reading the diagram:
 - **Ending A:** CLOSE, grief named. Montasir says publicly, in the Chapter 07 scene, that he forwarded the clip without checking, and that Nafees had asked him to check.
 - **Ending B:** CLOSE, held privately. Montasir plays the third recording to the team only, not the public, and keeps the green lanyard.
 - **Ending C:** STRAINED in memory. The third message is never played. Montasir defends the unit's version and keeps Nafees's words out of the record, which leaves him unable to hear the one message meant for him.
-- **Key scene:** Chapter 02. Nafees defends Ahanaf in the team channel and calls Montasir's sarcasm about "perfect timing" the kind of thing that "gets people hurt." Montasir's forward is the same hour. Their friendship survives the day, but the joke that follows ("ghost with better handwriting") is the last thing the two of them agree is funny.
+- **Key scene:** Chapter 02. Nafees defends Ahanaf in the team channel after Montasir's remark about Ahanaf's "perfect timing," and says that remark is the kind that gets people hurt. Montasir forwards the clip within the same hour. Nafees's own "ghost with better handwriting" joke, made in the same channel, lands badly on Montasir, and Nafees apologises to Ahanaf rather than to Montasir. The friendship is damaged, not broken, and the damage is what the Chapter 07 recording addresses.
 
 ### 5.2 Montasir – Ahanaf (2)
 - **Prologue:** CLOSE. Childhood friends from the same Halishahar block; the gesture language (two taps, the second chair, the biscuits).
@@ -128,7 +128,7 @@ Reading the diagram:
 - **Ending A:** GRIEVING, acknowledged. Ahanaf speaks at the memorial and tells the truth about the gate. He says Nafees went looking for him.
 - **Ending B:** WARM, memorial. Ahanaf keeps Nafees's unauthorised search private to protect Nafees's record. He tells Montasir, "He would have wanted the boat, not the medal."
 - **Ending C:** ESTRANGED. Ahanaf withdraws, blames himself and the jokes, and does not attend the memorial.
-- **Key scene:** Chapter 02. Nafees's defence in the channel costs him standing and Ahanaf sees the cost. The defence is the reason the later search is unsurprising.
+- **Key scene:** Chapter 01, the north school relay, after the gate delay. Ahanaf tells Nafees about the families at the gate. Nafees, who has been joking all day, stops and says, "Okay. Tell me the names." This is the first scene in which Ahanaf trusts Nafees with the truth. Nafees's Chapter 02 defence in the channel is a second beat, but it does not depend on Ahanaf seeing it; Ahanaf learns of it only through the logs in Chapter 06.
 
 ### 5.6 Nafees – Heba (6)
 - **Prologue:** NO CONTACT in working terms. Any earlier glimpse is an ASSUMPTION and is not depicted.
@@ -177,6 +177,6 @@ Each ending must differ in at least three pair states, and the table above satis
 
 1. **DEC-005 (shared surnames):** confirm that no kinship is intended for either pair. This file assumes none.
 2. **Nafees's third message:** its content (including the line admitting his 2025 cruelty) is ASSUMPTION and needs Narrative Director approval.
-3. **Ahanaf's mechanism:** how the voice note was copied and cut. The Ahanaf bible proposes a volunteer copying status notes for transcription, with no mastermind. This needs 01_STORY approval.
+3. **The recording's path:** how Ahanaf's real voice note reached the people who cut and posted it. No file in this folder decides this; it is an open question for 01_STORY, which must also confirm that the people involved have ordinary motives only.
 4. **Heba's northern post:** whether this offer exists as a story beat, since it changes the Ending C state for pair 10.
 5. **Taisir's gender:** Taisir is a woman per the established characterisation (CANON_BRIEF §3). This folder uses she/her throughout and uses no earlier name.
