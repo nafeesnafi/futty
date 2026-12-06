@@ -11,7 +11,7 @@
   const v1 = new THREE.Vector3();
 
   const G = VG.Game = {
-    settings: Object.assign({ mode: 'ffa', bots: 6, diff: 1, sens: 1, fov: 80, gfx: 1 }, store.get('fsg.vanguard.settings', {})),
+    settings: Object.assign({ mode: 'ffa', bots: 6, diff: 1, sens: 1, fov: 80, gfx: 2 }, store.get('fsg.vanguard.settings', {})),
     running: false, paused: false, ended: false, built: false, showFps: false, fps: 60,
     killGoal: 30, timeScale: 1, now: 0,
   };
