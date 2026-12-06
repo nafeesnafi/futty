@@ -7,7 +7,7 @@
 **Canon sources:** `LAST_SIGNAL_CHATTOGRAM/CANON_BRIEF.md`, Sections 0, 2, 4, 6 and 9.
 **Related files:** `ART_BIBLE.md`, `WEATHER_AND_ATMOSPHERE.md`, `CULTURAL_AUTHENTICITY.md` (same folder). Geography positions belong to `08_CHATTOGRAM_GEOGRAPHY` and are not defined here.
 
-**Labels used in this file.** Factual claims about Chattogram are tagged UNVERIFIED because no source was consulted for this draft. No factual claim here is VERIFIED. Creative direction is tagged ASSUMPTION. Each section ends, where relevant, with the items that need a source.
+**Labels used in this file.** No source was consulted for this draft. Every factual statement is UNVERIFIED unless a sentence says otherwise, and none is VERIFIED. Creative direction is tagged ASSUMPTION. Each section ends, where relevant, with the items that need a source.
 
 ---
 
@@ -201,7 +201,7 @@ Each category uses the same subheadings so that completeness can be checked at a
 
 **Lighting character.** Generator-powered tube lights, lanterns in tents, torches, screens. Light is functional and uneven.
 
-**What must NOT appear.** Real hospital logos, real government seals, real NGO logos. Graphic medical detail (see the Art Bible injury rules). Chaotic bloodied scenes used as spectacle. Western field-hospital iconography (red-cross-on-tent as shorthand must be checked against the approved fictional mark).
+**What must NOT appear.** Real hospital logos, real government seals, real NGO logos. Graphic medical detail (see the Art Bible injury rules). Chaotic bloodied scenes used as spectacle. Real humanitarian or institutional emblems of any kind, including the widely known red-cross and red-crescent symbols. Relief tents and vehicles carry only the approved fictional mark. QA checks this under Gate 3 and Gate 6.
 
 ---
 
@@ -210,7 +210,7 @@ Each category uses the same subheadings so that completeness can be checked at a
 These apply to every category and are binding for QA Gate 4 and Gate 6.
 
 1. Generic Western war-zone imagery: sandbag barricades, rubble-strewn streets as default, shell-cratered roads, tank-and-helicopter silhouettes, bullet-riddled signs, and burnt-out vehicles as set dressing.
-2. Desert or Middle-Eastern war-zone visual shorthand. Chattogram is a coastal, humid, green city.
+2. Desert or Middle-Eastern war-zone visual shorthand. Chattogram is a coastal, humid, green city (UNVERIFIED).
 3. Exoticism: sepia filters, "mysterious East" architecture, saturated spice-market clichés, and people posed as costume.
 4. Poverty tourism: slums composed for shock, children staged as symbols of suffering, and trash used as decoration.
 5. Real flags, national emblems, military insignia, police or government markings, party colours, and religious symbols used as tokens.
@@ -222,7 +222,7 @@ These apply to every category and are binding for QA Gate 4 and Gate 6.
 
 ## 5. How Patenga, Kotwali and Pahartali differ
 
-This section describes character in general terms. It does not describe real streets. It is based on the general shape of the city as described in the Owner's orientation reference, which is not a geometry source. Every statement is tagged UNVERIFIED until the geography team confirms it.
+This section describes character in general terms. It does not describe real streets. The characterisations come from the general framing of this assignment only. No source was consulted, the Owner's orientation reference was not used as a source for architecture or character, and it is not a geometry source. Every statement is UNVERIFIED until the geography team and the cultural reviewer confirm it.
 
 **Patenga (coastal).** UNVERIFIED. The coastal zone is open. The sightline reaches the sea, and the horizon is wide. Buildings are lower and more spread out than in the core. Materials show salt and wind. Weather is the dominant visual force: sea haze and fog soften distance, and wind moves cloth, stall canopies and grass. Light is wide, low-contrast and changes sharply with haze. The rhythm of life is leisure and work mixed: stalls, walkers, fishing or service activity at the shore. The emotional register is exposure and openness, where the characters can see far and be seen. The final chapter depends on this openness.
 
@@ -256,4 +256,4 @@ This section describes character in general terms. It does not describe real str
 - Task-board ID for this deliverable.
 - Geographic positions and street-level coverage (owned by `08_CHATTOGRAM_GEOGRAPHY`).
 - Approved fictional brand names, shop names and signage text (Narrative team).
-- Character Bible for LAST SIGNAL (`02_CHARACTER_BIBLE`) is not present in the project folder.
+- Character Bible for LAST SIGNAL (`02_CHARACTER_BIBLE`) is not present in the project folder. The studio-level `GAME_STUDIO/KNOWLEDGE_BASE/CHARACTER_BIBLE.md` is a NOT STARTED template with no LAST SIGNAL cast.
