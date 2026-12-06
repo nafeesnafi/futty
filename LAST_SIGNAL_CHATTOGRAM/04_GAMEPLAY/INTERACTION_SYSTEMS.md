@@ -81,7 +81,7 @@ This section is binding for the Narrative Director's team and the Dialogue Write
 
 ## 3. Relationship interactions
 
-The five named characters form ten pairs in CHARACTER_RELATIONSHIPS, each bounded at −3 to +3 (`NARRATIVE_VARIABLES.md`, section 2.6). The values are internal and are expressed only through behaviour. The table below describes the four characters Montasir deals with most directly. Pair writes are listed in `NARRATIVE_VARIABLES.md`, section 5.
+The five named characters form ten pairs in CHARACTER_RELATIONSHIPS. Seven are live, each bounded at −3 to +3. A–T, A–H and T–H are static (`NARRATIVE_VARIABLES.md`, section 2.6). The values are internal and are expressed only through behaviour. The table below describes the four characters Montasir deals with most directly. Pair writes are listed in `NARRATIVE_VARIABLES.md`, section 5.
 
 | Character | Role in play | What moves the value |
 |---|---|---|

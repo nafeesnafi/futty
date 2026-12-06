@@ -134,7 +134,7 @@ The game stores exactly these persistent variables. No new persistent variable m
 | TEAM_BOND | Strength of the unit's loyalty and cohesion | Integer 0 to 10 (`NARRATIVE_VARIABLES.md`, section 2.3) |
 | CIVILIAN_TRUST | How far civilians believe what the unit tells them | Integer 0 to 10 (`NARRATIVE_VARIABLES.md`, section 2.4) |
 | TRUTH_DISCLOSED | How much of the verified truth is known outside the unit | Integer 0 to 10, derived at each checkpoint from its components, not typed (`NARRATIVE_VARIABLES.md`, section 2.5) |
-| CHARACTER_RELATIONSHIPS | Standing between each of the ten pairs of the five named characters | Integer −3 to +3 per pair (`NARRATIVE_VARIABLES.md`, section 2.6) |
+| CHARACTER_RELATIONSHIPS | Standing between the five named characters. Seven pairs are live (M–N, M–A, M–T, M–H, N–A, N–T, N–H); A–T, A–H and T–H are static text | Integer −3 to +3 per live pair (`NARRATIVE_VARIABLES.md`, section 2.6) |
 | FORWARD_STANCE (flag) | The public stance on the forwarding, set in Chapter 06 and read by the ending resolver | NAMED, UNIT, DEFLECTED or SILENT (`NARRATIVE_VARIABLES.md`, section 3) |
 | AHANAF_PRIVACY (flag) | Whether Ahanaf's private reason stays private | KEPT or EXPOSED (`NARRATIVE_VARIABLES.md`, section 3) |
 

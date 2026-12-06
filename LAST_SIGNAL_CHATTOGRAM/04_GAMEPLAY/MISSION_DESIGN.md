@@ -11,9 +11,9 @@
 
 **Numbering.** Mission number equals chapter number. The Prologue is Mission 0. THE QUIET HOUR is Mission 5. Chapter 06 is played as two mission units (6A and 6B, section 2).
 
-**Decision IDs.** Only the IDs in `DECISION_SYSTEM.md` are used: MAJ-01 to MAJ-06 and MIN-01 to MIN-09. Gameplay documents do not invent decision IDs. Four screenplay labels (D1 to D4) are not yet in that inventory. They are named here by their screenplay label and marked UNMAPPED until DIR-03 assigns IDs (GP-05, see `REVISION_LOG.md`).
+**Decision IDs.** The IDs in `DECISION_SYSTEM.md` are used: MAJ-01 to MAJ-06 and MIN-01 to MIN-09 (section 1.1). The four plot-level decisions D1 to D4 are registered in section 1.2 of the same file under their screenplay labels, and this document uses those labels. Gameplay documents do not invent decision IDs.
 
-**Variables.** Only the variables in `NARRATIVE_VARIABLES.md` section 2 are used. The five scalar variables (TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED) are integers 0 to 10. CHARACTER_RELATIONSHIPS are ten pairs, each −3 to +3. FORWARD_STANCE and AHANAF_PRIVACY are flags read by the ending resolver. Variable writes are not restated here. Each decision row below points to its entry in `NARRATIVE_VARIABLES.md` section 5.
+**Variables.** Only the variables in `NARRATIVE_VARIABLES.md` section 2 are used. The five scalar variables (TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED) are integers 0 to 10. CHARACTER_RELATIONSHIPS are ten pairs at −3 to +3. Seven are live (M–N, M–A, M–T, M–H, N–A, N–T, N–H). A–T, A–H and T–H are static (`NARRATIVE_VARIABLES.md`, section 2.6). FORWARD_STANCE and AHANAF_PRIVACY are flags read by the ending resolver. Variable writes are not restated here. They are in `DECISION_SYSTEM.md` sections 1.1 and 1.2.
 
 **Memory cap.** At most 10 memory sequences (`INTERACTION_SYSTEMS.md`, section 5.4). The current screenplay requires none. Which objects, if any, become required memories is an open question for DIR-04 (section 9).
 
@@ -62,7 +62,7 @@ Notes:
 
 ## 2. Mission summaries
 
-Each entry gives the mission unit, its screenplay blocks, the decisions it carries (by ID, or by screenplay label when UNMAPPED), its Source Check opportunities, and the rule that applies to it. Content for each block is in the screenplay.
+Each entry gives the mission unit, its screenplay blocks, the decisions it carries (by MAJ or MIN ID, or by label D1 to D4), its Source Check opportunities, and the rule that applies to it. Content for each block is in the screenplay.
 
 ### Mission 0 — THE FIRST DAY (U00, PRO-01 to PRO-12)
 - **Verbs:** listen, talk, examine. The trailer note (PRO-08) is heard without a write.
@@ -75,7 +75,7 @@ Each entry gives the mission unit, its screenplay blocks, the decisions it carri
 - **Decisions:**
   - MIN-03 (Heba's first contact): redirect in C01-02; concede in C01-07.
   - MIN-02 (Nafees's joke in the outage): offered in C01-09.
-  - D1 (the civil notice at the 06:00 team check, C01-12): **UNMAPPED** (screenplay label). It is the chapter's only major decision in the screenplay and has no entry in DECISION_SYSTEM. Routed (GP-05).
+  - D1 (the civil notice, TOLD or NOT TOLD, at the 06:00 team check, C01-12): plot-level decision, registered in `DECISION_SYSTEM.md`, section 1.2.
   - MIN-01 is not placed. The 23:30 aid-post call is canon-fixed as unanswered for about forty minutes in C01-11. Routed to DIR-03.
 - **Source Check:** the forward of the port-road rumour (C01-05) is a teaching beat. The team's correction is in the screenplay, so no check is required.
 
@@ -83,7 +83,7 @@ Each entry gives the mission unit, its screenplay blocks, the decisions it carri
 - **Verbs:** verify, decide, listen.
 - **Decisions:**
   - MIN-04 (team speculation about Ahanaf): the bunk scene, C02-04.
-  - D2 (the forward's audience: squad only, or squad and aid group), C02-08: **UNMAPPED** (screenplay label). Routed (GP-05).
+  - D2 (the forward's audience, SQUAD ONLY or SQUAD AND AID GROUP), C02-08: plot-level decision, registered in `DECISION_SYSTEM.md`, section 1.2.
 - **Fixed content:** the forward happens in C02-08 with the text "Verify NOW. Do not share." The forward is fixed text and is not a player choice (`CANON_BRIEF.md`, section 2). The player chooses only the audience in D2. The earlier choice of wording is removed.
 - **Source Check:** the clip (C02-07) can be checked against the phone's file summary. The result is shown in the Journal. C03 and C06 carry the later checks.
 - **MIN-05** (metadata check) is not placed in the screenplay. Routed to DIR-03 and DIR-04.
@@ -92,7 +92,7 @@ Each entry gives the mission unit, its screenplay blocks, the decisions it carri
 - **Verbs:** investigate, verify, decide.
 - **Decisions:**
   - MIN-06 (the missing-person desk): C03-01 (screenplay purpose names it as the first choice of the chapter).
-  - D3 (the search list: Joint Cell or Heba's list), C03-07: **UNMAPPED** (screenplay label). Its consequence lands in C03-10.
+  - D3 (the search list, OFFICIAL or HEBA), C03-07: plot-level decision (`DECISION_SYSTEM.md`, section 1.2). Its consequence lands in C03-10. DECISION_SYSTEM names the search route "Chapter 03 scene 9"; the screenplay places the decision in C03-07. Routed to DIR-03 and DIR-04.
   - MAJ-01 (private confession to Taisir): C03-12, the end of the chapter.
 - **Source Check:** the identical-phrasing check (C03-05), the account of the rumour's origin (C03-06), and the two lists (C03-03 and C03-04). None writes persistent state. All results are Journal-only.
 
@@ -101,7 +101,7 @@ Each entry gives the mission unit, its screenplay blocks, the decisions it carri
 - **Decisions:**
   - MIN-07 (a medical-post line open while Montasir is elsewhere): C04-04. Unanswered means recorded when the player moves on (section 0).
   - MAJ-02 (relief-queue correction): C04-07.
-  - D4 (the boat team's assignment: Joint Cell list or Heba's list), C04-08: **UNMAPPED** (screenplay label). The decision is Taisir's, and Montasir is not asked to make it. Routed (GP-05).
+  - D4 (the boat team's assignment, JOINT or HEBA), C04-08: plot-level decision (`DECISION_SYSTEM.md`, section 1.2). The decision is Taisir's.
 - **Assistance:** Heba's list and the consent rule (C04-05). The consent rule is a player-facing constraint: the family's name does not leave the post without the family's agreement. The screenplay enforces it in C04-05 and C03-04.
 
 ### Mission 5 — THE QUIET HOUR (U05, C05-01 to C05-12)
@@ -128,7 +128,7 @@ This mission follows screenplay Chapter 05. The earlier design is withdrawn (GP-
 - **Decisions:**
   - Taisir's refusals (C06-09) and Rezwan's memo (C06-10): conversation only, no write. The earlier confrontation prompt is removed.
   - MAJ-05 (Ahanaf's private reason): C06-15. Its three answers and the ask rule are in `DECISION_SYSTEM.md`, section 6.
-  - MAJ-04 (the public statement, the screenplay's D5): C06-16. Its gate and stances are in `DECISION_SYSTEM.md` and `ENDINGS.md`.
+  - MAJ-04 (the public statement; the screenplay labels it D5, which `DECISION_SYSTEM.md` section 1.3 asks DIR-04 to rename): C06-16. Its gate and stances are in `DECISION_SYSTEM.md` and `ENDINGS.md`.
 - **Chapter-end:** the statement is recorded. The stance is read by the resolver, not by this mission.
 
 ### Mission 7 — THE LAST SIGNAL (U07, C07-01 to C07-10)
@@ -149,21 +149,21 @@ Patenga Sea Beach is the primary setting of this mission. Its geography is block
 | Chapter | Blocks where decided | IDs | Notes |
 |---|---|---|---|
 | PRO | none | | |
-| C01 | C01-02, C01-07, C01-09, C01-12 | MIN-03, MIN-02, D1 | D1 UNMAPPED |
-| C02 | C02-04, C02-08 | MIN-04, D2 | D2 UNMAPPED; forward text fixed |
-| C03 | C03-01, C03-07, C03-12 | MIN-06, D3, MAJ-01 | D3 UNMAPPED |
-| C04 | C04-04, C04-07, C04-08 | MIN-07, MAJ-02, D4 | D4 UNMAPPED |
+| C01 | C01-02, C01-07, C01-09, C01-12 | MIN-03, MIN-02, D1 | D1 plot-level |
+| C02 | C02-04, C02-08 | MIN-04, D2 | D2 plot-level; forward text fixed |
+| C03 | C03-01, C03-07, C03-12 | MIN-06, D3, MAJ-01 | D3 plot-level |
+| C04 | C04-04, C04-07, C04-08 | MIN-07, MAJ-02, D4 | D4 plot-level |
 | C05 | C05-08 | MAJ-03, MIN-08 | |
 | C06 | C06-15, C06-16 | MAJ-05, MAJ-04 | |
 | C07 | C07-05, C07-10 | MIN-09, MAJ-06 | |
 
-Inventory check against `DECISION_SYSTEM.md`: MIN-01 and MIN-05 are not placed in the screenplay. Every other MAJ and MIN ID is placed. D1 to D4 are not in that inventory. Routed to DIR-03 (GP-05, P-14).
+Inventory check against `DECISION_SYSTEM.md` (sections 1.1 and 1.2): MIN-01 and MIN-05 are not placed in the screenplay. Every other MAJ and MIN ID is placed. D1 to D4 are registered as plot-level decisions.
 
 ---
 
 ## 4. Variable register
 
-This section is a pointer. The register of writes and reads is `NARRATIVE_VARIABLES.md`, section 5 (decision-to-variable table) and section 3 (state flags). This document does not carry a second copy, because a second copy caused the GP-06 conflict.
+This section is a pointer. Writes for each decision are in `DECISION_SYSTEM.md`, sections 1.1 and 1.2. Reads are in `NARRATIVE_VARIABLES.md`, section 5 (variable reader index) and section 3 (state flags). This document does not carry a second copy, because a second copy caused the GP-06 conflict.
 
 ---
 
@@ -197,12 +197,12 @@ The finale is one scripted sequence. It is not branched. The ending resolver bra
 **Order of the finale:**
 1. C07-08, arrival at Patenga Sea Beach (Ahanaf last; Sohel; Taisir first).
 2. C07-09, Nafees's recording, delivered in full once.
-3. C07-10, the Patenga reply (MAJ-06). The screenplay's reflection in C07-10 must be changed so that the final question is spoken by Montasir in narration after the reply and immediately before the surge. The screenplay currently places the question in the reflection, and ENDINGS.md places it in the recording. Routed to DIR-04 and DIR-03.
+3. C07-10, the Patenga reply (MAJ-06). The screenplay's reflection in C07-10 must be changed so that the final question is spoken by Montasir in narration after the reply and immediately before the surge. The screenplay places the question in the reflection. `ENDINGS.md` (E-3) and the Owner Directive place it in narration before the surge. Routed to DIR-04.
 4. **Surge cut (new block, not yet in the screenplay).** A sudden sea surge at the shoreline during a fictional storm warning. It is an accident of nature and timing, not an attack. It is shown by sound and a cut. No body is shown. No operational detail is given. The scene cuts.
 5. **Signal-log card (new block).** The unit's signal log lists four check-ins. Three are marked "confirmed loss". One is marked "position not confirmed". No one is named. The text alternative and the audio description must be identical and must not disambiguate.
 6. Coda by ending: U08, U09 or U10, chosen by `ENDINGS.md`, section 1.2. The coda shows what the public, the team and the unit's file say about the four people. The coda rules are routed (section 9).
 
-**Timing conflict.** The Owner Directive places the surge on the morning the last signal is due. The screenplay places C07-08 to C07-10 at dusk on Day 18 (17:30 to 18:10). DIR-04 must reconcile the times. This document does not set a time.
+**Timing conflict.** The Owner Directive, `ENDINGS.md` (section 2 and E-4) and `DECISION_SYSTEM.md` (section 4) place the finale on the morning the last signal is due. The screenplay places C07-08 to C07-10 at dusk on Day 18 (17:30 to 18:10). DIR-04 must reconcile the times. This document does not set a time.
 
 **Foreshadowing rule.** No block before the surge states or implies that any of the four will not survive. Statements of accountability and of the unit's ordinary plans are allowed. A line that says a character will die, or will not return, is not.
 
@@ -212,8 +212,8 @@ The finale is one scripted sequence. It is not branched. The ending resolver bra
 
 ## 9. Routed items
 
-- **DIR-03 (Creative Director):** assign IDs to D1 to D4 (GP-05); confirm the timer resolution for MIN-01 and MIN-07; decide the placement of MIN-01 and MIN-05; keep the resolver aligned with this document (`ENDINGS.md`, section 1.2 and the surge rule); remove any rule that takes Heba or Ahanaf off the beach (MAJ-02 option d, HEBA_INDEPENDENT, MAJ-05, and M–H ≤ −2). The Owner Directive says all four are present in every ending.
-- **DIR-04 (Narrative Director):** confirm the U06A and U06B split; reconcile the timing of the finale with the Owner Directive; add the surge cut and the signal-log card to 03; move the final question into the narration before the surge; check whether any Chapter 05 block should be a required memory (flask or lanyard); rewrite the coda blocks END-A, END-B and END-C to record only, without the four on the sand (Owner Directive, section 5.0).
+- **DIR-03 (Creative Director):** confirm the window rule for MIN-01 and MIN-07 (`DECISION_SYSTEM.md`, section 4 still has a 12-second window); decide the placement of MIN-01 and MIN-05; remove the M-ID column from the crosswalk in `DECISION_SYSTEM.md` section 1.3, which this document no longer uses; reconcile the D3 location (C03-07 in the screenplay; "Chapter 03 scene 9" in DECISION_SYSTEM 1.2). Checked against the revised 05: D1 to D4 have IDs (1.2); the flags 04 had flagged are removed (NARRATIVE_VARIABLES 3.2); all four are present at the finale (ENDINGS 2).
+- **DIR-04 (Narrative Director):** confirm the U06A and U06B split; move the dusk setting of C07-08 to C07-10 to the morning (`ENDINGS.md`, E-4); add the surge cut and the signal-log card to 03; move the final question into narration before the surge (E-3); check ENDING_SCENES END-A-01 to END-C-04 against `ENDINGS.md` sections 3 to 5, which are record-only, including who is on the sand at the surge (C07-08 lists Sohel; the Owner Directive and ENDINGS name four); confirm whether C05-06 and C05-11 (flask, lanyard) stage memory sequences; rename the screenplay's D5 label to MAJ-04 (`DECISION_SYSTEM.md` 1.3).
 - **EX-01 (CEO):** the vertical-slice area under DEC-006 (the slice contains no Patenga Sea Beach block; the Patenga coastal zone name appears in its locations); the owner decision on the number of mission units and the 12-unit grouping.
 - **DIR-08 and EX-03:** the 40-scene figure in `09_TECHNICAL_DESIGN` (REQ-084, TECHNICAL_ARCHITECTURE line 563, GAME_ENGINE_EVALUATION lines 42, 57 and 157) is superseded by 109 blocks and must be re-sized. The schedule is not set in this document.
 - **Owner:** GP-07, the rifle prop (`GAMEPLAY_DESIGN.md`, section 6.3), is still an assumption awaiting confirmation.

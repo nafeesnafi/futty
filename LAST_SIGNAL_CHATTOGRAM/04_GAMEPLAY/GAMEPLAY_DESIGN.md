@@ -208,6 +208,8 @@ These notes state what the design needs from the host. They are not implementati
 | Halishahar residential flat | Small | ~1 | C07-03 | Blocked: area UNVERIFIED |
 | Patenga Sea Beach and sea wall | Large | ~6 | C03-11, C07-04, C07-05, C07-08 to C07-10 | Blocked: beach extent MISSING (G-10); required for the finale |
 
+Coverage: the rows above account for about 96 of the 109 blocks. The 12 coda blocks (END-A-01 to END-C-04) are not assigned, because their location depends on the DIR-04 rewrite to record-only codas. If any coda stays on the beach, the Patenga row grows by up to 12 blocks.
+
 Approximate total: 16 kit pieces (6 large, 5 medium, 5 small). The slice uses 8 of them (3 large, 2 medium, 3 small). Full scope: about 50 kit units for kit pieces and about 218 units for blocks, which is about 270 units. The slice is about 72 units (its 8 kit pieces, plus 24 blocks at 2 units). These totals are relative, and they are an estimate pending team size.
 
 The earlier kit list (team room, relief desk, clinic waiting area, street and approach road, family room and tea stall, and a clinic in another area) is withdrawn. It was built for the earlier design and is not used for sizing.
