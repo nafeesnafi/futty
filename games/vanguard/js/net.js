@@ -432,7 +432,7 @@
     for (const k of ['peerhost', 'peerport', 'peerpath', 'peersecure', 'peerice', 'turn', 'turnuser', 'turnpass', 'relay']) if (q.get(k)) u.searchParams.set(k, q.get(k));
     const url = u.toString();
     const done = () => { $('onCopy').textContent = 'LINK COPIED'; setTimeout(() => { $('onCopy').textContent = 'COPY INVITE LINK'; }, 1600); };
-    if (navigator.share && G.touch) navigator.share({ title: 'Vanguard Web', text: `Join my Vanguard Web lobby: ${N.code}`, url }).catch(() => {});
+    if (navigator.share && G.touch) navigator.share({ title: 'Gorilla Bahini', text: `Join my Gorilla Bahini lobby: ${N.code}`, url }).catch(() => {});
     else if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => status(url));
     else status(url);
   });

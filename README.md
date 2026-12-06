@@ -9,7 +9,7 @@ games/football/index.html  ← Futty Football
 games/racing/index.html    ← Supercar Rush
 games/parkour/index.html   ← Sky Runner (3D)
 games/champions/index.html ← Futt Champions (3D, online)
-games/vanguard/index.html  ← Vanguard Web (3D first-person shooter)
+games/vanguard/index.html  ← Gorilla Bahini (3D first-person shooter)
 games/duel/index.html      ← Sepia Duel (2D fighting, online)
 games/spacesuit-explorer/  ← SpaceSuit Explorer (astronaut dress-up learning game)
 spacesuit-explorer/        ← short link: /spacesuit-explorer redirects to the game
@@ -177,7 +177,7 @@ For local testing: `index.html?peerhost=localhost&peerport=9000&peerpath=/myapp&
 your own PeerServer, `&mqtt=ws://localhost:8888` at your own MQTT-over-websocket broker, and
 `&relay=1` makes the guest skip the direct attempt.
 
-## 🎯 Vanguard Web (3D first-person deathmatch)
+## 🎯 Gorilla Bahini (3D first-person deathmatch)
 
 A first-person shooter against bots on **Compound**, a three-lane map: a warehouse on the left flank
 (close quarters), a container courtyard in the middle, and a long alley with a sniper balcony on the right
@@ -327,11 +327,11 @@ Validation tests: `node --test games/spacesuit-explorer/test/validate.test.js`
 ## 🌐 Online play between different networks (relay setup)
 
 All three online games work across networks without any setup: Futt Champions and Sepia Duel fall back to
-their internet relay, and Vanguard Web falls back to `games/shared/lib/relay.js`. A **TURN server** is
+their internet relay, and Gorilla Bahini falls back to `games/shared/lib/relay.js`. A **TURN server** is
 optional, but it makes the connection better. Games then connect through TURN instead of the shared public
-brokers, so there is less delay, Vanguard plays at the full 20 updates a second, and Vanguard's voice chat
+brokers, so there is less delay, Gorilla Bahini plays at the full 20 updates a second, and Gorilla Bahini's voice chat
 works between different networks. Without it, voice chat only works when a direct connection is possible.
-Vanguard asks the site's serverless function `api/turn.js` for short-lived TURN credentials (the secret key
+Gorilla Bahini asks the site's serverless function `api/turn.js` for short-lived TURN credentials (the secret key
 stays on the server). Set it up once:
 
 1. **Get a free TURN key from Cloudflare.** Sign in at [dash.cloudflare.com](https://dash.cloudflare.com),
@@ -343,7 +343,7 @@ stays on the server). Set it up once:
    `"No TURN provider configured"` message means the variables aren't set on that deployment yet.
 
 Other providers work too: Metered.ca (`METERED_TURN_DOMAIN`, `METERED_TURN_API_KEY`), or any TURN server
-(`TURN_URLS` comma separated, `TURN_USERNAME`, `TURN_CREDENTIAL`). Testing switches for Vanguard:
+(`TURN_URLS` comma separated, `TURN_USERNAME`, `TURN_CREDENTIAL`). Testing switches for Gorilla Bahini:
 `?peerrelay=1` forces connections through TURN, and `?turn=turn:host:3478&turnuser=…&turnpass=…` uses a
 specific TURN server. Invite links keep these settings. Code: `games/shared/lib/ice.js` (browser side)
 and `api/turn.js` (server side).
