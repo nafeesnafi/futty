@@ -244,7 +244,7 @@ RUMI: (laughing, one arm waving) "Buy a new one." Nafees said that about the jac
 MONTASIR: (a short laugh) It's a crime. It's still a crime.
 TAISIR: (from the end of the line, level and warm) The unit will answer for what it sent. It will not make anyone a hero to cover it, and it won't make a joke out of him either. Not tonight. Tomorrow, if he'd have wanted it.
 HEBA: (quietly, from the other end) He would have wanted it tonight.
-AHANAF: (two taps, a pause) He'd have wanted the boat, not the medal. Montu, say the thing about the wall.
+AHANAF: (two taps, a pause) He'd have wanted the boat, not the medal. Montasir, say the thing about the wall.
 MONTASIR: The wall is the least sensible place to be.
 AHANAF: That's it. That's the whole sentence.
 PLAYER INTERACTION: The player chooses what Montasir does with the recording:

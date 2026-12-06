@@ -347,3 +347,4 @@ These items came from my earlier read of the bible and screenplay and were not r
 - Bangla register rows: 38. All require native review.
 - Voice-continuity flags: 9 (2 high, 3 medium, 4 low).
 - Forbidden-content flags: 0 (1 review note).
+- Update (2026-12-06): VC-01 and VC-02 fixed in the screenplay; see [VOICE_FIX_LOG.md](VOICE_FIX_LOG.md).

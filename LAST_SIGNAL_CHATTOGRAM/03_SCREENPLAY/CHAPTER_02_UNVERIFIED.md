@@ -367,7 +367,7 @@ NAFEES (into the handset, fast, the first hard edge in his voice all evening): "
 
 [Silence, wind and water.]
 
-NAFEES: "Abrar, copy. Come back. Come back, Hanu. You've forgotten your tea."
+NAFEES: "Abrar, copy. Come back. Come back, Ahanaf. You've forgotten your tea."
 
 TAISIR (sharp, level, stepping forward): "Abrar, Detachment Nine. Report your position."
 
@@ -393,7 +393,7 @@ SOHEL: "Twenty-two-fourteen, Boss."
 
 TAISIR: "Do not chase. Nobody goes out in the dark. We start on the river edge at first light, with a signed movement and the Cell's permission. Nafees, keep calling. Every fifteen minutes. In your own voice."
 
-NAFEES (already keying): "Copy. Abrar, come in, Hanu. Hanu, come in. You're on low, I know you're on low."
+NAFEES (already keying): "Copy. Abrar, come in, Ahanaf. Ahanaf, come in. You're on low, I know you're on low."
 
 PLAYER INTERACTION:
 - The player may answer the radio. Option: key the handset and say "Ahanaf, it's Montasir. Two taps, Hanu." The handset carries only the carrier. No reply. The attempt is recorded and is read in Chapter 06 as one of the calls Ahanaf did not hear.

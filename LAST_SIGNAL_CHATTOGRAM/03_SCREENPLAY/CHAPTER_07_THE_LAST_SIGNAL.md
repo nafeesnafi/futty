@@ -290,7 +290,7 @@ MONTASIR: Sohel.
 SOHEL: I haven't sent it. I'm going to hold it for a day. Then I'll decide. You don't get to decide that for me, Montasir, and I don't want you to be the one who makes me feel better about it.
 MONTASIR: Okay.
 SOHEL: Okay. (A breath.) I'm holding it.
-AHANAF: (from the edge of the group, in English) Montu.
+AHANAF: (from the edge of the group, in English) Montasir.
 MONTASIR: (turns) Hanu.
 AHANAF: Say what you're going to say first, and then I'll come up the sand.
 PLAYER INTERACTION: The player chooses what Montasir does as Ahanaf waits:

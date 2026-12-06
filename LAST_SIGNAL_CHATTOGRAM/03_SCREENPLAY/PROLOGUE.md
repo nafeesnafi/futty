@@ -175,7 +175,7 @@ AHANAF: "It was both. You're allowed."
 
 MONTASIR: "He's right, though. The status check is the only part of the morning that's clean. Everything else is somebody's opinion about the tide."
 
-AHANAF (two taps on the bench): "Montu."
+AHANAF (two taps on the bench): "Montasir."
 
 MONTASIR: "What does the boatman say?"
 
