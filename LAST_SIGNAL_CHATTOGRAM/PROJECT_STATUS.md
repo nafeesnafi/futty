@@ -1,23 +1,24 @@
 # PROJECT STATUS: LAST SIGNAL: CHATTOGRAM
 
 **Last updated:** 2026-12-06
-**Overall status: NOT APPROVED. QA FAILED. Returned to IN PROGRESS.**
+**Overall status: NOT APPROVED. QA FAILED (re-run 2026-12-06). Returned to IN PROGRESS.**
 
 This package is a documentation set. It is not a playable game, and no code, art, or audio assets have been produced.
 
-## 1. Gate status (from 11_QUALITY_ASSURANCE)
+## 1. Gate status (QA re-run after the finale revision cycle, 2026-12-06)
 
 | Gate | Result | Source |
 |---|---|---|
-| 1 Requirement compliance | FAIL | REQUIREMENT_COMPLIANCE_REPORT.md. The owner's Section 19 acceptance criteria are not in the repository, so the check used proxy criteria. |
-| 2 Narrative consistency | FAIL | NARRATIVE_CONTINUITY_REPORT.md: 2 critical, 8 high. |
-| 3 Geographic accuracy | CONDITIONAL PASS | GEOGRAPHIC_VALIDATION_REPORT.md. Two landmark rows (LM-007, LM-019) are labelled VERIFIED but their extent is missing. |
-| 4 Gameplay coherence | FAIL | FINAL_GDD_APPROVAL.md section 4. Ending resolution in MISSION_DESIGN contradicts ENDINGS.md. |
-| 5 Technical feasibility | FAIL | FINAL_GDD_APPROVAL.md. Scope mismatch: about 40 authored scenes in engineering and gameplay vs 109 scene blocks in the screenplay. |
-| 6 Cultural authenticity | BLOCKED | CULTURAL_VALIDATION_REPORT.md. No Bangladeshi cultural reviewer is named. This gate cannot pass without one. |
-| 7 Independent approval | FAIL | QA has not passed. |
+| 1 Requirement compliance | FAIL | QA_RERUN_GATES_1_2_4_5_7.md. Section 19 acceptance criteria are absent from the repository, so this gate is also OPEN-OWNER. Governance gaps: no LAST SIGNAL rows on TASK_BOARD; DEC-003 to DEC-006 not in the register. |
+| 2 Narrative consistency | FAIL | QA_RERUN_GATES_1_2_4_5_7.md. Critical: the "position not confirmed" card sits at different check-ins in different files. Finale day is Day 18 in some files and Day 19 in others. Retrospective narration remains (narrator frame, owner decision 10). |
+| 3 Geographic accuracy | CONDITIONAL (3a point layer); BLOCKED (3b roads and boundary) | QA_RERUN_GATES_3_6.md. Road geometry is MISSING. Nine landmarks rest on a single hit and do not meet the second-source rule. ODbL note absent from the CSVs. |
+| 4 Gameplay coherence | CONDITIONAL | QA_RERUN_GATES_1_2_4_5_7.md. The ending rule is now single-sourced. Stale scope and timing text remains in MISSION_DESIGN. |
+| 5 Technical feasibility | FAIL | QA_RERUN_GATES_1_2_4_5_7.md. Scene count is 110 in the screenplay against 109 in other documents. The DEC-004 host decision blocks the technical gate. |
+| 6 Cultural authenticity | BLOCKED | QA_RERUN_GATES_3_6.md. No Bangladeshi cultural reviewer is named. Real rank titles are used without fictional equivalents. Azan decision (FP-04) is not in the register. |
+| 7 Independent approval | NOT GRANTED | Nothing is approved. Gates 1, 2, 3b, 5 and 6 are not passed. |
 
-Overall verdict: **FAILED**. The full QA verdict is in `11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`.
+Overall verdict: **FAILED (re-run). Not approved. Returned to IN PROGRESS.**
+Full reports: `11_QUALITY_ASSURANCE/QA_RERUN_GATES_1_2_4_5_7.md` and `11_QUALITY_ASSURANCE/QA_RERUN_GATES_3_6.md`. The earlier verdict in `FINAL_GDD_APPROVAL.md` predates this re-run.
 
 ## 2. Owner decisions required before revision can close
 
