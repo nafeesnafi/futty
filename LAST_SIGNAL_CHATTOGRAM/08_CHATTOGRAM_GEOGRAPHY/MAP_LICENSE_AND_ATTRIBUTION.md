@@ -23,6 +23,9 @@
 | Overpass API output | OSM data, so ODbL applies. The Overpass service terms were not read | Service unreachable | Same as OSM data | UNVERIFIED (service not reached) |
 | Chattogram City Corporation boundary and ward data | Unknown. Site not reached over validated TLS | Not opened | Unknown | UNVERIFIED |
 | CDA planning information | Unknown. Site not reached | Not opened | Unknown | UNVERIFIED |
+| OCHA COD admin boundaries and geoBoundaries (HDX, `data.humdata.org`) | Terms not read. Both pages returned HTTP 202 with empty bodies. geoBoundaries licence varies by dataset (per search snippet) | Not opened | Unknown | UNVERIFIED (no content returned) |
+| National GIS catalogue (`gis.gov.bd`) | Terms not read. Stale links returned HTTP 404 | Not opened | Unknown | UNVERIFIED |
+| SimpleMaps Bangladesh GIS (per search snippet, CC BY 4.0) | Not opened. Not an official source | Search snippet only | Would require attribution if used | UNVERIFIED |
 | Bangladesh open data (`data.gov.bd`) | Homepage reachable. Licence of any dataset not identified | Homepage only | Unknown until a dataset is picked | UNVERIFIED |
 | Wikimedia Commons ward map (`File:Chattogram City Corporation Ward Map (bn).svg`) | Commons file licence not read in this session. The file is user-made and not an official publication | Search snippet only | Unknown; attribution likely required. Not to be used as geometry | UNVERIFIED |
 | Wikipedia and Wikidata text | Wikipedia text is generally CC BY-SA. The specific licence was not read in this session | Search snippets only | Attribution and share-alike for copied text. Facts are used only as leads | UNVERIFIED (licence not read) |

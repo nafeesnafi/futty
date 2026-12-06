@@ -1,108 +1,138 @@
 # ASSET PIPELINE — LAST SIGNAL: CHATTOGRAM
 
 **Document:** 09_TECHNICAL_DESIGN / ASSET_PIPELINE
-**Owner:** Engineering Director (DIR-08), under the CTO (EX-02). Content approval sits with the departments named in section 5.
+**Owner:** Engineering Director (DIR-08), under the CTO (EX-02). Content approval sits with the departments named in section 3.
 **Status:** DRAFT, UNDER REVIEW. Not approved. Not COMPLETE.
-**Task-board ID:** Not assigned.
-**Depends on:** `GAME_ENGINE_EVALUATION.md` (engine pending), `TECHNICAL_ARCHITECTURE.md`, `SYSTEM_REQUIREMENTS.md` (REQ-064, REQ-081 to REQ-082, REQ-089 to REQ-090)
+**Task-board ID:** Not assigned. Related planned tasks: LST-TSK-093 (build pipeline) and LST-TSK-047 (engine choice), in `10_PRODUCTION/TASK_REGISTER.md`.
+**Depends on:** `GAME_ENGINE_EVALUATION.md` (engine pending), `TECHNICAL_ARCHITECTURE.md`, `SYSTEM_REQUIREMENTS.md` (REQ-058, REQ-118, REQ-176 to REQ-177, REQ-180 to REQ-185, REQ-187)
 **Governing brief:** `LAST_SIGNAL_CHATTOGRAM/CANON_BRIEF.md`
 
 ---
 
 ## 1. Purpose and scope
 
-This document defines how every asset enters, is recorded in, and leaves the LAST SIGNAL: CHATTOGRAM build. It covers asset categories, naming, file formats, review and approval, the provenance record each asset needs, and the import validation the build runs.
+This document defines how every asset enters, is recorded in, and leaves the LAST SIGNAL: CHATTOGRAM build. It covers asset categories, naming, file formats, review and approval, the provenance record each asset needs, and the import checks the build runs.
 
-It applies to every asset, whether authored in-house, produced by an agent workflow, or taken from a third party. It does not authorise the production of any asset. Constitution section 6 forbids game production before the Owner gives the first assignment.
+It applies to every asset, whether made in-house, produced by an agent workflow, or taken from a third party. It does not authorise the production of any asset. Constitution section 6 forbids game production until the Owner gives the first assignment.
 
-**Scope limit.** The Engineering Director owns the pipeline, the validators, and the build gate. The Engineering Director does not own the content. Content is owned by the departments listed in section 5 and approved by the executive. Engineering does not change another department's asset (constitution section 3, Prohibited list).
+**Scope limit.** The Engineering Director owns the pipeline, the validators, and the build gate. The Engineering Director does not own content. Content is owned by the departments listed in section 3 and approved by the responsible executive. Engineering does not change another department's asset (constitution section 3, Prohibited list).
 
-## 2. The non-negotiable licence rule
+## 2. The licence rule
 
 **No third-party asset is used without a licence record.**
 
-This applies to all of the following, without exception:
+This applies to all of the following:
 
 - models, textures, materials, and HDRIs
-- audio, music, sound effects, and voice recordings
+- audio, music, sound effects, voice recordings, and recorded messages
 - fonts, including Bangla fonts
-- geographic data, including OpenStreetMap extracts, elevation, and administrative boundaries
-- code libraries and vendored scripts, including the existing `three.min.js`, `peerjs.min.js`, and any engine plug-in
+- geographic data, including OpenStreetMap-derived points, roads, buildings, elevation, and boundaries
+- code libraries and vendored scripts, including `games/shared/lib/three.min.js` and `games/shared/lib/peerjs.min.js`
 - templates, sample scripts, and tutorial material
 
-A **licence record** is a dated entry in the licence register with a unique ID (format `LIC-nnnn`), the licensor, the licence name, the licence version, the permitted uses (commercial, derivative, redistribution), any attribution or share-alike terms, and the date the terms were checked. A record is valid only if the terms were checked against the licensor's own text on the check date.
+### 2.1 What a licence record is
 
-**Rules that follow from this:**
+A **licence record** is a dated entry in the licence register (section 9) with a unique ID in the form `LIC-nnnn`. It names the licensor, the licence and its version, the permitted uses (internal review, commercial release, derivative), any attribution or share-alike terms, the date the terms were checked, and a terms status. A record is valid only when the terms were checked against the licensor's own text.
 
-1. An asset with no licence ID fails import. The validator rejects it and the build does not run.
-2. A licence record that does not list the intended use (for example, commercial release) fails import for that use.
-3. A licence record whose terms have not been checked against the licensor's text is marked UNVERIFIED. Assets under an UNVERIFIED record may be used in internal review only. They may not enter a release build.
-4. An asset that is removed from the project is marked RETIRED in the register. The licence record is kept, not deleted (constitution section 5: keep history).
+### 2.2 Rules
+
+1. An asset from a third party with no licence ID fails import. The build does not run.
+2. A licence record that does not list the intended use fails import for that use.
+3. A record whose terms have not been checked against the licensor's text has status UNVERIFIED. Assets under an UNVERIFIED record may be used in internal review only. They may not enter a release build.
+4. A retired asset is marked RETIRED in the register. Its licence record is kept.
 5. Attribution text required by a licence is written to the credits file by the build. A missing attribution fails the build.
+6. **In-house assets** carry `licence_id` set to the value `IN-HOUSE`, and they do not need a register entry. The rule in 2.2(1) applies to every other `source.type`. This scope is applied by the validator at step 3 of section 8.
 
-**Google-derived content is never accepted.** The Google Maps screenshot supplied by the Owner is a visual orientation reference only (CANON_BRIEF section 11). It must not enter the pipeline as geometry, texture, tile, or imagery, and it must not be traced. Google photorealistic 3D tiles are not licensed for this project's use and must not be loaded. The validator rejects any asset whose provenance names Google Maps, Google Earth, or Google photorealistic tiles as a source.
+### 2.3 Google-derived content is never accepted
 
-**Commercial and generative sources.** Any asset produced by a generative tool must have a provenance record stating the tool, the version, and the licence terms of that tool for the intended use. These terms are UNVERIFIED until checked against the tool provider's own text. No generated asset is used in a release build until its terms are VERIFIED.
+The Google Maps screenshot supplied by the Owner is an orientation reference only (CANON_BRIEF section 11). It must not enter the pipeline as geometry, texture, tile, or imagery, and it must not be traced. Google photorealistic 3D tiles are not licensed for this project and must not be loaded (`MAP_LICENSE_AND_ATTRIBUTION.md` section 2, row "Google Maps", status EXCLUDED). The validator rejects any asset whose provenance names Google Maps, Google Earth, or Google photorealistic tiles as a source (section 8, step 6).
+
+### 2.4 Source status at the date of writing
+
+These statuses come from the geography research folder, which was tested on 2026-12-06.
+
+| Source | Status | Use in this pipeline |
+|---|---|---|
+| OpenStreetMap data (ODbL 1.0) | VERIFIED text | Permitted with attribution and the share-alike analysis in section 9 |
+| Nominatim records | VERIFIED (point records, reachable) | Named points and a few features. Not road networks or boundaries. |
+| Nominatim usage policy | VERIFIED text | One request per second and an identifying User-Agent (REQ-187) |
+| Geofabrik regional extract | UNVERIFIED. Download host reset the connection; terms not read. | Not usable until reachable and its terms are read |
+| Overpass API | UNREACHABLE | Not usable |
+| Chattogram City Corporation, CDA, Bangladesh Bureau of Statistics | UNVERIFIED. TLS verification failed; no dataset obtained. | Not usable |
+| `data.gov.bd` | Homepage only. No Chattogram geometry dataset identified. | Not usable until a dataset is identified and its licence read |
+| Wikimedia Commons ward map | UNVERIFIED. User-made, not an official publication. | Excluded as geometry |
+| Wikipedia and Wikidata text | UNVERIFIED licence | Leads only. Not imported as content. |
+| Google Maps and Google content | EXCLUDED | Never imported |
+
+Consequence: the only geographic source currently in use is point data from Nominatim. Any road or building layer needs a new source and a new licence record.
 
 ## 3. Asset categories
 
 | Code | Category | Examples | Owning department (content) | Engineering role |
 |---|---|---|---|---|
-| CHR | Characters | Five permanent characters: body models, rigs, skin and clothing materials | Character Director (dir-07), Animation Director (dir-06) | Import, rig validation, LOD check |
-| ENV | Environments | Patenga coastal zone blocks, interior sets, props at the environment level | Art Director (dir-02), Graphics Director (dir-01) | Import, collision check, streaming check |
-| PRP | Props | Vehicles, furniture, signage, communication equipment, non-weapon props | Art Director | Import, collision and scale check |
+| CHR | Characters | Five permanent characters: body models, rigs, skin and clothing materials | Character Director (dir-07), Animation Director (dir-06) | Import, rig validation, level-of-detail check |
+| ENV | Environments | Patenga coastal zone blocks, interior scene kit pieces | Art Director (dir-02), Graphics Director (dir-01) | Import, collision check, streaming check |
+| PRP | Props | Furniture, signage, communication equipment, notices, non-weapon props | Art Director | Import, collision and scale check |
+| KSK | Keepsake images | Images for the six-item Keepsakes shelf | Art Director | Format and naming check |
+| UI | Interface images | Icons, phone and HUD textures | Graphics Director | Format and naming check |
+| FNT | Fonts | Latin and Bangla fonts for UI and subtitles | Graphics Director | Licence and glyph-coverage check |
 | AUD | Audio | Ambience, music, sound effects, interface sounds | Audio Director (dir-05) | Format, loudness, cue-table check |
-| VO | Voice | Dialogue voice clips keyed to line IDs | Audio Director with Dialogue Writer | Format, ID mapping check |
-| CIN | Cinematic scripts | Shot lists (JSON), camera rig definitions | Animation Director with Creative Director | Schema check, reference check |
-| GEO | Geographic data layers | OSM-derived road, building, and waterway layers; elevation; boundaries; design-layer adjustments | Geographic research (independent of narrative and art), reviewed by QA | Licence, coverage, sensitive-site, and source-immutability checks |
-| DAT | Story data | Dialogue files, decision definitions, ending rules, character table, variable schema | Narrative Director (dir-04) | Schema and ID validation |
-| FNT | Fonts | Latin and Bangla fonts used in UI and subtitles | Graphics Director | Licence and glyph-coverage check |
-| UI | Interface images | Icons, HUD textures | Graphics Director | Format and naming check |
+| VO | Voice | Dialogue voice clips keyed to line IDs | Audio Director with the Dialogue Writer | Format and ID mapping check |
+| REC | Recordings | Pre-rendered in-world recordings, including the disputed CH02 recording and Nafees's last voice note | Audio Director, with Narrative for the transcript | Format, transcript match, and playback-control check |
+| CIN | Cinematic scripts | Shot lists (JSON) and camera rig definitions | Animation Director with Creative Director | Schema check and reference check. `06_CINEMATICS` is NOT PRESENT, so this category has no approved owner document yet. |
+| GEO | Geographic layers | Source layers (points, roads, buildings, waterways), elevation, boundaries, design-layer changes | Geographic research, reviewed by QA | Licence, coverage, sensitive-site, and source-immutability checks |
+| DAT | Story data | Dialogue files, decision definitions, resolver rules, character table, flag and variable schema | Narrative Director (dir-04), Creative Director (dir-03) | Schema, ID, and totality checks |
 
-Story data (DAT) is listed here because it is an asset with its own provenance and validation. The Narrative Director owns its content.
+**Note on DAT.** Story data is an asset with its own provenance and validation. The Narrative Director owns its content. `03_SCREENPLAY` is NOT PRESENT, so the dialogue files have no approved owner document yet.
 
 ## 4. Naming conventions
 
-**General rule:** lowercase `snake_case` for file names, with a category prefix. IDs inside data use the uppercase dotted form given in the architecture document. A file name never contains spaces, accents, or characters outside `a-z`, `0-9`, `_`, and `.`.
+**General rule.** Lowercase `snake_case` for file names, with a category prefix. IDs inside data use the uppercase dotted form in the architecture document. File names contain only `a-z`, `0-9`, `_`, `-`, and `.`. No spaces, no accents.
 
 | Category | File name pattern | Example |
 |---|---|---|
 | Character model | `chr_<character>_<part>_v<nnn>.glb` | `chr_montasir_body_v001.glb` |
 | Character material | `chr_<character>_mat_<name>_v<nnn>.png` | `chr_taisir_mat_uniform_base_v002.png` |
-| Environment block | `env_<area>_<block>_v<nnn>.glb` | `env_patenga_beach_promenade_v001.glb` |
+| Environment block | `env_<area>_<block>_v<nnn>.glb` | `env_patenga_promenade_v001.glb` |
 | Prop | `prp_<name>_v<nnn>.glb` | `prp_bench_concrete_v001.glb` |
+| Keepsake image | `ksk_<keepsake>_v<nnn>.png` | `ksk_tiffin-carrier_v001.png` |
+| UI image | `ui_<name>_v<nnn>.png` | `ui_phone_home_v001.png` |
+| Font | `fnt_<family>_<weight>.woff2` | `fnt_bangla-ui_regular.woff2` (family choice is the Graphics Director's) |
 | Ambience | `aud_amb_<area>_<time>_v<nnn>.wav` | `aud_amb_patenga_dusk_v001.wav` |
 | Music | `aud_mus_<cue>_v<nnn>.wav` | `aud_mus_ending_v001.wav` |
 | Sound effect | `aud_sfx_<name>_v<nnn>.wav` | `aud_sfx_radio_squelch_v001.wav` |
 | Voice clip | `vo_<speaker>_<chapter>_<scene>_<line>.wav` | `vo_taisir_ch02_s003_l001.wav` |
-| Shot list | `cin_<scene>.json` | `cin_PRO_END.json` |
-| Geographic source layer | `geo_src_<source>_<layer>_<area>_<yyyymmdd>.<ext>` | `geo_src_osm_buildings_patenga_20261206.gpkg` |
+| Recording | `rec_<id>_v<nnn>.wav` | `rec_ch02_disputed_v001.wav` |
+| Shot list | `cin_<scene>.json` | `cin_CH07_END.json` |
+| Geographic source layer | `geo_src_<source>_<layer>_<area>_<yyyymmdd>.<ext>` | `geo_src_nominatim_points_patenga_20261206.json` |
 | Geographic design layer | `geo_des_<area>_<change>_v<nnn>.json` | `geo_des_patenga_adjust_v001.json` |
 | Story data | `dat_<type>_<chapter>.json` | `dat_dialogue_ch02.json` |
-| Font | `fnt_<family>_<weight>.<ext>` | `fnt_<family>_regular.woff2` |
 
-**Speaker codes** follow the architecture document: `montasir`, `nafees`, `heba`, `ahanaf`, `taisir`, or `npc_<code>`. Fictional and retired names are not accepted in any file name. The retired-name list is held by the Narrative Director and is checked by the validator (REQ-046).
+**Speaker codes** follow the architecture document: `montasir`, `nafees`, `heba`, `ahanaf`, `taisir`, `npc_<code>`, `unit_net`, `civil_net`, and `unknown`.
 
-**Version numbers.** `_v001` increments on each approved change. Old versions are kept in the archive area, not deleted. Only the current version is referenced by data.
+**Retired names.** Fictional and retired names are not accepted in any file name. The retired-name list is held by the Narrative Director and checked by the validator (REQ-058).
+
+**Versions.** `_v001` increments with each approved change. Earlier versions move to the archive, not deleted. Data references only the current version.
 
 ## 5. File formats
 
 | Category | Source format (kept in the source area) | Runtime format (in the build) | Notes |
 |---|---|---|---|
-| Characters | Native DCC file (.blend or .fbx), exported as glTF | glTF 2.0 binary (.glb) | Engine-neutral runtime. An engine-specific import is allowed only after the engine decision. |
-| Textures | PNG, 16-bit where needed | Compressed format chosen per engine (ASSUMPTION: KTX2 or WebP for web, engine-native otherwise) | Power-of-two sizes are a validation warning, not a block. |
-| Environments | glTF or native DCC | glTF or engine scene format | Collision meshes are separate, named `_col`. |
-| Audio (music, ambience, sound effects) | WAV, 48 kHz, 24-bit | OGG Vorbis or Opus (ASSUMPTION, engine-dependent) | Loudness target set by the Audio Director. |
-| Voice | WAV, 48 kHz, 24-bit, mono | OGG Vorbis or Opus | One clip per line ID. |
-| Shot lists | JSON, UTF-8 | JSON | Schema in the architecture document, section 5.7. |
-| Story data | JSON, UTF-8 | JSON | Schema in the architecture document, section 5. YAML may be used by writers only through a converter in this pipeline that writes JSON. |
-| Geographic source | GeoPackage (.gpkg), or GeoJSON for small extracts | Processed tiles or meshes, produced by the engine's data tool | Coordinate reference system: WGS 84 (EPSG:4326) for storage. Metric work in WGS 84 / UTM zone 46N (EPSG:32646), which covers Chattogram (ESTIMATE: verify the zone during the first import). |
-| Design layer | JSON | JSON | Each change lists its base source layer ID and a DEC or change-log reference. |
-| Fonts | Original font file with licence | WOFF2 for web, engine-native otherwise | Bangla font must cover the Bengali script block and be checked for shaping support. |
+| Characters | Native DCC file (`.blend` or `.fbx`), exported to glTF | glTF 2.0 binary (`.glb`) | An engine-specific import is allowed only after the engine decision. |
+| Textures | PNG, 16-bit where needed | Compressed format chosen per engine (ASSUMPTION: KTX2 or WebP for web, engine-native otherwise) | Power-of-two sizes are a warning, not a block. |
+| Environments and props | glTF or native DCC | glTF or engine scene format | Collision meshes are separate and named with the suffix `_col`. |
+| Audio (ambience, music, effects) | WAV, 48 kHz, 24-bit (ASSUMPTION: the sample rate and depth are proposed, not set by the Audio Director) | OGG Vorbis or Opus (ASSUMPTION, engine-dependent) | Loudness target set by the Audio Director. |
+| Voice and recordings | WAV, 48 kHz, 24-bit, mono | OGG Vorbis or Opus | One clip per line ID or recording ID. Recordings are pre-rendered (`PLAYER_SYSTEMS.md` section 7). |
+| Shot lists and story data | JSON, UTF-8 | JSON | Schemas are in the architecture document, section 5. Writers may author in another format only through a converter in this pipeline that writes JSON. |
+| Geographic source | GeoJSON or GeoPackage (`.gpkg`) | Processed by the engine's data tool into the runtime form | Storage CRS WGS 84 (EPSG:4326). Metric work in WGS 84 / UTM zone 46N (EPSG:32646), which covers the Chattogram longitude (ESTIMATE: confirm during the first import, `MAP_DATA_SOURCES.md` lists EPSG:32646 as a verified CRS definition). |
+| Design layer | JSON | JSON | Each change lists its base source layer ID and a Decision Register reference. |
+| Fonts | Original font file with its licence | WOFF2 for web, engine-native otherwise | The Bangla font must cover the Bengali script block and support the required shaping (`ACCESSIBILITY.md` section 2.3). |
 
 ## 6. Provenance record
 
-Every asset has one provenance record. The record is stored as a JSON sidecar file with the same base name and the suffix `.prov.json`. Assets without a sidecar fail import.
+Every asset has one provenance record, stored as a JSON sidecar with the same base name and the suffix `.prov.json`. An asset without a sidecar fails import.
+
+### 6.1 Filled example (in-house asset)
 
 ```json
 {
@@ -111,133 +141,163 @@ Every asset has one provenance record. The record is stored as a JSON sidecar fi
   "asset_id": "CHR.MONTASIR.BODY.v001",
   "file": "chr_montasir_body_v001.glb",
   "category": "CHR",
-  "author": "Character Director (dir-07), with the worker named in the task-board entry",
+  "author": "Character Director (DIR-07) and the worker named in the task-board entry",
   "created": "2026-12-06",
-  "origin": "in-house",
   "source": {
-    "type": "in-house | licensed third-party | public data | generated tool",
-    "reference": "URL or file path of the source, or the tool name and version",
-    "licence_id": "LIC-0000",
-    "licence_name": "name of licence or terms",
-    "licence_terms_checked": "YYYY-MM-DD",
-    "terms_status": "VERIFIED | UNVERIFIED",
+    "type": "in-house",
+    "reference": "Authored in the studio's modelling tool from the Character Bible",
+    "licence_id": "IN-HOUSE",
+    "licence_name": "Studio work product",
+    "licence_terms_checked": "not applicable",
+    "terms_status": "VERIFIED",
     "permitted_use": ["internal review", "commercial release", "derivative"],
-    "attribution_text": "text the credits file must show, or empty",
+    "attribution_text": "",
     "share_alike": false
   },
   "derived_from": [],
-  "modifications": "description of changes made to the source",
+  "modifications": "Initial model",
   "review": {
-    "director": "name of director who reviewed",
-    "qa_test_id": "QA test reference",
-    "executive_approval": "pending | approved",
+    "director": "Character Director (DIR-07)",
+    "qa_test_id": "QA-PENDING",
+    "executive_approval": "pending",
     "approval_date": null
   },
-  "status": "DRAFT | IN_REVIEW | APPROVED | RETIRED",
+  "status": "IN_REVIEW",
   "task_board_id": "not assigned"
 }
 ```
 
-**Field rules:**
+`QA-PENDING` and `executive_approval: pending` are deliberate values. The record cannot move to APPROVED until QA and the executive have filled them in. The record is also not in the Task Board, so `not assigned` is accurate.
 
-- `author` names a position, and where relevant a worker, from the roster. The record never names a real person from outside the studio.
-- `source.type` must be exactly one of the listed values. A value not in the list fails validation.
-- `licence_id` must match an entry in the licence register. The Engineering Director does not write licence terms. The licence record is created and checked by the responsible department (ASSUMPTION: the CEO assigns this to the COO, to be confirmed in the decision register).
-- `terms_status` set to UNVERIFIED blocks any use outside internal review (section 2, rule 3).
-- `derived_from` lists the asset IDs or the source layer IDs the asset was built from. It is required for every design-layer change (GEO).
-- `share_alike` true triggers a check that the licence allows the project's release terms. This is an owner and legal question (UNVERIFIED for OpenStreetMap-derived data).
+### 6.2 Field rules
+
+| Field | Allowed values and rules |
+|---|---|
+| `schema` | Exactly `lsc.provenance`. |
+| `version` | Integer, currently `1`. |
+| `asset_id` | `<CATEGORY>.<NAME>.<PART>.v<nnn>`, matching the file name. |
+| `file` | The file name, following section 4. |
+| `category` | One of CHR, ENV, PRP, KSK, UI, FNT, AUD, VO, REC, CIN, GEO, DAT. |
+| `author` | A position from the roster, and where relevant the worker named in the task-board entry. A real person from outside the studio is never named. |
+| `created` | Date in ISO form `YYYY-MM-DD`. |
+| `source.type` | Exactly one of `in-house`, `licensed third-party`, `public data`, or `generated tool`. Any other value fails validation. |
+| `source.reference` | A URL, a file path, or a tool name with version. For `public data`, the source's own page. |
+| `source.licence_id` | `IN-HOUSE` only when `source.type` is `in-house`. Otherwise an existing register ID `LIC-nnnn`. |
+| `source.licence_name` | The licence name and version. |
+| `source.licence_terms_checked` | The date the terms were read against the licensor's text, `YYYY-MM-DD`, or `not applicable` for in-house work. |
+| `source.terms_status` | `VERIFIED` or `UNVERIFIED`. UNVERIFIED blocks any use beyond internal review (section 2.2, rule 3). |
+| `source.permitted_use` | A list drawn from `internal review`, `commercial release`, and `derivative`. |
+| `source.attribution_text` | Text the credits file must show, or an empty string. |
+| `source.share_alike` | `true` or `false`. `true` triggers the release-terms check in section 8, step 4. This is an owner and legal question for ODbL-derived data (section 9). |
+| `derived_from` | A list of asset IDs or source layer IDs. Required for every design-layer change. |
+| `review.executive_approval` | `pending` or `approved`. |
+| `status` | One of `DRAFT`, `IN_REVIEW`, `APPROVED`, `RETIRED`. |
+| `task_board_id` | A task-board ID, or `not assigned` until one is issued. |
+
+The licence register is not consulted for `in-house` assets (section 2.2, rule 6).
 
 ## 7. Review and approval steps
 
-Each asset moves through the same steps. No step may be skipped and no step may be done by the same position that produced the asset (constitution section 3, rule 2).
+Each asset moves through the same steps. No step is skipped, and no step is done by the position that produced the asset (constitution section 3, rule 2).
 
 | Step | Who | Output | Gate |
 |---|---|---|---|
-| 1. Authoring | Producing department and worker | Asset file, provenance sidecar with status DRAFT | Task-board ID present |
+| 1. Authoring | Producing department and worker | Asset file and provenance sidecar, status DRAFT | Task-board ID issued |
 | 2. Self-check | Producing worker | Checklist: naming, format, provenance complete | Provenance complete |
-| 3. Department review | Responsible director (for example, Art Director for ENV) | Review note, status IN_REVIEW | Department standard met |
+| 3. Department review | Responsible director (for example, the Art Director for ENV) | Review note, status IN_REVIEW | Department standard met |
 | 4. Import validation | Build pipeline (automated, owned by Engineering) | Validation report | Every check in section 8 passes |
-| 5. Independent QA test | QA Director (dir-09) and QA positions | Test record in `11_QUALITY_ASSURANCE/` | QA gates 1 to 6 for the asset's category |
+| 5. Independent QA test | QA Director (DIR-09) and QA positions | Test record in `11_QUALITY_ASSURANCE/` | Gates 1 to 6 for the asset's category (CB section 8) |
 | 6. Executive approval | Responsible executive | Approval record, status APPROVED | Executive approval recorded |
-| 7. Build inclusion | Build pipeline | Asset appears in the build manifest | Approved status only |
+| 7. Build inclusion | Build pipeline | Asset appears in the build manifest | Status APPROVED only |
 | 8. Retirement | Responsible director | Status RETIRED, file moved to archive | Record kept |
 
 **Geographic layers (GEO)** add a second review. Geographic research prepares the layer. QA reviews the coverage status, sensitive-site flags, source immutability, and the licence before step 4 is allowed to pass.
 
-**Story data (DAT)** adds a continuity review by the Narrative Editor before step 5. Narrative consistency is Gate 2 in the brief.
+**Story data (DAT)** adds a continuity review by the Narrative Editor before step 5, for narrative consistency (CB section 8, gate 2).
 
 **Cinematic scripts (CIN)** add a storyboard sign-off by the Animation Director and the Creative Director before step 4.
 
-**Who approves what.** Engineering approves that an asset is technically valid for import. It does not approve content. Only the owning department and the responsible executive approve content for release. The Engineering Director may approve a technical submission for QA but may not mark any asset COMPLETE.
+**Recordings (REC)** add a transcript check against the audio, because the transcript is the text the player reads (`PLAYER_SYSTEMS.md` section 7).
+
+**Who approves what.** Engineering approves that an asset is technically valid for import. It does not approve content. The owning department and the responsible executive approve content for release. The Engineering Director may submit a technical result to QA but may not mark any asset COMPLETE.
 
 ## 8. Import validation steps
 
-The build pipeline runs these checks in order. The first failure stops the import for that asset and writes a report. A failed asset is not partly imported.
+The build runs these checks in order. The first failure stops the import for that asset and writes a report. A failed asset is not partly imported.
 
 1. **Presence.** The file and its `.prov.json` sidecar both exist.
-2. **Provenance schema.** The sidecar validates against section 6. All required fields are present and `source.type` is in the allowed list.
-3. **Licence record.** `licence_id` exists in the licence register, has status active, and is not RETIRED.
-4. **Licence terms status.** `terms_status` is VERIFIED for any use other than internal review. The build refuses a release build with any UNVERIFIED asset.
-5. **Permitted use.** The intended use of the build (internal review, release) is in `permitted_use`.
-6. **Source screening.** The `source.reference` and `derived_from` fields are scanned for Google Maps, Google Earth, and Google photorealistic tiles. A match fails the import.
-7. **File format.** The file's content matches its extension. The type is checked by content signature, not by extension alone. Executable and script content in an asset file fails the import.
-8. **Naming.** The name matches the pattern in section 4, the version is the current one, and no retired name appears.
-9. **Size.** The file is within its category limit. Limits are set by the Graphics Director and the Audio Director and are recorded in the decision register. Until set, the validator records a warning, not a block (ASSUMPTION).
+2. **Provenance schema.** The sidecar validates against section 6. All required fields are present, and `source.type` is in the allowed list.
+3. **Licence record.** For every `source.type` other than `in-house`, `licence_id` exists in the licence register, is active, and is not RETIRED. A third-party asset with no register entry fails here. This step does not apply to `in-house` assets, which carry `licence_id: IN-HOUSE`.
+4. **Licence terms status.** `terms_status` is VERIFIED for any use other than internal review. A release build refuses any UNVERIFIED asset. If `share_alike` is true, the release terms are checked against the licence before the build is allowed.
+5. **Permitted use.** The intended use of the build (internal review or release) appears in `permitted_use`.
+6. **Source screening.** `source.reference` and `derived_from` are scanned for Google Maps, Google Earth, and Google photorealistic tiles. A match fails the import.
+7. **File format.** The file's content matches its extension, and the type is checked by content signature. Executable or script content in an asset file fails the import.
+8. **Naming.** The name matches section 4, the version is current, and no retired name appears (REQ-058).
+9. **Size.** The file is within its category limit. The limits are set by the Graphics Director and the Audio Director and recorded in the Decision Register. Until they are set, the validator records a warning, not a block (ASSUMPTION).
 10. **Category checks.**
     - CHR: rig present, bone count within the limit, a single root, no unsupported extensions.
     - ENV and PRP: collision mesh present where required, scale within expected bounds, no duplicate object names.
-    - AUD and VO: sample rate and bit depth as specified, no clipping above 0 dBFS, loudness within the Audio Director's target.
-    - VO: the clip name matches a line ID that exists in the dialogue data.
+    - KSK and UI: dimensions and format as set by the Graphics Director.
+    - FNT: licence permits embedding, and the font covers the glyphs used by the locale. For Bangla text this means the Bengali block.
+    - AUD, VO, and REC: sample rate and bit depth as specified, no clipping above 0 dBFS, and loudness within the Audio Director's target.
+    - VO and REC: the ID exists in the dialogue or recording data. For REC, the transcript exists and matches the audio, as checked at step 3 of section 7.
     - CIN: JSON validates against the shot-list schema, and every referenced camera rig and dialogue line exists.
-    - DAT: JSON validates, every line ID is unique, every reference resolves, and no retired name appears (REQ-046).
-    - GEO: see the geographic checks below.
-    - FNT: licence permits embedding, and the font covers the glyphs used by the locale (Bengali block for Bangla text).
+    - DAT: JSON validates, every line ID is unique, every reference resolves, every resolver rule set is total (REQ-039), and no retired name appears.
+    - GEO: see step 11.
 11. **Geographic checks (GEO only).**
-    - Every area has a coverage status from the allowed set: VERIFIED, PARTIALLY VERIFIED, UNVERIFIED, MISSING, OUTDATED. A missing status fails the import.
-    - An area is displayed as VERIFIED only if its status is VERIFIED. The validator blocks any output that displays a lower status as VERIFIED.
-    - Sensitive-site flags are set for every area that contains a sensitive site. A flagged site must be listed with an ambient-only role. Any objective, route, or target role fails the import (REQ-060).
-    - The source layer's hash is recorded at import. Any later change to a source layer fails the build unless the change is recorded as a new source version. Design-layer changes never alter the source file.
-    - Street, neighbourhood, and landmark names are compared with the source. A name in the design layer that is not in the source fails the import unless the change is recorded in the decision register.
-12. **Attribution.** Every licence with an attribution requirement has an entry in the credits file. A missing entry fails the build.
+    - Every area has a coverage status from the allowed set (VERIFIED, PARTIALLY VERIFIED, UNVERIFIED, MISSING, OUTDATED). A missing status fails the import.
+    - An area is displayed as VERIFIED only if its status is VERIFIED. The validator blocks any output that shows a lower status as VERIFIED (REQ-181).
+    - Sensitive-site flags are set for every area that contains a sensitive site. A flagged site must be listed with an ambient-only role. Any objective, route, or target role fails the import (REQ-082, REQ-185).
+    - The source layer's hash is recorded at import. A later change to a source layer fails the build unless it is recorded as a new source version. Design-layer changes never alter the source file (REQ-180).
+    - Street, neighbourhood, and landmark names in the design layer are compared with the source. A name not in the source fails the import unless the change is recorded in the Decision Register.
+    - An extract of OpenStreetMap-derived data carries the ODbL notice required by `MAP_LICENSE_AND_ATTRIBUTION.md` section 3.
+12. **Attribution.** Every licence with an attribution requirement has an entry in the credits file. A missing entry fails the build (REQ-141).
 13. **Manifest.** The asset is added to the build manifest with its hash, ID, licence ID, and status. The build fails if the manifest and the file set differ.
 
 ## 9. Licence register
 
-The licence register is a single file, located at `LAST_SIGNAL_CHATTOGRAM/09_TECHNICAL_DESIGN/LICENCE_REGISTER.md`. It is created when the first licensed or public-data asset is proposed. Until it exists, any asset that needs a licence fails validation at step 3. Each entry lists the licence ID, licensor, licence name and version, permitted uses, attribution, share-alike status, the date the terms were checked against the licensor's text, and the terms status (VERIFIED or UNVERIFIED).
+The licence register is a single file at `LAST_SIGNAL_CHATTOGRAM/09_TECHNICAL_DESIGN/LICENCE_REGISTER.md`. It is created before the first third-party or public-data asset is imported. Until it exists, every third-party asset fails step 3.
 
-Known licences that need an entry before use (status UNVERIFIED for this project):
+Each entry lists: the licence ID, the licensor, the licence name and version, the permitted uses, the attribution text, the share-alike status, the date the terms were checked against the licensor's text, and the terms status.
 
-| Item | Expected licence | Why it needs an entry |
+The entries below are the expected licences. Their status is taken from `MAP_LICENSE_AND_ATTRIBUTION.md` and the repository. They are not yet registered.
+
+| Item | Expected licence | Status and reason |
 |---|---|---|
-| OpenStreetMap extracts | Open Database Licence (ODbL) | Attribution and share-alike terms for derived databases (owner and legal question) |
-| Geofabrik extracts | Follow the OpenStreetMap licence (ASSUMPTION) | Redistribution of the extract terms |
-| Elevation data | To be identified by the geographic research team | Public or commercial terms vary by source |
-| three.js | MIT (in `games/shared/lib/three.LICENSE`) | Vendored library, record needed for the campaign build |
-| PeerJS | Licence file `games/shared/lib/peerjs.LICENSE` | Vendored library, record needed |
-| Engine (once chosen) | Vendor licence | Tiered and royalty terms to check before commitment |
-| Bangla and Latin fonts | To be identified | Embedding rights |
-| Audio libraries and voice actors | Per contract or licence | Voice and music rights |
+| OpenStreetMap data and Nominatim records | Open Database Licence 1.0 (ODbL) | VERIFIED text (`MAP_LICENSE_AND_ATTRIBUTION.md`). Attribution is required. Share-alike for any derived database is an owner and legal question (`MAP_LICENSE_AND_ATTRIBUTION.md` section 6). |
+| Nominatim usage policy | Usage policy, not a licence | VERIFIED text. One request per second and an identifying User-Agent (REQ-187). |
+| OSMF licence FAQ | Interpretive guidance only | Not binding. Used for the definitions of Public Use, Produced Work, and Derivative Database. |
+| Geofabrik extracts | Geofabrik terms (not read). OSM data is ODbL. | UNVERIFIED. The download host reset the connection, so the file was not obtained. |
+| Chattogram City Corporation, CDA, and Bangladesh government data | Unknown | UNVERIFIED. Not obtained. |
+| Wikimedia Commons ward map | Commons file licence (not read) | UNVERIFIED. Excluded as geometry. |
+| three.js | MIT (`games/shared/lib/three.LICENSE`) | Vendored library. Record needed for the campaign build. |
+| PeerJS 1.5.4 | Licence file `games/shared/lib/peerjs.LICENSE` | Vendored library. Record needed only if the campaign uses it (it is not planned to). |
+| Engine (once chosen) | Vendor licence | Tiered and royalty terms to be checked before commitment (OD-13). |
+| Bangla and Latin fonts | To be identified | Embedding rights to be read. |
+| Audio libraries and voice actors | Per contract or licence | Voice, music, and recording rights. |
 
-These are the expected licences from model knowledge and the repository. They are UNVERIFIED until checked against each licensor's own text.
+**Derived-data question.** `MAP_LICENSE_AND_ATTRIBUTION.md` section 4 states that a derived database that is distributed inside the game is subject to ODbL share-alike, and that the status of the game's own databases (levels, asset manifests, gameplay data) as a Collective Database is a legal question. The research folder also notes that `LANDMARK_REGISTER.csv`, `STREET_COVERAGE_AUDIT.csv`, and the saved `evidence/` files contain OSM-derived data. Whether those folders are published with the website is open decision D-007 in the Decision Register. The Owner must decide that before any push that serves them.
 
 ## 10. Retention and archive
 
 - Source files, sidecars, and reports are kept. Nothing is deleted.
-- A superseded asset moves to the archive area with its sidecar and its last validation report.
-- The build manifest for every release is kept with its hashes so that any released build can be rebuilt.
+- A superseded asset moves to the archive with its sidecar and its last validation report.
+- The build manifest for each release is kept with its hashes, so that the release can be rebuilt.
 
 ## 11. Open items
 
 | # | Item | Owner | Status |
 |---|---|---|---|
-| 1 | Engine choice, which fixes the runtime formats in section 5 | Owner | OPEN |
-| 2 | Licence register creation and first entries | COO (ASSUMPTION) with the responsible department | NOT STARTED |
-| 3 | OpenStreetMap share-alike position for derived data | Owner and legal | OPEN |
-| 4 | Vertical-slice area (DEC-006) and the first data extract | Owner and geographic research | OPEN |
-| 5 | Size limits and loudness targets | Graphics Director and Audio Director | PENDING |
-| 6 | Retired-name list | Narrative Director | PENDING |
-| 7 | Decision register entries for DEC-003 to DEC-006 | CEO | NOT PRESENT in the register (VERIFIED) |
+| 1 | Engine choice, which fixes the runtime formats in section 5 (LST-TSK-047, OD-13) | Owner | OPEN |
+| 2 | Creation of the licence register and its first entries | Responsible department, with the COO assigning it (ASSUMPTION) | NOT STARTED |
+| 3 | ODbL share-alike position for derived data, and the Collective or Derivative Database question | Owner and legal review | OPEN |
+| 4 | Publication of the studio folders that hold OSM-derived data (D-007) | Owner | OPEN |
+| 5 | A road, building, or elevation source with a verified licence, because Geofabrik and Overpass are not available | Geographic research | OPEN |
+| 6 | Size limits, loudness targets, and sample-rate confirmation | Graphics Director and Audio Director | PENDING |
+| 7 | Retired-name list (REQ-058) | Narrative Director | PENDING |
+| 8 | `03_SCREENPLAY` and `06_CINEMATICS` (dialogue and cinematic owner documents) | Narrative Director; Animation Director | NOT PRESENT |
+| 9 | DEC-003 to DEC-006 are referenced in the brief but not in the Decision Register (VERIFIED) | CEO | NOT PRESENT |
 
 ## 12. Status
 
-This pipeline is a proposal. It is not approved and is not COMPLETE. No asset has been imported, and no validator has been run. The validator is to be built only after an assignment is given. Before any step is used, QA reviews it against Gates 1 to 6 (`GAME_STUDIO/MANAGEMENT/QUALITY_GATES.md`).
+This pipeline is a proposal. It is not approved and is not COMPLETE. No asset has been imported and no validator has been run. The validator is built only after an assignment is given. Before any step is used, QA reviews it against Gates 1 to 6 (`GAME_STUDIO/MANAGEMENT/QUALITY_GATES.md`).

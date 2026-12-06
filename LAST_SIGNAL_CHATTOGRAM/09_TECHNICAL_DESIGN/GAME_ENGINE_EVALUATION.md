@@ -59,6 +59,7 @@ The brief sets a realistic and cinematic goal in a real city. The criteria below
 | Hardware requirements (player side) | Minimum and recommended specification for players |
 | Licensing cost | Cost of the engine and any royalty or runtime fee for a commercial release |
 | Team fit | Whether the studio's worker positions (AI agents, see `GAME_STUDIO/DEPARTMENTS/ENGINEERING/README.md`) can author, import, and build the engine's assets as text files or from a command line. An editor-only or binary-asset workflow scores lower. This is not a question of hiring. |
+| Bangla text rendering (not scored) | Correct Bengali shaping, conjunct forms, and font fallback in UI and subtitles (`ACCESSIBILITY.md` section 2.3). None of the four options has been tested for this. It is a required spike check for whichever engine is chosen, and it is UNVERIFIED for all four. |
 
 ## 4. The four options
 

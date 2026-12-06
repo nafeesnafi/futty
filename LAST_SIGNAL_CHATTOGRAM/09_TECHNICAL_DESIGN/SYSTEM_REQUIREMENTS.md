@@ -363,8 +363,8 @@ Every value in this section is a TARGET. It is not an achieved value. It must be
 ## 9. Counts and traceability
 
 - Total requirement items: 208 (REQ-001 to REQ-208).
-- REQUIRED: see the count below.
-- OPTIONAL: see the count below.
+- REQUIRED: 197
+- OPTIONAL: 11
 
 Counts were produced by a pattern search of the tag column (`^| REQ-nnn | REQUIRED |` and `^| REQ-nnn | OPTIONAL |`) on the draft as written. Re-run the same search after any edit. Each REQ appears in exactly one row.
 

@@ -102,7 +102,7 @@ flowchart LR
 3. A world gate waits for a condition on the variable store or a flag. The runner does not poll for unrelated state.
 4. A decision block pauses the sequence until the decision runner returns a choice, a deferral, or a silence record (section 4.3).
 5. Each scene start writes a checkpoint (section 6.1). Checkpoints are never written during a decision prompt.
-6. At the end of CH07, the resolver (section 5.4) selects END_A, END_B, or END_C. The rules are total and deterministic. No random roll is used.
+6. At the end of CH07, the resolver (section 5.5) selects END_A, END_B, or END_C. The rules are total and deterministic. No random roll is used.
 7. Canon events are scripted blocks, not decisions. The forwarding of the fabricated recording in CH02, the loss of Nafees in CH05, and the finding of Ahanaf in CH06 always occur. Variables change how the player responds to them, never whether they occur (`NARRATIVE_VARIABLES.md` section 1).
 
 ### 4.2 Dialogue flow (SYS-02)
@@ -117,12 +117,12 @@ flowchart LR
 ### 4.3 Decision and time-window flow (SYS-03)
 
 1. The runner reaches a decision block with a decision ID.
-2. The decision runner loads the definition (section 5.3) and evaluates each option's `requires`. A locked option is shown greyed, with no number, as `DECISION_SYSTEM.md` section 2.3 requires.
+2. The decision runner loads the definition (section 5.4) and evaluates each option's `requires`. A locked option is shown greyed, with no number, as `DECISION_SYSTEM.md` section 2.3 requires.
 3. The player chooses an option, chooses "Say nothing", or chooses "Decide later" where the definition allows deferral.
 4. "Say nothing" writes the silence record listed in the definition. It never writes zero and it never closes a later option.
 5. "Decide later" marks the decision as Deferred. A later scene resolves it through a named character, and that character's choice is shown on screen.
 6. The chosen option's effects apply as one transaction. Variable writes, flags, and mission changes are committed together.
-7. A decision record is appended to the Journal and to the save record. Records are append-only and use game time, so pausing does not change them (section 5.3).
+7. A decision record is appended to the Journal and to the save record. Records are append-only and use game time, so pausing does not change them (section 5.4).
 8. **Time windows.** The design has two windows, and only these. (a) A caller or queue line in CH01 and CH04 stays open for about 12 seconds of play time, shown as a line of static at the screen edge, not as a number. When it closes, the call is recorded as unanswered (`MIN-01` and `MIN-07`). (b) The team's speculation in CH02 runs for a fixed length of dialogue. This is conversational pressure and is not a timer. No window runs during CH05, during the CH06 reveal once confrontation begins, or during the CH07 Patenga scene.
 9. Windows pause with the game.
 
@@ -138,7 +138,7 @@ flowchart LR
 
 ### 4.5 Character flow (SYS-05)
 
-1. Each character has a record (section 5.5) with an ID, display name, role key, default status, and callsign key.
+1. Each character has a record (section 5.6) with an ID, display name, role key, default status, and callsign key.
 2. Status changes are made only by narrative effects. Ahanaf's status changes to MISSING in CH02 and to FOUND in CH06. Nafees's status changes to LOST in CH05.
 3. A character with status LOST is never shown alive in a later live scene. The loss is delivered through dialogue, radio, the last voice note, and absence (`MISSION_DESIGN.md`, Mission 5). Death is not depicted graphically (CANON_BRIEF section 3).
 4. Pair relationships are read from the variable store. Ahanaf's pairs are frozen while the team has no contact with him. Nafees's pairs move only through remembered events in CH07, at most ±1 each (`NARRATIVE_VARIABLES.md` section 2.6).
@@ -172,7 +172,7 @@ flowchart LR
 
 ### 4.10 Geographic flow (SYS-10)
 
-1. The loader reads the layer manifest (section 5.6) and loads only the layers for the active area.
+1. The loader reads the layer manifest (section 5.8) and loads only the layers for the active area.
 2. Each area carries a coverage status (VERIFIED, PARTIALLY VERIFIED, UNVERIFIED, MISSING, OUTDATED) and a sensitive-site flag. The UI displays the status of any area it names. An area below VERIFIED is never presented as verified.
 3. The design layer is applied over the source layer at load time. The runtime and the gameplay tools never write to a source file.
 4. Attribution text for ODbL-derived data is written to the credits and to the in-game map-data panel (`MAP_LICENSE_AND_ATTRIBUTION.md` section 3).

@@ -9,7 +9,7 @@ Gap status uses the five canon statuses: VERIFIED, PARTIALLY VERIFIED, UNVERIFIE
 ## 1. Summary of the position today
 
 - **Landmarks:** 21 rows. 12 VERIFIED (a queried coordinate with a matching name and type), 3 PARTIALLY VERIFIED, 6 UNVERIFIED (including the fictional-clinic placeholder and the Nazrul Square alias, which has no coordinate).
-- **Areas:** no area is VERIFIED. Seven areas are PARTIALLY VERIFIED and four are UNVERIFIED for their extents.
+- **Areas:** no area is VERIFIED. Of the twelve rows in the audit, six are PARTIALLY VERIFIED, four UNVERIFIED and two MISSING.
 - **Road geometry:** MISSING everywhere. No road network has been obtained.
 - **Boundary:** UNVERIFIED. The official site was not validated over TLS, and no dataset was downloaded.
 - **Licences:** ODbL is verified for OSM data. Government, CDA, Commons and Wikipedia terms are UNVERIFIED.
@@ -21,7 +21,7 @@ The map is therefore a set of verified points and a list of places, not a map. I
 
 ### G-01: Road network is MISSING (critical)
 - **What is missing:** any road geometry or road graph for Chattogram. Connectivity between the named areas cannot be checked.
-- **Why:** Overpass (`overpass-api.de`) returned no response, with a TLS connection reset (curl exit 35). Geofabrik's download host (`download.geofabrik.de`) returned the same reset after a proxy CONNECT was accepted. The reset could be a sandbox egress policy or an origin outage; the record cannot tell which, because no `[agent-proxy]` line was printed.
+- **Why:** Overpass (`overpass-api.de`) returned no response, with a TLS connection reset (curl exit 35). Geofabrik's download host (`download.geofabrik.de`) returned the same reset after a proxy CONNECT was accepted. A bare re-probe printed an `[agent-proxy]` line: `ws_closed_mid_exchange` (the tunnel to the egress proxy closed before the exchange completed). The README classes this as a tunnel failure, not a policy denial (no 403 or 407). Whether the egress side or the origin caused it cannot be seen from the sandbox.
 - **Steps to close:**
   1. Re-test both hosts at a later time. Record the HTTP status or the curl exit code each time.
   2. Ask the sandbox operator whether egress to `download.geofabrik.de` and `overpass-api.de` is permitted for this session. Do not work around the proxy and do not use `-k`.
@@ -35,7 +35,7 @@ The map is therefore a set of verified points and a list of places, not a map. I
 - **What is missing:** the official boundary geometry of Chattogram City Corporation, and the current ward list.
 - **Why:** `ccc.gov.bd` returned a 301 on plain HTTP, then failed HTTPS certificate verification (curl exit 60, unable to get local issuer). The legacy `chittagong.gov.bd` returned HTTP 503. Sources disagree on the ward count (41 wards in one source, wards up to 21 in another, 55 councillors in a third).
 - **Steps to close:**
-  1. Ask the Owner or the sandbox operator to confirm the trust path for `ccc.gov.bd`, or to supply the boundary file and a copy of the official ward notice.
+  1. Ask the sandbox operator to resolve an open discrepancy: `openssl s_client -CAfile /root/.ccr/ca-bundle.crt` verifies `ccc.gov.bd` (return code 0), but curl fails the same host (exit 60). Also ask the Owner to supply the boundary file and a copy of the official ward notice, if the trust path is not fixed.
   2. If a file is supplied, record its origin, date, licence and hash in a manifest entry.
   3. Confirm with the CEO whether the game world is the corporation area or the wider metropolitan area (`GEOGRAPHIC_FIDELITY_SPEC.md` section 4.1).
   4. Do not use the Commons ward SVG as geometry, and do not trace the Owner's Google Maps screenshot.
@@ -44,7 +44,7 @@ The map is therefore a set of verified points and a list of places, not a map. I
 ### G-03: CDA planning data is MISSING (high)
 - **What is missing:** planning zones, land use and any planning road classes from the Chattogram Development Authority.
 - **Why:** `cda.gov.bd` answered 308 on HTTP and then failed TLS verification (curl exit 60). `planning.cda.gov.bd` returned no response (curl exit 56).
-- **Steps to close:** as for G-02. Additionally, confirm whether CDA publishes planning data under an open licence, and read that licence (currently UNVERIFIED) before any use.
+- **Steps to close:** as for G-02. `planning.cda.gov.bd` is a guessed hostname and must not be cited. Three searches found no official CDA Detailed Area Plan PDF; the Scribd and Google Books summaries are of unclear provenance. Ask the Owner for the CDA plan file. Confirm whether CDA publishes planning data under an open licence, and read that licence before any use.
 - **Blocks:** verification of the Patenga zone's planning status.
 
 ### G-04: Road classes and street naming for named areas are PARTIALLY VERIFIED (high)
@@ -92,7 +92,7 @@ The map is therefore a set of verified points and a list of places, not a map. I
 - **Steps to close:** for each VERIFIED feature, record its OSM object version and last-edit timestamp using the OSM API or the Overpass API when reachable. Mark any feature not edited for a long period as OUTDATED only if a newer source contradicts it.
 
 ### G-13: Licence terms for non-OSM sources are UNVERIFIED (high before any shipping)
-- **What is missing:** the terms for government datasets, CDA data, Wikimedia Commons, and Wikipedia text. Geofabrik's and Overpass's own service terms were not read.
+- **What is missing:** the terms for government datasets, CDA data, Wikimedia Commons, and Wikipedia text. Also unread: the OCHA COD and geoBoundaries terms on HDX (both returned empty responses), the `gis.gov.bd` catalogue terms, and SimpleMaps (CC BY 4.0 per a search snippet). Geofabrik's and Overpass's own service terms were not read.
 - **Steps to close:** read each licence and record its name, URI and obligations in `MAP_LICENSE_AND_ATTRIBUTION.md`. Do not use any source whose licence is unknown.
 
 ### G-14: The decision register is missing DEC-003 to DEC-006 (high)
@@ -103,7 +103,7 @@ The map is therefore a set of verified points and a list of places, not a map. I
 ### G-15: Public-release status of the extracted OSM data is undecided (high)
 - **What is missing:** a decision on whether `GAME_STUDIO/` and the project folders are published with the website (D-007).
 - **Why it matters:** if published, the extracted OSM data in this folder is Public Use under ODbL (`MAP_LICENSE_AND_ATTRIBUTION.md` section 4).
-- **Steps to close:** the Owner decides on D-007 before any push that would serve these files.
+- **Steps to close:** the Owner decides on D-007 before any push that would serve these files. **Finding:** these files are already committed and pushed. Commits `dff6d47`, `9ea0a9f`, `7c4f8cc` and `06540c0` (dated 2026-12-06, 09:19 to 09:24 UTC) from other sessions included geography files, including the landmark register, and the local branch matches `origin/claude/cool-babbage-uquukk` (head `3521f47`). Any OSM-derived content is therefore on the remote branch now. Decide whether to keep, rewrite or accept it before the next push. This research team did not rewrite history.
 
 ### G-16: Tools are not installed or tested (medium)
 - **What is missing:** a tested install of QGIS, GDAL/OGR and `osmium-tool`.

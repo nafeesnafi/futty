@@ -17,8 +17,8 @@ The outputs are honest and traceable. They do not invent coordinates, they do no
 
 | # | Check | Method | Result |
 |---|---|---|---|
-| 1 | Every coordinate traces to a queried record | Script read `LANDMARK_REGISTER.csv`, took each row's OSM type and ID from `coordinate_source`, and searched all saved `evidence/query_*.json` files for a record with the same type, ID and identical latitude and longitude strings | **PASS.** 15 of 15 coordinate rows matched |
-| 2 | Every coordinate has a source URL and retrieval date | Script check on all coordinate rows | **PASS.** 15 of 15 |
+| 1 | Every coordinate traces to a queried record | Script read `LANDMARK_REGISTER.csv`, took each row's file pointer and OSM type and ID, then checked that the file is in `evidence/query_manifest.csv`, that the register's `source_url` equals the manifest's `exact_url`, and that the saved file contains that record with identical latitude and longitude strings. The first version of this check only searched all files and did not test the URL; it has been replaced | **PASS.** 15 of 15 coordinate rows matched the manifest and the saved record |
+| 2 | Every coordinate has a source URL and retrieval date | Script check of the URL against the manifest, and a non-empty retrieval date | **PASS.** 15 of 15 for coordinates. UNVERIFIED rows now carry the exact URL of the query that failed, or are marked as having no query. The earlier LM-003 and LM-005 URLs were wrong (commentary text, and a query that was not the one run). They are corrected from the manifest |
 | 3 | Coordinates lie inside the sanity envelope (lat 22.2 to 22.5, lon 91.7 to 92.0) | Script check | **PASS.** This is a sanity check only, not a boundary |
 | 4 | VERIFIED count is computed from the CSV, not by hand | Script count of `verification_status` | **12 VERIFIED, 3 PARTIALLY VERIFIED, 6 UNVERIFIED** (21 rows). Matches the gaps summary |
 | 5 | No area is marked VERIFIED | Review of `STREET_COVERAGE_AUDIT.csv` and the spec's coverage table | **PASS.** No area is VERIFIED |
@@ -33,7 +33,7 @@ The outputs are honest and traceable. They do not invent coordinates, they do no
 | 14 | CRS claims match the registry | Review of pipeline file against saved `epsg_*.html` | **PASS WITH NOTE.** EPSG:9680, 32646 and 3106 parameters were read from the registry. The scale figures in the pipeline are an own calculation and are labelled as such. The first draft said scale was reduced away from the central meridian; that was wrong and has been corrected |
 | 15 | Evidence files are valid | Script parse of every `query_*.json` | **PASS WITH NOTE.** All parse, except `query_crb_chattogram_FAILED_http629.html`, which is an error page kept as evidence and renamed so it is not mistaken for data |
 | 16 | Failed or simulated steps are stated honestly | Review | **PASS.** The pipeline states that no import was run. Road, boundary, CDA and Bangla steps are described as blocked, not done |
-| 17 | Word-count minimums | `wc -w` | Spec 1,999 (min 1,500). Sources 1,808 (min 1,000). Licence 1,637 (min 800). Pipeline 2,010 (min 1,200). Gaps 2,038 (min 1,000). QA report: see the count in the final report |
+| 17 | Word-count minimums | `wc -w` at the time of this check | Spec 2,027 (min 1,500). Sources 2,265 (min 1,000). Licence 1,729 (min 800). Pipeline 2,024 (min 1,200). Gaps 2,224 (min 1,000). QA report 1,631 (min 800). All pass | **PASS** |
 | 18 | Required landmark list covered | Compared with the brief | **PASS.** All the brief's named items are present. Nazrul Square is kept with no coordinate, pointing to DC Hill. CRB name is PARTIALLY VERIFIED. Shah Amanat is ambient only |
 
 ## 3. What did not pass, or is not done
@@ -58,8 +58,8 @@ The outputs are honest and traceable. They do not invent coordinates, they do no
 
 - **Scope held.** Every write stayed in `08_CHATTOGRAM_GEOGRAPHY/`. No file in `GAME_STUDIO/` or other departments' folders was changed.
 - **Nominatim rate limit held.** Requests were spaced at least 1.1 seconds apart, sequentially. The usage policy's one-request-per-second limit and the User-Agent requirement were met.
-- **No TLS verification was disabled.** Failed hosts were retried once with the proxy CA bundle named in the sandbox README. They still failed, and are recorded as failed.
-- **Nothing committed.** Work is in the working tree only. The Owner has not asked for a commit, and D-007 is open.
+- **No TLS verification was disabled.** Failed hosts were retried with the proxy CA bundle named in the sandbox README. curl still failed them. `openssl s_client` with the same bundle verified `ccc.gov.bd`. The discrepancy is recorded as unresolved, not explained away.
+- **Git finding (important).** This research team did not commit. However, other sessions committed this folder's files during the work: `dff6d47`, `9ea0a9f`, `7c4f8cc` and `06540c0`, all on 2026-12-06 between 09:19 and 09:24 UTC. These include the landmark register, the source pages and evidence JSON. The local branch equals `origin/claude/cool-babbage-uquukk` (head `3521f47`), so the OSM-derived files are on the remote branch. The Owner and CEO must decide on D-007 and the ODbL Public Use position before further pushes. Three files in this folder differed from HEAD at the time of the last check and are uncommitted.
 - **TASK_BOARD not updated.** The board contains no geography entry. Adding one is for the COO or CEO.
 
 ## 5. Required before any "COMPLETE" status
