@@ -373,13 +373,23 @@ AHANAF: (quietly) That's the whole sentence. I'm not going to say it again.
 NARRATION: The recording was in my phone, in Nafees's voice, and I played it to nobody but myself. The request was the last thing I heard: make tea, and bring it to somebody on the wall. I did not bring it to anyone. The flask was in my hand, and it was still closed.
 [IF EXPOSED (R4): Ahanaf does not come down. He stands at the top of the steps. The camera stays with him, and the line "You can still ask me" is said from the top of the beach, not from the sand.]
 PLAYER INTERACTION: The player chooses Montasir's last action:
-(a) Opens the flask and holds it out to Ahanaf. This is the first step, and it is open to the player in every run. Ahanaf takes the cup and says nothing for a breath, then: "Now it's a sentence." No write.
+(a) Opens the flask and holds it out to Ahanaf. This is the first step, and it is open to the player in every run. Ahanaf takes the cup and says nothing for a breath, then: "Now it's a sentence." No write. Under (a), the last narration line of this scene is replaced: "The flask was open, and it was cold, and that was my fault." Under (b) the narration above stands as written.
 (b) Holds the flask closed. (As written.) No write.
 (c) Puts the phone away. No write.
 EMOTIONAL OBJECTIVE: Ending C is humane. Montasir is alone, aware of it, and not destroyed. The player should leave with the open door and the unanswered question, and should not feel that the scene is a punishment.
 TRANSITION: The camera holds on the two men and the sea. The final card is the question: When the war ends, who takes responsibility for the stories it leaves behind?
 
 ---
+
+## Canon questions raised by these endings
+
+- **CQ-4 (Ahanaf in Ending C).** Present, one step away, per `ENDINGS.md`. `STORY_OVERVIEW` and `SYNOPSIS` have him leave. Narrative Director to rule. Routed to EX-05.
+- **CQ-5 (E-3, the question's speaker).** The final card in all three endings is narration, in the Chapter 07 form, with the verbatim question from `PLOT_STRUCTURE`, `TIMELINE`, `STORY_OVERVIEW` and `SYNOPSIS`. `ENDINGS.md` E-3 has Nafees ask. Narrative Director to rule.
+- **CQ-11 (Heba's northern post).** Declined in END-C-02 for Ending C. The bible leaves it open, so this is an ASSUMPTION. Character Director (DIR-07) to confirm.
+- **CQ-12 (the ending dates).** Endings run from Day 19 to Day 27 (21 to 29 March, ASSUMPTION, Day N = N+2 March). Timeline owner to confirm.
+- **CQ-13 (Sohel's transfer in Ending A).** Sohel stays in Ending A, without forgiving. This follows `SYNOPSIS` and `ENDINGS`. Not stated in `ENDINGS.md`. Narrative Editor to confirm.
+- **CQ-14 (variable writes after the resolver).** Earlier drafts wrote M–H, M–A and TEAM_BOND changes in the endings. DECISION_SYSTEM does not define those writes after the resolver. All were removed. The endings write nothing. The Ending C flask option (a) is open in every run and writes nothing. Narrative Director to decide whether post-resolver writes should exist.
+- **CQ-18 (nickname convention).** Sohel now says "Ahanaf" in END-B-03, and "Hanu" is kept for Montasir's speech to Ahanaf. The bible convention for "Hanu" has not been checked in this pass. Character Director (DIR-07) to confirm.
 
 ## FORESHADOWING / PAYOFF LOG (Endings)
 
@@ -403,10 +413,3 @@ TRANSITION: The camera holds on the two men and the sea. The final card is the q
 
 ---
 
-## Canon questions raised by these endings
-
-- **CQ-4 (Ahanaf in Ending C).** Present, one step away, per `ENDINGS.md`. `STORY_OVERVIEW` and `SYNOPSIS` have him leave. Narrative Director to rule.
-- **CQ-5 (E-3, the question's speaker).** The final card in all three endings is narration, in the Chapter 07 form. `ENDINGS.md` E-3 has Nafees ask. Narrative Director to rule.
-- **CQ-11 (Heba's northern post).** Declined in END-C-02 for Ending C. The bible leaves it open, so this is an ASSUMPTION. Character Director (DIR-07) to confirm.
-- **CQ-12 (the ending dates).** Endings run to Day 27. This is an ASSUMPTION. Timeline owner to confirm.
-- **CQ-13 (Sohel's transfer in Ending A).** Sohel stays in Ending A, without forgiving. This follows `SYNOPSIS` and `ENDINGS`. Not stated in `ENDINGS.md`. Narrative Editor to confirm.
