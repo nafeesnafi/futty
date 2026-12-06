@@ -8,8 +8,8 @@ Gap status uses the five canon statuses: VERIFIED, PARTIALLY VERIFIED, UNVERIFIE
 
 ## 1. Summary of the position today
 
-- **Landmarks:** 21 rows. 12 VERIFIED (a queried coordinate with a matching name and type), 3 PARTIALLY VERIFIED, 6 UNVERIFIED (including the fictional-clinic placeholder and the Nazrul Square alias, which has no coordinate).
-- **Areas:** no area is VERIFIED. Of the twelve rows in the audit, six are PARTIALLY VERIFIED, four UNVERIFIED and two MISSING.
+- **Landmarks (LANDMARK_REGISTER.csv, 21 rows):** 9 VERIFIED, 6 PARTIALLY VERIFIED, 6 UNVERIFIED, 0 MISSING. VERIFIED here means a queried coordinate with a matching name and type, from a single Nominatim hit. Rows LM-005, LM-007 and LM-019 were downgraded to PARTIALLY VERIFIED on the 2026-12-06 revision (see REVISION_LOG.md). UNVERIFIED includes the fictional-clinic placeholder and the Nazrul Square alias, which has no coordinate.
+- **Areas (STREET_COVERAGE_AUDIT.csv, 12 rows):** 0 VERIFIED, 6 PARTIALLY VERIFIED, 4 UNVERIFIED, 2 MISSING. Road geometry is MISSING in all 12 rows.
 - **Road geometry:** MISSING everywhere. No road network has been obtained.
 - **Boundary:** UNVERIFIED. The official site was not validated over TLS, and no dataset was downloaded.
 - **Licences:** ODbL is verified for OSM data. Government, CDA, Commons and Wikipedia terms are UNVERIFIED.
@@ -66,7 +66,7 @@ The map is therefore a set of verified points and a list of places, not a map. I
 - **Steps to close:** find an official Chattogram City Corporation notice or a Bangladesh government record of the renaming. Until then, the register keeps the row with no coordinate and points to DC Hill's coordinate.
 
 ### G-07: CRB full name is PARTIALLY VERIFIED (medium)
-- **What is missing:** the confirmed full name of "CRB". The coordinate is VERIFIED from OSM, but the name is not.
+- **What is missing:** the confirmed full name of "CRB". The coordinate comes from an OSM record (LM-017, PARTIALLY VERIFIED because the name is not confirmed).
 - **Why:** secondary sources use "Central Railway Building" most often and "Chittagong Railway Building" in one news source. No official source was reached. The building is a government office and is ambient background only.
 - **Steps to close:** check the Bangladesh Railway East Zone public information, if reachable. Record the official name and its source URL.
 
@@ -112,11 +112,19 @@ The map is therefore a set of verified points and a list of places, not a map. I
 ### G-17: Landmark coverage is incomplete (medium)
 - **What is missing:** many public landmarks that a player would reasonably expect in the city, including Batali Hill, Lalkhan Bazar's wider markets, the Chattogram Commonwealth War Cemetery's official name check, and the city's main public spaces.
 - **Steps to close:** query each candidate in Nominatim with its exact name, record the result as for the other rows, and apply the same status rules. Do not add a landmark that has only a secondary source.
+- **Related:** the LM-005 cemetery name is still unchecked against the CWGC record. See G-19.
 - **Excluded by policy:** port, naval, police-operations, and other security-relevant facilities are not to be added as landmarks, except as ambient background with the required note.
 
 ### G-18: The fictional clinic is not defined (medium)
 - **What is missing:** a fictional clinic or hospital name and location, if the story needs one.
 - **Steps to close:** the Narrative Director defines a fictional facility, and it is added to the register with `FICTIONAL` status. No real hospital or clinic may be used for fictional events. Only the placeholder row exists today.
+
+### G-19: Single-source VERIFIED rows need a second-source check (high)
+- **What is missing:** nine landmark rows are VERIFIED, each on one saved Nominatim hit. Canon section 6 and the Final GDD Approval (GV-06, `11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`) require the VERIFIED rows to be re-checked. LM-005 has already been downgraded for this reason.
+- **Rows:** LM-001, LM-002, LM-004, LM-006, LM-008, LM-011, LM-012, LM-016, LM-018. LM-002 and LM-006 are point-level only.
+- **Why not closed:** no second source was retrieved in this revision. The revision used only the saved evidence and did not run new queries.
+- **Steps to close:** for each row, obtain a second, independent record (for example the CWGC record for LM-005, or an official or government record for the police and railway facilities). Where none is found, downgrade the row to PARTIALLY VERIFIED and record the reason in the register note.
+- **Owner of next action:** Geographic Research.
 
 ## 3. Items that could be mistaken for progress
 
@@ -130,6 +138,6 @@ The map is therefore a set of verified points and a list of places, not a map. I
 1. G-01 (road network) and G-02 (boundary). Without these, nothing can be built.
 2. G-10 (Patenga shoreline) and G-14 (DEC-006 recorded). Without these, the slice cannot start.
 3. G-03 (CDA data), G-05 (area extents), G-13 (licences).
-4. G-04, G-06, G-07, G-08, G-09, G-11, G-12, G-15, G-16, G-17, G-18.
+4. G-04, G-06, G-07, G-08, G-09, G-11, G-12, G-15, G-16, G-17, G-18, G-19.
 
 The first two are external blockers. This folder cannot close them on its own.

@@ -9,7 +9,7 @@
 - Every OpenStreetMap (OSM) based item in this folder is under the **Open Database License (ODbL) 1.0**. OSM data and any derived database carry share-alike obligations. Map images and statistics made from the data are produced works with an attribution obligation only.
 - Attribution is required in every case where OSM data is used. The OSM copyright page asks for credit to OpenStreetMap and its contributors, and a clear statement that the data is available under the ODbL.
 - A shipped game is "Public Use" under the OSM Foundation's own definition, so the attribution and notice rules apply in full. Whether the game's code, art and narrative are a Produced Work, a Collective Database, or a Derivative Database is the central open legal question (section 5).
-- Government, CDA, and Wikimedia Commons sources have **not** been opened for their licence terms. Their status is UNVERIFIED. They must not be used as geometry until their terms are read and recorded.
+- **Publication dependency (D-007).** The studio decision register (`GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md`, line 13) records D-007 as "Open — Owner decision". Whether these OSM-derived files are published with the website is not decided. Once the Owner publishes them, the ODbL Public Use obligations in section 4 (attribution, and share-alike for the extracted database) apply. Note that the files are already on the remote branch (GEOGRAPHIC_GAPS.md G-15). This document does not treat D-007 as decided.\n- Government, CDA, and Wikimedia Commons sources have **not** been opened for their licence terms. Their status is UNVERIFIED. They must not be used as geometry until their terms are read and recorded.
 
 ## 2. Source-by-source licence table
 

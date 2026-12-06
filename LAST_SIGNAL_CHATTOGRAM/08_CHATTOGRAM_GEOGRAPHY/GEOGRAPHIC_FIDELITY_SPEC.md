@@ -76,13 +76,13 @@ The table below uses the statuses from the audit (`STREET_COVERAGE_AUDIT.csv`). 
 |---|---|---|---|---|---|---|
 | Chattogram City Corporation (whole) | Proposed boundary | none (boundary) | UNVERIFIED | MISSING | UNVERIFIED | UNVERIFIED |
 | Patenga coastal zone | Ending location; DEC-006 proposal | Patenga Sea Beach (point, VERIFIED) | UNVERIFIED | MISSING | MISSING | PARTIALLY VERIFIED |
-| Agrabad | Commercial district | Place node (VERIFIED) | PARTIALLY VERIFIED | MISSING | MISSING | PARTIALLY VERIFIED |
+| Agrabad | Commercial district | Place node, point only (PARTIALLY VERIFIED, LM-007) | PARTIALLY VERIFIED | MISSING | MISSING | PARTIALLY VERIFIED |
 | Chattogram Railway Station | Transport landmark | Station node (VERIFIED) | PARTIALLY VERIFIED | MISSING | MISSING | PARTIALLY VERIFIED |
 | Kotwali | Central area | Police station point (ambient only) | PARTIALLY VERIFIED | MISSING | UNVERIFIED | UNVERIFIED |
 | Pahartali | Named in brief | Thana point (ambient only), memorial point | PARTIALLY VERIFIED | MISSING | UNVERIFIED | UNVERIFIED |
 | Halishahar | Named in brief | Estate polygon (PARTIALLY VERIFIED); area not found | PARTIALLY VERIFIED | MISSING | UNVERIFIED | UNVERIFIED |
 | DC Hill / Nazrul Square | Named in brief; hill park | Park point (VERIFIED); alias unconfirmed | PARTIALLY VERIFIED | MISSING | MISSING | PARTIALLY VERIFIED |
-| Lalkhan Bazar / CRB / War Cemetery | Named in brief | Suburb node, CRB (PARTIALLY), cemetery (VERIFIED) | PARTIALLY VERIFIED | MISSING | MISSING | PARTIALLY VERIFIED |
+| Lalkhan Bazar / CRB / War Cemetery | Named in brief | Suburb node (PARTIALLY VERIFIED, LM-019); CRB (PARTIALLY VERIFIED, LM-017); cemetery (PARTIALLY VERIFIED, LM-005) | PARTIALLY VERIFIED | MISSING | MISSING | PARTIALLY VERIFIED |
 | Khulshi (Foy's Lake, Zoo) | Public landmarks | Lake relation, zoo park (VERIFIED) | UNVERIFIED | MISSING | MISSING | PARTIALLY VERIFIED |
 | Karnaphuli River corridor | River, bridges, banks | One river segment (PARTIALLY) | MISSING | MISSING | MISSING | MISSING |
 

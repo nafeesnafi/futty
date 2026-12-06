@@ -20,7 +20,7 @@ The outputs are honest and traceable. They do not invent coordinates, they do no
 | 1 | Every coordinate traces to a queried record | Script read `LANDMARK_REGISTER.csv`, took each row's file pointer and OSM type and ID, then checked that the file is in `evidence/query_manifest.csv`, that the register's `source_url` equals the manifest's `exact_url`, and that the saved file contains that record with identical latitude and longitude strings. The first version of this check only searched all files and did not test the URL; it has been replaced | **PASS.** 15 of 15 coordinate rows matched the manifest and the saved record |
 | 2 | Every coordinate has a source URL and retrieval date | Script check of the URL against the manifest, and a non-empty retrieval date | **PASS.** 15 of 15 for coordinates. UNVERIFIED rows now carry the exact URL of the query that failed, or are marked as having no query. The earlier LM-003 and LM-005 URLs were wrong (commentary text, and a query that was not the one run). They are corrected from the manifest |
 | 3 | Coordinates lie inside the sanity envelope (lat 22.2 to 22.5, lon 91.7 to 92.0) | Script check | **PASS.** This is a sanity check only, not a boundary |
-| 4 | VERIFIED count is computed from the CSV, not by hand | Script count of `verification_status` | **12 VERIFIED, 3 PARTIALLY VERIFIED, 6 UNVERIFIED** (21 rows). Matches the gaps summary |
+| 4 | VERIFIED count is computed from the CSV, not by hand | Script count of `verification_status` | Original 2026-12-06 count was 12 VERIFIED, 3 PARTIALLY VERIFIED, 6 UNVERIFIED. **Corrected on revision: 9 VERIFIED, 6 PARTIALLY VERIFIED, 6 UNVERIFIED, 0 MISSING** (21 landmark rows). See section 7 |
 | 5 | No area is marked VERIFIED | Review of `STREET_COVERAGE_AUDIT.csv` and the spec's coverage table | **PASS.** No area is VERIFIED |
 | 6 | Real names unchanged, no invented names | Review, plus string check of audit street names against saved JSON | **PASS WITH CORRECTION.** One audit street name was misspelled. "Commerce College Road" is "Commerce Collage Road" in OSM, and the audit and gaps files now use the OSM spelling. One name was removed: a "D C Hill Road" entry came from a web listing that carried a Google-style plus code, so it is not used. All other sampled names appear in saved records |
 | 7 | No Bangla names used without verification | Script check of `name_bangla_if_verified` | **PASS.** All blank |
@@ -73,3 +73,39 @@ The outputs are honest and traceable. They do not invent coordinates, they do no
 ## 6. Conclusion
 
 The research is honest about what it has and what it lacks. Its VERIFIED statuses are narrow: a queried OSM record with a matching name and type. None of it has been field-checked, and none of the areas is VERIFIED. The map is not complete, should not be described as complete, and is not ready for production use.
+
+## 7. Revision after FAILED QA (2026-12-06)
+
+This section records the revision made in response to `11_QUALITY_ASSURANCE/GEOGRAPHIC_VALIDATION_REPORT.md` and `11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md` (GV-06). The full change list is in `REVISION_LOG.md`. This revision is still a self-check. It is not Gate 5, and it does not clear QA's conditional pass. QA must re-verify.
+
+**Status changes made**
+
+- LM-005 Chittagong Commonwealth War Cemetery: VERIFIED to PARTIALLY VERIFIED (GV-06). One Nominatim hit, the saved query ranked Mainamati first, and the name has not been checked against the CWGC record.
+- LM-007 Agrabad: VERIFIED to PARTIALLY VERIFIED (QA Finding 1). Point only; extent MISSING.
+- LM-019 Lalkhan Bazar: VERIFIED to PARTIALLY VERIFIED (QA Finding 1). Point only; extent not recorded.
+- STREET_COVERAGE_AUDIT.csv row 1 (Chattogram City Corporation), landmark_coverage: PARTIALLY VERIFIED to UNVERIFIED (QA Finding 2). Its source column reads "None obtained".
+
+**Counts after revision (computed from the CSV files by script)**
+
+| Table | VERIFIED | PARTIALLY VERIFIED | UNVERIFIED | MISSING | Rows |
+|---|---|---|---|---|---|
+| LANDMARK_REGISTER.csv | 9 | 6 | 6 | 0 | 21 |
+| STREET_COVERAGE_AUDIT.csv (verification_status) | 0 | 6 | 4 | 2 | 12 |
+
+Road geometry is MISSING in all 12 audit rows. No cell in the audit reads VERIFIED.
+
+**Manifest check (evidence/query_manifest.csv against the register)**
+
+- Forward check: 15 of 15 coordinate rows. Each row's file is in the manifest, the register `source_url` equals the manifest `exact_url`, and the saved JSON contains the same lat and lon strings.
+- Reverse check: all 30 manifest entries exist on disk, and every query JSON on disk is in the manifest. LM-021 has no file pointer, as intended.
+- Provenance note: 12 manifest rows carry the status "trailer read by repair pass (batch 1)". The manifest does not record how that label was produced. It is kept as written and was not altered. One row (`query_crb_chattogram_FAILED_http629.html`) is an HTTP 629 error page and is not data.
+- No evidence file, manifest or `source_check_log.csv` was changed.
+
+**Still open**
+
+- Every remaining VERIFIED row (9) is a single-hit point record without a second-source check. See GEOGRAPHIC_GAPS.md G-19.
+- Road geometry, connectivity, the municipal boundary, area extents, Bangla names, CDA data, field validation and licences for non-OSM sources remain MISSING or UNVERIFIED, as listed in GEOGRAPHIC_GAPS.md.
+- Publication of the OSM-derived files depends on owner decision D-007 (Open).
+
+**Not claimed:** the map is not complete. No area is VERIFIED. Gate 3 is not passed by this revision.
+
