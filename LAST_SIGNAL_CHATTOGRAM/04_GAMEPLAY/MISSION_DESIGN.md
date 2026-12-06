@@ -109,7 +109,7 @@ This mission follows screenplay Chapter 05. The earlier design (a shelter hall, 
 
 - **Verbs:** listen, remember, stay with people. The objective line is hidden by default (`USER_INTERFACE.md`).
 - **Decisions:**
-  - MAJ-03 (how the unit handles Nafees's loss): C05-08. Its five routes (a to e) and the default UNSPOKEN are in `DECISION_SYSTEM.md`, section 6. The screenplay lists the route as the first of the chapter's prompts.
+  - MAJ-03 (how the unit handles Nafees's loss): C05-08. Its routes (a to e) and the default UNSPOKEN are in `DECISION_SYSTEM.md`, section 6.
   - MIN-08 (Nafees's last voice note, 18:04, recorded at the ramp): C05-08.
   - Heba's line (C05-09) and the refusal to forward a rumour (C05-10) are conversation topics with no write. They are not decisions.
 - **Required memory:** none is confirmed. The screenplay stages no memory sequence in Chapter 05. The spare flask (C05-06) and the lanyard (C05-11) are objects with no write. Whether either becomes a required memory is for DIR-04 to decide. Routed. The earlier tiffin requirement is removed.
@@ -119,7 +119,7 @@ This mission follows screenplay Chapter 05. The earlier design (a shelter hall, 
 ### Mission 6A — THE SOURCE, part A (U06A, C06-01 to C06-08)
 - **Verbs:** verify, confront.
 - **Decisions:** none. The handover tick variant (C06-08) is an existing screenplay branch. It is related to the MAJ-01 timing question (CQ-3 in the screenplay, routed to EX-05).
-- **Source Checks:** the account of the shed (C06-04), the inquiry (C06-05), the export and its metadata (C06-06), and the forward confirmed (C06-07). Journal-only.
+- **Source Checks:** Ahanaf's account (C06-04), the inquiry (C06-05), the export and its metadata (C06-06), and the forward confirmed (C06-07). Journal-only.
 
 ### Mission 6B — THE SOURCE, part B (U06B, C06-09 to C06-16)
 - **Verbs:** confront, decide.

@@ -2,7 +2,7 @@
 
 **Owner:** COO (EX-03)
 **Status of this file:** UNDER REVIEW. Not approved.
-**Honest project status as of this file:** nothing is complete. Only `CANON_BRIEF.md` exists under `LAST_SIGNAL_CHATTOGRAM/`. The story, character, branching, screenplay, geography, and art documents have not been written yet. The five production-planning files in `10_PRODUCTION/` are drafted and under review.
+**Honest project status as of 2026-12-06:** M0 is NOT ACHIEVED. The documentation set (66 drafts under folders 01 to 11, plus the root files) was QA FAILED on 2026-12-06 (`11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`, VERDICT: FAILED). It is returned to IN PROGRESS for the revision cycle in `TASK_REGISTER.md` section 11 (LST-TSK-205 to 222). No document is complete. The five production-planning files in `10_PRODUCTION/` are drafted and under review. The Owner's finale directive (CANON 5.0, D-008) is recorded and is part of the revision.
 
 **Status vocabulary:** milestone and criterion statuses use the studio task statuses from `GAME_STUDIO/MANAGEMENT/TASK_MANAGEMENT.md`. A criterion is MET only when the evidence exists and is recorded. A milestone is COMPLETED only after Studio Gate 6 (CEO approval).
 
@@ -14,14 +14,14 @@
 
 | Milestone | Name | Phase | Current status | Gate review | Tasks (see register phase tables) |
 |---|---|---|---|---|---|
-| M0 | Documentation complete and QA-approved | Phase 0 | IN PROGRESS | GR-0 | 46 tasks: 001-013, 018-032, 034-036, 105, 125-138 |
+| M0 | Documentation complete and QA-approved | Phase 0 | QA FAILED (not achieved) | GR-0 | 46 tasks: 001-013, 018-032, 034-036, 105, 125-138 |
 | M1 | Vertical-slice design freeze (specifications only) | Phase 1 | NOT STARTED | GR-1 | 55 tasks: 014-017, 037-045, 047-050, 052-065, 067, 072, 074, 076-078, 087-102, 104, 106 |
 | M2 | Vertical-slice playable prototype (asset and code production; Prologue checkpoint inside) | Phase 2 | NOT STARTED | GR-2 | 28 tasks: 046, 051, 066, 068-071, 073, 075, 079-086, 107-113, 115, 116, 119, 121 |
 | M3 | Slice QA validation | Phase 3 | NOT STARTED | GR-3 | 5 tasks: 103, 114, 117, 118, 120 |
 | M4 | Vertical slice approved | Phase 4 | NOT STARTED | GR-4 | 3 tasks: 122, 123, 124 |
 | M5 | Full production authorised | Phase 5 | NOT STARTED | GR-5 | 1 placeholder task (033) and a successor register |
 
-**Why M0 is IN PROGRESS and not NOT STARTED:** the studio process is running (this planning set exists, and the canon brief is in place). The creative documents themselves have not started. The status reflects both facts.
+**Why M0 is QA FAILED, not IN PROGRESS and not COMPLETED:** the drafts exist, and QA has tested them and returned FAILED. M0 is not achieved until the revision cycle (tasks 205 to 222) passes QA and Studio Gate 6 records CEO approval (task 126). The M1 to M5 milestones stay NOT STARTED, as their entry criteria require M0 exit.
 
 **Why M2 is the asset and code milestone:** the Owner's definition of M2 is "vertical-slice playable, prototype stage". The slice is the Prologue plus the Patenga zone, and it first plays as one piece at task 121. So all asset production, recording, and prototype code sits in M2, and M2 exits when 121 plays from start to finish. The Prologue checkpoint (115, 116, 119) is reached inside M2 and is not a separate milestone.
 
@@ -58,7 +58,9 @@ The canon brief (section 8) lists seven checks. The studio's Quality Gates (`GAM
 
 ## 4. M0: Documentation complete and QA-approved
 
-**Current status: IN PROGRESS**
+**Current status: QA FAILED. Not achieved (2026-12-06).** Source: `FINAL_GDD_APPROVAL.md` (VERDICT: FAILED); `PROJECT_STATUS.md` section 1 (Gate 3 CONDITIONAL PASS, Canon check 6 FAIL and blocked). Gate numbers here are the studio's (Studio Gate N); canon checks are written as "Canon check N".
+
+**Revision cycle:** `TASK_REGISTER.md` section 11, tasks 205 to 222. Exit requires the QA re-review (220, re-issuing 105), the CPO approval of department deliverables (221), and CEO approval (126). The M0 exit criteria below are the ones that must be met.
 
 ### Entry criteria
 

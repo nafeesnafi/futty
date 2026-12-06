@@ -32,7 +32,7 @@ Nafees and the team use humour for morale. The game lets the player use humour, 
 
 ## 3. Core loop
 
-The loop is deliberately slower than a shooter. One pass through the loop is roughly one scene; a chapter contains four to six passes.
+The loop is deliberately slower than a shooter. One pass through the loop is one scene block (one `SCENE ID` in `03_SCREENPLAY`, see `MISSION_DESIGN.md`, section 1). A chapter contains 8 to 12 blocks. The Prologue and Chapters 01 to 05 and 07 contain 10 to 12 each; Chapter 06 contains 16 and is played as two mission units.
 
 1. **Arrive.** The player enters a location through a scene break, usually with a radio or phone notification already waiting.
 2. **Attend.** The player walks and listens. Ambient voices, radio traffic and phone messages give partial information. Objects can trigger memory sequences.
@@ -89,14 +89,14 @@ Decisions occur at scene climaxes. Their design rules:
 
 - Each decision has at least two options, and at least one option is a real cost for someone the player has come to know.
 - No decision is labelled good or bad in its text. The prompt describes who is affected and what they will feel.
-- Decisions set persistent variables: TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED and CHARACTER_RELATIONSHIPS. These are defined and bounded in `MISSION_DESIGN.md` and in the Creative Director's branching documents (folder 05, not yet written).
+- Decisions set persistent variables: TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED and CHARACTER_RELATIONSHIPS. Their ranges and writes are defined in `../05_BRANCHING_NARRATIVE/NARRATIVE_VARIABLES.md`. Decisions use the IDs in `DECISION_SYSTEM.md` (MAJ-01 to MAJ-06, MIN-01 to MIN-09).
 - No decision has a hard real-time timer. Silence is an option (see section 6.2).
 
 ## 5. Session structure
 
-- **Typical scene:** 12–20 minutes of play.
-- **Typical chapter:** 75–110 minutes, consisting of 4–6 scenes and a chapter-end sequence.
-- **Full campaign:** 9–11 hours including the Prologue and Chapters 01–07. This is a RISK, not a commitment: it is an ASSUMPTION that depends on scene count and production scale (section 9.1), and it must be re-estimated after the vertical slice.
+- **Typical block:** about 5 to 6 minutes of play. The earlier figure of 12 to 20 minutes per scene is withdrawn. At 109 blocks it would put the campaign at 22 to 36 hours, which contradicts the target below.
+- **Typical chapter:** 8 to 12 blocks, which is about 45 to 75 minutes, plus a chapter-end sequence. Chapter 06 is two mission units.
+- **Full campaign:** 9 to 11 hours, which is 109 blocks at 5 to 6 minutes each. This is a RISK, not a commitment. It depends on the block average and on production scale (section 9.1), and it must be re-estimated after the vertical slice (24 blocks).
 - **Natural stopping points:** every scene break and every chapter end. The game never asks the player to stop mid-decision.
 - **Replay length:** not estimated in this version (open item, section 10).
 
