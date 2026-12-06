@@ -11,7 +11,9 @@ Every decision that changes structure, scope, approved content, or process is re
 | D-005 | 2026-12-06 | The studio is built in this repo (`GAME_STUDIO/`) and the repo-root `CLAUDE.md` imports the constitution. | Future sessions load only root-level `CLAUDE.md` and `.claude/` automatically. | CTO (establishment) | Active |
 | D-006 | 2026-12-06 | No game production assets or gameplay code are created by the studio until the Owner gives the first assignment. | Owner instruction for establishment phase. | Owner | Active |
 | D-007 | 2026-12-06 | Studio files are committed to `claude/cool-babbage-uquukk`. Whether they are published with the website is the Owner's call. | `GAME_STUDIO/` is in the served repository and may be published by the site's deploy. | COO (establishment), Owner to confirm | Open — Owner decision |
+| D-008 | 2026-12-06 | LAST SIGNAL finale: a sudden, non-graphic sea-surge death at Patenga Sea Beach for Montasir, Taisir, Dr Heba and Ahanaf, identical across all endings. Endings A/B/C decide the record afterwards, not survival. The unit's signal log carries one unconfirmed check-in as an indirect hint. | Owner direction. Supersedes earlier ending canon where they conflict (see LAST_SIGNAL_CHATTOGRAM/CANON_BRIEF.md 5.0). | Owner | Active |
 
 ## Open questions for the Owner
 1. **Publication:** should `GAME_STUDIO/` be excluded from the public deploy? (D-007)
 2. **Game scope:** the repo contains seven games. Which one is the first assignment's target?
+

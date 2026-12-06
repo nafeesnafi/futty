@@ -57,6 +57,17 @@ These replace all previous names. Do not use any previous name in any file.
 - **CHAPTER 07 — THE LAST SIGNAL.** Primary setting Patenga Sea Beach. Reconcile relationships where appropriate. Consequences of Montasir's decisions. Difficult moral choices. Resolve the misinformation mystery. Nafees's emotional recording is delivered. Montasir reflects on courage. **Final thematic question: "When the war ends, who takes responsibility for the stories it leaves behind?"**
 
 ## 5. Branching system and endings
+
+### 5.0 OWNER DIRECTIVE (2026-12-06) — governs the finale and supersedes earlier ending canon where they conflict
+- **The finale is a sudden, shocking death for the surviving group at Patenga Sea Beach:** Montasir, Taisir, Dr Heba and Ahanaf. (Nafees died in Chapter 05; this is already canon.) The death must be a surprise to the player, not foreshadowed as a certainty, and must not be graphic. The bodies are not shown; the scene cuts.
+- **Cause (fiction, non-operational):** a sudden sea surge at the shoreline during a fictional storm warning, on the morning the unit's last signal is meant to go out. It is an accident of nature and timing, not an attack, and no operational detail is given.
+- **Indirect hope:** the unit's signal log, shown in the final card, lists four check-ins. Three are marked "confirmed loss." The fourth is marked "position not confirmed." Nobody is named. The hint must remain ambiguous.
+- **Endings A, B and C remain, but they decide the record, not the fate.** Player choices determine what the public, the team and the unit's file say about these four people (A: truth told; B: truth held for Ahanaf's privacy; C: silence). The surge, the death and the final log are identical in all three endings. Ahanaf is present at the beach in all three endings, and is part of the group that dies.
+- **Ending-resolution rule:** the ending coda is chosen from the variables in NARRATIVE_VARIABLES.md exactly as before. The finale sequence is not branched.
+- **Final thematic question** stays verbatim, spoken by Montasir in narration just before the surge: "When the war ends, who takes responsibility for the stories it leaves behind?"
+- Recorded as decision D-008 in `../GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md`.
+
+### 5.1 Original ending canon (retained for the coda logic)
 - At least three major decisions must change the outcome. Decisions must have real consequences, not cosmetic ones.
 - **Persistent variables:** TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED, CHARACTER_RELATIONSHIPS.
 - **Ending A — THE TRUTH:** Montasir publicly acknowledges his mistake. Reputation suffers. Team rebuilds trust. Truth becomes known.
