@@ -387,20 +387,20 @@ CHAPTER: 07 — THE LAST SIGNAL
 LOCATION: Patenga Sea Beach, the sea wall section near the small relay post, and the sand and rail below it. The boat ramp steps are a short way down the beach, out of frame. Point VERIFIED; shoreline UNVERIFIED.
 TIME: DAY 19 (21 March 2027, ASSUMPTION), 05:40 to 05:52. The scheduled last check-in is 06:10. Storm advisory in force (wind only, per the bulletin).
 CHARACTERS: MONTASIR MUSTAFA (blue shirt, sleeves down, glasses in his pocket, the yellow-and-teal shirt over his arm); TAISIR MUSTAFA (hair tied back under a grey scarf for the wind, the relay handset and the unit log); DR HEBA (white coat zipped to the neck, the register in its plastic sleeve, the paper bag); AHANAF ABRAR (crutches, leg in a cast, grey civilian shirt; comes last, by the steps, the first dawn he has come to the wall). Out of frame, a short way down the beach at the foot of the ramp steps: SOHEL, RUMI and KAMAL, with the boats tied up for the advisory.
-SCENE PURPOSE: The scheduled last check-in from the wall relay post. The four are on the wall for it, as Taisir set it up. Four check-ins are read aloud. Montasir gives Rumi the shirt. Montasir speaks the final question in narration. The sea surges over the wall section, and the scene cuts mid-sentence. Non-graphic. No body, no injury, no drowning is shown or spoken.
+SCENE PURPOSE: The scheduled last check-in from the wall relay post. The four are on the wall for it, as Taisir set it up. The roll is called once, and four check-ins are answered on the same line, unattributed on screen. Montasir gives Rumi the shirt. Montasir speaks the final question in narration. The sea surges over the wall section, and the scene cuts mid-sentence. Non-graphic. No body, no injury, no drowning is shown or spoken.
 VISUAL DESCRIPTION: Dawn with no colour. Grey-green sky and low cloud moving fast from the south-west. The sea is high and dark, with white crests, and spray comes over the rail at the repaired section. The boats are tied up at the ramp, their flags cracking. The relay post is a small box on a pole with a dark antenna and one green lamp. The four stand at the rail above the repaired section, close together, the way they stood on Day 17.
 CAMERA DIRECTION: Wide shot from the sand as the four come up the steps. Then a medium shot along the rail as Montasir turns to the ramp. A two-shot of Taisir and the handset. Then a slow move along the four faces, one at a time, as each reads a check-in. Hold on Ahanaf's hand on the rail, two taps. Then a close shot on Montasir's face as he speaks the question. The camera stays on Montasir for the last line. The cut comes on the last word of the sentence.
 LIGHTING: Pre-dawn grey. The relay lamp is the only colour. The spray is lit white. Boat flags move against the sky.
 ENVIRONMENTAL AUDIO: Wind, steady, with gusts. The sea against the wall, rising. The relay's soft hiss. A flag cracking. Gulls. From the ramp, faint: Rumi laughing once. Then the wind.
-CHARACTER ACTION: Montasir takes the shirt from his arm and calls down to the ramp steps: "Rumi. Catch." He passes the folded shirt down over the rail to the path, and Rumi, who has come up to the foot of the steps, catches it. Taisir lifts the handset and reads the check-ins. Heba reads her time from her card. Ahanaf taps the rail twice. Montasir looks at the sea.
+CHARACTER ACTION: Montasir takes the shirt from his arm and calls down to the ramp steps: "Rumi. Catch." He passes the folded shirt down over the rail to the path, and Rumi, who has come up to the foot of the steps, catches it. Taisir lifts the handset and calls the roll. Each answers in turn over the wind. Ahanaf taps the rail twice. Montasir looks at the sea.
 DIALOGUE:
 RUMI: (from the foot of the steps, shouting, the shirt held up) Sir! It's still a crime!
 MONTASIR: (calling back, a short laugh) Buy a new one!
-TAISIR: (into the handset) Patenga relay, unit check-in. Four. Reading now.
-TAISIR: One.
-HEBA: Two. (She reads the time from her card.)
-AHANAF: (taps the rail twice) Three.
-MONTASIR: Four.
+TAISIR: (into the handset) Patenga relay, unit check-in. Four on the wall. Calling the roll.
+TAISIR: Here.
+HEBA: Here. (She reads the time from her card.)
+AHANAF: (taps the rail twice) Here.
+MONTASIR: Here.
 TAISIR: Relay logs four check-ins. Last scheduled signal at six ten. (She lowers the handset.) That's the wall. Six minutes, and the boats stay tied.
 HEBA: Boats stay in.
 AHANAF: (quiet, from the steps) Montu. Stand where I can see you.
