@@ -373,7 +373,7 @@ Counts: 56 QA FAILED (rows 142 to 197), 15 UNDER REVIEW (139 to 141, 198 to 203,
 - Costs are not in this register. They are in `BUDGETS.md`, where every amount is MISSING.
 - The Patenga validation in 031 is the only geographic validation registered. Other areas are not validated.
 - No task covers marketing, store presence, or distribution. These are outside the current scope.
-- Drafts exist for 70 documents (section 10). The set was QA FAILED on 2026-12-06 (`FINAL_GDD_APPROVAL.md`). Planned tasks that they draft stay NOT STARTED until revised and QA-passed (section 10, rule 2). No document is complete.
+- Drafts exist for 72 documents (section 10). The set was QA FAILED on 2026-12-06 (`FINAL_GDD_APPROVAL.md`). Planned tasks that they draft stay NOT STARTED until revised and QA-passed (section 10, rule 2). No document is complete.
 - The 10_PRODUCTION budget is not in this register. `BUDGETS.md` holds it, with every amount MISSING.
 - The Decision Register does not yet contain DEC-003 to DEC-006. Task 001 records them. D-008 (finale, CANON 5.0) is in the register.
 - Transition and motion assets are a single task (068) each. Their production effort is not separately estimated.

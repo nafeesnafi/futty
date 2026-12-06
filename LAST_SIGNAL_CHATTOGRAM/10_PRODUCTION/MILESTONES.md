@@ -2,7 +2,7 @@
 
 **Owner:** COO (EX-03)
 **Status of this file:** UNDER REVIEW. Not approved.
-**Honest project status as of 2026-12-06:** M0 is NOT ACHIEVED. The documentation set (70 drafts under folders 01 to 11 and the root, per TASK_REGISTER section 10) was QA FAILED on 2026-12-06 (`11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`, VERDICT: FAILED). It is returned to IN PROGRESS for the revision cycle in `TASK_REGISTER.md` section 11 (LST-TSK-205 to 222). No document is complete. The five production-planning files in `10_PRODUCTION/` are drafted and under review. The Owner's finale directive (CANON 5.0, D-008) is recorded and is part of the revision.
+**Honest project status as of 2026-12-06:** M0 is NOT ACHIEVED. The documentation set (72 drafts under folders 01 to 11 and the root, per TASK_REGISTER section 10) was QA FAILED on 2026-12-06 (`11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`, VERDICT: FAILED). It is returned to IN PROGRESS for the revision cycle in `TASK_REGISTER.md` section 11 (LST-TSK-205 to 222). No document is complete. The five production-planning files in `10_PRODUCTION/` are drafted and under review. The Owner's finale directive (CANON 5.0, D-008) is recorded and is part of the revision.
 
 **Status vocabulary:** milestone and criterion statuses use the studio task statuses from `GAME_STUDIO/MANAGEMENT/TASK_MANAGEMENT.md`. A criterion is MET only when the evidence exists and is recorded. A milestone is COMPLETED only after Studio Gate 6 (CEO approval).
 
