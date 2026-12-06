@@ -53,7 +53,7 @@
 ### CIN-PRO-03 — The Staircase (memory M-01)
 - **Scenes:** Narration only, in PRO-03 ("Ahanaf and I met on a staircase in Halishahar when we were five"). **No scene ID exists.** See `CINEMATIC_BIBLE.md` section 9, item 2.
 - **Modes:** M, reduced-motion form by default.
-- **Grade:** memory register (lower contrast, soft focus, no sepia).
+- **Grade:** memory register, rule MG-1 (CINEMATIC_BIBLE 3.1): desaturated and warm, lower contrast, soft focus. Never a sepia-only grade.
 - **Weather:** early afternoon, pale light through a stair window.
 - **Positioning:** two children on a concrete stair, one with a plastic car with a broken door. The rule of turns is shown by hands, not words.
 - **Music:** MUS-P01 at low level, flute line only.
@@ -64,7 +64,7 @@
 | 2 | M, still image of two children's hands passing a car between them. | Same light, softer focus. | Stair echo. | none | Fade. |
 | 3 | F, the camera rises back to the relay bench in PRO-03 (the fan wobble). | Bench lamp. | Fan wobble returns, music drops out. | none | Cut into PRO-03 as normal. |
 
-- **Note:** the memory must not be sepia and must not show a child in danger.
+- **Note:** the memory is desaturated and warm, never sepia-only (MG-1), and must not show a child in danger.
 
 ---
 
@@ -120,7 +120,7 @@
 | 2 | F, PULL to the open door. The lane enters frame: rickshaw, ice boy, the loudspeaker on its pole. | Hard white light. Lane sharp. | The azan from the loudspeaker, sung. Louder at the door, softer behind the fan (FP-04). Music: none. | AHANAF (under the azan): "I'd like a boat for the north school families, Montu." | Cut to Montasir's reply. |
 | 3 | F, MCU, Montasir's hand flat on the table, then the notebook. | Table lamp warm. | The note ends. Silence 2 s. | MONTASIR: "Copy. Asked properly." | Sohel's call from the corridor. |
 
-- **Fair-play cues:** FP-03 (single-pass codec smear on word-final "s") and FP-04 (azan from the lane) are placed innocently. Subtitle notes on accessibility setting only.
+- **Fair-play cues:** FP-03 (single-pass codec smear on word-final "s") and FP-04 (azan from the lane) are placed innocently. Subtitle notes on accessibility setting only. The midday call in C01-08 is the AZ-1 baseline: correct hour, from the lane, through the open door. No character comments on it.
 - **Prompt:** the player may hold the phone to the door at the azan (QA-only record).
 
 ---
@@ -177,7 +177,7 @@
 |---|---|---|---|---|---|
 | 1 | S, LOCK on six screens in a row, each showing the same thumbnail. Thumbnail is small. | Screen light. Thumbnail is an olive-uniform profile, small, not dwelt on. | Notifications stacking. MUS-02A enters. | Headline on the top screen reads "THE SOLDIER WHO LEFT THE SHORE." | Push in on top screen. |
 | 2 | S, INS on the group chat screenshot with the 02:10 timestamp. | Single block of text. | Clip begins, narrow band, boxy. | none | Cut to faces. |
-| 3 | F, 2S in semicircle lit from below. Hold on Montasir through the clip. | Faces lit blue. Montasir's thumb on the scar. | Breath at full stops, identical in length (FP-01). Hum with no fan (FP-02). Sung call at about 0:08 (FP-04). Horn at about 0:31, unremarked. | Clip (per C02-07). SOHEL: "That's Abrar." | Clip ends. Hum, one second. |
+| 3 | F, 2S in semicircle lit from below. Hold on Montasir through the clip. | Faces lit blue. Montasir's thumb on the scar. | Breath at full stops, identical in length (FP-01). Hum with no fan (FP-02). Sung call at about 0:08 (FP-04; AZ-1: wrong hour, wrong side of the room). Horn at about 0:31, unremarked. | Clip (per C02-07). SOHEL: "That's Abrar." | Clip ends. Hum, one second. |
 | 4 | F, MS, Sohel: "Play it again." Taisir: "Play it again, Sohel. Once more." | Lamp, screens. | Silence after the clip, 1 s. | NAFEES: "It's not him." MONTASIR: "It's him." | Cut to the phone's new message. |
 
 - **Prompts:** replay the clip (subtitles show FP notes if on); tell the team about the horn.
@@ -210,7 +210,7 @@
 ### CIN-03-01 — The Drain (memory M-02, C03-08)
 - **Scenes:** C03-08 (Shirin's account, the drain). The memory is told in dialogue; this cinematic renders it.
 - **Modes:** F for the present (Montasir on the chair beside Shirin). M for the memory.
-- **Grade:** present, crisis at low strength. Memory register: lower contrast, soft focus, no sepia, no vignette.
+- **Grade:** present, crisis at low strength. Memory register (MG-1): desaturated and warm, lower contrast, soft focus. Never sepia-only. No vignette.
 - **Weather:** present, afternoon, dust in slanting light through high windows. Memory: dusk on a city street, dry.
 - **Positioning:** present: Shirin very straight on a plastic chair, a cardigan over her plain grey sari, the newspaper unread. Montasir beside her, glasses folded. Memory: Ahanaf at fourteen, walking up a road at dusk, holding a younger boy's hand. The boy is safe. Ahanaf's back to camera.
 - **Music:** MUS-P01 at low level, flute line. Present: none.
@@ -292,7 +292,7 @@
 
 ## Chapter 05 — "CHAPTER 05 — THE QUIET HOUR"
 
-**Transitions.** In: C05-01 (the surge logged, Day 11, 20:10). Out: C05-12 (Day 12, 22:00), then a hard cut to C06-01 (Day 13, 06:00). The gap between C05-12 and C06-01 is unreconciled (see Section "Unreconciled" below).
+**Transitions.** In: C05-01 (the surge logged, Day 11, 20:10). Out: C05-12 (Day 12, 22:00, mission end, reconciled per CH05 log E-12: the boat team returned and Nafees recovered at 07:30 on Day 12). Hard cut to black, title card "DAY 13, 06:00", into C06-01 (Mridha neighbour's torch call). The hand-off is reconciled and no longer open.
 **Key cinematics:** CIN-05-01 (Two Sugar: the channel), CIN-05-02 (Deceased: the log). Chapter 05 is the Nafees loss. It is handled without graphic depiction.
 
 **Off-screen confirmation (CHAPTER_05 open question 1).** The Animation Director confirms that the loss is carried by the radio, the sensor digits, the procedural log and objects. No body, wound, or image of the water is shown. "Deceased" is the only description.
@@ -341,10 +341,10 @@
 
 ## Chapter 06 — "CHAPTER 06 — THE SOURCE"
 
-**Transitions.** In: hard cut from C05-12 (Day 12, 22:00) to C06-01 (Day 13, 06:00). **Unreconciled:** see the note below. Out: C06-16 (Day 15, 18:00), the statement; the chapter ends on the choice, not the answer.
+**Transitions.** In: hard cut from C05-12 (Day 12, 22:00) to C06-01 (Day 13, 06:00). The tide goes out at six (CH05 log F-16). Out: C06-16 (Day 15, 18:00), the statement; the chapter ends on the choice, not the answer.
 **Key cinematics:** CIN-06-01 (Two and One: the torch), CIN-06-02 (Ami Ahanaf Abrar: the shed), CIN-06-03 (The Page).
 
-**Unreconciled.** CHAPTER_06's header says CHAPTER_05 was not reconciled. The Chapter 05 scenes that carry dependencies (the boat team, Lamia, Kamal, Sohel's transfer, the father's call in C05-11) are not reconciled with the search that moved to the shed. This folder does not depict how the search moved or who told whom. CIN-06-01 opens with the torch and assumes only what the Chapter 06 screenplay states.
+**Hand-off (reconciled).** The C05-12 to C06-01 cut is resolved by the CH05 reconciliation log (E-12 and F-13). The boat team is returned at C05-12, Nafees is recovered and deceased (C05-07), and the search moves to the shed in C06-01. CIN-06-01 opens on the torch and uses only what C06-01 states. Sohel's transfer request and the father's call (C05-10, C05-11) are not restaged here; the screenplay is the script.
 
 ### CIN-06-01 — Two and One (C06-01)
 - **Modes:** F. Handheld at Montasir's shoulder (the only handheld in the chapter).
@@ -405,7 +405,7 @@
 
 ## Chapter 07 — "CHAPTER 07 — THE LAST SIGNAL"
 
-**Transitions.** In: the resolver's black from Chapter 06 and the statement's reaction (C07-01). Out: the question card (CIN-FIN-02) and the endings. The full Patenga sequence is in `FINAL_SEQUENCE.md`; this section covers the chapter's own cinematics.
+**Transitions.** In: the statement's reaction (C07-01), then the Patenga beats. Out: the morning check-in and the surge (CIN-FIN-01 and CIN-FIN-02), then the signal log card (CIN-FIN-03), then the record codas. The full finale is in `FINAL_SEQUENCE.md`; this section covers the chapter's own cinematics.
 **Key cinematics:** CIN-07-01 (reactions), CIN-07-02 (The Empty Place), CIN-07-03 (The Recording), CIN-07-04 (The Reply).
 
 ### CIN-07-01 — Reactions (C07-01)
@@ -428,7 +428,7 @@
 - **Grade:** ordinary light turning honest. Dawn cool, sea grey-green.
 - **Weather:** Day 17, 05:40. Dawn, the tide half in. Light sea fog in banks at the shoreline, lifting (WEATHER 5, ASSUMPTION; Narrative selects).
 - **Positioning:** the squad on the sea wall. D4 variant: Shahana and her newborn on the wall, or an empty place where her husband would have sat.
-- **Music:** MUS-07A (bamboo flute, plucked strings, the sea). Enters when the team arrives at Patenga. Exits when the final question begins (CIN-FIN-02), not here.
+- **Music:** MUS-07A (bamboo flute, plucked strings, the sea). Enters when the team arrives at Patenga. Exits in CIN-FIN-01 (shot 6), before the reply. Not used under the question.
 
 | # | Framing and movement | Composition, light | SFX and music | Dialogue | Cut |
 |---|---|---|---|---|---|
@@ -444,7 +444,7 @@
 - **Grade:** blue dusk. Warm boat lamps. Phone glow on Montasir's face. Honest skin.
 - **Weather:** dusk, clear, haze low over the sea. No fog.
 - **Positioning:** Montasir seated on the sand with the phone. The unit in a loose half-ring: Taisir, Heba, Sohel, Rumi, Ahanaf (leg out, sleeve rolled, beside Montasir). Boat owners and Kamal at a distance.
-- **Music:** none under speech (AUDIO_BIBLE 11.2: music never enters over an essential line). The Audio Bible's MUS-07B is used only as a two-second tail after the last line. **REQUEST to DIR-05** to confirm (bible Section 9, item 5).
+- **Music:** none. MUS-07B is not used. The screenplay has no music under the recording (C07-09) and its TRANSITION is "Nobody speaks". Silence after the last line. This resolves CINEMATIC_BIBLE section 9, item 5. REQUEST to DIR-05 to retire MUS-07B for the finale (FINAL_SEQUENCE section 3).
 - **Pausable:** the player may pause once before the "Three" line (screenplay). The scene holds until resumed.
 
 | # | Framing and movement | Composition, light | SFX and music | Dialogue | Cut |
@@ -452,25 +452,25 @@
 | 1 | F, INS on the waveform, grey, held. | Phone glass. | Recording at close range, breath, no music. | none | Slow move along faces. |
 | 2 | O, slow DRIFT along faces: Taisir (forearms on knees), Heba (hands on the paper bag), Sohel (eyes closed), Rumi (laughs once). | Blue dusk on faces. | Gulls, distant engine, a child laughing up the sand. | NAFEES (recording, subtitled): "Professor. You didn't turn round just now, so I'm saying this to your back." | Hold. |
 | 3 | O, CU Ahanaf's hands on his knee, tapping twice at the Colonel line, then stopping. | Hands in the last light. | Recording. | NAFEES (recording): "Ahanaf is the quiet one. When he says something, listen to the whole sentence." (C07-09.) | Hold for the last line. |
-| 4 | F, MCU Montasir's face, glasses in his shirt pocket. | Phone glow. | 2 s after the last line: MUS-07B tail. Then the sea. | NAFEES (recording, last): "Right. That's enough accuracy for one day. Go and sleep." | Phone glass goes dark. |
+| 4 | F, MCU Montasir's face, glasses in his shirt pocket. | Phone glow. | 2 s silence after the last line (no music). Then the sea. | NAFEES (recording, last): "Right. That's enough accuracy for one day. Go and sleep." | Phone glass goes dark. |
 
 - **Non-graphic:** no injury. The recording is the only place Nafees speaks in this chapter. The camera does not show Nafees.
 - **Prompt:** none. The recording is played as written. Pause is the only interaction.
 
-### CIN-07-04 — The Reply (C07-10)
+### CIN-07-04 — The Reply (C07-10, re-timed to the finale)
 - **Modes:** F (Montasir standing, camera at his eye line; the group below). O for the long shot from the sea side.
-- **Grade:** blue dusk. The boat lamps warm and small. No light on the wall.
-- **Weather:** Day 18, 18:10 to 18:30. Dark sea. A gull once.
+- **Grade:** dawn grey-blue to pale. The boat lamps small, going out one by one. No light on the wall.
+- **Weather:** Day 19 (ASSUMPTION), about 05:50, before the surge. Fog lifting; clear sky by the question. A gull once. The screenplay has C07-10 at Day 18, 18:10 to 18:30; the re-timing is routed to DIR-04. The reply and the reflection are shot as CIN-FIN-02 in `FINAL_SEQUENCE.md`, which governs.
 - **Positioning:** Montasir stands up off the sand, glasses on, then off and folded. Taisir seated; Heba; Ahanaf looks up for the first time; Sohel; Rumi; Kamal at distance.
-- **Music:** MUS-07C (unaccompanied voice, then low strings) enters at the question's start. See the question note in `FINAL_SEQUENCE.md`.
+- **Music:** none. MUS-07A has exited (CIN-FIN-01 shot 6). MUS-07C is not used: the question is spoken with no music before the surge (`FINAL_SEQUENCE.md` section 3).
 - **Dialogue:** the reply options (a) to (e) per C07-10. Montasir's line (a) when the gate is met: "I sent it before I checked it. I was wrong, and I was the one who was wrong." (C07-10, option (a), tagged by stance.)
 
 | # | Framing and movement | Composition, light | SFX and music | Dialogue | Cut |
 |---|---|---|---|---|---|
-| 1 | F, MS Montasir standing, LOCK on the group below. | Blue dusk on Montasir's face. | Sea. Distant engine. | none | Push slow as he speaks. |
+| 1 | F, MS Montasir standing, LOCK on the group below. | Grey-blue dawn on Montasir's face. | Sea. Distant engine. | none | Push slow as he speaks. |
 | 2 | F, MCU Montasir speaking; stops; Taisir does not look away. | Lamp light small. | Breath. | MONTASIR (per gate and stance): the reply. | Cut to Heba's hand closing on the bag. |
 | 3 | F, CU Ahanaf looking up at Montasir for the first time since the clinic. | Dusk on Ahanaf. | Gull, once. | none | Cut. |
-| 4 | O, long shot from the sea side, the wall to the right, sand and figures in dusk. | Dark sea, boat lamps in a line. | Reflection narration (C07-10 NARRATION) over sea. | NARRATION: the courage passage, then the question (see FINAL_SEQUENCE). | Black. |
+| 4 | O, long shot from the sea side, the wall to the right, sand empty of figures as the lamps go out. | Lamps out one by one; wall a dark shape. | Reflection narration over sea. No music. | NARRATION: the courage passage, then the question, verbatim (CIN-FIN-02). | Hard cut to black on the surge (CIN-FIN-02 shot 5). |
 
 - **Reply variants (C07-10):** (a) finish the statement, gated by stance and ACCOUNTABILITY. (b) hold the stance. (c) say the old line (halts; TEAM_BOND −1 and M–T −1). (d) give the question back (ACCOUNTABILITY +1, TRUST +1, TEAM_BOND +1). (e) say nothing. Each holds the shot. The reply can raise FORWARD_STANCE only where the gates are met.
 - **Silence anchor:** the sea. Nothing answers Montasir's stop.
@@ -478,9 +478,9 @@
 ---
 
 ## Unreconciled items affecting these cinematics (summary)
-1. **Chapter 05 to Chapter 06 hand-off** (C05-12 to C06-01): unreconciled per both chapters' own notes. Hard cut in this folder.
-2. **Final question speaker** (CQ-5). Narration in C07-10; unaccompanied voice in AUDIO_BIBLE 9.5.
-3. **MUS-07B and C07-09** (recording music).
+1. **Chapter 05 to Chapter 06 hand-off** (C05-12 to C06-01): reconciled (CH05 log E-12, F-13). Hard cut to black in this folder.
+2. **Final question speaker** (CQ-5). Montasir's narration, verbatim, per CANON 5.0 (`FINAL_SEQUENCE.md`). AUDIO_BIBLE 9.5's unaccompanied voice is not used.
+3. **MUS-07B and C07-09** (recording music). Resolved: silence after the last line.
 4. **Chapter 05 weather** (surge and roof rain vs no-storms rule).
 5. **Staircase memory has no scene ID** (CIN-PRO-03).
 6. **C06-12 and C05-12 dialogue** described by purpose only where the screenplay text was not read in full for this pass; the screenplay is the script.

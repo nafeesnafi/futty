@@ -11,7 +11,7 @@
 ---
 
 ## 1. Full name
-Ahanaf Abrar. In front of other people he is "Ahanaf," said slowly, with the second syllable short. In private he is called "Hanu" by Montasir (ASSUMPTION: the nickname is not yet confirmed in canon; screenplay convention is open under CQ-18 / NC-18). Ahanaf calls Montasir "Montu" in private and "Montasir" in front of others.
+Ahanaf Abrar. In front of other people he is "Ahanaf," said slowly, with the second syllable short. In private Montasir calls him "Hanu." Nobody else in the unit uses it, and the screenplay follows that rule (VOICE_FIX_LOG item 1; C02 player options). Rumi's "Hanu" in ENDING_SCENES END-B-01 and END-B-03 is outside the rule and is routed to DIR-04 (CQ-18). Ahanaf calls Montasir "Montu" in private and "Montasir" in front of others, as the screenplay has him do (C01 voice note, C02-03, C07).
 
 **Surname note (DEC-005, pending):** He shares the surname Abrar with Nafees Abrar. No kinship assumed (DEC-005). The two are fellow soldiers and friends who met in the detachment, and no family tie is stated or implied. Nafees's nickname for Montasir is "Professor"; Ahanaf's is "Montu." These are separate and should not be confused. If the Owner later confirms a relation, this file must be revised through the Decision Register.
 
@@ -94,7 +94,7 @@ Dates before 2027 are ASSUMPTION unless marked CANON.
 - **Humour type:** Dry, minimal, mostly under-statement. He does not joke aloud very often, but when he does it is precise enough to surprise people. He is funnier in writing than in speech.
 - **When afraid:** He goes more formal, not less. He uses full sentences, names people by full name, and makes lists in his head. He stops offering opinions and asks for instructions.
 - **Bangla-English mixing:** Sparse, deliberate, and tied to home and childhood. He speaks Bangla to his mother on the phone and to Montasir in the old block shorthand ("ki re, kichu bolbi?"). He uses English for technical and official language. With civilians he is gentle and formal ("Apni ektu boshben? Ami dekhchi."). He does not mix Bangla into his English for effect. When he code-switches, the switch means something: a childhood memory, a family member, or a moment he cannot say in English.
-- **Signature devices:** He taps the table twice for agreement and once for disagreement. He writes one word in capitals on the final line of a status note as a sign-off.
+- **Signature devices:** He taps the table twice for agreement and once for disagreement, or for "I'd rather not talk about it" (screenplay C02, the one-tap case). He writes one word in capitals on the final line of a status note as a sign-off.
 
 ## 13. Signature lines
 These are original to this bible. They must not be used as stock phrases elsewhere. Any use in the screenplay must be checked against this list by the Dialogue Writer.
@@ -114,7 +114,7 @@ These are original to this bible. They must not be used as stock phrases elsewhe
 - **Chapter 01 (The Static):** Focused, patient, wrestling the relay in the wind and wet. (ASSUMPTION, pending P-04: he stays at the gate for forty minutes he does not report; his one honest word of concern lands on Montasir.)
 - **Chapter 02 (Unverified):** Goes silent after the recording is shared. His last transmission is at 22:14 (PLOT); the team learns he is missing at 22:50.
 - **Chapter 03 (Names on the List):** Absent. The logbook page, his notes and a soldier's sighting near the Mridha house are the only traces. The team reads his handwriting and realises how little they knew him.
-- **Chapter 04 (The Human Queue):** Absent. Montasir reads the old private note aloud to a civilian who asks whether the unit has abandoned them, and understands its weight for the first time.
+- **Chapter 04 (The Human Queue):** Absent. Montasir plays the genuine private note from Ahanaf to a frightened civilian who asks whether the unit has abandoned them. Heba stops him: "Whose voice is that? Did he say you could?" (screenplay C04-05, which exists and is not the clip). Montasir understands the note's weight for the first time.
 - **Chapter 05 (The Quiet Hour):** Absent from the team's grief. His father calls the detachment to ask whether there is any news. Nobody has a good answer.
 - **Chapter 06 (The Source):** Found alive on Day 13 at 08:00 in the fish-drying shed on the mudflat, with Rokeya and Rafi of the Mridha family. He has a broken lower leg, infected, and he is hypothermic. Amena died on Day 9 and he buried her above the tide line (Twist T8). His first words to Montasir are "You forwarded it." He does not raise his voice. Hospital, Day 14 20:00: "You didn't read the page. It was there."
 - **Chapter 07 (The Last Signal):** Present at Patenga Sea Beach before the surge, on crutches, his leg still splinted, in civilian clothes. He speaks plainly with Montasir and the others about what he did and did not say. **He dies at Patenga in the sudden surge.** The death is identical in all three endings (CANON_BRIEF §5.0). It is not shown on screen, and the scene cuts. Ch07 pre-surge beats must not be written as closure or as a farewell.

@@ -104,7 +104,11 @@ Decisions occur at scene climaxes. Their design rules:
 
 ### 6.1 No failure ends the game abruptly
 
-Failure in this game means that something happened the player did not intend, usually to a civilian or a relationship. Failure never produces a game-over screen. Every failure state routes to an alternate scene that rejoins the chapter's main line (see `MISSION_DESIGN.md`, section "Failure states" for each mission).
+Failure in this game means that something happened the player did not intend, usually to a civilian or a relationship. Failure never produces a game-over screen. Every failure state routes to an alternate scene that rejoins the chapter's main line (see `MISSION_DESIGN.md`, section 5).
+
+### 6.1a The finale is a scripted end, not a failure
+
+The Patenga finale (Mission 7 and the sea surge that follows it) is the scripted end of the story (Owner Directive, `CANON_BRIEF.md`, section 5.0). It is not a result of the player's play. No choice, setting, difficulty option, reload, skip, or accessibility option changes the surge, the signal-log card, or whether any of the four people are present. The player's choices in Mission 7 and earlier decide only the coda, which is the record (`ENDINGS.md`, section 1.2). No UI element may describe the surge as a result of any choice.
 
 ### 6.2 Silence is a choice
 
@@ -122,7 +126,7 @@ Humour is available to the player in most scenes, is refused by characters in gr
 
 ### 6.5 Nothing is cosmetic
 
-Canon requires at least three decisions to change the outcome (section 5). This design goes further: each mission contains at least one decision with a variable change, and each variable is read by at least one later scene. A variable that no scene reads is removed.
+Canon requires at least three decisions to change the outcome (section 5). Chapters 01 to 07 each contain at least one decision that writes a variable. The Prologue contains none. Every write is read by at least one later scene, option or ending rule (`NARRATIVE_VARIABLES.md`, rule 5). A write that no scene reads is removed, and the register of reads is `NARRATIVE_VARIABLES.md`, section 5. The Source Check does not write persistent state (`PLAYER_SYSTEMS.md`, section 6).
 
 ## 7. Pacing per chapter
 
@@ -154,7 +158,7 @@ This section is binding. A feature in this list may not be added without a Decis
 3. **No real sensitive sites as objectives.** Real infrastructure, ports, airports, government or security facilities are never objectives, routes or hazards. They may appear as ambient background only (canon section 6).
 4. **No open world.** No map-based sandbox, no fast travel between unvisited areas, no collectibles hunt.
 5. **No combat progression, currency, levelling, crafting or loot.**
-6. **No game-over screen** and no hard fail timers (see section 6.1 and 6.2).
+6. **No game-over screen** and no hard fail timers (see section 6.1 and 6.2). The finale is a scripted end that no setting changes (section 6.1a).
 7. **No single villain or mastermind reveal.** No character is revealed as the author of the entire crisis.
 8. **No romance system.** Dr Heba is an independent character with her own objectives (canon section 3). Relationship values track trust and respect, not romantic progression.
 9. **No forced humour.** Characters are allowed to refuse, disagree and stay serious.
@@ -173,38 +177,56 @@ These notes state what the design needs from the host. They are not implementati
 - **Existing psyche data is not reused.** The host's current `S.psyche` fields (guilt, civilian casualties, squad trust, broken vows) belong to a different story. This design uses the six canon variables instead. Mapping decisions belong to the Creative Director and Engineering, and must be logged.
 - **Text-to-speech is only partly available.** `audio.js` selects English voices. Bangla voice availability is UNVERIFIED (see `ACCESSIBILITY.md`, section 6).
 - **Save data** needs a new namespace. The host's existing campaign save key must not be reused for this narrative mode (see `PLAYER_SYSTEMS.md`).
-- **Vertical slice.** The Patenga coastal zone is proposed (DEC-006). Its geography is UNVERIFIED pending folder 08_CHATTOGRAM_GEOGRAPHY. Nothing in this design depends on a specific street layout. Gameplay areas must be authored from verified geography later and kept in a separate design layer (canon section 6).
+- **Vertical slice.** The slice is the Prologue and Chapter 01 (24 scene blocks). Their LOCATION lines name the Patenga coastal zone, which is the DEC-006 proposal. The slice contains no Patenga Sea Beach block. Geography is UNVERIFIED pending folder 08_CHATTOGRAM_GEOGRAPHY. Nothing in this design depends on a specific street layout. Gameplay areas must be authored from verified geography later and kept in a separate design layer (canon section 6).
 
 ### 9.1 Scale and scene-kit budget (RISK)
 
-**Scale is the top feasibility question.** The host's existing campaign (`games/vanguard/js/campaign.js`) is three small hand-built levels. This design needs roughly 40 authored scenes across the Prologue and seven chapters, plus Mission 0 and Mission 5 variations and about 10 memory sequences. That is a large increase in authored content and must be sized by Engineering and Production (COO, ex-03) before any schedule is set.
+**Scale is the top feasibility question.** The host's existing campaign (`games/vanguard/js/campaign.js`) is three small hand-built levels.
 
-Reusable environments (the scene kit). Each is authored once and reused by several scenes with different lighting, people and props:
+**Scope (replaces the earlier "about 40 authored scenes").** The production scope is the full screenplay: **109 scene blocks** (PRO 12, C01 12, C02 12, C03 12, C04 11, C05 12, C06 16, C07 10, END 12), grouped into **12 mission units** (`MISSION_DESIGN.md`, section 1). The 40-scene figure came from an earlier design, is superseded, and must not be used for sizing. The 109 count moves to 111 when the surge cut and the signal-log card are written (`MISSION_DESIGN.md`, section 8).
 
-| Kit piece | Used in | Notes |
-|---|---|---|
-| Team room | Prologue, 1, 2, 3, 5, 6 | Core kit; highest reuse. Must be built first. |
-| Relief desk and shelter hall | Prologue, 1, 2, 3, 4, 5 | Core kit. Shared with the search point and the queue. |
-| Clinic waiting area | 1, 4 | Reuses the shelter hall layout with different props. |
-| Street and approach road | Prologue, 1, 2, 5 | One linear strip, two states (day and quiet). |
-| Seafront approach and beach | Prologue (scene 5), 5 (approach), 7 | Patenga Sea Beach. The only named location. Layout UNVERIFIED. |
-| Family room and tea stall | Prologue, 3, 4 | Small, optional kit pieces. |
-| Clinic in another area (Ahanaf found) | 6 | One additional kit piece. Non-graphic. |
+**Vertical slice (prototype).** The slice is the Prologue plus Chapter 01: **24 scene blocks** (PRO-01 to PRO-12, C01-01 to C01-12), on the Patenga-independent route. It contains no Patenga Sea Beach block. It is about a fifth of the full scope by blocks (24 of 109).
+
+**Scene-kit budget (estimate, pending team size).** The kit below is taken from the LOCATION lines in `03_SCREENPLAY`, not from the earlier design. Block counts are approximate, because some blocks use two places and a few locations are only described by category. Effort is in relative units, not time: a large kit piece is 5 units, a medium piece 3, a small piece 1; each block costs 2 units for staging, lighting, direction and audio. This is an ASSUMPTION about relative weights. It has not been checked by Engineering, and it must be converted to person-days by the COO (EX-03) and Engineering Director (DIR-08) once the owner gives the team size. No date or headcount is set here.
+
+| Kit piece | Size | Approx. blocks | Used in (examples) | Status |
+|---|---|---|---|---|
+| Shore post operations corner, with relay room and partition as variants | Large | ~15 | PRO-02 to PRO-12 (most), C01-04, C01-05, C01-08, C01-10, C02-02, C02-03, C02-05, C02-06 | Build first (highest reuse) |
+| Squad room and team sleeping room (variant of the ops corner) | Medium | ~4 | C02-04, C02-07, C02-08, C02-09 | Variant of ops corner if cut |
+| Tea stall and lane | Small | ~2 | PRO-04, C02-01 | Cut candidate (fold into the lane) |
+| Lane behind the post and generator shed | Small | ~2 | PRO-05, C01-09 | Cut candidate |
+| Sea wall, boat ramp and jetty | Medium | ~5 | PRO-06, PRO-08, C02-11, C04-10, C04-11 | Required by the slice (PRO-06, PRO-08) |
+| Relay truck cab and higher-site yard | Small | ~3 | C01-11, C01-12, C02-10 | Required by the slice (C01-11, C01-12) |
+| Joint Coordination Cell sector room | Medium | ~3 | C01-01, C02-12, C07-02 (variant) | Required by the slice (C01-01) |
+| North school and school shelter (classrooms, corridor, yard) | Large | ~11 | C01-02, C01-06, C04-01 to C04-09 | Required by the slice (C01-02, C01-06) |
+| Community hall and aid post (with shore-road aid post and shelter-hall variants) | Large | ~12 | C01-03, C01-07, C03-01, C03-04 to C03-08, C05-06, C05-09, C06 (two), C07-01 | Required by the slice (C01-03, C01-07) |
+| Coastal relay cabin (with the empty relay post as variant) | Large | ~14 | C03-03, C03-07, C03-09, C03-12, C05-01 to C05-05, C05-07, C05-08, C05-10 to C05-12 | Build early (Chapter 05 and Chapter 03 use it) |
+| Records office (fictional) | Small | ~1 | C03-02 | Single use |
+| Riverbank, mudflat and fish-drying shed | Large | ~6 | C03-10, C06-01 to C06-04 (approx.) | Blocked: geography UNVERIFIED for the bank path and the shed |
+| Civil-support room (Detachment Nine) | Medium | ~7 | C06-05 to C06-08, C06-14 to C06-16 (approx.) | Variant of the cabin or ops corner if cut |
+| Hospital ward and eastern clinic (category only) | Medium | ~4 | C06-11 to C06-12 (approx.), C07-06, C07-07 | Blocked: category only |
+| Halishahar residential flat | Small | ~1 | C07-03 | Blocked: area UNVERIFIED |
+| Patenga Sea Beach and sea wall | Large | ~6 | C03-11, C07-04, C07-05, C07-08 to C07-10 | Blocked: beach extent MISSING (G-10); required for the finale |
+
+Approximate total: 16 kit pieces (6 large, 5 medium, 5 small). The slice uses 8 of them (3 large, 2 medium, 3 small). Full scope: about 50 kit units for kit pieces and about 218 units for blocks, which is about 270 units. The slice is about 72 units (its 8 kit pieces, plus 24 blocks at 2 units). These totals are relative, and they are an estimate pending team size.
+
+The earlier kit list (team room, relief desk, clinic waiting area, street and approach road, family room and tea stall, and a clinic in another area) is withdrawn. It was built for the earlier design and is not used for sizing.
 
 **Cut order if scale must be reduced** (first cut is the first listed):
-1. Optional memory sequences beyond the required set (keep the required memories listed in `MISSION_DESIGN.md`).
-2. The tea stall and the family room as separate kit pieces (fold into the street kit).
-3. The clinic waiting area, which becomes a variant of the shelter hall.
-4. Optional conversation topics that exhaust after one line.
-5. The approach road as a separate kit piece (fold into the beach approach).
+1. Optional conversation topics that exhaust after one line.
+2. The tea stall and the lane as separate kit pieces (fold into the ops corner or the community hall).
+3. The squad room and team sleeping room (fold into the ops corner as a variant).
+4. The hospital ward and eastern clinic (fold into the community hall as a variant). This applies only if DIR-04 agrees.
+5. The civil-support room (fold into the coastal relay cabin).
 
-Do not cut: the team room, the relief desk and shelter hall, the beach (Mission 7 and the ending), the required memory in Mission 5, or any decision that changes a variable. Those are the minimum for the canon chapter structure and endings.
+Do not cut: the ops corner, the coastal relay cabin, the north school, the community hall, the Joint Cell room (slice); the Patenga Sea Beach kit (required for the finale); any block that holds a MAJ or MIN decision; or the blocks that carry the finale order in `MISSION_DESIGN.md`, section 8. The required-memory question in Mission 5 is open (`MISSION_DESIGN.md`, Mission 5), so it is not a cut item yet.
 
 ## 10. Open questions for the owner and CEO
 
-1. **Scale (top feasibility question).** Is the authored scope in section 9.1 acceptable, and if not, which cuts apply? Engineering and COO must size it before the 9–11 hour figure is used.
+1. **Scale (top feasibility question).** Is the full scope of 109 scene blocks in 12 mission units (section 9.1) acceptable, and is the 24-block slice the right prototype? Given the owner's team size, the COO and Engineering Director convert the kit units in section 9.1 into schedule. Until then no schedule is set.
 2. **Combat in the campaign.** Confirm the no-fire campaign stance (section 6.3) or specify the minimal combat you want.
 3. **Host project.** Confirm the narrative mode lives inside the Gorilla Bahini project (DEC-004). This determines whether the existing campaign content is retired.
 4. **Title.** Official title is LAST SIGNAL: CHATTOGRAM. DEC-003 remains open.
-5. **Session length and replay.** Confirm the 9–11 hour target is a risk to be re-estimated, and specify the replay-length target. Replay length is not estimated in this version.
+5. **Session length and replay.** Confirm the 9–11 hour target, which implies about 5 to 6 minutes per block across 109 blocks, is a risk to be re-estimated. Specify the replay-length target. Replay length is not estimated in this version.
+7. **Owner Directive timing.** The surge is on the morning the last signal is due (Owner Directive, section 5.0). The screenplay places the Patenga scenes at dusk on Day 18. DIR-04 reconciles this (`MISSION_DESIGN.md`, section 8).
 6. **Shared surnames.** The design assumes no relation between Montasir Mustafa and Taisir Mustafa, and between Nafees Abrar and Ahanaf Abrar (DEC-005). If that changes, the chapter 06 and 07 relationship scenes must be revised.

@@ -2,7 +2,7 @@
 
 **Owner:** COO (EX-03)
 **Status of this file:** UNDER REVIEW. Not approved.
-**Honest project status as of 2026-12-06:** M0 is NOT ACHIEVED. The documentation set (66 drafts under folders 01 to 11, plus the root files) was QA FAILED on 2026-12-06 (`11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`, VERDICT: FAILED). It is returned to IN PROGRESS for the revision cycle in `TASK_REGISTER.md` section 11 (LST-TSK-205 to 222). No document is complete. The five production-planning files in `10_PRODUCTION/` are drafted and under review. The Owner's finale directive (CANON 5.0, D-008) is recorded and is part of the revision.
+**Honest project status as of 2026-12-06:** M0 is NOT ACHIEVED. The documentation set (70 drafts under folders 01 to 11 and the root, per TASK_REGISTER section 10) was QA FAILED on 2026-12-06 (`11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`, VERDICT: FAILED). It is returned to IN PROGRESS for the revision cycle in `TASK_REGISTER.md` section 11 (LST-TSK-205 to 222). No document is complete. The five production-planning files in `10_PRODUCTION/` are drafted and under review. The Owner's finale directive (CANON 5.0, D-008) is recorded and is part of the revision.
 
 **Status vocabulary:** milestone and criterion statuses use the studio task statuses from `GAME_STUDIO/MANAGEMENT/TASK_MANAGEMENT.md`. A criterion is MET only when the evidence exists and is recorded. A milestone is COMPLETED only after Studio Gate 6 (CEO approval).
 
@@ -69,24 +69,24 @@ The canon brief (section 8) lists seven checks. The studio's Quality Gates (`GAM
 | E0.1 | Owner's canon brief is available and binding | `LAST_SIGNAL_CHATTOGRAM/CANON_BRIEF.md` exists | MET |
 | E0.2 | Studio process documents exist | `GAME_STUDIO/MANAGEMENT/WORKFLOW.md`, `QUALITY_GATES.md`, `APPROVAL_MATRIX.md`, `TASK_MANAGEMENT.md` exist | MET |
 | E0.3 | Roster defines the owner positions used in the register | `GAME_STUDIO/AUTOMATION/roster.py` | MET |
-| E0.4 | Open canon decisions DEC-003 to DEC-006 recorded in the Decision Register | Task 001 | NOT MET. The register holds only D-001 to D-007 |
-| E0.5 | Folder skeleton and root files created | Task 002 | NOT MET |
+| E0.4 | Open canon decisions DEC-003 to DEC-006 recorded in the Decision Register | Task 001 | NOT MET. The register holds D-001 to D-008. D-008 is the finale (CANON 5.0). No DEC-003 to DEC-006 entry exists |
+| E0.5 | Folder skeleton and root files created | Task 002 | MET IN SUBSTANCE, RECORD NOT CLOSED. Folders 01 to 11 and the root files exist. Task 002 has no record, and the root files carry status content beyond headers |
 | E0.6 | Production plan set drafted | Tasks 128 to 132 | MET for drafting. UNDER REVIEW |
 
 ### Exit criteria
 
 | # | Criterion | Evidence | Status |
 |---|---|---|---|
-| X0.1 | Master plot, chapter outlines, and narrative editing complete | Tasks 003, 006, 007 | NOT STARTED |
-| X0.2 | Character bibles for all five permanent characters complete | Tasks 008 to 013 | NOT STARTED |
-| X0.3 | Branching system complete: at least three decisions change the outcome; three endings defined and reachable | Tasks 018 to 021, 036 | NOT STARTED |
-| X0.4 | Prologue and Chapter 07 screenplays complete | Tasks 022 to 025 | NOT STARTED |
-| X0.5 | Geographic register, labels, and Patenga validation report complete and independently verified | Tasks 027 to 032 | NOT STARTED |
-| X0.6 | Documentation QA plan and canon-compliance checklist complete | Tasks 034, 035 | NOT STARTED |
-| X0.7 | Documentation QA report issued, verdict per document | Task 105 (Studio Gate 5) | NOT STARTED |
-| X0.8 | Status records updated; no item marked COMPLETED without Gate 6 | Task 125 | NOT STARTED |
-| X0.9 | CEO approval recorded | Task 126 (Studio Gate 6) | NOT STARTED |
-| X0.10 | Owner report issued | Task 127 | NOT STARTED |
+| X0.1 | Master plot, chapter outlines, and narrative editing complete | Tasks 003, 006, 007. Drafts 142 to 146 exist | NOT MET. Drafts QA FAILED (NC-01 to NC-25). Tasks 003, 006, 007 are NOT STARTED in the register |
+| X0.2 | Character bibles for all five permanent characters complete | Tasks 008 to 013. Drafts 147 to 152 exist | NOT MET. Drafts QA FAILED (NC-15, NC-21). No backstories file (task 013) |
+| X0.3 | Branching system complete: at least three decisions change the outcome; three endings defined and reachable | Tasks 018 to 021, 036 | NOT MET. Ending rule conflicts (NC-02, GP-01). Decision inventories disagree (GP-02). Unread flags (GP-04). Coverage test 036 not run |
+| X0.4 | Prologue and Chapter 07 screenplays complete | Tasks 022 to 025. Drafts 153, 160 exist | NOT MET. Drafts QA FAILED. Style guide (022) not found. Finale rewrite (207) NOT STARTED |
+| X0.5 | Geographic register, labels, and Patenga validation report complete and independently verified | Tasks 027 to 032 | NOT MET. Gate 3 is CONDITIONAL PASS (GEOGRAPHIC_VALIDATION_REPORT.md, read with PROJECT_STATUS.md): LM-007 and LM-019 need relabel (217). Road geometry MISSING (GEOGRAPHIC_GAPS.md). Patenga validation report (031) not found under its planned name. Independent verification by QA (218) NOT STARTED |
+| X0.6 | Documentation QA plan and canon-compliance checklist complete | Tasks 034, 035 | NOT MET. QA_STANDARDS.md and NARRATIVE_CONTINUITY_REPORT.md exist. CANON_CHECKLIST.md (034) not found. Narrative consistency result is FAIL |
+| X0.7 | Documentation QA report issued, verdict per document | Task 105 (Studio Gate 5) | NOT MET. FINAL_GDD_APPROVAL.md is a set-level FAILED verdict, not a per-document verdict. Re-review 220 NOT STARTED |
+| X0.8 | Status records updated; no item marked COMPLETED without Gate 6 | Task 125 | NOT MET. PROJECT_STATUS.md now states QA FAILED. Studio task-board entries missing (GV-01). Status conflicts open (GV-08, reconciled by 222) |
+| X0.9 | CEO approval recorded | Task 126 (Studio Gate 6) | NOT MET. No approval recorded or requested |
+| X0.10 | Owner report issued | Task 127 | NOT MET. Depends on 126 |
 
 **Decisions this milestone needs from the Owner:** OD-02 (title), OD-03 (host project), OD-04 (surnames), OD-05 (slice area), OD-07 (geographic staffing). The owner decisions are not needed to complete the documents, but several documents cannot be approved without them. OD-01 (team size and budget) is needed for M1 staffing.
 
@@ -238,4 +238,21 @@ M4 is also the point where the full-production register is written (see M5).
 | Team size and budget unknown | All durations stay ESTIMATE; blocks M1 entry E1.4 | Owner decision OD-01 |
 | Numbering conflict: `07` used for both `07_ENVIRONMENT` and the audio bible | Folder structure needs a single answer before task 077 | CEO |
 | Chapter 01 to 06 screenplays not in the M0 scope | Not a blocker if OD-08 defers them | Owner decision OD-08 |
+| Finale epilogue day (P-13, NC-14) | Blocks 214 (finale shot lists) | Owner decision OD-14 |
+| Ahanaf's single injury, place, and clip source (P-21, P-22, NC-21, NC-22) | Blocks 209, 210 | Owner decision OD-15 (creative) |
+| Named Bangladeshi cultural reviewer (Canon check 6) | Blocks 219 and M0 exit | Owner decision OD-12 (cost MISSING) |
+| Engine build spike time-box (GAME_ENGINE_EVALUATION section 7) | Not set. The spike is not yet a registered task | COO to set, after OD-01 and task 047 (no duration given in this set) |
+| Owner Section 19 acceptance criteria not in repository (RC-01) | Blocks 218 and 220 | Owner input to EX-01 |
+
+### OPEN CHRO DECISION: geographic research owner (CHRO-GEO-01)
+
+**Status:** OPEN. Proposed, not decided. Nothing in this file changes the roster.
+
+**Issue.** The roster has no geographic research position (`GAME_STUDIO/AUTOMATION/roster.py`, QA finding GV-07, P-18). Canon section 9 names "geographic research (independent of narrative and art, reviewed by QA)" as owner of folder 08. The interim owner is WRK-CRE-05 (Research Specialist, under DIR-03 Creative). Tasks 027 to 033, 185 to 193, and 217 use WRK-CRE-05 as the interim owner.
+
+**Independence concern.** The interim owner sits in the department that consumes its output (the gameplay design layer, task 062). Gate 3 independence therefore depends on QA review (tasks 032 and 218), not on the interim owner's reporting line.
+
+**Decision needed.** EX-04 (CHRO) proposes either (a) a new geographic research position, through LST-TSK-136 (draft job description; CEO approves the roster change; `roster.py`, generated files and validation updated together), or (b) naming an existing owner. EX-01 (CEO) approves the outcome. The Owner answers OD-07 on staffing. Until then, WRK-CRE-05 remains the interim owner.
+
+**Blocks:** 027 to 033, 136, 217, and the Gate 3 chain (218). The roadmap's Phase 0 entry criterion (OD-07 answered, or the interim owner accepted under task 027; roadmap section 4) is NOT MET until the Owner accepts the interim owner or answers OD-07.
 </content>

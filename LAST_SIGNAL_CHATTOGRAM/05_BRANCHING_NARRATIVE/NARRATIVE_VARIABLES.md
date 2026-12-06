@@ -32,7 +32,7 @@
   - ≤ 2: the Chapter 07 team scene with Taisir plays in its cold form. The apology option (MIN-09) stays visible but the scene ends without an embrace.
   - ≥ 4: the Chapter 07 team scene includes the team reading the verified account together.
   - ≥ 7: the unit speaks for Montasir in the civil-support room, with a line that is his only public defence.
-- **Read by:** MAJ-03 rite text (6 or more), MIN-09 text, Chapter 07 team scene, coda texture (ENDINGS.md section 3). TRUST does not decide the ending category.
+- **Read by:** MAJ-03 rite text (6 or more), MIN-09 text, Chapter 07 team scene, coda texture (ENDINGS.md sections 3 to 5). TRUST does not decide the ending category.
 
 ### 2.2 ACCOUNTABILITY
 - **What it measures:** Montasir's internal acceptance of his responsibility for the forwarding and its consequences. The main axis of the Chapter 07 arc ("from believing every problem has a logical explanation, to accountability").
@@ -51,7 +51,7 @@
   - Down: MIN-02 snap (−1); MAJ-01 denied (−1); MAJ-03 solitary (−2) and unspoken (−1); MAJ-06 old line (−1).
 - **Thresholds:**
   - Resolver input: the B and C boundary is stated in ENDINGS.md section 1.2 (rules R2 and R3). This file does not restate it.
-  - ≥ 5: the coda text for Ending B is warmer (ENDINGS.md section 5, record wording only).
+  - ≥ 5: the coda text for Ending B is fuller (ENDINGS.md section 4, record wording only).
   - ≤ 2: the Chapter 07 team scene places Heba and Taisir speaking to Montasir separately, not together. Manner only.
 - **Read by:** the resolver (ENDINGS.md), Chapter 07 scene manner, coda wording.
 
@@ -80,7 +80,7 @@
   - Ending A (NAMED): 7 to 10.
   - Ending B (UNIT, KEPT): 6 to 7.
   - Ending C (DEFLECTED or SILENT): 4 to 5. Ending C (UNIT with EXPOSED): 9 to 10.
-- **Read by:** coda record text only (ENDINGS.md section 3). It is never a resolver input.
+- **Read by:** coda record text only (ENDINGS.md sections 3 to 5). It is never a resolver input.
 
 ### 2.6 CHARACTER_RELATIONSHIPS (per pair)
 - **What it measures:** The personal relationship between two characters. Each pair is a separate value.

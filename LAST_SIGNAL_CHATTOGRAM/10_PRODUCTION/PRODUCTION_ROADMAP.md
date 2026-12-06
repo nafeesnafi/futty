@@ -15,7 +15,8 @@ It is a plan. It does not start any work. Under studio decision D-006 in the Dec
 
 **Honest status:**
 - The only file in `LAST_SIGNAL_CHATTOGRAM/` before this set is `CANON_BRIEF.md`. It is binding and it is the input to every phase.
-- The story, character, branching, screenplay, geography, art, audio, animation, and technical documents have not been written. The documentation phase is in progress only in the sense that the plan exists.
+- Drafts exist for 70 documents across folders 01 to 11 and the root (`TASK_REGISTER.md` section 10). They were QA FAILED on 2026-12-06 (`11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`). No document is complete. Audio, art production, animation production, and engineering have no finished deliverables.
+- The Owner's finale directive (CANON_BRIEF section 5.0, decision D-008) is recorded and is part of the revision cycle (`TASK_REGISTER.md` section 11).
 - The Decision Register does not yet contain DEC-003 to DEC-006 for this project. They are referenced by the canon brief but are not recorded in `GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md`.
 - The Patenga coastal zone is the proposed vertical-slice area (DEC-006). It is not confirmed. No geographic data for it has been verified.
 - The existing host project, Gorilla Bahini in `games/vanguard/`, is confirmed to exist in the repository. Using it for the narrative mode is an assumption (DEC-004).
@@ -43,8 +44,8 @@ Three points determine whether an estimate is usable:
 ## 4. Phase 0: Documentation and planning foundation
 
 **Milestone:** M0, documentation complete and QA-approved.
-**Current status:** IN PROGRESS.
-**Duration:** ESTIMATE 6 to 8 relative weeks, for the documentation work with the reference team.
+**Current status:** QA FAILED. M0 is not achieved (2026-12-06). The phase is back in IN PROGRESS for the revision cycle.
+**Duration:** ESTIMATE 6 to 8 relative weeks, for the documentation work with the reference team. The revision cycle (tasks 205 to 222) is not yet estimated, because the team size is still OD-01.
 
 **Purpose.** Produce every document the vertical slice depends on: the master plot, chapter outlines, the five character bibles, the branching system (at least three decisions, three endings, and the persistent variables), the Prologue and Chapter 07 screenplays, and a validated Patenga zone baseline with its geographic labels. Each document is QA-tested before it is approved.
 
@@ -63,6 +64,8 @@ Three points determine whether an estimate is usable:
 - The Patenga zone is registered, labelled, screened for sensitive sites, and independently verified (tasks 027 to 032).
 - The documentation QA report gives a verdict for each document (task 105, Studio Gate 5).
 - The CEO approves the integrated documentation set (task 126, Studio Gate 6).
+
+**Revision cycle after QA FAILED (2026-12-06).** The revision is set out in `TASK_REGISTER.md` section 11 (tasks 205 to 222) and sequenced in `DEPENDENCY_MATRIX.md` (CP-5). It covers: one ending-selection rule that conforms to ENDINGS.md (206); the finale screenplay, dialogue, cinematics, and character bibles to CANON 5.0 and D-008 (207, 208, 210, 214); Ahanaf continuity (209, OD-15); M7 and unread flags (212, 213); the Gate 3 relabel and re-review (217, 218); the cultural re-review, which is blocked by OD-12 (219); and the QA re-review (220). The revision adds no production work, no recording, and no spend. Durations for the revision are not estimated.
 
 **Gate review GR-0.** The CEO reviews the full set against the canon brief. The review checks canon checks 1 to 3 and 6 to 7 directly, using the QA report, and records the result in the approval matrix. A document that fails a canon check returns to its owner. It does not pass with a note.
 
@@ -242,6 +245,9 @@ These are listed in full in `TASK_REGISTER.md` section 3. The most important are
 4. **OD-07: geographic research owner.** Without a confirmed owner, the geographic chain cannot start.
 5. **OD-08: slice scope.** Combat intensity, Chapter 07 playable or design-only, and deferral of Chapters 01 to 06.
 6. **OD-02, OD-04, OD-06, OD-09 to OD-13.** Each is listed in the register.
+7. **OD-14 and OD-15 (finale revision).** OD-14: the epilogue day for the Patenga final scene (Day 18 with an epilogue, or Day 27 only). OD-15: Ahanaf's single injury, place, and clip source. CANON 5.0 already settles the surge, the death, and Ahanaf's presence in all endings, so these are not reopened.
+8. **Budget.** `BUDGETS.md` holds every amount as MISSING. The owner inputs it needs are listed in that file.
+9. **Open CHRO decision (CHRO-GEO-01).** Geographic research owner: create a roster position (task 136) or name an existing owner. Decision owner EX-04 (CHRO), approval EX-01, with the Owner's answer on OD-07. See `MILESTONES.md` section 10.
 
 ## 13. How this roadmap changes
 

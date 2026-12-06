@@ -40,7 +40,7 @@ Topic types (used for labelling and for the UI icon, see `USER_INTERFACE.md`):
 Design rules:
 
 - The player's own lines are represented by Montasir's authored responses. The player chooses the topic and the stance; the words are written. This keeps Montasir's voice consistent with canon.
-- A topic never contains a lie the game asks the player to tell. Montasir can be mistaken, evasive, or wrong, and the game shows it, but a choice to say something false is only offered where the mission design says so (for example, in Chapter 02, the caveat wording in the forward).
+- A topic never contains a lie the game asks the player to tell. Montasir can be mistaken, evasive, or wrong, and the game shows it, and no option asks the player to say something false. The Chapter 02 forward is fixed text (C02-08). The player chooses only the audience (D2, `MISSION_DESIGN.md`, Mission 2).
 - No conversation depends on a timer. The character waits.
 
 ### 2.2 Interruption
@@ -81,7 +81,7 @@ This section is binding for the Narrative Director's team and the Dialogue Write
 
 ## 3. Relationship interactions
 
-Four characters have a standing value in CHARACTER_RELATIONSHIPS. The values are internal, bounded, and expressed only through behaviour.
+The five named characters form ten pairs in CHARACTER_RELATIONSHIPS, each bounded at −3 to +3 (`NARRATIVE_VARIABLES.md`, section 2.6). The values are internal and are expressed only through behaviour. The table below describes the four characters Montasir deals with most directly. Pair writes are listed in `NARRATIVE_VARIABLES.md`, section 5.
 
 | Character | Role in play | What moves the value |
 |---|---|---|
@@ -106,7 +106,7 @@ Each relationship interaction is a topic type that appears when its conditions a
 
 **Nafees** is the most frequently active character before Chapter 05. His lines carry humour, but in Chapter 02 his defence of Ahanaf is the emotional centre of the mission. The player can side with him or challenge him; the game treats both as legitimate, and Nafees does not change his position to suit a choice.
 
-**Taisir** is the team's authority and the person who carries the least comfortable information. The player's relationship with her is tested most in Chapter 04 (decisions about the list) and Chapter 06 (confrontations). Her standing does not reset after a disagreement; she can be disappointed and still work with the player.
+**Taisir** is the team's authority and the person who carries the least comfortable information. The player's relationship with her is tested most in Chapter 04 (MAJ-02 and the boat-team decision D4) and Chapter 06 (the statement, MAJ-04). Her standing does not reset after a disagreement; she can be disappointed and still work with the player.
 
 **Ahanaf** has no conversation in Chapters 01 to 05 because he is missing. Until Chapter 06 the relationship is held in recordings, notebook entries (Keepsakes), and what other characters say about him. His value is provisional and is not shown to the player.
 
@@ -159,8 +159,8 @@ Memory sequences are short scenes, usually 60 to 120 seconds, that are triggered
 These examples are illustrative and show the kind of object that triggers a memory. Final objects are assigned by the Narrative Director.
 
 - A handwritten note in Nafees's hand, about a shared joke from the team's early days (Prologue, optional).
-- A set of Ahanaf's notebook pages with a sketched map of the team's old routine (Chapter 02, required).
-- A tiffin carrier that Nafees used to bring food to the team (Chapter 05, required in the Quiet Hour, with its content warning).
+- Ahanaf's notebook pages. No block in the current screenplay stages them as a memory. Whether they become one is open (`MISSION_DESIGN.md`, Mission 2 and section 0).
+- Nafees's spare thermos (C05-06) and the green lanyard (C05-11), both in Chapter 05. Neither is a memory sequence in the current screenplay. Whether one becomes a required memory is open (`MISSION_DESIGN.md`, Mission 5). Any memory on these objects carries the content warning and its gentler form (`ACCESSIBILITY.md`, section 7).
 - A shared radio log page with a line from the team's first day (Chapter 07, optional).
 
 No memory depicts weapons being used, injuries in close detail, or any real person.
@@ -169,7 +169,7 @@ No memory depicts weapons being used, injuries in close detail, or any real pers
 
 - Memories never change a fact. A memory can reveal something that was not known, but it cannot make a verified fact false.
 - Memories never change a persistent variable on their own. Their effect is only what the player takes into the next decision.
-- The number of memories in the campaign is capped in `MISSION_DESIGN.md` so that the Quiet Hour does not become a sequence of memories without play.
+- The number of memories in the campaign is capped at 10 (`MISSION_DESIGN.md`, section 0). The cap keeps the Quiet Hour from becoming a sequence of memories without play.
 
 ## 6. Implementability notes
 

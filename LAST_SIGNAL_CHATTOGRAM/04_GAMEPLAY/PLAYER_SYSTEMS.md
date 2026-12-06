@@ -94,7 +94,7 @@ Source Check is the verification mechanic described in `GAMEPLAY_DESIGN.md`, sec
 2. The Sources app lists **sources** available for that item. A source is another message, a radio log entry, a contact's statement, a file summary, or an observation the player makes in the scene (for example, a visible notice). The number of sources depends on the mission.
 3. The player marks each source as **Compared**. Comparing takes no real time and cannot be failed. What the player learns depends on which sources they compare and how they read them.
 4. The player sets a result: **Confirmed**, **Partly confirmed**, **Unconfirmed**, or **Contradicted**. The result is the player's, not the game's. The game then shows a basis line, for example "Two sources disagree on the time."
-5. A result set on an item is stored. Later scenes may refer to it. The player may change a result before the chapter ends. A changed result is recorded in the Journal as "Revised", with the earlier result visible.
+5. A result set on an item is shown in the Sources app and the Journal. A result does not write a persistent variable or a flag. Any later reaction to a result is authored in the screenplay block that shows it, and only in that block. The player may change a result before the chapter ends. A changed result is recorded in the Journal as "Revised", with the earlier result visible.
 6. A result can be wrong. The game does not grade the result during play. It records it, and characters react to it later.
 
 Rules for Source Check outcomes:
@@ -118,7 +118,7 @@ Source Check has no timer and no penalty for taking longer.
 
 Decisions are shown to the player in the **Journal** app, in a form that reflects what happened without becoming a scoreboard.
 
-- Each entry has a decision ID (for example **M2-D1**, meaning Mission 2, decision 1), a short title, the option chosen, and a line describing who was affected.
+- Each entry has a decision ID from `DECISION_SYSTEM.md` (for example **MAJ-04**, or **MIN-08**), a short title, the option chosen, and a line describing who was affected. Decisions with no ID in that inventory (D1 to D4, `MISSION_DESIGN.md`, section 3) appear with their screenplay label until DIR-03 assigns IDs.
 - Entries are not numeric. The Journal does not show TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED or CHARACTER_RELATIONSHIPS values. Those values are internal and are expressed through characters' behaviour.
 - The Journal shows deferred decisions as **Deferred** with the later resolution shown when it occurs.
 - The player may read the Journal at any time, including during a chapter. It does not show future decisions or ending conditions.
@@ -129,12 +129,16 @@ The game stores exactly these persistent variables. No new persistent variable m
 
 | Variable | Meaning in play | Stored as |
 |---|---|---|
-| TRUST | How far the team and civilians rely on Montasir's word | Integer, bounded (range ASSUMPTION, Creative Director to confirm) |
-| ACCOUNTABILITY | How far Montasir has taken responsibility for his actions | Integer, bounded (range ASSUMPTION) |
-| TEAM_BOND | Strength of the unit's loyalty and cohesion | Integer, bounded (range ASSUMPTION) |
-| CIVILIAN_TRUST | How far civilians believe what the unit tells them | Integer, bounded (range ASSUMPTION) |
-| TRUTH_DISCLOSED | How much of the verified truth has been shared, and with whom | Stepped value with three steps: none (not shared); partial (shared inside the unit and with command only); full (shared publicly). ASSUMPTION for the steps; matches `MISSION_DESIGN.md`. |
-| CHARACTER_RELATIONSHIPS | Per-character standing with Taisir Mustafa, Dr Heba, Nafees Abrar and Ahanaf Abrar | Four small bounded values, one per character |
+| TRUST | How far the team and civilians rely on Montasir's word | Integer 0 to 10 (`NARRATIVE_VARIABLES.md`, section 2.1) |
+| ACCOUNTABILITY | How far Montasir has taken responsibility for his actions | Integer 0 to 10, non-decreasing (`NARRATIVE_VARIABLES.md`, section 2.2) |
+| TEAM_BOND | Strength of the unit's loyalty and cohesion | Integer 0 to 10 (`NARRATIVE_VARIABLES.md`, section 2.3) |
+| CIVILIAN_TRUST | How far civilians believe what the unit tells them | Integer 0 to 10 (`NARRATIVE_VARIABLES.md`, section 2.4) |
+| TRUTH_DISCLOSED | How much of the verified truth is known outside the unit | Integer 0 to 10, derived at each checkpoint from its components, not typed (`NARRATIVE_VARIABLES.md`, section 2.5) |
+| CHARACTER_RELATIONSHIPS | Standing between each of the ten pairs of the five named characters | Integer −3 to +3 per pair (`NARRATIVE_VARIABLES.md`, section 2.6) |
+| FORWARD_STANCE (flag) | The public stance on the forwarding, set in Chapter 06 and read by the ending resolver | NAMED, UNIT, DEFLECTED or SILENT (`NARRATIVE_VARIABLES.md`, section 3) |
+| AHANAF_PRIVACY (flag) | Whether Ahanaf's private reason stays private | KEPT or EXPOSED (`NARRATIVE_VARIABLES.md`, section 3) |
+
+The Journal does not show any of these values. It shows decision IDs and choices only.
 
 Rules for state:
 

@@ -13,7 +13,7 @@
 ## 1. Full name
 Dr Heba. Her full name is used in official records; in this bible she is "Dr Heba" in the title and "Heba" in narrative. Civilians at the posts call her "Doctor Apa" or simply "Doctor." Montasir calls her "Doctor Heba" for the first half of the game and then, after Chapter 04, just "Heba," which she notices and does not comment on.
 
-**Surname:** No surname is given in canon. ASSUMPTION: she is referred to by given name only in all in-game text, so that no surname-sharing question arises. The Owner may assign one; if so, DEC-005 applies to any shared surname, and no kinship is assumed (DEC-005) until the Owner rules.
+**Surname:** No surname is given in canon. ASSUMPTION: she is referred to by given name only in all in-game text, so that no surname-sharing question arises. The Owner may assign one; if so, DEC-005 applies to any shared surname. No kinship assumed (DEC-005) until the Owner rules.
 
 ## 2. Age
 27 in 2027. Born in Chattogram. She grew up in a rented flat in the old city near Kotwali, the second of two daughters. Her mother was a midwife at a district clinic for twenty-two years and still does home visits on her days off. Her father taught Bengali literature at a college and read poetry to her at breakfast, which she claims ruined her for medicine because she cannot stop noticing how people describe their symptoms. He is retired and lives with the family in the same flat.

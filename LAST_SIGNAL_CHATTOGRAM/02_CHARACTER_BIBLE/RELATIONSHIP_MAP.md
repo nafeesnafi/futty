@@ -6,7 +6,7 @@
 **Companion files:** MONTASIR_MUSTAFA.md, NAFEES_ABRAR.md, DR_HEBA.md, AHANAF_ABRAR.md, TAISIR_MUSTAFA.md (same folder)
 **Status:** UNDER REVIEW. Not approved. Task-board ID: none found on `PROJECT_MANAGEMENT/TASK_BOARD.md` at drafting; COO to assign.
 **Revision:** R1, 2026-12-06 (finale per §5.0; NC-16 alignment). See `REVISION_LOG.md`.
-**Labels:** Relationship states before the finale are a DIR-07 proposal (ASSUMPTION) for Narrative Director review. The record states are the DIR-07 reading of CANON_BRIEF §5.0 and ENDINGS. The existence of the three endings and the Patenga finale are canon.
+**Labels:** Pre-surge relationship states are a DIR-07 proposal (ASSUMPTION) for Narrative Director review. Record states follow `05_BRANCHING_NARRATIVE/ENDINGS.md` section 6 (per-ending record content), except where that content needs a character alive after the surge; those lines are dropped under CANON_BRIEF §5.0. The existence of the three endings and the Patenga finale are canon. ENDINGS sections 2 and 5.3 conflict with §5.0 (who speaks the final question; Ahanaf coming down the sand). Both are routed (section 7).
 
 ---
 
@@ -23,7 +23,7 @@ Both shared surnames are logged as an open owner question under DEC-005 (CANON_B
 
 Each pair has two states. Both use the same labels.
 
-- **Pre-surge state.** The state at the Patenga beach before the surge (Chapter 07). It is the same in endings A, B and C. It is the story reading of the relationship.
+- **Pre-surge state.** The state at the Patenga beach before the surge (Chapter 07). ASSUMPTION: this is fixed before the Chapter 07 sequence. It is not fixed by §5.0, and PLOT beat 6 and ENDINGS section 2 vary how the note is played by ending. That conflict is routed (section 7, item 11). Until it is ruled, read the pre-surge column as the state before the Chapter 07 playback.
 - **Record state.** What the public, the team and the unit's file record about the pair, after the finale. The record state is what the ending decides (CANON_BRIEF §5.0: "endings decide the record, not the fate"). The four who die at Patenga cannot change after the surge. Their record states are written by the Chapter 06 and 07 choices.
 
 | Label | Meaning |
@@ -41,12 +41,12 @@ Nafees has been dead since Chapter 05 (CANON_BRIEF §4 and §5.0). Every pair th
 
 ## 3. Summary table (10 pairs)
 
-| # | Pair | Prologue | Pre-surge state (identical in A, B, C) | Record A (Truth) | Record B (Brotherhood) | Record C (Silence) | Key scene that changes it |
+| # | Pair | Prologue | Pre-surge state (ASSUMPTION, see section 2) | Record A (Truth) | Record B (Brotherhood) | Record C (Silence) | Key scene that changes it |
 |---|---|---|---|---|---|---|---|
-| 1 | Montasir – Nafees | CLOSE, friction from 2025, repaired | CLOSE, grief shared | CLOSE; grief named on the record; the 2025 pattern acknowledged | CLOSE; the full note kept within the team | STRAINED on the record; the note is not entered | Ch02 forward and Nafees's defence; Ch04 boat ramp; Ch07 full note |
+| 1 | Montasir – Nafees | CLOSE, friction from 2025, repaired | CLOSE, grief shared | CLOSE; grief named on the record; the 2025 pattern acknowledged | CLOSE; the full note kept within the team | STRAINED on the record; the note is delivered on the sand but not entered in the public or unit account | Ch02 forward and Nafees's defence; Ch04 boat ramp; Ch07 full note |
 | 2 | Montasir – Ahanaf | CLOSE, unspoken, held in gestures | PARTLY REPAIRED, candid since the shed | CANDID; the forward is recorded as his | PROTECTIVE; Ahanaf's private reasons held (ASSUMPTION, A-1) | ESTRANGED on the record; Ahanaf's absence recorded without reason | Ch06 shed: "You forwarded it." |
 | 3 | Montasir – Heba | NO CONTACT in working terms; antagonistic acquaintance | WORKING TRUST, uneasy | WORKING TRUST; accountable apology on the record, conditionally accepted | WORKING TRUST; names kept private by consent | ESTRANGED on the record; her register is not used | Ch04 queue: Montasir reads a private note aloud; Heba stops him |
-| 4 | Montasir – Taisir | GUARDED respect | STRAINED, rebuilding after the Ch06 inquiry | CANDID; her refusals and his forward both on the record | GUARDED, limited; a partial account both carry | ESTRANGED on the record; official line only | Ch06 inquiry (T4, T5) |
+| 4 | Montasir – Taisir | GUARDED respect | STRAINED, rebuilding after the Ch06 inquiry | CANDID; her refusals and his forward both on the record | GUARDED, limited; a partial account both carry | ESTRANGED on the record; Montasir moved to a non-operational desk (ENDINGS 5.4, ASSUMPTION) | Ch06 inquiry (T4, T5) |
 | 5 | Nafees – Ahanaf | WARM; quiet mutual respect | WARM, in memory only | GRIEVING on the record; Ahanaf's gate account entered in full (ASSUMPTION, P-04) | WARM; Nafees's search kept private (ASSUMPTION, P-07) | ESTRANGED on the record; no account entered | Ch01 north school relay (ASSUMPTION, P-04): "Tell me the names." |
 | 6 | Nafees – Heba | NO CONTACT in working terms | WARM-RESPECT, in memory only | WARM-RESPECT; her account of the wall on the record | WARM; her account limited to what the families agree | NO CONTACT on the record | Ch05 wall: Heba treats Lamia and Rumi |
 | 7 | Nafees – Taisir | WARM with friction; "Boss," "Abrar," and the cabin wall | LOYAL-GRIEF, in memory only | ACCOUNTED; her approval of the night operation recorded with her reasons | LOYAL-GRIEF; the cabin wall line is left as it is | CLOSED; official account only | Ch04 D4 and Ch05 search |
@@ -58,10 +58,10 @@ Each ending differs in at least three pair states on the record. In fact all ten
 
 ## 4. Text diagram
 
-Solid line = CLOSE or WARM at the prologue. Dashed line = GUARDED or NO CONTACT. The pre-surge state is the same in all endings. Record states are listed beneath it.
+Solid line = CLOSE or WARM at the prologue. Dashed line = GUARDED or NO CONTACT. The pre-surge state is an ASSUMPTION (section 2). Record states are listed beneath it.
 
 ```
-   MUSTAFA surname (no kinship assumed, DEC-005)     ABRAR surname (no kinship assumed, DEC-005)
+   MUSTAFA surname: No kinship assumed (DEC-005)     ABRAR surname: No kinship assumed (DEC-005)
 
    Montasir ----(1) CLOSE----- Nafees ----(5) WARM---- Ahanaf
       |  \                       |                       |
@@ -92,7 +92,7 @@ Record states (A / B / C):
 - (9) Ahanaf–Taisir: CANDID / PROTECTIVE PACT / STRAINED on the record
 - (10) Heba–Taisir: ALLIES-IN-TRUTH / CO-OPERATIVE / SEVERED on the record
 
-Note: Nafees has no physical presence after Chapter 05. His pairs are memory states before the surge and record states after it. Ahanaf is at the beach in all three endings (CANON_BRIEF §5.0). All four of Montasir, Taisir, Heba and Ahanaf die in the same surge, so no pre-surge state can be changed by an ending.
+Note: Nafees has no physical presence after Chapter 05. His pairs are memory states before the surge and record states after it. Ahanaf is at the beach in all three endings (CANON_BRIEF §5.0). All four of Montasir, Taisir, Heba and Ahanaf die in the same surge (§5.0), so no ending can change any of them after the surge.
 
 Reading the diagram:
 - The strongest prologue bonds are Montasir–Nafees, Montasir–Ahanaf and Ahanaf–Nafees. These are the core of the team's humour and silence.
@@ -106,7 +106,7 @@ Reading the diagram:
 - **Pre-surge:** CLOSE, grief shared. Montasir plays the full note on the beach (PLOT Ch07 beat 6).
 - **Record A:** CLOSE, grief named. The public statement says Montasir forwarded the clip without checking, and that Nafees had asked him to check.
 - **Record B:** CLOSE, kept in the team. The full note is kept within the team, not in the public account.
-- **Record C:** STRAINED on the record. The note is not entered in the record. The record does not show the friendship.
+- **Record C:** STRAINED on the record. The note is delivered on the sand (ENDINGS C) but is not entered in the public or unit account.
 - **Key scene:** Chapter 02. Nafees defends Ahanaf in the team channel after Montasir's remark about Ahanaf's "perfect timing," and says that remark is the kind that gets people hurt. Montasir forwards the clip at 23:52. Nafees's own "ghost with better handwriting" joke, made in the same channel, lands badly on Montasir.
 
 ### 5.2 Montasir – Ahanaf (2)
@@ -114,7 +114,7 @@ Reading the diagram:
 - **Pre-surge:** PARTLY REPAIRED, candid. From the shed, Ahanaf says "You forwarded it" (PLOT Ch06 beat 3); later, at the hospital, "You didn't read the page. It was there" (beat 12). The two speak plainly; nothing is fully settled.
 - **Record A:** CANDID. The forward is recorded as Montasir's, in his own words.
 - **Record B:** PROTECTIVE. Ahanaf's private reasons are held for his privacy (ASSUMPTION, A-1). Montasir keeps the silence with him.
-- **Record C:** ESTRANGED on the record. The unit file records Ahanaf's absence without a reason. The second chair stays empty in the record.
+- **Record C:** ESTRANGED on the record. The unit file records Ahanaf's absence without a reason. The second chair stays empty in the record. ENDINGS C has a pre-surge "open door" on the sand (KEPT, bond 2 or below). That is a scene, not a record state, and it is routed with section 7, item 12.
 - **Key scene:** Chapter 06, the shed. Ahanaf is found alive and says "You forwarded it" without raising his voice. This is the moment the childhood gesture language either continues or breaks.
 
 ### 5.3 Montasir – Heba (3)
@@ -130,7 +130,7 @@ Reading the diagram:
 - **Pre-surge:** STRAINED, rebuilding. In Chapter 07 (PLOT beat 5) she takes responsibility for her refusal in front of the squad, and asks him to stop calling himself "the one who did it."
 - **Record A:** CANDID. Her refusals and his forward are both on the record; neither is excused.
 - **Record B:** GUARDED, limited. She shields his privacy and her own part; he accepts the partial account and carries his share of the guilt.
-- **Record C:** ESTRANGED on the record. The unit file carries the official line only.
+- **Record C:** ESTRANGED on the record. Taisir moves him to a non-operational desk (ENDINGS 5.4; ASSUMPTION, a pre-surge record entry). The unit file carries the official line only.
 - **Key scene:** Chapter 06, the inquiry. Her refusals (T5) and the handover tick (T4) are read aloud, and Montasir's forward is his. Both are put to the inquiry in the same room.
 
 ### 5.5 Nafees – Ahanaf (5)
@@ -185,13 +185,13 @@ Reading the diagram:
 
 The four who die at Patenga do so in the same surge in every ending (CANON_BRIEF §5.0). The endings change only the record.
 
-- **Ending A (THE TRUTH):** The record is candid. Montasir's forward, Taisir's refusals and the handover tick are on the record. Nafees is grieved openly on the record. Ahanaf's gate account is entered in full (ASSUMPTION).
-- **Ending B (THE BROTHERHOOD):** The record is verified and protective. Protection of Ahanaf's privacy is the organising principle. The public does not get every detail; the team keeps its promises to each other.
-- **Ending C (THE SILENCE):** The record is official and silent. Relationships that depend on candour are absent from the record: Montasir–Ahanaf, Montasir–Heba, Montasir–Taisir, Heba–Taisir. The unit's file keeps the official line only. (CANON_BRIEF §5.1 described Montasir as ending "emotionally isolated." This is now a record statement, since he dies in every ending.)
+- **Ending A (THE TRUTH):** The record is candid (ENDINGS 6). Montasir is named publicly for the forward. Taisir stands beside him at the statement. Heba's civilian network keeps his name, professional and not warm. Nafees's recording is delivered to a group that grieves him openly. Ahanaf's gate account is entered in full (ASSUMPTION, P-04).
+- **Ending B (THE BROTHERHOOD):** The record is verified and protective (ENDINGS 6). Ahanaf's private reason is kept. Montasir keeps the record honest without naming himself publicly. Taisir signs the unit's account and speaks for the unit. Heba's queue is restored on the record. The recording is delivered, and the group laughs at its joke.
+- **Ending C (THE SILENCE):** The record is official and silent (ENDINGS 6). Montasir is clean on paper and alone. Taisir moves him to a non-operational desk (ENDINGS 5.4; ASSUMPTION). Heba is distant and works on her own network; in the DEFLECTED variant she names the unit's silence to a journalist (ENDINGS 5.4; ASSUMPTION). Ahanaf's record follows his privacy: hurt and distant if EXPOSED, kind if KEPT. The record keeps the official line only. Nafees's recording is delivered in full and is not entered in the record. (CANON_BRIEF §5.1 described Montasir as ending "emotionally isolated." This is now a record statement, since he dies in every ending.)
 
 ## 7. Open questions for the Narrative Director, EX-05 and the Owner
 
-1. **DEC-005 (shared surnames):** confirm that no kinship is intended for either pair. This file assumes none.
+1. **DEC-005 (shared surnames):** confirm the working position "No kinship assumed (DEC-005)" for both pairs. This file assumes none.
 2. **The full note's text and length:** PLOT (Ch07 beat 6) gives about two minutes; the screenplay text is longer (NC-06, owner DIR-04, P-09). This file does not set the text.
 3. **The recording's path:** PLOT Twist T1 says the voice came from Ahanaf's public recruitment video. This file uses that. The ruling is open (NC-22, P-22), and the motives of the people involved remain ASSUMPTION (A-2).
 4. **Heba's northern post:** ASSUMPTION. It has no ending effect, since she is at Patenga in every ending. Whether it is shown is for the Narrative Director.
@@ -199,5 +199,7 @@ The four who die at Patenga do so in the same surge in every ending (CANON_BRIEF
 6. **Ahanaf at the dawn gathering (route to DIR-04, NC-23 and P-23):** §5.0 places Ahanaf at the beach in every ending. PLOT beat 4 and the screenplay disagree on his presence at the dawn meeting. This file says only that he is present at the beach.
 7. **Speaker of the final question (route to DIR-04, CQ-5):** PLOT has the question in narration. This file follows PLOT.
 8. **North school gate and the north-road omission (P-04):** the gate episode, Taisir's partial report and Heba's sighting are ASSUMPTION until P-04 is ruled.
-9. **Ahanaf's nickname "Hanu" (CQ-18):** ASSUMPTION until the Dialogue Writer and the Narrative Director confirm the convention.
+9. **Ahanaf's nickname "Hanu" (CQ-18):** Montasir's private form only, per the screenplay. Rumi's use in ENDING_SCENES END-B-01 and END-B-03 is outside that rule and is routed to DIR-04.
 10. **Taisir's gender:** Taisir is a woman per the established characterisation (CANON_BRIEF §3). This folder uses she/her throughout and uses no earlier name.
+11. **Pre-surge playback (routed to DIR-04 and DIR-03):** PLOT beat 6 and ENDINGS section 2 vary how Nafees's note is played by ending: with the squad in A, to the squad alone in B, to himself in C. §5.0 says the finale sequence is not branched. This file does not decide that conflict. The pre-surge column is ASSUMPTION until it is ruled.
+12. **Post-surge lines in ENDINGS (routed to DIR-03, with DIR-04):** ENDINGS sections 2, 3.4 and 5.3 show Montasir and Ahanaf on the sand after the final question ("the final frame", "the open door", "You can still ask me"). ENDINGS section 2 also has Nafees's recording ask the final question, where PLOT and §5.0 have Montasir speak it in narration. §5.0 requires the surge to follow the question. These lines are not imported into this file.

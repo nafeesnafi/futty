@@ -35,7 +35,7 @@ Each entry lists: the department's director and executive, owned folders and fil
 
 ### 2.3 Chief Operating Officer (EX-03), this department
 
-- **Owned folders and files:** `10_PRODUCTION/` (this set: roadmap, responsibilities, task register, dependency matrix, milestones). `PROJECT_MANAGEMENT/TASK_BOARD.md` and `PROJECT_MANAGEMENT/DEPENDENCIES.md` in the studio. The staffing plan and budget plan (proposals only).
+- **Owned folders and files:** `10_PRODUCTION/` (this set: roadmap, responsibilities, task register, dependency matrix, milestones). `PROJECT_MANAGEMENT/TASK_BOARD.md` and `PROJECT_MANAGEMENT/DEPENDENCIES.md` in the studio. The staffing plan and budget plan (proposals only). `BUDGETS.md` in this folder is the financial budget, with every amount MISSING. It is not the technical budget file in `09_TECHNICAL_DESIGN/`. `REVISION_LOG.md` records the changes made in this folder.
 - **Must not change:** any department's creative, technical, or QA content. The COO does not perform production tasks. The COO does not approve its own planning documents.
 - **Sign-off authority:** the COO approves nothing that is a department deliverable. Its outputs (planning documents) are reviewed by the CEO and approved by the CEO. Spending is for the Owner (`APPROVAL_MATRIX.md`).
 
@@ -122,7 +122,7 @@ Each entry lists: the department's director and executive, owned folders and fil
 ### 2.15 Geographic research team (no roster position)
 
 - **Owned folders:** `08_CHATTOGRAM_GEOGRAPHY/` only. This includes the source register and licence register, the Patenga extraction, coverage labels, sensitive-site screen, the Patenga validation report, and the metro coverage matrix.
-- **Owner, interim:** Research Specialist (WRK-CRE-05). This is a placeholder until the Owner answers OD-07. The team is required by canon to be independent of narrative and art. The interim owner sits in Creative, so it is independent of Art and Narrative in its outputs, but it reports through the CPO. OD-07 decides whether to add a roster position.
+- **Owner, interim:** Research Specialist (WRK-CRE-05). This is a placeholder until the Owner answers OD-07. The open CHRO decision (CHRO-GEO-01, `MILESTONES.md` section 10) decides between a new roster position and an existing owner. This file does not change the roster. The team is required by canon to be independent of narrative and art. The interim owner sits in Creative, so it is independent of Art and Narrative in its outputs, but it reports through the CPO. OD-07 decides whether to add a roster position.
 - **Must not change:** the narrative (Narrative), the art (Art), or the gameplay design layer (Creative, which uses the geography as an input and labels its own adjustments). Source geography is never overwritten by a design adjustment.
 - **Must not do:** trace or copy from Google Maps content, scrape map services, use unlicensed imagery, or record a real sensitive site as an objective.
 - **Sign-off authority:** the team's own outputs are not approved by the team. QA verifies them (task 032). The CPO approves the department result (interim). The CEO approves the arrangement under OD-07.
@@ -144,7 +144,7 @@ Each entry lists: the department's director and executive, owned folders and fil
 1. **`07` is used twice.** The canon assigns `07_ENVIRONMENT` and also `07 AUDIO_BIBLE`. This file uses `07_AUDIO_BIBLE/` as a working name. The CEO must decide the final folder name before task 077 starts. The change is recorded in the Decision Register. No department renames a folder on its own.
 2. **`07_ENVIRONMENT` is shared between Art and Graphics.** Each file has one author. Art owns the artistic files and Graphics owns the technical files (section 2.9 and 2.10). A file may be reviewed by the other department but is not co-edited. If both must change a file, the owning director decides and the other director reviews.
 3. **`05_BRANCHING_NARRATIVE` sits with Creative, but its content is story.** Creative owns structure and logic. Narrative owns the text and the plot facts. A change to one does not silently change the other.
-4. **Geographic research has no roster position.** See section 2.15 and the owner decision OD-07.
+4. **Geographic research has no roster position.** See section 2.15, the owner decision OD-07, and the open CHRO decision CHRO-GEO-01 (`MILESTONES.md` section 10).
 5. **The canon uses DIR-style IDs in some places and roster IDs in others.** Roster IDs are used in the register. The canon's `dir-04` style is the same director, written differently.
 
 ## 5. How a cross-department request runs

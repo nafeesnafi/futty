@@ -15,6 +15,8 @@
 
 **Variables.** Only the variables in `NARRATIVE_VARIABLES.md` section 2 are used. The five scalar variables (TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED) are integers 0 to 10. CHARACTER_RELATIONSHIPS are ten pairs, each −3 to +3. FORWARD_STANCE and AHANAF_PRIVACY are flags read by the ending resolver. Variable writes are not restated here. Each decision row below points to its entry in `NARRATIVE_VARIABLES.md` section 5.
 
+**Memory cap.** At most 10 memory sequences (`INTERACTION_SYSTEMS.md`, section 5.4). The current screenplay requires none. Which objects, if any, become required memories is an open question for DIR-04 (section 9).
+
 **Source Checks do not write persistent state.** A Source Check result is shown in the Sources app and the Journal, and the player may revise it. No persistent variable or flag is written by a Source Check. Where a later screenplay block reacts to what the player found, that reaction is authored in that block, and the block is named in the mission table below.
 
 **No failure ends the game.** The word "failure" in this document means something the player did not intend, not a game-over. No mission contains a failure state that changes survival, the finale, or the ending resolver. Where a screenplay block has an alternate branch, it is listed as a screenplay branch, not as a gameplay failure.
@@ -82,7 +84,7 @@ Each entry gives the mission unit, its screenplay blocks, the decisions it carri
 - **Decisions:**
   - MIN-04 (team speculation about Ahanaf): the bunk scene, C02-04.
   - D2 (the forward's audience: squad only, or squad and aid group), C02-08: **UNMAPPED** (screenplay label). Routed (GP-05).
-- **Fixed content:** the forward happens in C02-08 with the text "Verify NOW. Do not share." The forward is fixed text and is not a player choice (`CANON_BRIEF.md`, section 2). The player chooses only the audience in D2. The earlier design's choice of caveat wording is removed.
+- **Fixed content:** the forward happens in C02-08 with the text "Verify NOW. Do not share." The forward is fixed text and is not a player choice (`CANON_BRIEF.md`, section 2). The player chooses only the audience in D2. The earlier choice of wording is removed.
 - **Source Check:** the clip (C02-07) can be checked against the phone's file summary. The result is shown in the Journal. C03 and C06 carry the later checks.
 - **MIN-05** (metadata check) is not placed in the screenplay. Routed to DIR-03 and DIR-04.
 
@@ -103,7 +105,7 @@ Each entry gives the mission unit, its screenplay blocks, the decisions it carri
 - **Assistance:** Heba's list and the consent rule (C04-05). The consent rule is a player-facing constraint: the family's name does not leave the post without the family's agreement. The screenplay enforces it in C04-05 and C03-04.
 
 ### Mission 5 — THE QUIET HOUR (U05, C05-01 to C05-12)
-This mission follows screenplay Chapter 05. The earlier design (a shelter hall, a child's medicine, a tiffin carrier) is withdrawn (GP-03; see `REVISION_LOG.md`).
+This mission follows screenplay Chapter 05. The earlier design is withdrawn (GP-03; see `REVISION_LOG.md`).
 
 **Canon requirement:** no combat, no failure state, no timer. These are kept. The capsize and rescue (C05-02, C05-03) are heard over the net, not seen. The loss is delivered by the log line in C05-07. No block shows a body.
 
@@ -112,7 +114,7 @@ This mission follows screenplay Chapter 05. The earlier design (a shelter hall, 
   - MAJ-03 (how the unit handles Nafees's loss): C05-08. Its routes (a to e) and the default UNSPOKEN are in `DECISION_SYSTEM.md`, section 6.
   - MIN-08 (Nafees's last voice note, 18:04, recorded at the ramp): C05-08.
   - Heba's line (C05-09) and the refusal to forward a rumour (C05-10) are conversation topics with no write. They are not decisions.
-- **Required memory:** none is confirmed. The screenplay stages no memory sequence in Chapter 05. The spare flask (C05-06) and the lanyard (C05-11) are objects with no write. Whether either becomes a required memory is for DIR-04 to decide. Routed. The earlier tiffin requirement is removed.
+- **Required memory:** none is confirmed. The screenplay stages no memory sequence in Chapter 05. The spare flask (C05-06) and the lanyard (C05-11) are objects with no write. Whether either becomes a required memory is for DIR-04 to decide. Routed. The earlier required memory is removed.
 - **Source Check:** none. The earlier "stock room" check is withdrawn because the screenplay has no such scene.
 - **Chapter-end:** the voice-note list is open and nothing in it is played (C05-12).
 
@@ -124,7 +126,7 @@ This mission follows screenplay Chapter 05. The earlier design (a shelter hall, 
 ### Mission 6B — THE SOURCE, part B (U06B, C06-09 to C06-16)
 - **Verbs:** confront, decide.
 - **Decisions:**
-  - Taisir's refusals (C06-09) and Rezwan's memo (C06-10): conversation only, no write. The earlier confrontation prompt (M6-D1) is removed.
+  - Taisir's refusals (C06-09) and Rezwan's memo (C06-10): conversation only, no write. The earlier confrontation prompt is removed.
   - MAJ-05 (Ahanaf's private reason): C06-15. Its three answers and the ask rule are in `DECISION_SYSTEM.md`, section 6.
   - MAJ-04 (the public statement, the screenplay's D5): C06-16. Its gate and stances are in `DECISION_SYSTEM.md` and `ENDINGS.md`.
 - **Chapter-end:** the statement is recorded. The stance is read by the resolver, not by this mission.
@@ -137,7 +139,7 @@ Patenga Sea Beach is the primary setting of this mission. Its geography is block
   - MIN-09 (apology to Taisir, before the statement): C07-05.
   - MAJ-06 (the Patenga reply): C07-10. Its options and gates are in `DECISION_SYSTEM.md`. The gates are applied by the resolver in `ENDINGS.md`, section 1.
 - **No writes:** C07-06 (Heba's listening session), C07-07 (Ahanaf on the clinic bench) and C07-08 (arrival) write nothing (`03_SCREENPLAY` reconciliation log, CQ-14). Their content depends on earlier state only.
-- **Reconciliation:** there is no separate "reconciliation" decision in this mission. The reconciliation scenes are the existing blocks above. The earlier M7-D2 is removed, except that its only inventory entry, MIN-09, is kept.
+- **Reconciliation:** there is no separate "reconciliation" decision in this mission. The reconciliation scenes are the existing blocks above. The earlier reconciliation prompt is removed. Its only inventory entry, MIN-09, is kept.
 - **Civilian scene:** C07-01 is the public reaction to the statement. Its text depends on the MAJ-04 result (`03_SCREENPLAY`, C07-01 player interaction note). No choice is offered there.
 
 ---
@@ -202,7 +204,7 @@ The finale is one scripted sequence. It is not branched. The ending resolver bra
 
 **Timing conflict.** The Owner Directive places the surge on the morning the last signal is due. The screenplay places C07-08 to C07-10 at dusk on Day 18 (17:30 to 18:10). DIR-04 must reconcile the times. This document does not set a time.
 
-**Foreshadowing rule.** No block before the surge states or implies that any of the four will not survive. Sentences such as "I'm not going to make either of those things smaller" are allowed. A line that says a character will die is not.
+**Foreshadowing rule.** No block before the surge states or implies that any of the four will not survive. Statements of accountability and of the unit's ordinary plans are allowed. A line that says a character will die, or will not return, is not.
 
 **Not a failure.** The surge and the card are identical in every ending and are not affected by any setting, difficulty option, reload, or choice in this mission.
 

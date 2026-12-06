@@ -204,7 +204,7 @@ Each ending answers the core question differently, in the record it leaves. The 
 
 Montasir publicly acknowledges that he forwarded the clip without checking it, and that he ticked the notification box and did not send the message. He does not defend himself. He names the forward and the tick in the statement. He tells the public that the unit left the shore for a valid reason and failed to tell the people who depended on it, and that a fabricated voice used his friend to say otherwise.
 
-- **Consequences:** Montasir's reputation suffers. The Joint Cell's review cites him. He is moved off the relay for six months. ACCOUNTABILITY is high. TRUST (public) drops. CIVILIAN_TRUST falls first and then rises slowly as Heba and Shirin accept the account.
+- **Consequences (as recorded before the finale):** Montasir's reputation suffers. The Joint Cell's review cites him, and a move off the relay is proposed in the unit's file. ACCOUNTABILITY is high. TRUST (public) drops. CIVILIAN_TRUST falls at the statement, and Heba's and Shirin's responses are shown in Chapter 07, before the finale.
 - **Ahanaf:** his leave without authorisation becomes public with his reasons. He is angry and then accepts it. He says that he would have been the one to explain it, and that Montasir took the choice from him. This is the cost of truth.
 - **Team:** the squad rebuilds trust with Montasir on a different footing. Sohel does not forgive him. Taisir stands next to him in the statement.
 - **TRUTH_DISCLOSED:** full.
@@ -214,9 +214,9 @@ Montasir publicly acknowledges that he forwarded the clip without checking it, a
 
 Montasir presents a verified account. The account is true. It states that the clip was fabricated from a public recording, that the unit left the shore under a valid order and did not give the civilian notice it should have given, and that a squad member forwarded the clip without checking. It does not name Ahanaf's private reasons, the Mridha household's names or Ahanaf's disciplinary matter. Ahanaf asks Montasir to keep those details out. He does not want his leave to become a public story that would follow the Mridha family. He accepts that the internal record will still show it.
 
-- **Consequences:** the public gets the verified truth without every detail. The inquiry closes with a reprimand for Montasir and a finding against the unit's handover procedure. ACCOUNTABILITY is medium-high. CIVILIAN_TRUST is middle. Heba's trust depends on whether D2 was taken: if the forward reached her group, she is wary of Montasir's account, and she asks him for the full version in private.
+- **Consequences (as recorded before the finale):** the public gets the verified truth without every detail. The unit's file records a reprimand for Montasir and a finding against the handover procedure. ACCOUNTABILITY is medium-high. CIVILIAN_TRUST is middle. Heba's trust depends on whether D2 was taken: if the forward reached her group, she is wary of Montasir's account, and she asks him for the full version in private.
 - **Ahanaf:** he carries the internal finding. He and Montasir are close, but the friendship is quieter.
-- **Team:** the bond holds. Sohel and Montasir do not speak for a week, then speak.
+- **Team:** the bond holds in the record. Sohel's silence toward Montasir after the statement is shown in Chapter 07, before the finale.
 - **TRUTH_DISCLOSED:** partial, with the full internal record preserved.
 - **Chapter 07:** the squad hears Nafees's recording. Montasir decides to keep the rest of Nafees's voice notes private.
 

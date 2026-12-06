@@ -24,7 +24,8 @@
 - Section 11.3: Nafees's search and the reason for silence marked ASSUMPTION (P-07). Injury and place aligned to PLOT (NC-21).
 - Section 11.4: the message to his father marked ASSUMPTION; it is not in PLOT.
 - Section 14 (Ch06, Ch07), 15 (Ch06, Ch07), 17 (Ch06, Ch07), 18, 20: wrist, sling, shelter and clinic removed. First words are "You forwarded it." Hospital line "You didn't read the page. It was there." Ch07 crutch and splint. Ch07 death added; no death animation; body not shown; scene cuts.
-- Section 1: the nickname "Hanu" marked ASSUMPTION (CQ-18). Surname line: "No kinship assumed (DEC-005)."
+- Section 1: the nickname "Hanu" set to the screenplay's Montasir-only rule (VOICE_FIX_LOG item 1). Rumi's "Hanu" in END-B is routed (CQ-18). Surname line: "No kinship assumed (DEC-005)."
+- Section 12: one tap also means "I'd rather not talk about it" (screenplay C02). Section 14 (Ch04): the private note is cited to screenplay C04-05, which exists.
 
 **MONTASIR_MUSTAFA.md**
 - Section 10 (Heba): first meeting moved to Heba's aid post in a community hall (PLOT Ch01 beat 2), replacing the north-school triage point.
@@ -68,7 +69,8 @@
 | North-school gate episode, Ahanaf's disobedience, Heba's sighting | AHANAF 4, 10, 13, 14, 15; TAISIR 10, 11; HEBA 10, 11; RELATIONSHIP_MAP 5.5, 5.8 | P-04 (NC-03) |
 | Nafees's unauthorised search and Ahanaf's silence about it | AHANAF 11.3; NAFEES 11.2; NAFEES 14 Ch03 | P-07 (NC-04) |
 | Clip source = public recruitment video | AHANAF 11.5 (ASSUMPTION until logged); RELATIONSHIP_MAP 7.3 | P-22 (NC-22) |
-| "Hanu" nickname | AHANAF 1 | CQ-18 (NC-18) |
+| Pre-surge relationship states (fixed before the Ch07 playback; PLOT beat 6 and ENDINGS 2 vary the playback, §5.0 says not branched) | RELATIONSHIP_MAP header, section 2, section 3 table | DIR-04 and DIR-03 (section 7, items 11 and 12) |
+| Rumi's "Hanu" in ENDING_SCENES END-B-01 and END-B-03 (outside the Montasir-only rule) | Not edited here | DIR-04 (CQ-18) |
 | Bus horn in the clip | MONTASIR 11.1 | NC-12, PLOT update |
 | Flask colour (plain steel) | MONTASIR 17; NAFEES 17 | P-12 (NC-11) |
 | Taisir's north-road omission | TAISIR 11.1 | P-04 |
@@ -97,7 +99,11 @@
 ## Checks run after the revision
 
 - Grep of the folder for `wrist`, `sling`, `shelter`, `clinic`, `private voice note`, `eleven`, `memorial`, `survive`, `northern`, `removal`, `Samira` and `Chowdhury`. Remaining hits are general uses (a civilian shelter, a clinic in Heba's background, the posts) or the explicit "No sling" note in AHANAF section 17. No hit is an Ahanaf injury, a surviving character, or a post-surge act. `survives` in the shed key scene was reworded to `continues`.
-- Grep of `kinship` (12 occurrences across six files). Every surname relationship reads "no kinship assumed (DEC-005)" or "No kinship assumed (DEC-005)."
+- Case-insensitive grep of `kinship`, checked line by line (not by count). Every surname relationship line contains the literal "No kinship assumed (DEC-005)". Fixed in this pass: NAFEES section 10 (comma form), DR_HEBA section 1 (the "is assumed" form), and the RELATIONSHIP_MAP diagram and section 7.
+- Screenplay check (grep plus reading of the cited scenes; this is NOT a full read of `03_SCREENPLAY/`). Address forms: "Montu" (Ahanaf to Montasir, C01 voice note, C02-03, C07) matches AHANAF section 1. "Hanu" is Montasir's private form (player options in C02; VOICE_FIX_LOG item 1); Rumi's use in END-B is routed. "Professor" (Nafees to Montasir, C01 to C03) matches MONTASIR and NAFEES. "Boss" (Montasir and Ahanaf to Taisir) matches TAISIR section 12. "Apa" (callers to Heba in C04-07; Nurul to Taisir in B-43) matches DR_HEBA section 1 and TAISIR section 1. No Ahanaf "bhai" line was found. Ahanaf is formal and short in C01 to C02, which matches section 12.
+- Signature devices and lines: "Questions, then decisions" (Taisir, C01); "Name?" (Heba, C01-06 and H-11); two taps and one tap (C01-02); "Copy. Copy. Relay is up. I'm still here. I'm still checking." (Montasir, C05-03 under fear, M-26); "Milk is on the line, Two Sugar is on the boat" (Nafees, PRO); "Taisir does not blink" (pencilled wall, PRO); "ghost with better handwriting" (Nafees, C02-09); "a useful thing and a waste of it" (Heba, C01-06). All match the bibles. Nothing in the screenplay contradicts a signature line.
+- Scenes: the C04-05 private-note scene exists (Heba: "Whose voice is that? Did he say you could?"). The C01-06 "Tell me the names" scene exists. Both are gate or private-note scenes that PLOT does not contain, so they keep their labels (P-04) where used.
+- ENDINGS.md read in full (sections 1 to 8). Its resolver and per-ending record content (section 6) are used where they do not need a living character after the surge. Lines that do (sections 2, 3.4, 5.3, 5.4 "Ahanaf alive", "the open door", "the final frame") are not imported. Routed to DIR-03 (section 7, item 12).
 - Taisir is she/her in every file. No earlier name appears. Ages are unchanged (Montasir 24, Nafees 25, Heba 27, Ahanaf 24, Taisir 29).
 - Permanent names are unchanged: Montasir Mustafa, Nafees Abrar, Dr Heba, Ahanaf Abrar, Taisir Mustafa.
 - The finale is not foreshadowed as a certainty. The four-check-in log (CANON_BRIEF §5.0) is not assigned to any character, and no bible implies who the "position not confirmed" entry is.

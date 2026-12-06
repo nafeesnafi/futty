@@ -142,3 +142,23 @@ Stale-copy check run after the edits (grep of CHAPTER_05): "18:06", "three lette
 - Bangla lines in C05-02, C05-03, C05-04, C05-11 still need native review (ch5 open question 10a).
 - The E-4 palm detail and the E-6 time (18:04) are new ASSUMPTION-level values. Confirm before recording.
 - The format check (the 15 mandatory fields) is visual and should be confirmed by QA. No field label was removed.
+
+## 6. Revision status after the QA failure (2026-12-06, WRK-NAR-07)
+
+Changes made in this cycle are logged in `REVISION_LOG_STORY.md`. Status of each routed item in section 4a:
+
+- **R-1 (thermos colour): RESOLVED.** CHAPTER_06 C06-12 now reads "Ahanaf sees it, and looks away." No colour is given. ENDING_SCENES line 330 ("The flask is green, not Nafees's") is not in this folder's edit scope and is routed to the ending owner. The green lanyard (C05-11, C05-12) is unaffected.
+- **R-2 (NOTE_HELD not paid off in Chapter 07): OPEN, routed.** Chapter 07 is not edited here. DIR-04 and the Chapter 07 owner decide whether to pay it off or drop the promise in C05-08 MIN-08 (b).
+- **R-3 (recording length): DECIDED, implementation routed.** The length is 2:14. PLOT_STRUCTURE, CHAPTER_04 (C04-10 narration), CHAPTER_05 (C05-12) and DIALOGUE_LIBRARY agree on 2:14. Chapter 07's spoken text is longer and must be trimmed by the Chapter 07 owner (NC-06, P-09). Until then this reference does not agree with the Chapter 07 text.
+- **R-4 (Shahana "newborn"): OPEN, routed.** NC-20 says the timing is compatible (Day 9 "pregnant, very near her time"; Day 17 "newborn"). DIR-04 confirms the wording. No change made.
+- **R-5 (Sohel's phone copy of the form): OPEN, routed** to the Chapter 07 owner. No change here.
+- **R-6 (NAFEES_HANDLING not read): OPEN, routed** to DIR-04 and DIR-03 (GP-04).
+- **R-7 (the "drowned for nothing" rumour): RESOLVED.** CHAPTER_06 C06-11 states its origin once: a bus-stand talk, not traced further, with no coordinator found (ASSUMPTION).
+- **R-8 ("lessons column"): OPEN, routed** to DIR-04 to pick one wording across C05 and C06/C07.
+- **R-9 (Rumi's arm: splint or sling): OPEN, wording only.** Chapter 05 keeps "splint". Chapter 07 uses "sling", and that file is routed.
+- **R-10 (voice-note count): OPEN, routed** to DIR-04 and DIR-07 (NC-24, P-24).
+- **R-11 (Shahana on the sand in D4-JOINT): OPEN, routed** to the Chapter 07 owner.
+- **R-12 (Kamal's palm bandage, E-4): OPEN, routed** to the Chapter 07 owner to confirm or remove. Chapter 05 keeps it as an ASSUMPTION.
+- **Recording time (NC-07): DECIDED in PLOT (Day 17, 07:00).** The Chapter 07 text sets Day 18 dusk. That conflicts with the dawn finale of 5.0, so the Chapter 07 owner must move the recording to Day 17 (routed).
+- **Ahanaf's injury and place, clip source (NC-21, NC-22): RESOLVED IN STORY FILES (pending ratification, P-21, P-22).** Chapter 05 is unaffected. The bible is to be aligned.
+- **Other C05 items:** no change in this cycle. Notes at the end of C05 were updated for items 3 and 5 only.
