@@ -3,7 +3,7 @@
 **Status: UNDER REVIEW.** Drafted by the Chief Product Officer (EX-05) for gameplay acceptance. Not QA-approved, not approved by the Creative Director (dir-03). Nothing in this file is COMPLETE.
 **Canon basis:** `../CANON_BRIEF.md` (sections 1, 2, 4, 5, 6). Canon chapter names and the six branching variables are used exactly as written there.
 **Companion documents:** `PLAYER_SYSTEMS.md`, `MISSION_DESIGN.md`, `INTERACTION_SYSTEMS.md`, `USER_INTERFACE.md`, `ACCESSIBILITY.md` (all in this folder).
-**Host project:** the existing Gorilla Bahini codebase (ASSUMPTION, DEC-004). Engine facts cited below were checked against `games/vanguard/js/` on 2026-12-06 and are labelled where they are assumptions.
+**Host project:** the existing Gorilla Bahini codebase (ASSUMPTION, DEC-004). Engine facts were checked on 2026-12-06 by reading the opening lines of `games/vanguard/js/campaign.js`, `narrative.js` and `voice.js`, and by searching `audio.js` for speech code. The modules `hud.js` and `touch.js` were not read; any statement about them is an ASSUMPTION from the filename alone.
 
 ---
 

@@ -110,7 +110,7 @@ The campaign contains grief, disappearance and the loss of a friend. These are c
 2. **Two bindings per action** (primary and alternate), and a reset to defaults.
 3. **Conflict handling.** The game warns when two actions share a binding and asks the player to resolve it. It does not silently overwrite.
 4. **Hold versus tap.** Actions that require a hold (stop and listen, examine, some memories) can be changed to a tap-to-toggle behaviour.
-5. **Controller and keyboard** support follows the host's existing input layer (`games/vanguard/js/touch.js` and the desktop input path). ASSUMPTION: Engineering confirms which input methods the narrative mode supports at launch.
+5. **Controller and keyboard** support may follow the host's existing input layer (ASSUMPTION: the host's touch and desktop input modules, which were not read in detail for this document). Engineering confirms which input methods the narrative mode supports at launch.
 6. **Confirmation and cancel** can be swapped for players who prefer the reverse layout.
 7. **No action requires a precise timing input.** The campaign has no quick-time events and no timed prompts (`GAMEPLAY_DESIGN.md`, section 6.2).
 

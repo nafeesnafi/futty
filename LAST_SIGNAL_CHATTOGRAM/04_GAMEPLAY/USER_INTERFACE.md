@@ -141,7 +141,7 @@ Notifications are restrained and always readable.
 ## 11. Implementation notes
 
 - The phone, Sources panel, Recordings panel and Journal are overlays on the scene. None needs a separate engine. The host's existing story overlay for radio and spoken subtitles (`games/vanguard/js/narrative.js`) is a starting point for subtitle and caption layout; ASSUMPTION that it can be restyled without changing its timing model, which must be disabled for timed decisions (`GAMEPLAY_DESIGN.md`, section 9).
-- The host's HUD module (`games/vanguard/js/hud.js`) contains combat HUD elements. A separate campaign HUD layer is needed so that combat indicators do not appear in campaign scenes.
+- ASSUMPTION (filename only; `games/vanguard/js/hud.js` was not read): the host's HUD module is built for combat. If so, a separate campaign HUD layer is needed so that combat indicators do not appear in campaign scenes.
 - Text is taken from the shared string table, so that subtitles, transcripts, menus and text-to-speech share one source.
 - Font selection for Bangla script and for English is UNVERIFIED and is the Graphics Director's decision. Engineering must confirm the chosen font supports Bangla glyphs before the layout is locked (`ACCESSIBILITY.md`, section 2.3).
 - Layout testing must include the largest subtitle size and the longest Bangla and English lines, to confirm that no text is clipped.
