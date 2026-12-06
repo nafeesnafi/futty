@@ -9,8 +9,8 @@
 
 ## 1. Rules used in this register
 
-1. **Task IDs** use the form `LST-TSK-###`, numbered 001 to 230 and never reused. 001 to 138 are the planning set (sections 4 to 9). 139 to 204 and 223 to 230 are records for existing documents (section 10; 223 to 230 were added after later re-checks of the folder). 205 to 222 are the revision cycle after QA FAILED (section 11). In the tables and in the dependency column, the three-digit number is used alone (for example `008-012` means `LST-TSK-008` to `LST-TSK-012`).
-2. **Statuses** are the studio statuses from `GAME_STUDIO/MANAGEMENT/TASK_MANAGEMENT.md`: NOT STARTED, ASSIGNED, IN PROGRESS, UNDER REVIEW, QA FAILED, REVISION REQUIRED, QA PASSED, APPROVED, COMPLETED. The five planning documents (128 to 132) are UNDER REVIEW. The 74 document records (139 to 204 and 223 to 230) carry the real status of each document: 56 are QA FAILED, 17 are UNDER REVIEW, and CANON_BRIEF.md is OWNER INPUT. Of the 18 revision tasks (205 to 222), 4 are IN PROGRESS (206, 207, 212, 214), because revision drafts already exist in the Narrative, Creative, CPO, and Animation folders (records 227 to 230) that are not yet QA-tested or director-approved. The other 14 are NOT STARTED, and all other planned tasks are NOT STARTED. No task is COMPLETED. Where a planned task has a draft in section 10, it stays NOT STARTED until its revision and QA pass are recorded, because a draft is not task completion.
+1. **Task IDs** use the form `LST-TSK-###`, numbered 001 to 232 and never reused. 001 to 138 are the planning set (sections 4 to 9). 139 to 204 and 223 to 231 are records for existing documents (section 10; 223 to 231 were added after later re-checks of the folder). 205 to 222 and 232 are the revision cycle after QA FAILED (section 11; 232 was added in revision 3). In the tables and in the dependency column, the three-digit number is used alone (for example `008-012` means `LST-TSK-008` to `LST-TSK-012`).
+2. **Statuses** are the studio statuses from `GAME_STUDIO/MANAGEMENT/TASK_MANAGEMENT.md`: NOT STARTED, ASSIGNED, IN PROGRESS, UNDER REVIEW, QA FAILED, REVISION REQUIRED, QA PASSED, APPROVED, COMPLETED. The five planning documents (128 to 132) are UNDER REVIEW. The 75 document records (139 to 204 and 223 to 231) carry the real status of each document: 56 are QA FAILED, 18 are UNDER REVIEW, and CANON_BRIEF.md is OWNER INPUT. Of the 18 revision tasks (205 to 222), 4 are IN PROGRESS (206, 207, 212, 214), because revision drafts already exist in the Narrative, Creative, CPO, and Animation folders (records 227 to 230) that are not yet QA-tested or director-approved. The other 14 are NOT STARTED, and all other planned tasks are NOT STARTED. No task is COMPLETED. Where a planned task has a draft in section 10, it stays NOT STARTED until its revision and QA pass are recorded, because a draft is not task completion.
 3. **Owner positions** are taken from `GAME_STUDIO/AUTOMATION/roster.py`. Worker IDs have the form `WRK-<DEPT>-<NN>`, director IDs `DIR-<NN>`, executive IDs `EX-<NN>`. These are proposed owners. Each director confirms the assignment at workflow Step 4, and each task has one assignee only.
 4. **Geographic research has no roster position.** Tasks 027 to 032 and 033 use `WRK-CRE-05` (Research Specialist) as an interim owner. This is an owner decision (OD-07), because the roster has no geographic position and roster changes go through the CHRO and the CEO.
 5. **Owner decisions.** Each task that needs an owner decision carries an `OD-` code (section 3). An OD-tagged task may be prepared before the decision, but its completion or approval waits for the answer. The exceptions are tasks whose purpose is to raise or record the question: 001, 136 and 138.
@@ -29,11 +29,11 @@
 | Phase 3: Slice QA validation (M3) | 103, 114, 117, 118, 120 | 5 |
 | Phase 4: Vertical-slice approval (M4) | 122, 123, 124 | 3 |
 | Phase 5: Full production (M5), placeholder | 033 | 1 |
-| Document records for existing documents (section 10; records, not planned tasks) | 139-204, 223-230 | 74 |
-| Revision cycle after QA FAILED (section 11) | 205-222 | 18 |
-| **Total** | | **230** |
+| Document records for existing documents (section 10; records, not planned tasks) | 139-204, 223-231 | 75 |
+| Revision cycle after QA FAILED (section 11) | 205-222, 232 | 19 |
+| **Total** | | **232** |
 
-Status count (all 230 IDs): 147 NOT STARTED (133 original plus 14 revision), 4 IN PROGRESS (revision tasks 206, 207, 212, 214), 22 UNDER REVIEW (5 planning plus 17 document records), 56 QA FAILED (document records), 1 OWNER INPUT (CANON_BRIEF.md, which has no studio status), 0 COMPLETED.
+Status count (all 232 IDs): 147 NOT STARTED (133 original plus 14 revision), 4 IN PROGRESS (revision tasks 206, 207, 212, 214), 24 UNDER REVIEW (5 planning, 18 document records, and revision task 232), 56 QA FAILED (document records), 1 OWNER INPUT (CANON_BRIEF.md, which has no studio status), 0 COMPLETED.
 
 ---
 
@@ -241,7 +241,7 @@ Starts only after M1 exit and Owner authorisation of asset and code production (
 
 ---
 
-## 10. Document records for existing documents (LST-TSK-139 to 204, 223 to 230)
+## 10. Document records for existing documents (LST-TSK-139 to 204, 223 to 231)
 
 **Basis.** On 2026-12-06, every document under `LAST_SIGNAL_CHATTOGRAM/` had no task ID of its own. The only LST-TSK references in those files named planned tasks, not their own IDs. This section gives each document one record ID. Folder `evidence/` is one row. `10_PRODUCTION/` is excluded because its five planning files already have IDs (128 to 132), and `BUDGETS.md` and `REVISION_LOG.md` in this folder are recorded with the revision work. Eight working logs (223 to 230) were found on later re-checks of the folders and were added at the end, so their IDs are the highest numbers. The folders are being edited by other departments while this set is open, so the list is a snapshot. A later re-check may find more documents, and each would be added at the next free ID.
 
@@ -309,7 +309,7 @@ Starts only after M1 exit and Owner authorisation of asset and code production (
 | LST-TSK-193 | `08_CHATTOGRAM_GEOGRAPHY/evidence/` (raw query and source-page records) | Geographic (interim) | WRK-CRE-05 | OD-07 | QA FAILED | OD-07 | 027, 028 | One row for the folder. Source evidence, not a document. |
 | LST-TSK-194 | `09_TECHNICAL_DESIGN/ASSET_PIPELINE.md` | Engineering | WRK-ENG-07 | OD-13 | QA FAILED | OD-13 | 067, 093 | Runtime formats depend on the engine choice (047). |
 | LST-TSK-195 | `09_TECHNICAL_DESIGN/GAME_ENGINE_EVALUATION.md` | Engineering | WRK-ENG-01 | OD-13 | QA FAILED | OD-13, DEC-004 | 047 | Desk study, no prototype (GP-10). Engine DEC ID to be assigned by CEO. |
-| LST-TSK-196 | `09_TECHNICAL_DESIGN/SYSTEM_REQUIREMENTS.md` | Engineering | WRK-ENG-01 | OD-13 | QA FAILED | OD-13, OD-05 | 087, 088, 089, 093 | REQ-084 "about 40 scenes" versus 109 screenplay blocks (GP-08, P-17). |
+| LST-TSK-196 | `09_TECHNICAL_DESIGN/SYSTEM_REQUIREMENTS.md` | Engineering | WRK-ENG-01 | OD-13 | QA FAILED | OD-13, OD-05 | 087, 088, 089, 093 | REQ-084 "about 40 scenes" versus 110 screenplay blocks (GP-08, P-17). |
 | LST-TSK-197 | `09_TECHNICAL_DESIGN/TECHNICAL_ARCHITECTURE.md` | Engineering | WRK-ENG-01 | OD-13 | QA FAILED | OD-13 | 087, 088 | Scope figure as in 196 (GP-08). |
 | LST-TSK-198 | `11_QUALITY_ASSURANCE/GEOGRAPHIC_VALIDATION_REPORT.md` | QA | WRK-QA-01 | 032 | UNDER REVIEW | — | 032 | Gate 3 CONDITIONAL PASS. QA output. Not approved by its author. |
 | LST-TSK-199 | `11_QUALITY_ASSURANCE/CULTURAL_VALIDATION_REPORT.md` | QA | WRK-QA-01 | 037 | UNDER REVIEW | OD-12 | 037 | Canon check 6 FAIL, blocked (reviewer MISSING). QA output. |
@@ -328,14 +328,15 @@ Starts only after M1 exit and Owner authorisation of asset and code production (
 
 | LST-TSK-229 | `05_BRANCHING_NARRATIVE/REVISION_LOG.md` | Creative | DIR-03 (log owner) | none | UNDER REVIEW | — | 206, 213 | Creative Director's log for the branching folder under section 5.0 (D-008). Says nothing is approved and DECISION_REGISTER entries are proposed only. |
 | LST-TSK-230 | `06_CINEMATICS/REVISION_LOG.md` | Animation | DIR-06 (log owner) | none | UNDER REVIEW | OD-14 (epilogue timing, routed) | 214 | Animation Director's log. Rewrote FINAL_SEQUENCE and CINEMATIC_BIBLE to 5.0. Raises items for DIR-04 and DIR-02 (storm warning, bystanders, timing). Says every changed file stays DRAFT, UNDER REVIEW. |
+| LST-TSK-231 | `10_PRODUCTION/REVISION_LOG.md` | Production | EX-03 (log owner) | none | UNDER REVIEW | — | 232 | Working log of this folder's revision 3 (110-block count, finale and governance). Not QA-approved. Its own header says the folder status is UNDER REVIEW. |
 
-Counts: 56 QA FAILED (rows 142 to 197), 17 UNDER REVIEW (139 to 141, 198 to 203, 223 to 230), 1 OWNER INPUT (204). Total 74.
+Counts: 56 QA FAILED (rows 142 to 197), 18 UNDER REVIEW (139 to 141, 198 to 203, 223 to 231), 1 OWNER INPUT (204). Total 75.
 
 **Status note on 206, 207, 212 and 214.** Records 227 to 230 show revision drafts already written in folders 03, 04, 05 and 06. Those tasks are marked IN PROGRESS, not COMPLETE. Their drafts have no QA test and no director or CPO review. The 05 side of 206 (ENDINGS.md, DECISION_SYSTEM.md, and PLOT D5) is still open, so 206 is not complete. Task 214 has a draft, and its timing and storm-warning choices need a check against CANON 5.0 before it can close.
 
 ---
 
-## 11. Revision cycle after QA FAILED (LST-TSK-205 to 222)
+## 11. Revision cycle after QA FAILED (LST-TSK-205 to 222, and 232)
 
 **Source.** `11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md` (VERDICT: FAILED, 2026-12-06), `REQUIREMENT_COMPLIANCE_REPORT.md`, and `PROJECT_STATUS.md`. Gate labels are written in full. "Studio Gate N" means the studio's six gates in `GAME_STUDIO/MANAGEMENT/QUALITY_GATES.md`; Studio Gate 6 is CEO approval. "Canon check N" means the seven checks in `CANON_BRIEF.md` section 8; Canon check 6 is cultural authenticity.
 
@@ -363,6 +364,7 @@ Counts: 56 QA FAILED (rows 142 to 197), 17 UNDER REVIEW (139 to 141, 198 to 203,
 | LST-TSK-220 | QA re-review of the revised set (FINAL_GDD_APPROVAL section 7): scene-field script, resolver enumeration (88 combinations), name and pronoun sweeps, plant ledger, variable read and write audit, host-code checks, REQ traceability, and the Section 19 table once supplied. Feeds 105. | QA | WRK-QA-01 (DIR-09) | 206 to 219 | NOT STARTED | — | Each re-test item has a result. Blocked for the Section 19 table (RC-01). Writes only to `11_QUALITY_ASSURANCE/`. |
 | LST-TSK-221 | CPO approval of the revised department deliverables (Narrative, Creative, Animation, Character, Audio). Approval only after QA. | Executive | EX-05 | 220 | NOT STARTED | — | Approval recorded with date and approver ID in `APPROVAL_MATRIX.md`. |
 | LST-TSK-222 | Status reconciliation (COO): TASK_REGISTER, MILESTONES, DEPENDENCY_MATRIX, and the studio task board entries reconciled with PROJECT_STATUS.md; document header task-ID lines confirmed as added by owners (GV-01, GV-08). | Executive | EX-03 | 220 | NOT STARTED | — | No status claims more than the evidence. Each document header carries its record ID. Reported to CEO. |
+| LST-TSK-232 | Scene-count and governance consistency pass across 04, 09 and 10 (110 blocks; C07-11 finale; the three finale flags with no screenplay reader; task records). Records what was changed and what is open. | Executive | EX-03 (COO) | 226, 228, 231 | UNDER REVIEW | — | 168, 212 | Not QA-approved. Does not close 168 or 212. The CPO scope decision is not recorded. BUDGETS.md is unchanged and every amount stays MISSING. |
 
 **Owner-decision note.** CANON 5.0 already settles Ahanaf's presence in all endings and the death itself, so no task asks the owner to reopen them. OD-14 covers the epilogue day, which 5.0 does not settle. OD-15 covers Ahanaf's injury, place, and clip source, which the story files disagree on.
 

@@ -3,7 +3,7 @@
 **Owner:** COO (EX-03)
 **Date:** 2026-12-06
 **Trigger:** QA FAILED. `11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md` (VERDICT: FAILED), with `REQUIREMENT_COMPLIANCE_REPORT.md` and `PROJECT_STATUS.md`. Finale directive: `CANON_BRIEF.md` section 5.0, decision D-008 in `GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md`.
-**Scope:** files in `10_PRODUCTION/` only. No file outside this folder was edited.
+**Scope:** files in `10_PRODUCTION/` only, plus the studio task board for revision 3 (section 7). No other file outside this folder was edited in revision 1 or 2.
 **Status of this log:** a record of the COO's own changes. Not QA-approved. Not an approval of anything.
 
 ---
@@ -77,3 +77,19 @@ Each item goes to its owner. The COO does not edit other folders.
 - The planned paths in `DEPENDENCY_MATRIX.md` section 2 do not match the files. Section 2.1 maps them. The matrix paths are not renamed here.
 - `BUDGETS.md` is a scaffold. It has no amounts, and no estimate can be made until OD-01, OD-09, OD-12, and OD-13 are answered.
 - Budget gap: the financial budget and the technical budget share a file name in planning (`10_PRODUCTION/BUDGETS.md` and task 049's `09_TECHNICAL_DESIGN/BUDGETS.md`). They are different files. Both are noted.
+
+---
+
+## 7. Revision 3: scene count 110, governance and open items (2026-12-06)
+
+- **Files changed in this revision.** `TASK_REGISTER.md`: rule 1 (ID range now 001 to 232); section 2 totals (75 document records, 19 revision tasks, 232 total); section 10 adds LST-TSK-231; section 11 adds LST-TSK-232; LST-TSK-196 note reads 110 blocks; status count reads 147 NOT STARTED, 4 IN PROGRESS, 24 UNDER REVIEW, 56 QA FAILED, 1 OWNER INPUT (232). `DEPENDENCY_MATRIX.md`: rows 231 and 232 added; check text updated. `PRODUCTION_ROADMAP.md`: revision-cycle range now includes 232. This log: this section. `BUDGETS.md` is unchanged, and every amount stays MISSING.
+- **Outside this folder.** `GAME_STUDIO/PROJECT_MANAGEMENT/TASK_BOARD.md`: five LST-TSK rows were added inside the table (168, 226, 228, 231, 232). Statuses are QA FAILED for 168 and UNDER REVIEW for the others. Nothing is COMPLETE or APPROVED. No other file outside `10_PRODUCTION/` was edited.
+- **Checks run (2026-12-06, by script).** Task IDs 001 to 232 each appear exactly once in `TASK_REGISTER.md` and in `DEPENDENCY_MATRIX.md`. Status counts above total 232 and match the summary. Scene count: the screenplay has 110 blocks (C07 = 11, including C07-11). No live count of 109 remains in this folder. The remaining "109" and "110" hits are task IDs (LST-TSK-109, 110, 111, 116), or history in earlier logs.
+- **Not changed, by design.** Earlier log entries (sections 1 to 6) record the state at their date and are not rewritten.
+- **Open (not resolved here).**
+  1. The CPO scope decision (scope equals the 110-block screenplay) is not recorded. Routed to CPO for registration. Not stated as approved.
+  2. BUDGETS.md amounts are MISSING (Decision 5). No amount has been invented.
+  3. The finale timing: C07-08 to C07-10 are at dusk on Day 18 in the screenplay, and C07-11 is on the morning of Day 19 (21 March 2027, ASSUMPTION). ENDINGS.md places the arrival and recording in the morning. Routed to DIR-04 and DIR-03.
+  4. Three flags with no screenplay reader (NAFEES_HANDLING, NOTE_HELD, HEBA_INDEPENDENT). Their identification comes from LST-TSK-213. Open in `04_GAMEPLAY/REVISION_LOG.md` section 8. No scene is invented.
+  5. REQ-085 (12 to 20 minutes per scene) against 110 blocks. Open in `09_TECHNICAL_DESIGN/REVISION_LOG.md`, D-3.
+- **Not verified.** No QA pass has been run on any of the revised files. Nothing is committed.

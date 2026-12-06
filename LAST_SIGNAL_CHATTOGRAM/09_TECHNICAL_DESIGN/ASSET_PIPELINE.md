@@ -83,7 +83,7 @@ Consequence: the only geographic source currently in use is point data from Nomi
 | GEO | Geographic layers | Source layers (points, roads, buildings, waterways), elevation, boundaries, design-layer changes | Geographic research, reviewed by QA | Licence, coverage, sensitive-site, and source-immutability checks |
 | DAT | Story data | Dialogue files, decision definitions, resolver rules, character table, flag and variable schema | Narrative Director (dir-04), Creative Director (dir-03) | Schema, ID, and totality checks |
 
-**Note on DAT.** Story data is an asset with its own provenance and validation. The Narrative Director owns its content. `03_SCREENPLAY` is present (9 files, 109 scene blocks, checked 2026-12-06). Its approval status is set by its own documents, not by this file.
+**Note on DAT.** Story data is an asset with its own provenance and validation. The Narrative Director owns its content. `03_SCREENPLAY` is present (9 files, 110 scene blocks, checked 2026-12-06). Its approval status is set by its own documents, not by this file.
 
 ## 4. Naming conventions
 

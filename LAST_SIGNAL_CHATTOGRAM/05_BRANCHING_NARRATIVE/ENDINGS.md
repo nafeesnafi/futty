@@ -83,10 +83,10 @@ The finale is not branched. The beats below are the same in all three endings. T
 
 **Who is there.** Montasir, Taisir, Dr Heba and Ahanaf are at Patenga Sea Beach in every ending. Ahanaf is present at the beach in all three endings, and he is part of the group at the surge. Nafees died in Chapter 05 and is not at the beach. No variable changes who is on the sand.
 
-1. **Arrival, morning.** Montasir walks down to the sand alone. The unit comes in small groups. The four members listed above are on the sand. The morning is ordinary. A storm warning is one line of background radio among other lines. No character reads it as a sign, and the scene does not foreshadow what happens next.
-2. **The recording.** Nafees's recording is played from Montasir's phone, in full, as the Chapter 07 script writes it. The recording is delivered in every ending.
-3. **The reply (MAJ-06).** Montasir speaks, or does not. The words depend on the stance and the MAJ-06 gate (DECISION_SYSTEM MAJ-06). The beats do not change. If the player chose (e), the recording plays to the sea and the scene moves on.
-4. **The question.** Montasir speaks it in narration, once, before the surge. The words are verbatim from CANON_BRIEF section 4:
+1. **Arrival, dusk on Day 18 (17:30, C07-08).** Montasir walks down to the sand alone. The unit comes in small groups. The four members listed above are on the sand. The evening is ordinary. A storm warning is one line of background radio among other lines. No character reads it as a sign, and the scene does not foreshadow what happens next.
+2. **The recording.** At dusk on Day 18 (17:50, C07-09), Nafees's recording is played from Montasir's phone, as the Chapter 07 script writes it. The recording is delivered in every ending.
+3. **The reply (MAJ-06).** At dusk on Day 18 (18:10, C07-10), Montasir speaks, or does not. The words depend on the stance and the MAJ-06 gate (DECISION_SYSTEM MAJ-06). The beats do not change. If the player chose (e), the recording plays to the sea and the scene moves on.
+4. **The question.** On the dawn of Day 19 (05:40 to 06:10, C07-11), Montasir speaks it in narration, once, before the surge. The words are verbatim from CANON_BRIEF section 4:
 
    > "When the war ends, who takes responsibility for the stories it leaves behind?"
 
@@ -216,7 +216,7 @@ Quiet and sorrowful, and not a punishment. The record refuses to pretend that si
 - **ASSUMPTION E-1.** Ahanaf's private reason is as defined in DECISION_SYSTEM.md, ASSUMPTION A-1. The ending text refers to it only as "the reason" and never states it, so the codas do not depend on its final content.
 - **ASSUMPTION E-2.** The Nafees recording's content is original and is written in the Scriptwriter's department. This file describes its shape only.
 - **ASSUMPTION E-3.** Per CANON_BRIEF 5.0, the final question is spoken by Montasir in narration just before the surge, verbatim. It is not spoken by Nafees, and it is not in the recording. The earlier draft (question asked by Nafees in the recording) is withdrawn. The Narrative Director confirms the placement (REVISION_LOG, routed).
-- **ASSUMPTION E-4.** Per CANON_BRIEF 5.0, the finale is in the morning, on the morning the unit's last signal is meant to go out. The earlier dusk setting is withdrawn in this file. The screenplay's Chapter 07 time differs, and the Narrative Director aligns it (REVISION_LOG, routed).
+- **ASSUMPTION E-4.** Per CANON_BRIEF 5.0 and CHAPTER_07 C07-11, the surge is at dawn on Day 19 (21 March 2027, 05:40 to 06:10), on the morning the unit's last signal is meant to go out. The arrival, the recording and the reply are at dusk on Day 18 (C07-08 to C07-10). The earlier "dusk finale" setting is withdrawn.
 - **ASSUMPTION E-5.** The sea surge, the cut, the four people on the sand and the final card are identical in every ending. No decision changes them.
 
 ---

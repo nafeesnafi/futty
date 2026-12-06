@@ -330,7 +330,7 @@ SHIRIN: "Say it so I know you've heard it."
 MONTASIR: "I'll check him. I'll check the river road. I'll check the mudflat. I won't check whether he's a liar."
 SHIRIN: "Good. Now you can go and be useful."
 (She stands. She puts a hand on his shoulder, once, the way one would test a wall for heat, and goes.)
-NARRATION: I have been asked, since, why I didn't tell her then that I had already heard something in the clip that did not belong to the road. I didn't, because I hadn't written it down. I had only felt it, the way you feel a step that is slightly too high. I am telling you now that I felt it and did not stop to name it.
+NARRATION: I have not yet told her why I didn't say, then, that I had already heard something in the clip that did not belong to the road. I didn't say it, because I hadn't written it down. I had only felt it, the way you feel a step that is slightly too high. I am telling you now that I felt it and did not stop to name it.
 PLAYER INTERACTION:
 - Prompt 1. Montasir answers Shirin. (a) "Yes, Khala. I'll check him." Design: ACCOUNTABILITY +1 (wait-for-facts route; compare MIN-04 (a)). (b) "The clip is fake, Khala." Design: TRUST −1 with the squad when repeated; CIVILIAN_TRUST +1 with Shirin. (c) Say nothing. Design: no write; Shirin says the same line again at the door.
 - Prompt 2. Montasir can ask what Ahanaf told her about the post. Design: no write. Shirin says Ahanaf "told me he'd been asked to wait and had waited, and that he didn't like the feeling of waiting." This is a plant for C03-10's wait and for Chapter 06 (T5, the refusal), without naming the refusal.

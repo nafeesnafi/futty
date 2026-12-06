@@ -18,7 +18,7 @@
 
 **Recording timing (ASSUMPTION, CQ-7).** The recording is delivered at dusk on Day 18, at the Patenga sequence. `PLOT_STRUCTURE.md` beat 6 says Day 17 at 07:00. The timing here follows the resolver and the Patenga sequence. PLOT is not edited here. Proposed as P-10 in the revision log.
 
-**Recording text (CQ-8 and CQ-15, closed).** The spoken text in C07-09 is trimmed to about 300 words (about two minutes at 140 to 150 words per minute), to match PLOT's "about two minutes". Changes from the `PLOT_STRUCTURE.md` text:
+**Recording text (CQ-8 and CQ-15, closed).** The spoken text in C07-09 is about 350 words (2 minutes 14 seconds at about 155 words per minute), to match the 2:14 length fixed in Chapter 05 and PLOT's "about two minutes". Changes from the `PLOT_STRUCTURE.md` text:
 1. Opening: "Professor. You didn't turn round just now, so I'm saying this to your back." Added.
 2. "Three" is expanded: "Forgiving yourself is not the same as telling yourself it wasn't you. It was you."
 3. The ramp paragraph says "I'm at the boat ramp tonight ... And tonight, after this, I'm on the shore road wall." (PLOT line 292 says "tomorrow"; see revision log, P-08.) The timeline has the boat leaving at 18:10 on Day 11, the same day as the recording (16:30).
@@ -331,7 +331,7 @@ WHO SPEAKS FIRST (NAFEES_HANDLING, MAJ-03, read here):
 THE BOAT NOTE (NOTE_HELD, MIN-08, read here). Played only if NOTE_HELD is TRUE (MIN-08 (b), or the (c) default). If NOTE_HELD is FALSE, the note was already played to the room in Chapter 05, and this block is skipped. The note is the fourth Chapter 05 item: fourteen seconds, untitled, recorded at the ramp at 18:04, before the boat left.
 NAFEES (note): Montasir. The boat is a bucket with ambitions, and I'm getting in it anyway. Keep the tea hot. Don't be dramatic about it.
 
-THE RECORDING (about 300 words; the full note, the fifth Chapter 05 item). The spoken text is subtitled in English. His speech mixes Bangla and English. It is rendered in English here, for the shape of the recording.
+THE RECORDING (about 350 words; the full note, the fifth Chapter 05 item). The spoken text is subtitled in English. His speech mixes Bangla and English. It is rendered in English here, for the shape of the recording.
 NAFEES (recording): Professor. You didn't turn round just now, so I'm saying this to your back. I'm recording the full one, the one I promised on the first day. If you're listening to this, you've been accurate and miserable again. That's your default setting, and I say it with love.
 NAFEES (recording): Three things, in order, because you like order.
 NAFEES (recording): One. Check the source. Every time. Even when it's your mother, even when it's me. Check the check.
@@ -385,10 +385,10 @@ TRANSITION: Black screen. A dated title card: DAY 19, 05:40. Cut to the wall in 
 SCENE ID: C07-11
 CHAPTER: 07 — THE LAST SIGNAL
 LOCATION: Patenga Sea Beach, the sea wall section near the small relay post, and the sand and rail below it. The boat ramp steps are a short way down the beach, out of frame. Point VERIFIED; shoreline UNVERIFIED.
-TIME: DAY 19 (21 March 2027, ASSUMPTION), 05:40 to 05:52. The scheduled last check-in is 06:10. Storm advisory in force (wind only, per the bulletin).
+TIME: DAY 19 (21 March 2027, ASSUMPTION), 05:40 to 06:10. The scene cuts at the surge, before the scheduled last check-in at 06:10. Storm advisory in force (wind only, per the bulletin).
 CHARACTERS: MONTASIR MUSTAFA (blue shirt, sleeves down, glasses in his pocket, the yellow-and-teal shirt over his arm); TAISIR MUSTAFA (hair tied back under a grey scarf for the wind, the relay handset and the unit log); DR HEBA (white coat zipped to the neck, the register in its plastic sleeve, the paper bag); AHANAF ABRAR (crutches, leg in a cast, grey civilian shirt; comes last, by the steps, the first dawn he has come to the wall). Out of frame, a short way down the beach at the foot of the ramp steps: SOHEL, RUMI and KAMAL, with the boats tied up for the advisory.
 SCENE PURPOSE: The scheduled last check-in from the wall relay post. The four are on the wall for it, as Taisir set it up. The roll is called once, and four check-ins are answered on the same line, unattributed on screen. Montasir gives Rumi the shirt. Montasir speaks the final question in narration. The sea surges over the wall section, and the scene cuts mid-sentence. Non-graphic. No body, no injury, no drowning is shown or spoken.
-VISUAL DESCRIPTION: Dawn with no colour. Grey-green sky and low cloud moving fast from the south-west. The sea is high and dark, with white crests, and spray comes over the rail at the repaired section. The boats are tied up at the ramp, their flags cracking. The relay post is a small box on a pole with a dark antenna and one green lamp. The four stand at the rail above the repaired section, close together, the way they stood on Day 17.
+VISUAL DESCRIPTION: Dawn with no colour. Grey-green sky and low cloud moving fast from the south-west. The sea is high and dark, with white crests, and spray comes over the rail at the repaired section. The boats are tied up at the ramp, their flags cracking. The relay post is a small box on a pole with a dark antenna and one green lamp. The four stand at the rail above the repaired section, close together.
 CAMERA DIRECTION: Wide shot from the sand as the four come up the steps. Then a medium shot along the rail as Montasir turns to the ramp. A two-shot of Taisir and the handset. Then a slow move along the four faces, one at a time, as each reads a check-in. Hold on Ahanaf's hand on the rail, two taps. Then a close shot on Montasir's face as he speaks the question. The camera stays on Montasir for the last line. The cut comes on the last word of the sentence.
 LIGHTING: Pre-dawn grey. The relay lamp is the only colour. The spray is lit white. Boat flags move against the sky.
 ENVIRONMENTAL AUDIO: Wind, steady, with gusts. The sea against the wall, rising. The relay's soft hiss. A flag cracking. Gulls. From the ramp, faint: Rumi laughing once. Then the wind.
@@ -440,7 +440,7 @@ TRANSITION: Hard cut to black. Then the SIGNAL LOG card, on a plain grey field, 
 - **CQ-9 (number of voice notes).** Closed. Chapter 05 has five items. The 14-second boat note is item 4 and the full recording is item 5. The bible's "three" are outage messages.
 - **CQ-10 (Bangla lines).** Open. Native review required. Gate 6 NOT REVIEWED.
 - **CQ-14 (M–H and M–A writes in Chapter 07).** Open for the Narrative Director's decision. No writes are added in C07-06, C07-07 or C07-08. The reply in C07-10 writes only through MAJ-06.
-- **CQ-15 (recording length).** Closed. About 300 words, about two minutes. See the header.
+- **CQ-15 (recording length).** Closed. About 350 words, 2 minutes 14 seconds. See the header.
 - **CQ-16 (band thresholds).** Open for registration. The values are the chapter's working set. Proposed for DECISION_SYSTEM in the revision log.
 
 ## FORESHADOWING / PAYOFF LOG (Chapter 07)

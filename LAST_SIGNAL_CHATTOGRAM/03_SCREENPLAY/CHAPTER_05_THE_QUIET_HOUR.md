@@ -258,7 +258,7 @@ TAISIR: "Copy."
 TAISIR: "Oh-seven-thirty. Recovered downriver of the relay site. Deceased. Specialist Nafees Abrar. Notification pending." (Beat.) "Confirm, Corporal."
 SOHEL (not turning round): "Confirmed."
 MONTASIR (at the door, his voice steady and very quiet): "Confirmed."
-NARRATION: One line. That is what the log has for him. I have read the line a great many times since, because I want to be sure of the word "deceased," and because it is the only sentence in the whole night that has no question in it. There was no adjective. He was a specialist. He was Nafees.
+NARRATION: One line. That is what the log has for him. I have read the line more than once, because I want to be sure of the word "deceased," and because it is the only sentence in the whole night that has no question in it. There was no adjective. He was a specialist. He was Nafees.
 PLAYER INTERACTION:
 - No prompt in this scene. The log is read as written. Montasir may ask Taisir to read the line again (no write), or may leave the cabin (no write).
 - Design note: this scene is the last procedural beat before the unit meets in MAJ-03 (C05-08). The player's behaviour here has no write.

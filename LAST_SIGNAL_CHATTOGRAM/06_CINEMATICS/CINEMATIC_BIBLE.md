@@ -228,5 +228,5 @@ Mode key: F, S, O, M (2.1). Skip: all cinematics are skippable to read (2.3). MU
 11. **Bangla lines.** All Bangla in these files is draft and needs native review from a Chattogram reviewer before recording (CQ-10).
 12. **Taisir** is a woman. She is "she" in every file.
 13. **Ending trigger for CIN-END-C.** Every combination not covered by A or B (ENDINGS 1.2, rules R3, R4 and R5). This closes NC-13 for this folder.
-14. **Superseded ending scenes.** END-A/B/C-01 to -03 and the Day 19 to 27 timeline are not depicted here (D-008). DIR-04 to rewrite the codas as record scenes. This closes NC-14 for this folder once the screenplay is rewritten.
+14. **Superseded ending scenes.** END-A/B/C-01 to -03 and the earlier epilogue timeline are not depicted here (D-008). The codas run Days 21 to 30 and are record-only. DIR-04 to rewrite the codas as record scenes. This closes NC-14 for this folder once the screenplay is rewritten.
 15. **Screenplay timing for C07-10.** The finale moves the reply and reflection from Day 18 dusk to the morning of Day 19. Routed to DIR-04 with a request for a scene ID for the morning beat.

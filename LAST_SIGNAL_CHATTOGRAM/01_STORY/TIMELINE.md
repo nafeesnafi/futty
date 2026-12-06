@@ -191,12 +191,12 @@
 | 16 | 18 Mar | 10:00 | The statement is released (variant depends on D5). | [PLAYER] (Summarised on a phone.) |
 | 16 | 18 Mar | 15:00 | The Joint Cell responds. Rezwan says he believed the clip was real. | [PLAYER] |
 | 16 | 18 Mar | 20:00 | Shirin receives Montasir at her door. Her reaction varies by ending. | [PLAYER] |
-| 17 | 19 Mar | 05:40 | Dawn at Patenga Sea Beach. The squad, Heba and Ahanaf (on crutches) meet on the sea wall. Ahanaf is present in every ending. | [PLAYER] |
+| 17 | 19 Mar | 05:40 | Dawn at Patenga Sea Beach. The squad and Heba meet on the sea wall. Ahanaf is absent by his own choice (C07-04). He comes to the wall on Day 19 for the check-in. | [PLAYER] |
 | 17 | 19 Mar | 06:10 | Montasir and Taisir speak. Taisir takes responsibility for the night refusal. | [PLAYER] |
-| 17 | 19 Mar | 07:00 | Montasir listens to Nafees's voice note "Play This If I'm Dull" (2:14). Text in PLOT_STRUCTURE.md, Chapter 07. | [PLAYER] |
-| 18 | 20 Mar | 05:50 (ASSUMPTION; owner to ratify) | **Finale.** The four surviving members of the group are on the sand and the wall: Montasir, Taisir, Dr Heba and Ahanaf. Montasir speaks the final question in narration: "When the war ends, who takes responsibility for the stories it leaves behind?" A sudden sea surge comes up the shoreline during a fictional storm warning. The four are lost. The scene cuts. No bodies are shown. | [PLAYER] (the surge is not foreshadowed as a certainty) |
-| 18 | 20 Mar | 06:00 (approx.) | **Final card.** The unit's signal log lists four check-ins. Three are marked "confirmed loss." The fourth is marked "position not confirmed." Nobody is named. Identical in every ending. | [PLAYER] |
-| 18 | 20 Mar | after the card | **Coda.** The ending chosen by the resolver (PLOT_STRUCTURE.md, "Ending resolution rule") shows the record of the four people. | [PLAYER] |
+| 18 | 20 Mar | 17:50 (dusk; arrival at 17:30) | Montasir plays Nafees's voice note "Play This If I'm Dull" (2:14). Text in PLOT_STRUCTURE.md, Chapter 07. | [PLAYER] |
+| 19 | 21 Mar | 05:40 to 06:10 | **Finale.** The four surviving members of the group are at the wall rail for the scheduled last check-in: Montasir, Taisir, Dr Heba and Ahanaf. Montasir speaks the final question in narration: "When the war ends, who takes responsibility for the stories it leaves behind?" A sudden sea surge comes up the shoreline during a fictional storm warning. The four are lost. The scene cuts. No bodies are shown. | [PLAYER] (the surge is not foreshadowed as a certainty) |
+| 19 | 21 Mar | 05:44 to 05:49 (card) | **Final card.** The unit's signal log lists four check-ins. CHECK-IN 1 to 3 are marked "confirmed loss." CHECK-IN 4 is marked "position not confirmed." Nobody is named. Identical in every ending. | [PLAYER] |
+| 21 to 30 | 23 Mar to 1 Apr | after the card | **Coda.** The ending chosen by the resolver (PLOT_STRUCTURE.md, "Ending resolution rule") shows the record of the four people. The codas run Days 21 to 30 and do not show any of the four alive. | [PLAYER] |
 
 ---
 
@@ -229,4 +229,4 @@ No one in this chain knew the whole. The first rumour line remains unidentified.
 ## 12. Dates for the in-game calendar (for the engineering team)
 
 - In-game clock uses the above date numbers. Day 1 is 3 March 2027 (ASSUMPTION; owner to confirm). The game does not display weekday names.
-- The fixed events (SYNOPSIS section 9, and the Day 18 finale in Chapter 07) cannot be moved by player choice.
+- The fixed events (SYNOPSIS section 9, and the Day 19 finale in Chapter 07) cannot be moved by player choice.

@@ -157,3 +157,11 @@ Each item names the owner and the file. Nothing below was edited by this departm
 - No gate threshold was changed in the resolver. The gate values (ACCOUNTABILITY 5 and 6) appear in DECISION_SYSTEM and ENDINGS 1.1. Those are gate values; the rule is in ENDINGS 1.2.
 - The numeric values are design targets for playtest (NARRATIVE_VARIABLES 6.1).
 - The rule "every active option writes" is amended, not met everywhere. Options marked "no write" are now allowed by rule (section 2.2).
+
+---
+
+## 8. Append: DIR-04 (Narrative Director) timing alignment
+
+- **Changed file:** `ENDINGS.md`, section 2 beats 1, 2, 3 and 4, and assumption E-4. The arrival (17:30), the recording (17:50) and the reply (18:10) are at dusk on Day 18, per CHAPTER_07 C07-08 to C07-10. The question and the surge are at dawn on Day 19 (05:40 to 06:10), per C07-11. The "morning arrival" wording is withdrawn.
+- **Not changed:** DECISION_SYSTEM.md. It does not name the finale day. Its note at line 302 (surge in the morning, screenplay at dusk) is now stale; the Narrative Director's routed note stands for the screenplay owner to confirm.
+- **Status:** UNDER REVIEW. Not QA-approved.

@@ -435,7 +435,7 @@ Taisir Mustafa is a woman (CANON_BRIEF section 3). No field in this table, and n
   "letterbox": true,
   "skippable_visual": true,
   "shots": [
-    { "id": "CH07.END.S001", "camera_ref": "CAM.PATENGA.WIDE_DUSK", "duration_s": 12.0, "transition_in": "fade", "audio": ["amb_coast_dusk"], "dialogue": [] },
+    { "id": "CH07.END.S001", "camera_ref": "CAM.PATENGA.WIDE_DAWN", "duration_s": 12.0, "transition_in": "fade", "audio": ["amb_coast_dawn"], "dialogue": [] },
     { "id": "CH07.END.S002", "camera_ref": "CAM.PATENGA.CLOSE_MONTASIR", "duration_s": 8.5, "transition_in": "cut", "audio": [], "dialogue": ["CH07.S010.L003"] }
   ]
 }
@@ -560,7 +560,7 @@ Save failures in `games/vanguard/js/game.js` are discarded silently. This is rec
 
 ## 8. Scale and content volume
 
-Scope (revised 2026-12-06, see `REVISION_LOG.md`): the production scope is the full screenplay, 109 scene blocks in `03_SCREENPLAY/` across 12 mission units. The prototype and vertical slice is the Prologue plus Chapter 01, 24 scene blocks. The gameplay design (GAMEPLAY section 9.1) still estimates about 40 authored scenes, plus about 10 memory sequences and the Mission 0 and Mission 5 variants. That estimate is superseded for scene count once the CPO scope record exists (SYSTEM_REQUIREMENTS section 10, item 12). Scene volume is the top feasibility question. The architecture supports the scale through data, not through code:
+Scope (revised 2026-12-06, see `REVISION_LOG.md`): the production scope is the full screenplay, 110 scene blocks in `03_SCREENPLAY/` across 12 mission units. The prototype and vertical slice is the Prologue plus Chapter 01, 24 scene blocks. The gameplay design (GAMEPLAY section 9.1) now uses the 110-block count. The earlier estimate of about 40 authored scenes, and the about 10 memory sequences and the Mission 0 and Mission 5 variants, are not counted in the 110. The CPO scope decision that records this is not yet made (SYSTEM_REQUIREMENTS section 10, item 12). Scene volume is the top feasibility question. The architecture supports the scale through data, not through code:
 
 - scene kit pieces are reused, and a scene refers to a kit piece by ID
 - a dialogue file holds one scene's lines, so a writer can edit one scene without touching the runtime

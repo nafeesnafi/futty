@@ -176,7 +176,7 @@ The story is a prologue and seven chapters, using the canon chapter names. Full 
 | Ch04 | THE HUMAN QUEUE | Day 9–11 (11–13 Mar) | The shelter empties. Heba's confrontation. The boat assignment. Nafees volunteers. |
 | Ch05 | THE QUIET HOUR | Day 11–12 (13–14 Mar) | The surge. Nafees is lost. The team grieves differently. |
 | Ch06 | THE SOURCE | Day 13–15 (15–17 Mar) | Ahanaf is found. The clip is exposed. The forward and the tick are revealed. The public statement decision. |
-| Ch07 | THE LAST SIGNAL | Day 17–18 (19–20 Mar) | Patenga Sea Beach. Consequences. The final choice. Nafees's recording. |
+| Ch07 | THE LAST SIGNAL | Day 16–19 (18–21 Mar) | Patenga Sea Beach. Consequences. The final choice. Nafees's recording. |
 
 ---
 
@@ -192,7 +192,7 @@ Five plot decisions (D1 to D5, the labels used in `PLOT_STRUCTURE.md`) move the 
 | D4 | Ch04 (Day 11, 09:00) | Taisir assigns the boat team to the official list or Heba's list. **Concrete difference:** on Heba's list, Shahana and her husband are in the first pickup, and Shahana appears on the beach in Ch07 with her newborn. On the official list, her husband's place on the beach wall is empty. | TRUST (with the Cell), CHARACTER_RELATIONSHIPS (Heba) |
 | D5 | Ch06 (Day 15, 18:00) | The public statement: full confession, verified account that protects Ahanaf's privacy, or the unit's "hostile campaign" line | Writes FORWARD_STANCE and AHANAF_PRIVACY (MAJ-04, MAJ-05). Does not choose the ending; see `PLOT_STRUCTURE.md`, "Ending resolution rule" |
 
-**Fixed points** (these happen in every playthrough, and no decision changes them): the recording is fabricated; Montasir forwards it before verifying it; Ahanaf is found alive on Day 13; Nafees is lost on Day 11; Nafees's recording is delivered on Day 17; the finale at Patenga Sea Beach at dawn on Day 18 takes the four surviving members of the group (see `PLOT_STRUCTURE.md`, Chapter 07, beat 7).
+**Fixed points** (these happen in every playthrough, and no decision changes them): the recording is fabricated; Montasir forwards it before verifying it; Ahanaf is found alive on Day 13; Nafees is lost on Day 11; Nafees's recording is delivered at dusk on Day 18; the finale at Patenga Sea Beach at dawn on Day 19 (05:40 to 06:10) takes the four surviving members of the group (see `PLOT_STRUCTURE.md`, Chapter 07, beat 7).
 
 ---
 
@@ -232,7 +232,7 @@ Montasir protects the unit's reputation. He accepts the Joint Cell's "hostile ca
 
 ### What is the same in all three
 
-Nafees is dead. Ahanaf is found alive on Day 13 and is present at Patenga Sea Beach in every ending. Amena is dead. The clip was fabricated. Montasir forwarded it. Nafees's recording exists and is delivered on Day 17. At dawn on Day 18, a sudden sea surge takes Montasir, Taisir, Dr Heba and Ahanaf. The final question is spoken by Montasir in narration just before the surge. The scene cuts, and the unit's final card lists four check-ins, three marked "confirmed loss" and one marked "position not confirmed," with nobody named. The endings differ only in the record of these four people (the public statement, the team and the unit's file), not in their fate.
+Nafees is dead. Ahanaf is found alive on Day 13 and is present at Patenga Sea Beach in every ending. Amena is dead. The clip was fabricated. Montasir forwarded it. Nafees's recording exists and is delivered at dusk on Day 18. At dawn on Day 19, a sudden sea surge takes Montasir, Taisir, Dr Heba and Ahanaf. The final question is spoken by Montasir in narration just before the surge. The scene cuts, and the unit's final card lists four check-ins, three marked "confirmed loss" and one marked "position not confirmed," with nobody named. The endings differ only in the record of these four people (the public statement, the team and the unit's file), not in their fate.
 
 ---
 
@@ -251,7 +251,7 @@ Nobody is the villain of this death. It is a consequence of the whole chain, and
 
 ## 12. Closing scene
 
-The final chapter takes place on Patenga Sea Beach. The squad meets on the sea wall at dawn on Day 17, and Nafees's recording is delivered on the morning of Day 17. The finale is at dawn on Day 18, on the morning the unit's last signal is meant to go out. The beach is public, and the people there are not part of the story's plot, which is the point.
+The final chapter takes place on Patenga Sea Beach. The squad meets on the sea wall at dawn on Day 17, without Ahanaf, who is absent by his own choice and comes to the wall on Day 19 for the check-in. Nafees's recording is delivered at dusk on Day 18, after the arrival at Patenga at 17:30. The finale is at dawn on Day 19 (05:40 to 06:10), on the morning the unit's last signal is meant to go out. The beach is public, and the people there are not part of the story's plot, which is the point.
 
 Nafees's recording includes the advice that stands as the story's last line of instruction: check the source, then forgive the source, then forgive yourself, in that order. Montasir has been doing the first step all his life and the other two not at all.
 

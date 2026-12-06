@@ -117,3 +117,21 @@ Each item is listed with its owner. Nothing below is decided by this revision un
 
 - Story and screenplay files: UNDER REVIEW. Not QA-approved. Not COMPLETE.
 - Gate 2 (narrative consistency) is not re-tested by this agent. QA re-verifies after the routed owners finish.
+
+## 5. Decisions A to E applied to screenplay files (DIR-04, 2026-12-06)
+
+Owner-delegated decisions applied to the screenplay files only. Status UNDER REVIEW.
+
+- A (narrator frame, notebook up to Day 19 dawn):
+  - PROLOGUE.md: narration "I still have the trailer..." made present without "still"; "I have never once played it" to "I have never played it".
+  - CHAPTER_01_THE_STATIC.md: narration "What I said next is in the record..." to "What I said next, I'm not going to repeat here." (no post-hoc record).
+  - CHAPTER_02_UNVERIFIED.md: "I've replayed it more than I should" to a present-tense habit of writing it down; "It was forty seconds long. I've never been able to..." to present tense; "a skill I've been practising ever since" to "a skill I practise".
+  - CHAPTER_03_NAMES_ON_THE_LIST.md: "I have been asked, since, why..." to "I have not yet told her why...".
+  - CHAPTER_05_THE_QUIET_HOUR.md: "I have read the line a great many times since" to "I have read the line more than once".
+  - Checked, no change: PROLOGUE "I'll need the record later" and "I've never told her that"; CHAPTER_01 "I should have asked" and "I know that now"; CHAPTER_04 "I have not yet been steady since"; CHAPTER_05 "a man in my position can still do"; CHAPTER_07 C07-10 and C07-11 narration (the final question is unchanged, CQ-5). ENDING_SCENES has no Montasir narration.
+- B (finale time): CHAPTER_07 C07-11 TIME field changed from "05:40 to 05:52" to "05:40 to 06:10". No screenplay file places the finale on Day 18.
+- C (final card): checked. "POSITION NOT CONFIRMED" is entry 4 (05:49) in CHAPTER_07 and all three ENDING_SCENES cards. No change needed.
+- D (word count): CHAPTER_07 header, the C07-09 recording heading and CQ-15 changed from "about 300 words" to "about 350 words". The header's "140 to 150 words per minute" clause was replaced with "2 minutes 14 seconds at about 155 words per minute". Note: the 350 count is the C07-09 recording (about 345 words counted), not C07-11 (about 155 spoken words). DIALOGUE_LIBRARY VC-08 row changed from "about three minutes" to "2 minutes 14 seconds"; the row's remaining "trim to 2:14" request was reworded as closed.
+- E (Ahanaf at Day 17 dawn): checked. C07-04 states he is absent. No screenplay scene places him there. C07-11 visual description "the way they stood on Day 17" clause removed, since it implied he had stood there.
+- Scene-field check: 110 SCENE ID blocks; 1650 field labels (15 per scene) before and after. Scene count unchanged.
+- Not edited, routed to EX-05: CH05_RECONCILIATION_LOG.md, VOICE_FIX_LOG.md and REVISION_LOG_ENDINGS.md still hold "about three minutes" or "300 words" text; C07-10 Taisir's "The wall at six" (other speaker's text) reads against the 05:40 finale start.

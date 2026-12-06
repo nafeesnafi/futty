@@ -94,9 +94,9 @@ Decisions occur at scene climaxes. Their design rules:
 
 ## 5. Session structure
 
-- **Typical block:** about 5 to 6 minutes of play. The earlier figure of 12 to 20 minutes per scene is withdrawn. At 109 blocks it would put the campaign at 22 to 36 hours, which contradicts the target below.
+- **Typical block:** about 5 to 6 minutes of play. The earlier figure of 12 to 20 minutes per scene is withdrawn. At 110 blocks it would put the campaign at 22 to 37 hours, which contradicts the target below.
 - **Typical chapter:** 8 to 12 blocks, which is about 45 to 75 minutes, plus a chapter-end sequence. Chapter 06 is two mission units.
-- **Full campaign:** 9 to 11 hours, which is 109 blocks at 5 to 6 minutes each. This is a RISK, not a commitment. It depends on the block average and on production scale (section 9.1), and it must be re-estimated after the vertical slice (24 blocks).
+- **Full campaign:** 9 to 11 hours, which is 110 blocks at 5 to 6 minutes each. This is a RISK, not a commitment. It depends on the block average and on production scale (section 9.1), and it must be re-estimated after the vertical slice (24 blocks).
 - **Natural stopping points:** every scene break and every chapter end. The game never asks the player to stop mid-decision.
 - **Replay length:** not estimated in this version (open item, section 10).
 
@@ -183,9 +183,9 @@ These notes state what the design needs from the host. They are not implementati
 
 **Scale is the top feasibility question.** The host's existing campaign (`games/vanguard/js/campaign.js`) is three small hand-built levels.
 
-**Scope (replaces the earlier "about 40 authored scenes").** The production scope is the full screenplay: **109 scene blocks** (PRO 12, C01 12, C02 12, C03 12, C04 11, C05 12, C06 16, C07 10, END 12), grouped into **12 mission units** (`MISSION_DESIGN.md`, section 1). The 40-scene figure came from an earlier design, is superseded, and must not be used for sizing. The 109 count moves to 111 when the surge cut and the signal-log card are written (`MISSION_DESIGN.md`, section 8).
+**Scope (replaces the earlier "about 40 authored scenes").** The production scope is the full screenplay: **110 scene blocks** (PRO 12, C01 12, C02 12, C03 12, C04 11, C05 12, C06 16, C07 11, END 12), grouped into **12 mission units** (`MISSION_DESIGN.md`, section 1). The 40-scene figure came from an earlier design, is superseded, and must not be used for sizing. The surge and the signal-log card are written inside C07-11, so the count is 110, not 111 (`MISSION_DESIGN.md`, section 8). The scope basis is the screenplay count; the CPO decision that records it is not yet made (routed to CPO).
 
-**Vertical slice (prototype).** The slice is the Prologue plus Chapter 01: **24 scene blocks** (PRO-01 to PRO-12, C01-01 to C01-12), on the Patenga-independent route. It contains no Patenga Sea Beach block. It is about a fifth of the full scope by blocks (24 of 109).
+**Vertical slice (prototype).** The slice is the Prologue plus Chapter 01: **24 scene blocks** (PRO-01 to PRO-12, C01-01 to C01-12), on the Patenga-independent route. It contains no Patenga Sea Beach block. It is about a fifth of the full scope by blocks (24 of 110).
 
 **Scene-kit budget (estimate, pending team size).** The kit below is taken from the LOCATION lines in `03_SCREENPLAY`, not from the earlier design. Block counts are approximate, because some blocks use two places and a few locations are only described by category. Effort is in relative units, not time: a large kit piece is 5 units, a medium piece 3, a small piece 1; each block costs 2 units for staging, lighting, direction and audio. This is an ASSUMPTION about relative weights. It has not been checked by Engineering, and it must be converted to person-days by the COO (EX-03) and Engineering Director (DIR-08) once the owner gives the team size. No date or headcount is set here.
 
@@ -206,11 +206,11 @@ These notes state what the design needs from the host. They are not implementati
 | Civil-support room (Detachment Nine) | Medium | ~7 | C06-05 to C06-08, C06-14 to C06-16 (approx.) | Variant of the cabin or ops corner if cut |
 | Hospital ward and eastern clinic (category only) | Medium | ~4 | C06-11 to C06-12 (approx.), C07-06, C07-07 | Blocked: category only |
 | Halishahar residential flat | Small | ~1 | C07-03 | Blocked: area UNVERIFIED |
-| Patenga Sea Beach and sea wall | Large | ~6 | C03-11, C07-04, C07-05, C07-08 to C07-10 | Blocked: beach extent MISSING (G-10); required for the finale |
+| Patenga Sea Beach and sea wall | Large | ~7 | C03-11, C07-04, C07-05, C07-08 to C07-11 | Blocked: beach extent MISSING (G-10); required for the finale |
 
-Coverage: the rows above account for about 96 of the 109 blocks. The 12 coda blocks (END-A-01 to END-C-04) are not assigned, because their location depends on the DIR-04 rewrite to record-only codas. If any coda stays on the beach, the Patenga row grows by up to 12 blocks.
+Coverage: the rows above account for about 97 of the 98 non-coda blocks (the row counts are approximate, and one non-coda block is not placed in a row). The 12 coda blocks (END-A-01 to END-C-04) are not assigned, because their location depends on the DIR-04 rewrite to record-only codas. If any coda stays on the beach, the Patenga row grows by up to 12 blocks.
 
-Approximate total: 16 kit pieces (6 large, 5 medium, 5 small). The slice uses 8 of them (3 large, 2 medium, 3 small). Full scope: about 50 kit units for kit pieces and about 218 units for blocks, which is about 270 units. The slice is about 72 units (its 8 kit pieces, plus 24 blocks at 2 units). These totals are relative, and they are an estimate pending team size.
+Approximate total: 16 kit pieces (6 large, 5 medium, 5 small). The slice uses 8 of them (3 large, 2 medium, 3 small). Full scope: about 50 kit units for kit pieces and about 220 units for blocks (110 blocks at 2 units), which is about 270 units. The slice is about 72 units (its 8 kit pieces, plus 24 blocks at 2 units). These totals are relative, and they are an estimate pending team size.
 
 The earlier kit list (team room, relief desk, clinic waiting area, street and approach road, family room and tea stall, and a clinic in another area) is withdrawn. It was built for the earlier design and is not used for sizing.
 
@@ -225,10 +225,10 @@ Do not cut: the ops corner, the coastal relay cabin, the north school, the commu
 
 ## 10. Open questions for the owner and CEO
 
-1. **Scale (top feasibility question).** Is the full scope of 109 scene blocks in 12 mission units (section 9.1) acceptable, and is the 24-block slice the right prototype? Given the owner's team size, the COO and Engineering Director convert the kit units in section 9.1 into schedule. Until then no schedule is set.
+1. **Scale (top feasibility question).** Is the full scope of 110 scene blocks in 12 mission units (section 9.1) acceptable, and is the 24-block slice the right prototype? Given the owner's team size, the COO and Engineering Director convert the kit units in section 9.1 into schedule. Until then no schedule is set.
 2. **Combat in the campaign.** Confirm the no-fire campaign stance (section 6.3) or specify the minimal combat you want.
 3. **Host project.** Confirm the narrative mode lives inside the Gorilla Bahini project (DEC-004). This determines whether the existing campaign content is retired.
 4. **Title.** Official title is LAST SIGNAL: CHATTOGRAM. DEC-003 remains open.
-5. **Session length and replay.** Confirm the 9–11 hour target, which implies about 5 to 6 minutes per block across 109 blocks, is a risk to be re-estimated. Specify the replay-length target. Replay length is not estimated in this version.
-7. **Owner Directive timing.** The surge is on the morning the last signal is due (Owner Directive, section 5.0). The screenplay places the Patenga scenes at dusk on Day 18. DIR-04 reconciles this (`MISSION_DESIGN.md`, section 8).
+5. **Session length and replay.** Confirm the 9–11 hour target, which implies about 5 to 6 minutes per block across 110 blocks, is a risk to be re-estimated. Specify the replay-length target. Replay length is not estimated in this version.
+7. **Owner Directive timing.** The surge is on the morning the last signal is due (Owner Directive, section 5.0). The screenplay places the finale (C07-11) on the morning of Day 19 (21 March 2027, ASSUMPTION), but C07-08 to C07-10 at dusk on Day 18. DIR-04 and DIR-03 reconcile the arrival and reply times (`MISSION_DESIGN.md`, section 8). This is open.
 6. **Shared surnames.** The design assumes no relation between Montasir Mustafa and Taisir Mustafa, and between Nafees Abrar and Ahanaf Abrar (DEC-005). If that changes, the chapter 06 and 07 relationship scenes must be revised.

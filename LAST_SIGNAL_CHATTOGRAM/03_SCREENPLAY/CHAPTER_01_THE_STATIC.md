@@ -956,7 +956,7 @@ PLAYER INTERACTION:
 - D1 is the chapter's decision point (a PLOT_STRUCTURE label; NC-19).
 - MISSION ENDING: "HOLD THE SHORE." The card displays as a system line on the civil set's screen. Relay restored at the higher site, 23:55 on Day 5. Shore post unmanned 22:40 to 23:55 (about three hours). Civil notice: recorded per the player's D1 choice. The card shows one line: MISSION COMPLETE.
 - NARRATION: The mast light was still on, red and tired, when the sun came up behind the trucks. I remember the sound of the pen Taisir put down on the sheet. She didn't look at me for almost a minute, and when she did, she didn't look angry. She looked the way she had on the first morning, as if the easiest thing in the world to carry was something someone else had put down for her.
-- NARRATION: What I said next is in the record, under the line she read. I'm not going to repeat it here. You already know what I did. I want you to remember that a woman I'd argued with for two days had rung me at ten to six, and had asked me for my name, and that I had to think about it before I gave it.
+- NARRATION: What I said next, I'm not going to repeat here. You already know what I did. I want you to remember that a woman I'd argued with for two days had rung me at ten to six, and had asked me for my name, and that I had to think about it before I gave it.
 
 EMOTIONAL OBJECTIVE: The first major breach between Montasir and the people he is meant to serve. The choice is about honesty, not the relay. Heba's directness should land as the chapter's shock, and the team's quiet as trust being tested.
 

@@ -91,3 +91,13 @@ Not converted: CHAPTER_CINEMATICS field labels. OPENING_SEQUENCE uses "Grade" an
 - The finale depends on screenplay changes that DIR-06 cannot make (items 1 and 2 in section 5). Until they are made, the screenplay and this folder disagree on C07-10 timing and on the codas.
 - The azan and memory rules are decisions taken inside this folder, not register entries.
 - The surge is authored for the picture. Its tide and timing are not sourced (UNVERIFIED).
+
+---
+
+## 7. Append: DIR-04 (Narrative Director) corrections
+
+- **Finale time.** `FINAL_SEQUENCE.md` section 2.1 and CIN-FIN-02 now read 05:40 to 06:10 on Day 19 (C07-11), replacing 05:30 to 06:20. Surge arrival set to shortly after the last check-in at 05:49.
+- **Signal log card.** `FINAL_SEQUENCE.md` CIN-FIN-03 and `CREDITS_SEQUENCE.md` section 4 now read CHECK-IN 1 to 3 "confirmed loss" and CHECK-IN 4 "position not confirmed", matching C07-11 and ENDING_SCENES. Design notes added.
+- **Coda dates.** `FINAL_SEQUENCE.md` section 5 item 2 and `CINEMATIC_BIBLE.md` section 9 item 14 now say the codas run Days 21 to 30 and do not show the four alive after the surge.
+- **Unresolved (not changed here).** `FINAL_SEQUENCE.md` section 2 (CIN-FIN-01 and CIN-FIN-02) and section 5 item 1, and `CINEMATIC_BIBLE.md` table row CIN-07-04 and section 9 item 15, still re-time the reply (C07-10) to the Day 19 morning. C07-10 is Day 18 dusk (18:10), and `ENDINGS.md` section 2 now follows Chapter 7. The reply's timing needs an EX-05 or Owner decision before this folder is changed.
+- **Status:** UNDER REVIEW. Not QA-approved.

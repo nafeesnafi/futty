@@ -561,7 +561,7 @@ PLAYER INTERACTION:
 - The player may ask for the full note now. Option: "Send me the full note, Nafees." He refuses with a joke: "When you need it." The refusal stands for the whole game until the note is recorded in Chapter 04.
 - The player may come down to the ramp. Nafees hands over his flask. Option: accept the tea. This is warmth only.
 - The player may say something sincere. Option: "I'm glad it's you on the wall." Nafees: "Oh no. Professor's having a feeling." He laughs. The line is kept.
-- NARRATION: Nafees named the file. He named everything: the handsets, the boat, the stall's old sign, the one dog in the lane that follows the rickshaws. I still have the trailer on my phone, nine seconds long. I have never once played it to the end without wanting to press it again.
+- NARRATION: Nafees named the file. He named everything: the handsets, the boat, the stall's old sign, the one dog in the lane that follows the rickshaws. I have the trailer on my phone, nine seconds long. I have never played it to the end without wanting to press it again.
 - NARRATION: The thing about Nafees that nobody on the outside sees is that he is always about to laugh, even when he is serious. Watching him on that ramp, I had the strange feeling that he was keeping the serious part for a later recording, and the laugh for now.
 
 EMOTIONAL OBJECTIVE: The player should miss Nafees before anything has happened to him. The trailer should feel like a gift, not a warning.

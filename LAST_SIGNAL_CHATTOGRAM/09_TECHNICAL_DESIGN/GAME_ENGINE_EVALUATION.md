@@ -34,12 +34,12 @@ These were checked by reading the repository on 2026-12-06.
 | F5 | Save data uses `localStorage` through a wrapper that silently discards write failures. | VERIFIED | `games/vanguard/js/game.js` lines 7-8 |
 | F6 | An existing campaign script (`games/vanguard/js/campaign.js`) and story engine (`narrative.js`) exist. They belong to a different story and use a different save key. | VERIFIED | Read of both files. The campaign header names "OPERATION: ASHES OF VERDAN". |
 | F7 | Level geometry is built from box primitives with procedural textures. A search of `games/` for `GLTFLoader`, `.glb`, `.gltf`, `OBJLoader` and `FBXLoader` found no model loader. | VERIFIED for box primitives (`campaign.js` `box()` and `wallX()`, `textures.js`). The absence of a model loader is a search result, not a full code review. | Grep of `games/` |
-| F8 | The gameplay design exists in `LAST_SIGNAL_CHATTOGRAM/04_GAMEPLAY/` (GAMEPLAY_DESIGN, PLAYER_SYSTEMS, INTERACTION_SYSTEMS, USER_INTERFACE, ACCESSIBILITY, MISSION_DESIGN). It is UNDER REVIEW and not QA-approved. Its section 9.1 still estimates about 40 authored scenes plus about 10 memory sequences. The screenplay in `03_SCREENPLAY/` holds 109 scene blocks (PRO 12, C01 12, C02 12, C03 12, C04 11, C05 12, C06 16, C07 10, END 12). The CPO scope decision (production: full screenplay, 109 scene blocks, 12 mission units; prototype: Prologue plus Chapter 01) is not yet recorded in `04_GAMEPLAY/`. This document uses the screenplay count and the CPO scope. | VERIFIED for the 109 count (own count 2026-12-06, scene ID lines); the CPO scope is a dependency, not yet recorded | `03_SCREENPLAY/*.md` (SCENE ID lines); `04_GAMEPLAY/GAMEPLAY_DESIGN.md` section 9.1 |
+| F8 | The gameplay design exists in `LAST_SIGNAL_CHATTOGRAM/04_GAMEPLAY/` (GAMEPLAY_DESIGN, PLAYER_SYSTEMS, INTERACTION_SYSTEMS, USER_INTERFACE, ACCESSIBILITY, MISSION_DESIGN). It is UNDER REVIEW and not QA-approved. Its section 9.1 now uses the screenplay count (110 scene blocks), and the earlier estimate of about 40 authored scenes is withdrawn. The screenplay in `03_SCREENPLAY/` holds 110 scene blocks (PRO 12, C01 12, C02 12, C03 12, C04 11, C05 12, C06 16, C07 11, END 12). The scope basis (production: full screenplay, 110 scene blocks; prototype: Prologue plus Chapter 01) is the screenplay count. The CPO decision that scope equals the screenplay is not yet recorded in `04_GAMEPLAY/` and is routed to CPO. This document uses the screenplay count. | VERIFIED for the 110 count (own count 2026-12-06, scene ID lines); the CPO scope decision is a dependency, not yet recorded | `03_SCREENPLAY/*.md` (SCENE ID lines); `04_GAMEPLAY/GAMEPLAY_DESIGN.md` section 9.1 |
 | F9 | `DEC-003` to `DEC-006` are referenced in the brief. They are not in `GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md`, which uses the numbering `D-001` to `D-007`. The production plan uses `OD-01` to `OD-13` for open owner decisions. `D-007` (publication of `GAME_STUDIO/`) is open. | VERIFIED | Grep of the register and of `10_PRODUCTION/` |
 
 **Consequence for the evaluation.** The existing web stack is a working prototype base for the deathmatch mode. It is not yet a realistic-fidelity art or cinematic pipeline. Any option is therefore a new production build for the campaign, not a continuation of the existing level code. This matters for the "continue" option in section 4.
 
-**Scale (revised 2026-12-06).** Production scope is the full screenplay: 109 scene blocks across 12 mission units. The prototype and vertical slice is the Prologue plus Chapter 01, which is 24 scene blocks. The gameplay design's older estimate of about 40 authored scenes (`GAMEPLAY_DESIGN.md` section 9.1) is superseded for scene count once the CPO scope record exists. Authoring throughput is therefore a criterion (section 3), not a footnote. No engine has been tested against either volume. The "12 mission units" figure is taken from the CPO scope decision. `04_GAMEPLAY/MISSION_DESIGN.md` currently defines eight missions (Mission 0 to Mission 7), so the figure is not yet reconciled.
+**Scale (revised 2026-12-06).** Production scope is the full screenplay: 110 scene blocks across 12 mission units. The prototype and vertical slice is the Prologue plus Chapter 01, which is 24 scene blocks. The gameplay design's older estimate of about 40 authored scenes (`GAMEPLAY_DESIGN.md` section 9.1) is superseded for scene count (`GAMEPLAY_DESIGN.md` section 9.1 now uses 110). Authoring throughput is therefore a criterion (section 3), not a footnote. No engine has been tested against either volume. The "12 mission units" grouping is in `04_GAMEPLAY/MISSION_DESIGN.md` section 1, across eight missions (Mission 0 to Mission 7) plus three codas. It is a proposal, and the CPO scope decision that would adopt it is not yet recorded.
 
 ## 3. Criteria and what they mean for this game
 
@@ -54,7 +54,7 @@ The brief sets a realistic and cinematic goal in a real city. The criteria below
 | Asset pipeline | Import of glTF or FBX models, textures, and audio; validation; versioning |
 | Character animation tooling | Humanoid rigging, retargeting, facial performance, and animation blending for dialogue scenes |
 | Cinematic tools | Timeline, camera cuts, sequencing of dialogue, and letterboxed scenes |
-| Authoring throughput | Ability to author the production scope (109 scene blocks, 12 mission units) and the prototype (24 scene blocks), with their reusable scene kits, without hand-coding each scene |
+| Authoring throughput | Ability to author the production scope (110 scene blocks, 12 mission units) and the prototype (24 scene blocks), with their reusable scene kits, without hand-coding each scene |
 | Development complexity | Effort for a small team to reach a vertical slice |
 | Hardware requirements (player side) | Minimum and recommended specification for players |
 | Licensing cost | Cost of the engine and any royalty or runtime fee for a commercial release |
@@ -154,7 +154,7 @@ Scores run from 1 (weak) to 5 (strong). For the hardware row, higher means lower
 | Asset pipeline | 2 | 4 | 4 | 5 |
 | Character animation tooling | 2 | 3 | 4 | 5 |
 | Cinematic tools | 1 | 3 | 4 | 5 |
-| Authoring throughput (109 scene blocks; scored against the earlier 40-scene figure, not re-scored) | 2 | 4 | 4 | 2 |
+| Authoring throughput (110 scene blocks; scored against the earlier 40-scene figure, not re-scored) | 2 | 4 | 4 | 2 |
 | Development complexity (higher = easier) | 2 | 4 | 3 | 2 |
 | Hardware requirements for player (higher = lower need) | 4 | 4 | 3 | 1 |
 | Licensing cost (higher = cheaper or free) | 5 | 5 | 3 | 4 |
@@ -170,7 +170,7 @@ Scores run from 1 (weak) to 5 (strong). For the hardware row, higher means lower
 **Recommended option for the narrative mode: Option C, Unity 6 with the Universal Render Pipeline, subject to a time-boxed spike and to the licence check.**
 
 **Conditions and approvals attached to this recommendation (added 2026-12-06).** The recommendation is conditional on three things, and it is not adopted until all three are met:
-1. **Build spike.** A time-boxed spike run against the exit criteria in section 7. It must show a headless build with no editor interaction, a measured frame time and memory use, the WebGL build size, the Bangla text rendering check in section 3, and a scene-authoring test at production volume (109 scene blocks). The time-box length is not set in this document. The COO (EX-03) sets it.
+1. **Build spike.** A time-boxed spike run against the exit criteria in section 7. It must show a headless build with no editor interaction, a measured frame time and memory use, the WebGL build size, the Bangla text rendering check in section 3, and a scene-authoring test at production volume (110 scene blocks). The time-box length is not set in this document. The COO (EX-03) sets it.
 2. **Licence check.** Current Unity licence terms and thresholds are UNVERIFIED. They must be checked against the vendor's published terms before the decision (section 4.3 and section 8).
 3. **Owner approval of the weighting.** The Owner must approve the weighting of the criteria in section 5. No weighting has been applied. The unweighted totals do not select an engine (B 44, C 43), so the weighting is the decision (section 9).
 
@@ -205,7 +205,7 @@ The recommendation should be reopened if any of the following is true. Each is a
 | 7 | The studio cannot produce realistic binary art at the target quality, whatever the engine | Engine choice matters less. The art pipeline becomes the blocker and the Art Director must reassess scope before any engine decision. |
 | 8 | The spike cannot import assets and build the campaign from a command line without the editor | Option B (text-authored, headless build expected; UNVERIFIED) |
 | 9 | Owner weights licence cost, team fit, and the browser target above fidelity and cinematic tools | Option B (Godot), which leads the unweighted total by one point |
-| 10 | Scene-authoring spike shows the 109-scene production scope (or the 24-scene prototype) cannot be authored at acceptable throughput in the chosen engine | Reopen scope (the cut order in GAMEPLAY section 9.1, once superseded by the CPO scope record) before any engine choice |
+| 10 | Scene-authoring spike shows the 110-scene production scope (or the 24-scene prototype) cannot be authored at acceptable throughput in the chosen engine | Reopen scope (the cut order in GAMEPLAY section 9.1, once the CPO scope record exists) before any engine choice |
 
 **Spike exit criteria (proposed, to be run only after an assignment).** A spike of one Patenga block at ESTIMATE scale. It must include: import of one OSM-derived building layer and one elevation layer under the licence rules in `ASSET_PIPELINE.md`; one humanoid character with a dialogue animation; one 60-second cinematic sequence; a build of the spike produced from a command line with no editor interaction; a measured frame time and memory use on the reference hardware; and one dialogue scene authored by a worker position from the scene template, timed against the GDD's authoring estimate. The spike results replace every ESTIMATE in this document.
 

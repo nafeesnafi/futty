@@ -29,7 +29,7 @@
 
 ### 2.1 Timing
 - The group leaves the sand after the Day 18 recording (C07-09, dusk). The night is not shown.
-- CIN-FIN-01 and CIN-FIN-02 take place on the morning of **Day 19 (21 March 2027, ASSUMPTION), 05:30 to 06:20**, the morning the unit's last check-in is due. The exact tide and surge time are ASSUMPTION and are not sourced (UNVERIFIED).
+- CIN-FIN-01 and CIN-FIN-02 take place on the morning of **Day 19 (21 March 2027, ASSUMPTION), 05:40 to 06:10** (CHAPTER_07 C07-11), the morning the unit's last check-in is due. The exact tide and surge time are ASSUMPTION and are not sourced (UNVERIFIED).
 - Scene ID for the morning beat: **[ID REQUESTED from DIR-04]**. C07-10 is not renumbered here.
 
 ---
@@ -81,7 +81,7 @@
 - **Movement:** shot 1 slow push on Montasir as he speaks. Shots 2 to 5 LOCK. No camera movement after shot 2.
 - **Composition:** wall on the right, cap line at the frame's lower edge. Negative space above the horizon. Nobody is in frame at shot 5.
 - **Lighting:** dawn. Grey-blue to pale. The boat lamps go out one by one along the far rail as the light rises. No light on the wall.
-- **Weather:** the fog thins and lifts. The sky is clear above by the question. The sea is calm. Surge arrival is at about 06:20 (ASSUMPTION).
+- **Weather:** the fog thins and lifts. The sky is clear above by the question. The sea is calm. Surge arrival is shortly after the last check-in at 05:49 (CHAPTER_07 C07-11) (ASSUMPTION).
 - **Palette:** ordinary register, unchanged from CIN-FIN-01. No drain for the surge; the image does not change tone before the cut.
 - **Positioning:** Montasir stands on the sand (shot 1). The group is seated below him (shot 1). From shot 4 onwards nobody is in frame. The four are on the sand below the cap line, out of frame.
 - **SFX:** sea wash, gulls, a distant engine. Narration over the sea. At the surge: the wash rises in pitch, a short hard attack from the wash, the line's arrival, then every layer stops.
@@ -90,7 +90,7 @@
   - Shot 1, MONTASIR, the reply (MAJ-06, options a to e as written in C07-10). The variable effect and the dialogue change with the choice. The picture after the reply is the same for every choice.
   - Shot 2, NARRATION (C07-10, the courage passage): "Courage was not the boat..." (C07-10, lines 1 to 2, verbatim).
   - Shot 3, NARRATION (C07-10): "The lamps went out one by one along the far rail, and the wall was a dark shape with the sea against it. Nobody reached for a torch."
-  - Shot 4, NARRATION (C07-10): "I have been asked since what the story was about..." (verbatim, to "...carry them ourselves, in our own voice, with our own name on them.")
+  - Shot 4, NARRATION (C07-10, reflection): the narration is a notebook kept up to the morning of the surge (D-011). It does not describe anything after that dawn. The C07-10 line that begins "I have been asked since" implies retrospective narration. It is not quoted here and is routed to the screenplay owner for rewording (see section 5, item 1).
   - Shot 4, NARRATION, the question, verbatim: **"When the war ends, who takes responsibility for the stories it leaves behind?"**
   - Shot 5, the surge. No dialogue.
 - **Accessibility text form (subtitle band):** "[The sea comes over the sand. The picture cuts.]"
@@ -130,11 +130,12 @@ This card is defined once here. It is the last image of the finale. CIN-END-A, C
 > SIGNAL LOG — CIVIL-SUPPORT UNIT — FINAL CHECK-IN
 >
 > CHECK-IN 1 — confirmed loss
-> CHECK-IN 2 — position not confirmed
+> CHECK-IN 2 — confirmed loss
 > CHECK-IN 3 — confirmed loss
-> CHECK-IN 4 — confirmed loss
+> CHECK-IN 4 — position not confirmed
 
 Design notes:
+- CHECK-IN 4 is the one entry marked "position not confirmed". CHECK-IN 1 to 3 are marked "confirmed loss", in that order (CHAPTER_07 C07-11, the same order as the screenplay's card).
 - The rows are not labelled with names, roles or callsigns. The card does not say which check-in is which person. The hint is ambiguous by design (CANON 5.0; D-008).
 - The unit and command are fictional. No real signal or warning system is referenced.
 - The card is the same in all three codas and in the credits.
@@ -236,7 +237,7 @@ Privacy: the account's private detail is kept. The envelope is not opened on scr
 ## 5. Routed items (not decided in this file)
 
 1. **Screenplay timing and the question line (DIR-04).** C07-10 is moved from Day 18 dusk to the morning of Day 19. Its reflection and question move to CIN-FIN-02. A scene ID is needed for the morning beat. Until DIR-04 moves the question line, C07-10 as written would speak the question twice or at the wrong time.
-2. **Ending scenes (DIR-04, under D-008).** END-A-01 to -03, END-B-01 to -03 and END-C-01 to -03 show Montasir, Taisir, Heba or Ahanaf alive on Days 19 to 24 and cannot stand after the surge. They are not depicted here. The Day 27 timeline and the "You can still ask me" beat (END-C-04) are superseded. This is the basis for closing NC-14 for this file.
+2. **Ending scenes (DIR-04, under D-008).** END-A-01 to -03, END-B-01 to -03 and END-C-01 to -03 were drafted as living scenes on an earlier timeline. That is superseded: the codas run Days 21 to 30, are record-only, and do not show any of the four alive after the surge. They are not depicted here. The earlier epilogue timeline and the "You can still ask me" beat (END-C-04) are superseded. This is the basis for closing NC-14 for this file.
 3. **Ending selection (DIR-03).** `ENDINGS.md` section 5 (Ending C: Montasir alone on the sand, recording played from his phone, Ahanaf present) and section 2 (shared Patenga structure) describe living characters. DIR-03 to align with D-008.
 4. **Bystander staging (DIR-04).** Sohel, Rumi, Kamal and the boat owners are placed away from the shoreline in CIN-FIN-01. Their fate is not set by D-008 and is not decided here.
 5. **Speaker of the question (CQ-5, DIR-04).** The question is spoken by Montasir in narration, verbatim, as CANON 5.0 requires. The "unaccompanied voice" option in AUDIO_BIBLE 9.5 is not used.
@@ -245,3 +246,4 @@ Privacy: the account's private detail is kept. The envelope is not opened on scr
 8. **Register (EX-05).** Propose a DECISION_REGISTER entry for the finale rules in section 1, which implement D-008 (the surge, the codas, the card text). The card text is a proposal to be ruled by the Narrative Director and the Owner.
 9. **Cultural review (Cultural authenticity reviewer).** Bangla lines in CIN-FIN-01 and CIN-END-B are drafts. No call to prayer is placed in this sequence.
 10. **Task board.** No TSK ID exists for this file. EX-05 to raise.
+11. **Narration frame (D-011, DIR-04 to route).** The C07-10 line that begins "I have been asked since" implies that the narration was written after the events. The screenplay owner must reword it so the notebook ends at the morning of the surge. This file does not quote it.

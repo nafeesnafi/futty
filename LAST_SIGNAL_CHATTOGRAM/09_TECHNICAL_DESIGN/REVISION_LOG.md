@@ -174,10 +174,10 @@ These sit outside DIR-08's authority. They are recorded here and in SYSTEM_REQUI
 
 | # | Item | Owner | Route |
 |---|---|---|---|
-| D-1 | CPO scope decision (109 scene blocks, 12 mission units, prototype PRO + C01) is not recorded in `04_GAMEPLAY/`. `GAMEPLAY_DESIGN.md` section 9.1 and line 180 still say about 40 scenes | CPO (EX-05) | Via EX-02 |
-| D-2 | "12 mission units" does not reconcile with `04_GAMEPLAY/MISSION_DESIGN.md` (Missions 0 to 7 = 8) | EX-05 with DIR-03 | Via EX-02 |
-| D-3 | REQ-085 (12 to 20 minutes per scene) against 109 scene blocks and the 9 to 11 hour target. These cannot all hold | EX-05 (GAMEPLAY_DESIGN sections 5 and 9.1) | Via EX-02 |
-| D-4 | The CH07 finale is not yet written into `03_SCREENPLAY/CHAPTER_07_THE_LAST_SIGNAL.md` or `06_CINEMATICS/FINAL_SEQUENCE.md`. FINAL_SEQUENCE shows the question as a text card, not narration | Narrative Director; Animation Director | Via EX-02 |
+| D-1 | CPO scope decision (110 scene blocks, 12 mission units, prototype PRO + C01) is not recorded in `04_GAMEPLAY/`. `GAMEPLAY_DESIGN.md` section 9.1 now uses 110 blocks (revision 3 of 04). The decision record itself is still missing. This row was corrected in revision 3; earlier wording said 04 still said about 40 scenes, which is no longer true | CPO (EX-05) | Via EX-02 |
+| D-2 | "12 mission units" is now defined in `04_GAMEPLAY/MISSION_DESIGN.md` section 1 across eight missions (Missions 0 to 7) plus three codas. The CPO decision that adopts the grouping is not recorded | EX-05 with DIR-03 | Via EX-02 |
+| D-3 | REQ-085 (12 to 20 minutes per scene) against 110 scene blocks and the 9 to 11 hour target. These cannot all hold | EX-05 (GAMEPLAY_DESIGN sections 5 and 9.1) | Via EX-02 |
+| D-4 | The CH07 finale is now in `03_SCREENPLAY/CHAPTER_07_THE_LAST_SIGNAL.md` as block C07-11 (surge, four-entry card, question in narration), not checked line by line here. `06_CINEMATICS/FINAL_SEQUENCE.md` was not re-checked; its text-card claim is unverified | Narrative Director; Animation Director | Via EX-02 |
 | D-5 | Content warnings: `04_GAMEPLAY/ACCESSIBILITY.md` section 7 requires a warning before affected scenes. A pre-scene warning on the CH07 finale would remove the surprise that CB 5.0 requires. This is escalated and not decided here | DIR-03 with CPO (EX-05) and the Owner. **Escalated to EX-02 as requested** | Via EX-02 |
 | D-6 | Post-finale status values for the four characters (REQ-060 has ACTIVE, MISSING, LOST, FOUND; CB 5.0 is silent) | Narrative Director | Via EX-02 |
 | D-7 | Engine decision and weighting. Owner decision. DEC ID not assigned (CEO) | Owner; CEO (ID); CTO (record) | Via EX-02 |
@@ -197,3 +197,15 @@ These sit outside DIR-08's authority. They are recorded here and in SYSTEM_REQUI
 - This revision is submitted for QA under DIR-08's authority. It is not COMPLETE. Gate 5 and the independent QA pass remain open. No executive approval has been given.
 - Next: QA re-test of section 9 counts, link audit, and the finale rows against the CH07 text once D-4 is closed.
 - No commit has been made. The Owner or CEO decides when studio changes are committed.
+
+---
+
+## 8. Revision 3: scene count 110 and finale block C07-11 (2026-12-06)
+
+- **Scope of this revision:** documents in `09_TECHNICAL_DESIGN/` only. No other folder edited. Nothing committed. Status: UNDER REVIEW, not QA-tested, not approved. Task-register record: LST-TSK-226 (this log) and LST-TSK-232 (the consistency pass across 04, 09 and 10).
+- **Count.** The screenplay holds 110 scene blocks: PRO 12, C01 12, C02 12, C03 12, C04 11, C05 12, C06 16, C07 11 (C07-01 to C07-11), END 12. Checked by counting `SCENE ID` lines (110 distinct IDs). Every live "109" scene count in this folder now reads 110: ASSET_PIPELINE (screenplay note), GAME_ENGINE_EVALUATION (F8, scale paragraph, throughput row, build-spike and exit lines, row 10 of the reopen-scope table), TECHNICAL_ARCHITECTURE (scope paragraph), SYSTEM_REQUIREMENTS (folder table, SYS-02, REQ-084, open items 12 and 15). The "111" projection does not appear in this folder.
+- **Stale statements corrected.** GAME_ENGINE_EVALUATION F8 and TECHNICAL_ARCHITECTURE said that `04_GAMEPLAY` section 9.1 still says about 40 scenes, and that the 12 mission units did not reconcile with MISSION_DESIGN. Both are no longer true. 04 section 9.1 uses 110 blocks, and MISSION_DESIGN section 1 groups them into 12 units. The CPO decision record is still missing, and that is stated as open.
+- **Finale.** SYSTEM_REQUIREMENTS open item 1 said no surge or card exists in CH07. It now cites C07-11. The line-by-line check of REQ-209 to REQ-214 against C07-11 is not done.
+- **Not changed (flagged).** `TECHNICAL_ARCHITECTURE.md` shot example `CH07.END.S001` (lines about 438 and 506) uses `CAM.PATENGA.WIDE_DUSK` and `amb_coast_dusk`. The finale is dawn in C07-11, so the dusk cues need a decision before a shot list is built from them. Not edited here.
+- **Earlier entries** (sections 1 to 7, and the R-001 log header) record 109 blocks and C07 = 10 as they were at that time. They are history and were not rewritten.
+- **Open:** REQ-085 against 110 blocks (D-3). Time-box for the engine spike (unset, COO). C07-08 to C07-10 dusk versus the morning finale in ENDINGS (DIR-04).

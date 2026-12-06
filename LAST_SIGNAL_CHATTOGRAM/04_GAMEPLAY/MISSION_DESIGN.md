@@ -1,9 +1,9 @@
 # LAST SIGNAL: CHATTOGRAM — Mission Design
 
-**Status: UNDER REVIEW.** Drafted by the Chief Product Officer (EX-05). Not QA-approved. Revision 2 (2026-12-06) after FAILED QA (`11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`, section 4). Changes are logged in `REVISION_LOG.md` in this folder.
+**Status: UNDER REVIEW.** Drafted by the Chief Product Officer (EX-05). Not QA-approved. Revision 3 (2026-12-06): scene count corrected to 110 blocks and the finale aligned to the screenplay's C07-11 block. Revision 2 followed FAILED QA (`11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`, section 4). Changes are logged in `REVISION_LOG.md` in this folder. Revision 3 has not been QA-tested.
 **Read with:** `GAMEPLAY_DESIGN.md`, `PLAYER_SYSTEMS.md`, `INTERACTION_SYSTEMS.md`.
 **Canon basis:** `../CANON_BRIEF.md`, sections 2, 4, 5 (including the Owner Directive, section 5.0) and 6.
-**Authoritative sources for content:** scene content is in `../03_SCREENPLAY/` (scene blocks, IDs `PRO-01` to `C07-10`, `END-A-01` to `END-C-04`). Decision and variable content is in `../05_BRANCHING_NARRATIVE/` (`DECISION_SYSTEM.md`, `NARRATIVE_VARIABLES.md`, `ENDINGS.md`). This file does not restate scene content or numbers. It maps gameplay structure onto those IDs.
+**Authoritative sources for content:** scene content is in `../03_SCREENPLAY/` (scene blocks, IDs `PRO-01` to `C07-11`, `END-A-01` to `END-C-04`). Decision and variable content is in `../05_BRANCHING_NARRATIVE/` (`DECISION_SYSTEM.md`, `NARRATIVE_VARIABLES.md`, `ENDINGS.md`). This file does not restate scene content or numbers. It maps gameplay structure onto those IDs.
 
 ---
 
@@ -45,16 +45,17 @@ One **scene block** is one `SCENE ID` in `03_SCREENPLAY`. It is the unit the scr
 | U05 | Mission 5, THE QUIET HOUR | 12 | C05-01 to C05-12 | |
 | U06A | Mission 6, part A | 8 | C06-01 to C06-08 | Proposed split |
 | U06B | Mission 6, part B | 8 | C06-09 to C06-16 | Proposed split |
-| U07 | Mission 7, THE LAST SIGNAL | 10 | C07-01 to C07-10 | |
+| U07 | Mission 7, THE LAST SIGNAL | 11 | C07-01 to C07-11 | |
 | U08 | Coda, record variant A | 4 | END-A-01 to END-A-04 | Branch |
 | U09 | Coda, record variant B | 4 | END-B-01 to END-B-04 | Branch |
 | U10 | Coda, record variant C | 4 | END-C-01 to END-C-04 | Branch |
-| | **Total** | **109** | | |
+| | **Total** | **110** | | |
 
 Notes:
-- The 12 units sum to the 109 blocks in the screenplay (PRO 12, C01 12, C02 12, C03 12, C04 11, C05 12, C06 16, C07 10, END 12).
+- The 12 units sum to the 110 blocks in the screenplay (PRO 12, C01 12, C02 12, C03 12, C04 11, C05 12, C06 16, C07 11, END 12). The sum is checked: 12+12+12+12+11+12+8+8+11+4+4+4 = 110.
 - Chapter 06 has 16 blocks. Splitting it into 6A and 6B is a proposal. The boundary falls between C06-08 (the handover tick) and C06-09 (Taisir's refusals). DIR-04 confirms it.
-- Two additional blocks are required by the Owner Directive and are not yet in the screenplay: the surge cut and the signal-log card (section 8). The total moves to 111 when they are written. Routed to DIR-04.
+- The surge and the signal-log card are not separate blocks. They are written inside C07-11 (the common finale, section 8), which is one of the 110. No block is added and the total is not 111.
+- **Scope basis:** the scene count of the screenplay (110 blocks) as of the finale revision. The CPO decision that scope equals the screenplay is not yet recorded; routed to CPO for registration.
 - The ending units U08 to U10 are codas that run after the finale. They are branched by the ending resolver (`ENDINGS.md`, section 1.2). The finale before them is not branched.
 - **Slice (prototype and vertical slice):** U00 and U01 = PRO-01 to PRO-12 and C01-01 to C01-12 = **24 blocks**. The slice contains no Patenga Sea Beach block. The screenplay places the prologue and Chapter 01 in the Patenga coastal zone (LOCATION lines), which is a zone name, not the beach. Whether that zone is the vertical-slice area under DEC-006 is an owner decision.
 
@@ -131,14 +132,14 @@ This mission follows screenplay Chapter 05. The earlier design is withdrawn (GP-
   - MAJ-04 (the public statement; the screenplay labels it D5, which `DECISION_SYSTEM.md` section 1.3 asks DIR-04 to rename): C06-16. Its gate and stances are in `DECISION_SYSTEM.md` and `ENDINGS.md`.
 - **Chapter-end:** the statement is recorded. The stance is read by the resolver, not by this mission.
 
-### Mission 7 — THE LAST SIGNAL (U07, C07-01 to C07-10)
+### Mission 7 — THE LAST SIGNAL (U07, C07-01 to C07-11)
 Patenga Sea Beach is the primary setting of this mission. Its geography is blocked (section 0). The finale is a scripted end, not a failure. Section 8 covers it.
 
 - **Verbs:** reflect, reconcile, decide. The player's choices affect what the record says, not who is on the sand.
 - **Decisions:**
   - MIN-09 (apology to Taisir, before the statement): C07-05.
-  - MAJ-06 (the Patenga reply): C07-10. Its options and gates are in `DECISION_SYSTEM.md`. The gates are applied by the resolver in `ENDINGS.md`, section 1.
-- **No writes:** C07-06 (Heba's listening session), C07-07 (Ahanaf on the clinic bench) and C07-08 (arrival) write nothing (`03_SCREENPLAY` reconciliation log, CQ-14). Their content depends on earlier state only.
+  - MAJ-06 (the Patenga reply): C07-10. Its options and gates are in `DECISION_SYSTEM.md`. This mission defines no ending rule of its own. The ending is chosen only by the single resolver in `ENDINGS.md`, section 1 (rules R1 to R5), which runs after C07-11 and selects the coda only.
+- **No writes:** C07-06 (Heba's listening session), C07-07 (Ahanaf on the clinic bench), C07-08 (arrival) and C07-11 (the common finale, with the surge and the signal-log card) write nothing (`03_SCREENPLAY` reconciliation log, CQ-14). Their content depends on earlier state only.
 - **Reconciliation:** there is no separate "reconciliation" decision in this mission. The reconciliation scenes are the existing blocks above. The earlier reconciliation prompt is removed. Its only inventory entry, MIN-09, is kept.
 - **Civilian scene:** C07-01 is the public reaction to the statement. Its text depends on the MAJ-04 result (`03_SCREENPLAY`, C07-01 player interaction note). No choice is offered there.
 
@@ -155,7 +156,7 @@ Patenga Sea Beach is the primary setting of this mission. Its geography is block
 | C04 | C04-04, C04-07, C04-08 | MIN-07, MAJ-02, D4 | D4 plot-level |
 | C05 | C05-08 | MAJ-03, MIN-08 | |
 | C06 | C06-15, C06-16 | MAJ-05, MAJ-04 | |
-| C07 | C07-05, C07-10 | MIN-09, MAJ-06 | |
+| C07 | C07-05, C07-10 | MIN-09, MAJ-06 | C07-11 is the common finale and is not branched |
 
 Inventory check against `DECISION_SYSTEM.md` (sections 1.1 and 1.2): MIN-01 and MIN-05 are not placed in the screenplay. Every other MAJ and MIN ID is placed. D1 to D4 are registered as plot-level decisions.
 
@@ -183,7 +184,7 @@ Assistance tasks are short and have no timer. Each mission's assistance is the s
 
 - Names, gender and ages: unchanged. Taisir is she/her.
 - Chapter names: unchanged, used verbatim.
-- The final question: unchanged. It is spoken by Montasir in narration immediately before the surge (section 8). It is not a line in the recording.
+- The final question: unchanged. It is spoken by Montasir in narration in C07-11, immediately before the surge (section 8). It is not a line in the recording.
 - The forward: fixed text (C02-08). The player chooses only the audience (D2).
 - Nafees's death: fixed in Chapter 05. Not a player choice.
 - Ahanaf: found alive in Chapter 06. Present at the beach in every ending (Owner Directive, section 5.0).
@@ -194,15 +195,15 @@ Assistance tasks are short and have no timer. Each mission's assistance is the s
 
 The finale is one scripted sequence. It is not branched. The ending resolver branches only the coda, which is the record.
 
-**Order of the finale:**
-1. C07-08, arrival at Patenga Sea Beach (Ahanaf last; Sohel; Taisir first).
-2. C07-09, Nafees's recording, delivered in full once.
-3. C07-10, the Patenga reply (MAJ-06). The screenplay's reflection in C07-10 must be changed so that the final question is spoken by Montasir in narration after the reply and immediately before the surge. The screenplay places the question in the reflection. `ENDINGS.md` (E-3) and the Owner Directive place it in narration before the surge. Routed to DIR-04.
-4. **Surge cut (new block, not yet in the screenplay).** A sudden sea surge at the shoreline during a fictional storm warning. It is an accident of nature and timing, not an attack. It is shown by sound and a cut. No body is shown. No operational detail is given. The scene cuts.
-5. **Signal-log card (new block).** The unit's signal log lists four check-ins. Three are marked "confirmed loss". One is marked "position not confirmed". No one is named. The text alternative and the audio description must be identical and must not disambiguate.
-6. Coda by ending: U08, U09 or U10, chosen by `ENDINGS.md`, section 1.2. The coda shows what the public, the team and the unit's file say about the four people. The coda rules are routed (section 9).
+**Order of the finale (as written in the screenplay, `CHAPTER_07_THE_LAST_SIGNAL.md`):**
+1. C07-08, arrival at Patenga Sea Beach, Day 18 at 17:30 in the screenplay (Ahanaf last; Sohel; Taisir first).
+2. C07-09, Nafees's recording, delivered in full once (Day 18, 17:50).
+3. C07-10, the Patenga reply (MAJ-06), Day 18 at 18:10.
+4. **C07-11, the common finale (Day 19, 21 March 2027, ASSUMPTION, 05:40 to 05:52).** The scheduled check-in on the wall. Montasir speaks the final question once, in narration, before the surge. A hard cut follows, mid-sentence. The surge is shown by sound and the cut, and no body is shown. It is an accident of nature and timing, not an attack, with no operational detail. C07-11 is one block and has no player choice and no write.
+5. **Signal-log card (held in C07-11 after the cut).** The unit's signal log lists four check-ins: three marked "CONFIRMED LOSS" and one marked "POSITION NOT CONFIRMED". No one is named. The text alternative and the audio description must be identical and must not disambiguate.
+6. Coda by ending: U08, U09 or U10, chosen by the resolver in `ENDINGS.md`, section 1. The coda shows what the public, the team and the unit's file say about the four people. The coda rules are routed (section 9).
 
-**Timing conflict.** The Owner Directive, `ENDINGS.md` (section 2 and E-4) and `DECISION_SYSTEM.md` (section 4) place the finale on the morning the last signal is due. The screenplay places C07-08 to C07-10 at dusk on Day 18 (17:30 to 18:10). DIR-04 must reconcile the times. This document does not set a time.
+**Timing conflict (open, not reconciled).** The screenplay places the finale (C07-11) on the morning of Day 19. C07-08 to C07-10 (arrival, recording and reply) stay at dusk on Day 18 (17:30 to 18:10). `ENDINGS.md` (section 2, beats 1 and 2, and E-4) places the arrival and the recording in the morning. The Owner Directive places the finale on the morning the last signal is due. The Day 19 date is an ASSUMPTION in the screenplay. DIR-04 and DIR-03 must reconcile the arrival and reply times. This document does not set a time.
 
 **Foreshadowing rule.** No block before the surge states or implies that any of the four will not survive. Statements of accountability and of the unit's ordinary plans are allowed. A line that says a character will die, or will not return, is not.
 
@@ -213,7 +214,7 @@ The finale is one scripted sequence. It is not branched. The ending resolver bra
 ## 9. Routed items
 
 - **DIR-03 (Creative Director):** confirm the window rule for MIN-01 and MIN-07 (`DECISION_SYSTEM.md`, section 4 still has a 12-second window); decide the placement of MIN-01 and MIN-05; remove the M-ID column from the crosswalk in `DECISION_SYSTEM.md` section 1.3, which this document no longer uses; reconcile the D3 location (C03-07 in the screenplay; "Chapter 03 scene 9" in DECISION_SYSTEM 1.2). Checked against the revised 05: D1 to D4 have IDs (1.2); the flags 04 had flagged are removed (NARRATIVE_VARIABLES 3.2); all four are present at the finale (ENDINGS 2).
-- **DIR-04 (Narrative Director):** confirm the U06A and U06B split; move the dusk setting of C07-08 to C07-10 to the morning (`ENDINGS.md`, E-4); add the surge cut and the signal-log card to 03; move the final question into narration before the surge (E-3); check ENDING_SCENES END-A-01 to END-C-04 against `ENDINGS.md` sections 3 to 5, which are record-only, including who is on the sand at the surge (C07-08 lists Sohel; the Owner Directive and ENDINGS name four); confirm whether C05-06 and C05-11 (flask, lanyard) stage memory sequences; rename the screenplay's D5 label to MAJ-04 (`DECISION_SYSTEM.md` 1.3).
+- **DIR-04 (Narrative Director):** confirm the U06A and U06B split; reconcile the Day 18 dusk setting of C07-08 to C07-10 with the morning finale in `ENDINGS.md` (E-4, section 2); check that C07-11 (the surge, the signal-log card and the final question in narration, now written in 03) matches the Owner Directive; check ENDING_SCENES END-A-01 to END-C-04 against `ENDINGS.md` sections 3 to 5, which are record-only, including who is on the sand at the surge (C07-08 lists Sohel; the Owner Directive and ENDINGS name four); confirm whether C05-06 and C05-11 (flask, lanyard) stage memory sequences; rename the screenplay's D5 label to MAJ-04 (`DECISION_SYSTEM.md` 1.3).
 - **EX-01 (CEO):** the vertical-slice area under DEC-006 (the slice contains no Patenga Sea Beach block; the Patenga coastal zone name appears in its locations); the owner decision on the number of mission units and the 12-unit grouping.
-- **DIR-08 and EX-03:** the 40-scene figure in `09_TECHNICAL_DESIGN` (REQ-084, TECHNICAL_ARCHITECTURE line 563, GAME_ENGINE_EVALUATION lines 42, 57 and 157) is superseded by 109 blocks and must be re-sized. The schedule is not set in this document.
+- **DIR-08 and EX-03:** the 40-scene figure in `09_TECHNICAL_DESIGN` (REQ-084, TECHNICAL_ARCHITECTURE line 563, GAME_ENGINE_EVALUATION lines 42, 57 and 157) is superseded by 110 blocks and must be re-sized. The scope basis (110 blocks) is not yet a recorded CPO decision (section 1). The schedule is not set in this document.
 - **Owner:** GP-07, the rifle prop (`GAMEPLAY_DESIGN.md`, section 6.3), is still an assumption awaiting confirmation.

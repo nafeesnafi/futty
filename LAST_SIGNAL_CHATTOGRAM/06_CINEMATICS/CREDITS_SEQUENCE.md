@@ -59,9 +59,10 @@ Total roll: about 60 s at the default reading speed. The roll must hold each blo
 - **Card:** CIN-FIN-03, the signal log card. Text is identical to FINAL_SEQUENCE CIN-FIN-03 and is not retyped here:
   - SIGNAL LOG — CIVIL-SUPPORT UNIT — FINAL CHECK-IN
   - CHECK-IN 1 — confirmed loss
-  - CHECK-IN 2 — position not confirmed
+  - CHECK-IN 2 — confirmed loss
   - CHECK-IN 3 — confirmed loss
-  - CHECK-IN 4 — confirmed loss
+  - CHECK-IN 4 — position not confirmed
+- The unconfirmed entry is CHECK-IN 4, the fourth. The card's order matches CHAPTER_07 C07-11 and FINAL_SEQUENCE CIN-FIN-03.
 - **Hold:** 10 s.
 - **Music:** none.
 - **Sound:** none. The silence is the anchor. The sea is not restored under the card.
