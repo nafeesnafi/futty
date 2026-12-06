@@ -202,9 +202,9 @@ Mode key: F, S, O, M (2.1). Skip: all cinematics are skippable to read (2.3). MU
 | CIN-07-01 | Reactions | C07-01 | F, S | none | CHAPTER_CINEMATICS.md |
 | CIN-07-02 | The Empty Place | C07-04 | O | MUS-07A | CHAPTER_CINEMATICS.md |
 | CIN-07-03 | The Recording | C07-09 | F, O | none (MUS-07B retired; silence after last line) | CHAPTER_CINEMATICS.md |
-| CIN-07-04 | The Reply | C07-10 (re-timed to Day 19 morning) | F, O | none | CHAPTER_CINEMATICS.md |
-| CIN-FIN-01 | The Morning Check-in | [ID requested from DIR-04]; follows C07-08, C07-09 | O, F | MUS-07A (exits before the reply) | FINAL_SEQUENCE.md |
-| CIN-FIN-02 | The Reply, the Question, the Surge | C07-10 (re-timed); surge beat [ID requested] | F, O | none | FINAL_SEQUENCE.md |
+| CIN-07-04 | The Reply | C07-10 (Day 18, 18:10, dusk; not re-timed) | F, O | none | CHAPTER_CINEMATICS.md |
+| CIN-FIN-01 | The Morning Check-in | C07-11 (Day 19, 05:40, check-in); follows C07-10 (Day 18) | O, F | MUS-07A (exits before the question) | FINAL_SEQUENCE.md |
+| CIN-FIN-02 | The Question and the Surge | C07-11 (Day 19, the question and the surge) | O, F | none | FINAL_SEQUENCE.md |
 | CIN-FIN-03 | The Signal Log (card) | none (card) | none | none | FINAL_SEQUENCE.md |
 | CIN-END-A | The Truth (record) | END-A-04 (re-scoped; -01 to -03 superseded) | O | none | FINAL_SEQUENCE.md |
 | CIN-END-B | The Brotherhood (record) | END-B-04 (re-scoped; -01 to -03 superseded) | O | none | FINAL_SEQUENCE.md |
@@ -229,4 +229,4 @@ Mode key: F, S, O, M (2.1). Skip: all cinematics are skippable to read (2.3). MU
 12. **Taisir** is a woman. She is "she" in every file.
 13. **Ending trigger for CIN-END-C.** Every combination not covered by A or B (ENDINGS 1.2, rules R3, R4 and R5). This closes NC-13 for this folder.
 14. **Superseded ending scenes.** END-A/B/C-01 to -03 and the earlier epilogue timeline are not depicted here (D-008). The codas run Days 21 to 30 and are record-only. DIR-04 to rewrite the codas as record scenes. This closes NC-14 for this folder once the screenplay is rewritten.
-15. **Screenplay timing for C07-10.** The finale moves the reply and reflection from Day 18 dusk to the morning of Day 19. Routed to DIR-04 with a request for a scene ID for the morning beat.
+15. **Screenplay timing for C07-10 (resolved, this revision).** The Patenga reply, the reflection and the radio advisory stay at Day 18 dusk (C07-10, 18:10 to 18:40), as CHAPTER_07 and the Day 18 timeline have it. The reply is staged in CIN-07-04 only. The morning beat is C07-11 (Day 19, 05:40 to 06:10), and it is split into CIN-FIN-01 (check-in) and CIN-FIN-02 (question and surge). No reply appears in either finale cinematic. The request for a new scene ID is withdrawn, because C07-11 already exists.

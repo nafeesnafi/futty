@@ -56,13 +56,16 @@ Total roll: about 60 s at the default reading speed. The roll must hold each blo
 
 ## 4. Final card
 
-- **Card:** CIN-FIN-03, the signal log card. Text is identical to FINAL_SEQUENCE CIN-FIN-03 and is not retyped here:
-  - SIGNAL LOG — CIVIL-SUPPORT UNIT — FINAL CHECK-IN
-  - CHECK-IN 1 — confirmed loss
-  - CHECK-IN 2 — confirmed loss
-  - CHECK-IN 3 — confirmed loss
-  - CHECK-IN 4 — position not confirmed
-- The unconfirmed entry is CHECK-IN 4, the fourth. The card's order matches CHAPTER_07 C07-11 and FINAL_SEQUENCE CIN-FIN-03.
+- **Card:** CIN-FIN-03, the signal log card. Text is identical to FINAL_SEQUENCE CIN-FIN-03 (copied from CHAPTER_07 C07-11, lines 420 to 427):
+  - UNIT SIGNAL LOG — PATENGA RELAY POST
+  - DAY 19 (21 March 2027), 05:40 to 06:10
+  - CHECK-INS: 4
+  - 1. 05:44 — CONFIRMED LOSS
+  - 2. 05:45 — CONFIRMED LOSS
+  - 3. 05:47 — CONFIRMED LOSS
+  - 4. 05:49 — POSITION NOT CONFIRMED
+  - SCHEDULED SIGNAL 06:10 — NO FURTHER ENTRY
+- The unconfirmed entry is entry 4 (05:49), the fourth. The card's order and wording match CHAPTER_07 C07-11 and FINAL_SEQUENCE CIN-FIN-03. The card has no names.
 - **Hold:** 10 s.
 - **Music:** none.
 - **Sound:** none. The silence is the anchor. The sea is not restored under the card.

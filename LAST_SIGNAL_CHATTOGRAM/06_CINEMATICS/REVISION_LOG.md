@@ -103,3 +103,23 @@ Not converted: CHAPTER_CINEMATICS field labels. OPENING_SEQUENCE uses "Grade" an
 - **Register.** Applied decisions are D-009 (times), D-010 (card order) and D-011 (narration). No register entry was written by this folder.
 - **Unresolved (not changed here).** `FINAL_SEQUENCE.md` section 2 (CIN-FIN-01 and CIN-FIN-02) and section 5 item 1, and `CINEMATIC_BIBLE.md` table row CIN-07-04 and section 9 item 15, still re-time the reply (C07-10) to the Day 19 morning. C07-10 is Day 18 dusk (18:10), and `ENDINGS.md` section 2 now follows Chapter 7. The reply's timing needs an EX-05 or Owner decision before this folder is changed.
 - **Status:** UNDER REVIEW. Not QA-approved.
+
+---
+
+## 8. Append: DIR-04 second pass (reply timing, card, narration check)
+
+**Status:** UNDER REVIEW. Not QA-approved. Not COMPLETE. No DECISION_REGISTER entry was written. The reply-timing item in section 7 ("Unresolved") is superseded by this section.
+
+| File | Change |
+|---|---|
+| `FINAL_SEQUENCE.md` | Reply timing: the reply and reflection (C07-10) are Day 18 dusk, 18:10 to 18:40, and are not in this file. Section 2.1, the scene sources, and the music line are re-timed to match. CIN-FIN-01 is C07-11 (check-in portion). Its shot 6 cut now goes to CIN-FIN-02 (the question). CIN-FIN-02 is C07-11 only (the question and the surge); the reply options, the courage narration and the lamps narration are removed from it. The "[ID REQUESTED]" placeholders are resolved to C07-11, the screenplay's existing ID. No new ID is created. Card (CIN-FIN-03): replaced by the exact C07-11 text (header, date, count, four entries with times, the 06:10 closing line), with design notes and the composition line updated. Section 5, items 1 and 11, are resolved. |
+| `CINEMATIC_BIBLE.md` | Table rows CIN-07-04 (Day 18, 18:10, dusk), CIN-FIN-01 (C07-11, exits before the question) and CIN-FIN-02 (C07-11, question and surge) are re-timed. Section 9, item 15, is resolved. |
+| `CREDITS_SEQUENCE.md` | Section 4: the card text is replaced with the C07-11 text, as in CIN-FIN-03. The unconfirmed entry is entry 4 (05:49). |
+
+**Narration check (D-011).** The screenplay CHAPTER_07 was checked for "asked since" and for post-surge markers. The C07-10 line "I have been asked since" is not present (removed in the screenplay's earlier revision). The C07-10 and C07-11 narration contains no retrospective line, so the screenplay was not edited in this pass.
+
+**Still open, not changed here (for EX-05 or the owners).**
+- Weather and radio: CIN-FIN-01 shot 3 and FINAL_SEQUENCE section 1, rules 3 and 4, put a coastal warning on the afternoon radio and a calm morning with fog. C07-10 puts the advisory at dusk, and C07-11 has a storm advisory with a high sea and spray at dawn. The owner of FINAL_SEQUENCE and DIR-02 must reconcile this.
+- Staging: the four are on the sand in CIN-FIN-01 shot 5 and at the rail in C07-11. The positions in CIN-FIN-01 are not yet reconciled with C07-11.
+- Card field: the screenplay's card is on a plain grey field. CIN-FIN-03 specifies black with white type. Not changed (DIR-06 and DIR-02).
+- `CHAPTER_CINEMATICS.md` is outside this assignment and still re-times the reply to Day 19 (CIN-07-04 header, weather line 463, and the Ch07 music note at line 431 that says "before the reply" in the finale). It needs the same correction, which is for the owner of that file.

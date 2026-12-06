@@ -4,9 +4,9 @@
 **Status:** DRAFT, UNDER REVIEW. Not approved. Not COMPLETE. Not QA-verified.
 **Task-board ID:** MISSING. Raise with EX-05.
 **Governing direction:** `../CANON_BRIEF.md` section 5.0 (Owner directive, 2026-12-06) and decision D-008 in `../../GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md` (Active). Where this file and earlier ending canon conflict, 5.0 governs.
-**Scene sources:** `../03_SCREENPLAY/CHAPTER_07_THE_LAST_SIGNAL.md` C07-08 and C07-09 (Day 18 dusk, unchanged). C07-10 reply and reflection are re-timed to the morning of Day 19 by this file (routed, section 5). `../03_SCREENPLAY/ENDING_SCENES.md` END-A/B/C-01 to -03 are superseded (section 4). END-A-04, END-B-04 and END-C-04 are kept as scene IDs for the record codas only.
+**Scene sources:** `../03_SCREENPLAY/CHAPTER_07_THE_LAST_SIGNAL.md` C07-08 to C07-10 (Day 18 dusk: arrival, recording, the Patenga reply and the radio advisory; not shown in this file, see CINEMATIC_BIBLE CIN-07-04) and C07-11 (Day 19 morning: the check-in, the question, the surge and the card, which this file shows). The screenplay times are followed as written. `../03_SCREENPLAY/ENDING_SCENES.md` END-A/B/C-01 to -03 are superseded (section 4). END-A-04, END-B-04 and END-C-04 are kept as scene IDs for the record codas only.
 **Location:** Patenga Sea Beach. Point VERIFIED; shoreline and wall UNVERIFIED (`../08_CHATTOGRAM_GEOGRAPHY/`). The surge is authored for the picture. It is not measured from any geometry.
-**Music:** MUS-07A only, before the reply. No music under the question, the surge, the card, or any coda. MUS-07B and MUS-07C are not used in this file (section 3, REQUEST to DIR-05).
+**Music:** MUS-07A only, in the Day 19 morning check-in, before the question. No music under the question, the surge, the card, or any coda. MUS-07B and MUS-07C are not used in this file (section 3, REQUEST to DIR-05).
 **Labels:** ASSUMPTION marks times, tide, staging, and the fog. Prayer and tide timings are not used in this file.
 
 ---
@@ -28,15 +28,15 @@
 ## 2. The finale, in order
 
 ### 2.1 Timing
-- The group leaves the sand after the Day 18 recording (C07-09, dusk). The night is not shown.
-- CIN-FIN-01 and CIN-FIN-02 take place on the morning of **Day 19 (21 March 2027, ASSUMPTION), 05:40 to 06:10** (CHAPTER_07 C07-11), the morning the unit's last check-in is due. The exact tide and surge time are ASSUMPTION and are not sourced (UNVERIFIED).
-- Scene ID for the morning beat: **[ID REQUESTED from DIR-04]**. C07-10 is not renumbered here.
+- Day 18, dusk (not shown in this file): the arrival at 17:30 (C07-08), the recording at 17:50 (C07-09), and the Patenga reply and reflection at 18:10 to 18:40, including the radio advisory (C07-10). The reply is staged in CINEMATIC_BIBLE CIN-07-04, not here. The night is not shown.
+- CIN-FIN-01 and CIN-FIN-02 take place on the morning of **Day 19 (21 March 2027, ASSUMPTION), 05:40 to 06:10** (CHAPTER_07 C07-11), the morning the unit's last check-in is due. The exact tide and surge time are ASSUMPTION and are not sourced (UNVERIFIED). No reply happens in either cinematic.
+- Scene ID for the morning beat: **C07-11**. This is the screenplay's existing scene ID (resolved from the earlier request). CIN-FIN-01 is the check-in portion of C07-11, and CIN-FIN-02 is its question and surge. No new scene ID is created, and C07-10 is not renumbered.
 
 ---
 
 ### CIN-FIN-01 — The Morning Check-in (calm build)
 
-**Scene IDs:** C07-08 and C07-09 precede this (Day 18). The morning beat is [ID REQUESTED].
+**Scene ID:** C07-11 (05:40 to the roll call). Preceded on Day 18 by C07-08 to C07-10.
 
 - **Framing:** opens O, EWS across the fog bank from the sea side. Then F for Montasir on the sand. Then O, 2S and MS of the group. Ends on a CU of the handset.
 - **Movement:** LOCK on the wall at the opening. A slow TRACK along the wall for the group. No handheld. No push on the four.
@@ -51,14 +51,14 @@
   - Ahanaf arrives last, on crutches, and sits on the sand beside Montasir.
   - Sohel, Rumi, Kamal and the boat owners stay on the access steps at the road end of the wall, out of frame, away from the shoreline. ASSUMPTION; DIR-04 to confirm.
 - **SFX:** waves at the wall foot, gulls, one boat engine starting and stopping far out, the handset squelch, a flask lid. The radio on the wall is low and a little behind the room.
-- **Music:** MUS-07A (bamboo flute, plucked strings, the sea), low under the wash. Enters at shot 1. Exits before shot 6 (before the reply).
+- **Music:** MUS-07A (bamboo flute, plucked strings, the sea), low under the wash. Enters at shot 1. Exits before shot 6 (before the question).
 - **Dialogue:**
   - RADIO, civil channel, English (shot 3): "Attention. A coastal warning is in force for the afternoon high tide. The shore is to be cleared from midday. Official updates will follow."
   - TAISIR (turns the radio down): "Midday."
   - TAISIR (handset, shot 4): "Relay, Patenga. Four on the wall. Last check-in."
   - RELAY (handset, flat): "Copy, Patenga. Four."
   - HEBA (holding out the bag, Bangla, draft): "Khan." (Eat.) Native review required.
-- **Transition:** sound bridge. The relay's "Copy" carries under the reply.
+- **Transition:** sound bridge. The relay's "Copy" carries under the question in CIN-FIN-02.
 
 **Shot list**
 
@@ -69,43 +69,39 @@
 | 3 | O, MS the wall, Taisir with the handset; radio on the wall | Teal kurta, grey shawl | Radio low; warning line | RADIO (warning); TAISIR "Midday." | Cut |
 | 4 | O, 2S Taisir and Heba | Warm bag, cool wall | Handset squelch | TAISIR, RELAY (copy) | Cut |
 | 5 | O, MS Ahanaf on crutches arrives at the sand edge, then sits beside Montasir | Dawn on his face | Crutch tips on sand | none | Hold |
-| 6 | F, Montasir's hand on the shirt; the lamps go out on the far rail | Light rising | MUS-07A exits | none | Cut to the reply |
+| 6 | F, Montasir's hand on the shirt; the lamps go out on the far rail | Light rising | MUS-07A exits | none | Cut to CIN-FIN-02 (the question) |
 
 ---
 
-### CIN-FIN-02 — The Reply, the Question, and the Surge
+### CIN-FIN-02 — The Question and the Surge
 
-**Scene IDs:** C07-10 (reply options a to e, and the reflection narration), re-timed to this morning. The surge beat is [ID REQUESTED].
+**Scene ID:** C07-11 (the question and the surge, Day 19, 05:40 to 06:10). The reply, the courage reflection and the radio advisory are C07-10 on Day 18 at dusk. They are not in this cinematic (see CINEMATIC_BIBLE CIN-07-04).
 
-- **Framing:** shots 1 and 2 F and O. Shots 3 to 5 O, from the sea side, LOCK. Shot 5 is the wall and the sea only.
-- **Movement:** shot 1 slow push on Montasir as he speaks. Shots 2 to 5 LOCK. No camera movement after shot 2.
-- **Composition:** wall on the right, cap line at the frame's lower edge. Negative space above the horizon. Nobody is in frame at shot 5.
-- **Lighting:** dawn. Grey-blue to pale. The boat lamps go out one by one along the far rail as the light rises. No light on the wall.
+- **Framing:** shot 1 F, MS Montasir at the rail. Shots 2 and 3 O, from the sea side, LOCK. Shot 3 is the wall and the sea only.
+- **Movement:** shot 1 slow push on Montasir. Shots 2 and 3 LOCK. No camera movement after shot 1.
+- **Composition:** wall on the right, cap line at the frame's lower edge. Negative space above the horizon. Nobody is in frame at shot 3.
+- **Lighting:** dawn. Grey-blue to pale. No light on the wall.
 - **Weather:** the fog thins and lifts. The sky is clear above by the question. The sea is calm. Surge arrival is shortly after the last check-in at 05:49 (CHAPTER_07 C07-11) (ASSUMPTION).
 - **Palette:** ordinary register, unchanged from CIN-FIN-01. No drain for the surge; the image does not change tone before the cut.
-- **Positioning:** Montasir stands on the sand (shot 1). The group is seated below him (shot 1). From shot 4 onwards nobody is in frame. The four are on the sand below the cap line, out of frame.
+- **Positioning:** Montasir stands at the rail (shot 1). Nobody is in frame from shot 2. ASSUMPTION: the four are out of frame at the rail above the repaired section, as C07-11 places them.
 - **SFX:** sea wash, gulls, a distant engine. Narration over the sea. At the surge: the wash rises in pitch, a short hard attack from the wash, the line's arrival, then every layer stops.
 - **Music:** none. MUS-07A has exited (CIN-FIN-01 shot 6). MUS-07C is not used (section 3). The question is spoken with no music.
 - **Dialogue:**
-  - Shot 1, MONTASIR, the reply (MAJ-06, options a to e as written in C07-10). The variable effect and the dialogue change with the choice. The picture after the reply is the same for every choice.
-  - Shot 2, NARRATION (C07-10, the courage passage): "Courage was not the boat..." (C07-10, lines 1 to 2, verbatim).
-  - Shot 3, NARRATION (C07-10): "The lamps went out one by one along the far rail, and the wall was a dark shape with the sea against it. Nobody reached for a torch."
-  - Shot 4, NARRATION (C07-10, reflection): the narration is a notebook kept up to the morning of the surge (D-011). It does not describe anything after that dawn. The C07-10 line that begins "I have been asked since" implies retrospective narration. It is not quoted here and is routed to the screenplay owner for rewording (see section 5, item 1).
-  - Shot 4, NARRATION, the question, verbatim: **"When the war ends, who takes responsibility for the stories it leaves behind?"**
-  - Shot 5, the surge. No dialogue.
+  - Shot 1, no dialogue. Montasir looks at the water.
+  - Shot 2, NARRATION (C07-11, verbatim, lead-in to the question): "The sea was coming up the sand in long grey tongues, and the wall was the last thing between it and the boats, and I was thinking about the stories that had been told about us for twelve days. When the war ends, who takes responsibility for the stories it leaves behind?"
+  - Shot 3, NARRATION (C07-11, verbatim, the last line before the cut): "I was going to say the answer to Ahanaf, the short one, the one he had been waiting for me to say all week, and I turned my head to say it, and the sound came before the water, and I was going to say—"
+  - Shot 3, the surge. No other dialogue. The reply options (C07-10 a to e), the courage narration and the lamps narration are Day 18 dusk material and are not used here. The narration is a notebook kept up to the surge (D-011), and it ends on the cut.
 - **Accessibility text form (subtitle band):** "[The sea comes over the sand. The picture cuts.]"
-- **Transition:** shot 5 to shot 6 is a hard cut to black on the line's arrival. Shot 6 is silence (shock silence, 3 s). Then CIN-FIN-03.
+- **Transition:** shot 3 to shot 4 is a hard cut to black on the line's arrival. Shot 4 is silence (shock silence, 3 s). Then CIN-FIN-03.
 
 **Shot list**
 
 | # | Mode and framing | Composition and light | SFX and music | Dialogue | Cut |
 |---|---|---|---|---|---|
-| 1 | F, MS Montasir stands, slow push; group seated below | Grey-blue; lamps still lit | Sea; no music | Reply (MAJ-06 a to e) | Cut on reply end |
-| 2 | O, long shot from the sea side, LOCK | Negative space; fog lifting | Sea | NARRATION, courage passage | Hold |
-| 3 | O, LOCK on the far rail, lamps going out | Lamps out one by one; wall dark | Sea | NARRATION, lamps and the wall | Hold |
-| 4 | O, LOCK, the wall and sea; nobody in frame | Clear sky above; wall cap at lower edge | Sea | NARRATION, the story; then the QUESTION (verbatim) | Hold on the sea |
-| 5 | O, LOCK, same frame. A thin white band of broken water enters from frame left at the shoreline and runs to the wall foot | Frame stays grey-blue; the band is the only white | Wash rises in pitch; hard attack; the band arrives | none | HARD CUT to black on arrival |
-| 6 | Black | none | Shock silence, 3 s: every layer stops | none | Fade to CIN-FIN-03 |
+| 1 | F, MS Montasir at the rail, looking at the water; LOCK | Grey-blue; the relay lamp is the only colour | Sea; no music | none | Hold |
+| 2 | O, LOCK, the wall and sea; nobody in frame | Negative space; clear sky above; wall cap at lower edge | Sea | NARRATION, the story; then the QUESTION (verbatim) | Hold on the sea |
+| 3 | O, LOCK, same frame. A thin white band of broken water enters from frame left at the shoreline and runs to the wall foot | Frame stays grey-blue; the band is the only white | Wash rises in pitch; hard attack; the band arrives | NARRATION, the last line before the cut | HARD CUT to black on arrival |
+| 4 | Black | none | Shock silence, 3 s: every layer stops | none | Fade to CIN-FIN-03 |
 
 ---
 
@@ -115,7 +111,7 @@ This card is defined once here. It is the last image of the finale. CIN-END-A, C
 
 - **Framing:** black frame. The text is centred. Nothing else on screen.
 - **Movement:** none. The card does not animate.
-- **Composition:** a header line, then four check-in lines in a fixed left-aligned block. Plain type, no icons, no stamp, no timestamp, no name.
+- **Composition:** the screenplay's signal log (CHAPTER_07 C07-11): a header line, a date line, a count line, four check-in lines with times, and a closing line, in a fixed left-aligned block. Plain type, no icons, no stamp, no name.
 - **Lighting:** none. Text only.
 - **Weather:** none.
 - **Palette:** white type on black. No colour.
@@ -125,18 +121,21 @@ This card is defined once here. It is the last image of the finale. CIN-END-A, C
 - **Dialogue:** none. The card text is also the subtitle band.
 - **Transition:** hold 10 s. Fade to black over 1 s. The next cinematic starts with a 1 to 2 s sound bridge, or the credits start in silence.
 
-**Card text (exact):**
+**Card text (exact, copied from CHAPTER_07 C07-11, lines 420 to 427):**
 
-> SIGNAL LOG — CIVIL-SUPPORT UNIT — FINAL CHECK-IN
->
-> CHECK-IN 1 — confirmed loss
-> CHECK-IN 2 — confirmed loss
-> CHECK-IN 3 — confirmed loss
-> CHECK-IN 4 — position not confirmed
+> UNIT SIGNAL LOG — PATENGA RELAY POST
+> DAY 19 (21 March 2027), 05:40 to 06:10
+> CHECK-INS: 4
+> 1. 05:44 — CONFIRMED LOSS
+> 2. 05:45 — CONFIRMED LOSS
+> 3. 05:47 — CONFIRMED LOSS
+> 4. 05:49 — POSITION NOT CONFIRMED
+> SCHEDULED SIGNAL 06:10 — NO FURTHER ENTRY
 
 Design notes:
-- CHECK-IN 4 is the one entry marked "position not confirmed". CHECK-IN 1 to 3 are marked "confirmed loss", in that order (CHAPTER_07 C07-11, the same order as the screenplay's card).
+- Entry 4 (05:49) is the one entry marked "POSITION NOT CONFIRMED". Entries 1 to 3 (05:44, 05:45, 05:47) are marked "CONFIRMED LOSS", in that order (CHAPTER_07 C07-11, copied exactly; D-010).
 - The rows are not labelled with names, roles or callsigns. The card does not say which check-in is which person. The hint is ambiguous by design (CANON 5.0; D-008).
+- The card is the screenplay's text. The earlier "SIGNAL LOG — CIVIL-SUPPORT UNIT — FINAL CHECK-IN" wording is retired.
 - The unit and command are fictional. No real signal or warning system is referenced.
 - The card is the same in all three codas and in the credits.
 
@@ -146,7 +145,7 @@ Design notes:
 
 | Point | Decision | Basis |
 |---|---|---|
-| MUS-07A | Used only in CIN-FIN-01, exits before the reply. | AUDIO_BIBLE 10 entry and exit rule |
+| MUS-07A | Used only in CIN-FIN-01, exits before the question. | AUDIO_BIBLE 10 entry and exit rule |
 | MUS-07B | Not used in this file or in CHAPTER_CINEMATICS CIN-07-03. C07-09 has no music under the recording and ends with "Nobody speaks" (screenplay). Silence after the last line. | Directive item 5; screenplay C07-09 TRANSITION; AUDIO_BIBLE 11.2 |
 | MUS-07C | Not used in this file. The held last pitch and "the sea takes over" cannot sit under a cut to silence. The question is spoken with no music. | AUDIO_BIBLE 9.5; CANON 5.0 |
 | Surge | Shock silence, 3 s. Counts toward the two-per-chapter limit in AUDIO_BIBLE 1.2 for Chapter 07. | AUDIO_BIBLE 1.2 |
@@ -236,7 +235,7 @@ Privacy: the account's private detail is kept. The envelope is not opened on scr
 
 ## 5. Routed items (not decided in this file)
 
-1. **Screenplay timing and the question line (DIR-04).** C07-10 is moved from Day 18 dusk to the morning of Day 19. Its reflection and question move to CIN-FIN-02. A scene ID is needed for the morning beat. Until DIR-04 moves the question line, C07-10 as written would speak the question twice or at the wrong time.
+1. **Screenplay timing (resolved by DIR-04, this revision).** C07-10 stays at Day 18 dusk (18:10), as CHAPTER_07 has it. The reply and reflection are not in this file (see CINEMATIC_BIBLE CIN-07-04). The question is in C07-11 on Day 19 at 05:40 and is in CIN-FIN-02. The morning beat uses the existing scene ID C07-11. No screenplay scene was renumbered or added.
 2. **Ending scenes (DIR-04, under D-008).** END-A-01 to -03, END-B-01 to -03 and END-C-01 to -03 were drafted as living scenes on an earlier timeline. That is superseded: the codas run Days 21 to 30, are record-only, and do not show any of the four alive after the surge. They are not depicted here. The earlier epilogue timeline and the "You can still ask me" beat (END-C-04) are superseded. This is the basis for closing NC-14 for this file.
 3. **Ending selection (DIR-03).** `ENDINGS.md` section 5 (Ending C: Montasir alone on the sand, recording played from his phone, Ahanaf present) and section 2 (shared Patenga structure) describe living characters. DIR-03 to align with D-008.
 4. **Bystander staging (DIR-04).** Sohel, Rumi, Kamal and the boat owners are placed away from the shoreline in CIN-FIN-01. Their fate is not set by D-008 and is not decided here.
@@ -246,4 +245,4 @@ Privacy: the account's private detail is kept. The envelope is not opened on scr
 8. **Register (EX-05).** Propose a DECISION_REGISTER entry for the finale rules in section 1, which implement D-008 (the surge, the codas, the card text). The card text is a proposal to be ruled by the Narrative Director and the Owner.
 9. **Cultural review (Cultural authenticity reviewer).** Bangla lines in CIN-FIN-01 and CIN-END-B are drafts. No call to prayer is placed in this sequence.
 10. **Task board.** No TSK ID exists for this file. EX-05 to raise.
-11. **Narration frame (D-011, DIR-04 to route).** The C07-10 line that begins "I have been asked since" implies that the narration was written after the events. The screenplay owner must reword it so the notebook ends at the morning of the surge. This file does not quote it.
+11. **Narration frame (D-011, checked by DIR-04, this revision).** The line that begins "I have been asked since" is not in the current CHAPTER_07. It was removed from C07-10 in the screenplay's earlier revision (03_SCREENPLAY/REVISION_LOG_ENDINGS.md, section 2). No post-surge narration remains in C07-10 or C07-11, so no screenplay change was made. This file does not quote the line.

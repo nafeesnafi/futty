@@ -54,7 +54,7 @@ The game has a prologue and seven chapters, using the canon names:
 - **Chapter 04, THE HUMAN QUEUE.** The shelter empties. Heba confronts Taisir. Montasir learns what his forward did to the people in Heba's queue. The boat team is assigned. Nafees volunteers.
 - **Chapter 05, THE QUIET HOUR.** The surge. The boat capsizes at the shore road wall. Nafees is lost while getting a child onto a rope. The team grieves differently. Montasir cannot speak.
 - **Chapter 06, THE SOURCE.** Ahanaf is found alive in a fish-drying shed, with the family he went for. The clip is exposed: a voice from a public video, a consumer tool, a scheduler, a rival officer's memo. Montasir's forward and his tick are revealed. Taisir admits her refusals. Ahanaf's first words are "You forwarded it." The public statement decision comes at the end of the chapter.
-- **Chapter 07, THE LAST SIGNAL.** Patenga Sea Beach. The consequences arrive. Taisir takes her share in front of the squad. Montasir plays Nafees's recording. At dawn on Day 18, just after Montasir speaks the final question, a sudden sea surge takes the four surviving members of the group: Montasir, Taisir, Dr Heba and Ahanaf. The scene cuts. The endings decide the record that follows.
+- **Chapter 07, THE LAST SIGNAL.** Patenga Sea Beach. The consequences arrive. Taisir takes her share in front of the squad. Montasir plays Nafees's recording at dusk on Day 18 (17:50), and the Patenga reply follows at 18:10. At dawn on Day 19 (21 March 2027), just after Montasir speaks the final question, a sudden sea surge takes the four surviving members of the group: Montasir, Taisir, Dr Heba and Ahanaf. The scene cuts. The endings decide the record that follows.
 
 ## What the player experiences
 
@@ -67,7 +67,7 @@ Their play is built from four kinds of activity, which are described fully in th
 3. **Speaking.** Conversations with Taisir, Heba, Nafees, Ahanaf, Shirin, Parveen and Sohel. Each has a grievance and a share of responsibility, and the player can push them in different directions.
 4. **Deciding.** Five plot decisions move the persistent variables TRUST, ACCOUNTABILITY, TEAM_BOND, CIVILIAN_TRUST, TRUTH_DISCLOSED and CHARACTER_RELATIONSHIPS: the handover tick in Chapter 01, the forward in Chapter 02, the list in Chapter 03, the boat assignment in Chapter 04 and the public statement in Chapter 06. The ending rule is stated once, in `PLOT_STRUCTURE.md`, under "Ending resolution rule".
 
-Some events are fixed in every playthrough: the clip is fabricated; Montasir forwards it before checking it; Ahanaf is found alive; Nafees is lost; Nafees's recording is delivered; and the four surviving members of the group are lost to a sudden sea surge at Patenga Sea Beach at dawn on Day 18. The player's choices decide what the team knows afterwards, who is protected, who is blamed and what the public is told.
+Some events are fixed in every playthrough: the clip is fabricated; Montasir forwards it before checking it; Ahanaf is found alive; Nafees is lost; Nafees's recording is delivered; and the four surviving members of the group are lost to a sudden sea surge at Patenga Sea Beach at dawn on Day 19 (21 March 2027). The player's choices decide what the team knows afterwards, who is protected, who is blamed and what the public is told.
 
 ## Endings
 
