@@ -1,0 +1,1 @@
+@GAME_STUDIO/CLAUDE.md
