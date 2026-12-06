@@ -43,7 +43,7 @@ Format: scene ID | before (short) | after (short) | reason.
 | C07-08 | "The transfer form open" on Sohel's phone. Rumi "sling". No weather. No Taisir line about the morning. | Paper transfer form, unsigned, in Sohel's jacket; phone shows the message that asked for it. Rumi "splint". Low yellow-grey cloud over the river mouth. Taisir: "Wall at six tomorrow, all of you. Be early." QUEUE_STATE HEBA_INDEPENDENT band read added. | R-5 (paper form; Ch05 canon kept). R-9. Foreshadowing F-3. |
 | C07-09 | Recording about 460 words. No boat note. No NAFEES_HANDLING read. Header deviations listed. | Boat note (NOTE_HELD). NAFEES_HANDLING four-branch read. Recording trimmed to about 300 words. Deviations rewritten in the header. "Sea doesn't care which of us is the bigger fool" kept. | R-2 (NOTE_HELD), R-6 (NAFEES_HANDLING), R-3 and CQ-15 (length). |
 | C07-10 | Reply, reflection, question at the end. "I have been asked since" paragraph. Chapter end in black. | Reply and reflection kept (present tense, no retrospective narration). Question removed. Radio advisory added. Heba: "Boats stay in. We're not boats." Taisir sets the 06:10 check-in. Transition to DAY 19, 05:40. | CANON 5.0 (question moves; Montasir must not narrate after death). Foreshadowing F-4. |
-| C07-11 (new) | — | Finale. Dawn, storm advisory (wind only). Shirt thrown to Rumi at the steps. Four check-ins (one per person). Question in narration. Surge. Hard cut mid-sentence. Signal-log card as transition. | CANON 5.0 (common finale, morning, four deaths, card, no body). |
+| C07-11 (new) | — | Finale. Dawn, storm advisory (wind only). Shirt passed down to Rumi at the steps. The roll is called once; four check-ins are answered on one line, unattributed on screen (no One/Two/Three/Four attribution). Question in narration. Surge. Hard cut mid-sentence. Signal-log card as transition. | CANON 5.0 (common finale, morning, four deaths, card, no body). Advisor review: ordinal attribution would let the player decode card line 4 as Montasir or Ahanaf, which the directive forbids. |
 | Logs | Chapter 07 foreshadowing log at the end. | Log updated with finale plants and payoffs. | Required by task 3. |
 
 ### Endings (ENDING_SCENES.md)
@@ -52,15 +52,15 @@ Format: scene ID | before (short) | after (short) | reason.
 |---|---|---|---|
 | Header | Seam: resolver after C07-10; codas begin at the question card; Day 19 to 27. | Seam: finale first (C07-11), codas after the card; Day 21 to 30; the four do not speak. | CANON 5.0. |
 | END-A-01 | Haq and Montasir sign the supervised-return review. Taisir signs under him. | Haq and Sohel. Review names the four. Sohel signs for the unit. | Montasir and Taisir are dead in the finale. |
-| END-A-02 | Heba at the desk with the boat owner. | Kamal and Sohel. A volunteer spells names back. "Position not confirmed. We write it that way." | Heba is dead. Heba's method continues through the volunteer. |
-| END-A-03 | Ahanaf and Montasir in the Detachment Nine room. | Shirin on the stair, the beanie on the rack. "Is it him?" The record says not confirmed. | Ahanaf is not speaking. Callback to C07-03 and Day 6. |
+| END-A-02 | Heba at the desk with the boat owner. | Kamal and Sohel. A volunteer spells names back. Kamal asks "Kar?" (whose); volunteer: "The paper doesn't say whose." | Heba is dead. Heba's method continues through the volunteer. Ordinal ("the fourth") removed to avoid decoding. |
+| END-A-03 | Ahanaf and Montasir in the Detachment Nine room. | Shirin on the stair, the beanie on the rack. "Is it him?" Volunteer: "One position is not confirmed. It doesn't say whose." | Ahanaf is not speaking. Callback to C07-03 and Day 6. Ambiguity kept. |
 | END-A-04 | Montasir and Ahanaf on the sand, Day 27. "You can still ask me." | Sohel on the sand, Day 30. The request is kept (tea to the wall). Card. | Montasir and Ahanaf are dead. |
-| END-B-01 | Haq closes the inquiry with Montasir reprimanded. | Haq closes it on the procedure. Four names on the file. Rumi counts them. | Montasir cannot be reprimanded in person. Record stays. |
+| END-B-01 | Haq closes the inquiry with Montasir reprimanded. | Haq closes it on the procedure. The four names in one neutral order (Ahanaf, Dr Heba, Montasir, Taisir). "One position is recorded as not confirmed." Rumi counts them. | Montasir cannot be reprimanded in person. Record stays. The "His position" sentence removed (it decoded the line to Ahanaf). |
 | END-B-02 | Heba and Montasir, the card written in the room. | Volunteer reads Montasir's Day 17 card aloud. Sohel spells "fifty-two" back. | Heba and Montasir are dead. The card is from C07-06's condition. |
 | END-B-03 | Sohel and Montasir in the kitchen. Tea. | Sohel sets a cup beside an empty chair. Rumi reads the notebook. | Montasir is dead. |
 | END-B-04 | Montasir, Taisir, Heba, Ahanaf on the driftwood. The unit laughs. | Sohel plays one line of the recording. The rest is private. Survivors on the driftwood. Card. | Four are dead. The private voice notes stay private. |
 | END-C-01 | Haq and Montasir sign the Cell's line. Taisir does not sign. | Sohel signs the unit's line, not the Cell's. | Montasir and Taisir are dead. Taisir's refusal is continued by Sohel. |
-| END-C-02 | Heba on the phone; Sohel's transfer approved. | Rezwan writes the four names in the lessons column, and "position not confirmed" beside the fourth. | Heba is dead. Callback to C07-02. The silence is broken only in writing. |
+| END-C-02 | Heba on the phone; Sohel's transfer approved. | Rezwan writes the four names in the lessons column, and "One position not confirmed" on its own line beneath them. | Heba is dead. Callback to C07-02. The silence is broken only in writing. No ordinal. |
 | END-C-03 | Ahanaf's flask on the bench, unopened. | Shirin and Nafees's mother share a flask. A volunteer reads the families' list, including the fourth line. | Ahanaf is not speaking. |
 | END-C-04 | Montasir alone on the sand, flask held closed. | Sohel alone; he opens the flask and sets the cap on the rail. "Ami ekhane." | Montasir is dead. The humane sentence goes to Sohel. |
 
@@ -143,6 +143,7 @@ If the narration frame is retrospective, these lines must be changed in their ow
 - Scene-field count (the 15 labels): C07 has 165 labels for 11 scenes; ENDING_SCENES has 180 labels for 12 scenes. Both match.
 - Stale strings in C07 and ENDING_SCENES: "I have been asked since", "question card", "begins after the resolver", "electronic", "sling", colon-form H1, "one step away": none found. "Day 27" appears only in the ENDING_SCENES seam note, which records its removal.
 - Montasir narration in the codas: none (grep of NARRATION lines in ENDING_SCENES found none).
+- Decode check (advisor): grep for "fourth", "His position", "Ar ekjon", "Position not confirmed", "One.", "Two.", "Three.", "Four.", "Here." across both files. Every hit is either the card, the recording's numbered list (Nafees's "One. Two. Three."), or a non-person use. No line attributes the unconfirmed position to a person or to an ordinal. Name order in every list is neutral (Ahanaf, Dr Heba, Montasir, Taisir).
 - Names: Samira, Samirah, Chowdhury, Ahnaf, Ahanf: none in the two files.
 - Taisir: she/her throughout.
 - No body, injury or drowning vocabulary in the finale or in the codas.

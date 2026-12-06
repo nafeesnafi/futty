@@ -15,7 +15,7 @@ It is a plan. It does not start any work. Under studio decision D-006 in the Dec
 
 **Honest status:**
 - The only file in `LAST_SIGNAL_CHATTOGRAM/` before this set is `CANON_BRIEF.md`. It is binding and it is the input to every phase.
-- Drafts exist for 72 documents across folders 01 to 11 and the root (`TASK_REGISTER.md` section 10). They were QA FAILED on 2026-12-06 (`11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`). No document is complete. Audio, art production, animation production, and engineering have no finished deliverables.
+- Drafts exist for 74 documents across folders 01 to 11 and the root (`TASK_REGISTER.md` section 10). They were QA FAILED on 2026-12-06 (`11_QUALITY_ASSURANCE/FINAL_GDD_APPROVAL.md`). No document is complete. Audio, art production, animation production, and engineering have no finished deliverables.
 - The Owner's finale directive (CANON_BRIEF section 5.0, decision D-008) is recorded and is part of the revision cycle (`TASK_REGISTER.md` section 11).
 - The Decision Register does not yet contain DEC-003 to DEC-006 for this project. They are referenced by the canon brief but are not recorded in `GAME_STUDIO/MANAGEMENT/DECISION_REGISTER.md`.
 - The Patenga coastal zone is the proposed vertical-slice area (DEC-006). It is not confirmed. No geographic data for it has been verified.

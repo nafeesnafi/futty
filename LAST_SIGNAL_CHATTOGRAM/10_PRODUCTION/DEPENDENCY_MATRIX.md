@@ -242,10 +242,12 @@ All IDs below are `LST-TSK-###`. Only the three-digit number is written in the t
 | 226 | OD-13 | Record of existing working log (09_TECHNICAL_DESIGN/REVISION_LOG.md); spike time-box MISSING (COO) |
 | 227 | OD-14, OD-15 (routed) | Record of existing working log (03_SCREENPLAY/REVISION_LOG_ENDINGS.md); feeds 207, 215 |
 | 228 | none | Record of existing working log (04_GAMEPLAY/REVISION_LOG.md); feeds 212, 166 to 170 |
+| 229 | none | Record of existing working log (05_BRANCHING_NARRATIVE/REVISION_LOG.md); feeds 206, 213 |
+| 230 | OD-14 (routed) | Record of existing working log (06_CINEMATICS/REVISION_LOG.md); feeds 214 |
 
 **Checks applied to this matrix:**
-- Every task ID from 001 to 228 appears once (planning set 001 to 138, document records 139 to 204 and 223 to 228, revision cycle 205 to 222).
-- Mechanical check (run on 2026-12-06): 228 rows in section 1, numbered 001 to 228 with no gaps or duplicates.
+- Every task ID from 001 to 230 appears once (planning set 001 to 138, document records 139 to 204 and 223 to 230, revision cycle 205 to 222).
+- Mechanical check (run on 2026-12-06): 230 rows in section 1, numbered 001 to 230 with no gaps or duplicates.
 - Every predecessor named exists in the register.
 - No cycles. The graph was checked by hand by walking every chain in section 3 to its root. Several tasks depend on higher-numbered tasks (for example 014, 040, 047, 048, 063 depend on 055, and 103 depends on 114), so the numbering is not a valid execution order. Execution order follows the dependencies, not the IDs. This check should be repeated mechanically if the register is edited.
 

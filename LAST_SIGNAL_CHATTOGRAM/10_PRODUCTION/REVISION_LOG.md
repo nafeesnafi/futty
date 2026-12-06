@@ -12,21 +12,21 @@
 
 | # | File | Change | Finding or source | Task IDs |
 |---|---|---|---|---|
-| 1 | `TASK_REGISTER.md` | Rule 1 (ID range 001 to 228). Rule 2 (statuses of drafts; a draft is not task completion). Tasks 206, 207, and 212 set to IN PROGRESS, because revision drafts exist in folders 03 and 04. Section 2 summary and status counts (226 IDs). OD-14 and OD-15 added. Row 105 now waits for 220. New section 10 (document records). New section 11 (revision cycle). Section 12 gaps: two stale statements corrected, and the spike and folder gaps added. | GV-01, GV-08; FINAL_GDD sections 6 and 7 | 139 to 228 added. 105 changed. 206, 207, 212 IN PROGRESS |
-| 2 | `DEPENDENCY_MATRIX.md` | Rows for 139 to 228 added. Row 105 waits for 220. Row 126 waits for 220. Check text updated. New section 2.1 (planned paths versus files found). New chain CP-5 (revision cycle). | GV-08; FINAL_GDD section 6 item 11; the planned-path mismatch | 139 to 228; 105; 126 |
+| 1 | `TASK_REGISTER.md` | Rule 1 (ID range 001 to 230). Rule 2 (statuses of drafts; a draft is not task completion). Tasks 206, 207, 212, and 214 set to IN PROGRESS, because revision drafts exist in folders 03, 04, 05 and 06. Section 2 summary and status counts (226 IDs). OD-14 and OD-15 added. Row 105 now waits for 220. New section 10 (document records). New section 11 (revision cycle). Section 12 gaps: two stale statements corrected, and the spike and folder gaps added. | GV-01, GV-08; FINAL_GDD sections 6 and 7 | 139 to 230 added. 105 changed. 206, 207, 212, 214 IN PROGRESS |
+| 2 | `DEPENDENCY_MATRIX.md` | Rows for 139 to 230 added. Row 105 waits for 220. Row 126 waits for 220. Check text updated. New section 2.1 (planned paths versus files found). New chain CP-5 (revision cycle). | GV-08; FINAL_GDD section 6 item 11; the planned-path mismatch | 139 to 230; 105; 126 |
 | 3 | `MILESTONES.md` | Honest status header. M0 set to QA FAILED (not achieved). Section 4 status and revision-cycle note. E0.4 confirmed NOT MET. E0.5 changed to MET IN SUBSTANCE, RECORD NOT CLOSED. X0.1 to X0.10 changed from NOT STARTED to evidence-based statuses. Section 10: OD-12, OD-14, OD-15, Section 19, spike time-box rows. New section: OPEN CHRO DECISION CHRO-GEO-01. | Task 5 of the brief; GV-07; P-18 | 001, 002, 105, 125 to 127; 205 to 222 |
 | 4 | `PRODUCTION_ROADMAP.md` | Honest status (stale "not written" statement corrected). Phase 0 status QA FAILED. Revision-cycle paragraph. Section 12 items 7 to 9 (OD-14, OD-15, budget, CHRO-GEO-01). | As row 3 | 205 to 222 |
 | 5 | `DEPARTMENT_RESPONSIBILITIES.md` | Section 2.3: BUDGETS.md and REVISION_LOG.md listed as owned. Section 2.15 and section 4 item 4: pointer to CHRO-GEO-01. | Task 4 of the brief; GV-07 | 136 |
 | 6 | `BUDGETS.md` | New. Financial budget scaffold. Every amount, the currency, and the total are MISSING. Each line names its OD code or task. Section 4 lists decisions not yet logged as OD codes. | Task 3 of the brief; PROJECT_STATUS section 3 (budget document expected) | 134, 135 |
 | 7 | `REVISION_LOG.md` | This file. | Task 6 of the brief | — |
 
-Mechanical checks run on 2026-12-06 (search counts, not a script): `TASK_REGISTER.md` and `DEPENDENCY_MATRIX.md` each have 228 rows numbered 001 to 228, with no gaps or duplicates. Status counts in `TASK_REGISTER.md`: 148 NOT STARTED, 3 IN PROGRESS, 20 UNDER REVIEW, 56 QA FAILED, 1 OWNER INPUT, 0 COMPLETED. These sum to 228 and match the register's section 2. The checks were run after the last edit to the register, but they must be re-run if the register changes again.
+Mechanical checks run on 2026-12-06 (search counts, not a script): `TASK_REGISTER.md` and `DEPENDENCY_MATRIX.md` each have 230 rows numbered 001 to 230, with no gaps or duplicates. Status counts in `TASK_REGISTER.md`: 147 NOT STARTED, 4 IN PROGRESS, 22 UNDER REVIEW, 56 QA FAILED, 1 OWNER INPUT, 0 COMPLETED. These sum to 230 and match the register's section 2. The checks were run after the last edit to the register, but they must be re-run if the register changes again.
 
 ---
 
 ## 2. Task IDs added
 
-- **139 to 204 and 223 to 228 (72 document records).** One record per document under `LAST_SIGNAL_CHATTOGRAM/`, with the status the document has. The 56 QA FAILED records are the documents of folders 01 to 09 that the failed set covers. The 15 UNDER REVIEW records are the root files, the six QA outputs, and six working logs (223 to 228). CANON_BRIEF.md is OWNER INPUT.
+- **139 to 204 and 223 to 230 (74 document records).** One record per document under `LAST_SIGNAL_CHATTOGRAM/`, with the status the document has. The 56 QA FAILED records are the documents of folders 01 to 09 that the failed set covers. The 17 UNDER REVIEW records are the root files, the six QA outputs, and eight working logs (223 to 230). CANON_BRIEF.md is OWNER INPUT.
 - **205 to 222 (18 revision tasks).** Owners are position IDs from the roster, each under its director. Acceptance criteria cite CANON 5.0 and D-008.
 
 ---

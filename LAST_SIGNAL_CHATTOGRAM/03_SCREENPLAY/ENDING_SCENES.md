@@ -52,7 +52,7 @@ LIGHTING: Morning light through the window, clean and white.
 ENVIRONMENTAL AUDIO: A pen scratches. The fan. A phone buzzes once in someone's pocket. Rumi shifts his splint.
 CHARACTER ACTION: Haq reads the review. Sohel reads the names twice, then signs one line under "for the unit". He does not write any other name.
 DIALOGUE:
-HAQ: The review records the forward at twenty-three fifty-two on Day 6, and the tick at twenty-two fifty. It records that the statement of Day 15 named both. It names the four members of the relay post on Day 19: Montasir Mustafa, Taisir Mustafa, Dr Heba, Ahanaf Abrar. Three are confirmed. For the fourth, the record says position not confirmed, and it says so in those words.
+HAQ: The review records the forward at twenty-three fifty-two on Day 6, and the tick at twenty-two fifty. It records that the statement of Day 15 named both. It names the four members of the relay post on Day 19: Ahanaf Abrar, Dr Heba, Montasir Mustafa, Taisir Mustafa. Three are confirmed. One position is recorded as not confirmed, and the record says so in those words, without a name.
 SOHEL: (reading) Leave for Abrar?
 HAQ: The leave is noted. The reason is not in this review. The member asked for it to be kept, and the board kept it.
 SOHEL: (signs, one line) For the unit.
@@ -70,7 +70,7 @@ CHAPTER: ENDING A — THE TRUTH
 LOCATION: Civil partner desk and the aid post queue, community hall. Street not yet verified.
 TIME: DAY 22 (24 March 2027, ASSUMPTION), 14:00.
 CHARACTERS: KAMAL (fishing cooperative boatman, a rope burn on one palm, bandage, ASSUMPTION carried from C05-04); CORPORAL SOHEL (at the desk); a VOLUNTEER from Dr Heba's network (unnamed, who learned the spell-it-back method at the desk); a QUEUE MOTHER (unnamed, with a child asleep on her shoulder). Dr Heba and Montasir are named on the list. They are not present.
-SCENE PURPOSE: The civilian network keeps the names, spelled back. The boat owner asks about the fourth line. The answer is the record's own words.
+SCENE PURPOSE: The civilian network keeps the names, spelled back. The boat owner asks about the unconfirmed line. The answer is the record's own words.
 VISUAL DESCRIPTION: The hall queue runs out the door. The desk has a stack of cards and a pen on a string. A radio on the table, with its aerial bent. A plastic sleeve, a register inside it, on the chair back. The cards are written in the hand of someone who was taught to spell names back.
 CAMERA DIRECTION: Sohel at the desk, from behind the queue. A close shot on Kamal's palm, held as he speaks. Then a pull back to show the full queue.
 LIGHTING: Warm electric light. The windows are bright grey.
@@ -79,8 +79,8 @@ CHARACTER ACTION: The volunteer writes each name on a card and spells it back to
 DIALOGUE:
 KAMAL: (Bangla) Ei kagoje ki likha? [What's written on this paper?]
 SOHEL: The names of the relay post. Four. The board's review, and the unit's. Three confirmed. One position not confirmed.
-KAMAL: Ar ekjon? [And the fourth?]
-VOLUNTEER: Position not confirmed. We write it that way. We don't write what we don't know.
+KAMAL: Kar? [Whose?]
+VOLUNTEER: The paper doesn't say whose. We write it the way it is. We don't write what we don't know.
 KAMAL: Eta shotti? [Is that true?]
 SOHEL: It's true. It's the only line on the paper that is.
 QUEUE MOTHER: (correcting the spelling of her son's name on the volunteer's card) Eta-i. [That one.]
@@ -104,7 +104,7 @@ ENVIRONMENTAL AUDIO: A television in another flat, low. The neighbour's child ki
 CHARACTER ACTION: Shirin reads the page twice. She folds it in four. She does not take the beanie from the rack.
 DIALOGUE:
 SHIRIN: Eta ki se? [Is it him?]
-VOLUNTEER: We don't know yet, Khala. The paper says not confirmed. It says that because it's what we know.
+VOLUNTEER: We don't know yet, Khala. The paper says one position is not confirmed. It doesn't say whose.
 SHIRIN: Ami jani. [I know.] (She reads the line about the leave again.) Leave noted. Reason kept at the member's request. (Beat.) He always kept things.
 VOLUNTEER: The board kept it. That was his request.
 SHIRIN: (quietly) Tahole thak. [Then let it be kept.] Matter ta bondho na. [The matter is not closed.]
@@ -168,8 +168,8 @@ CHARACTER ACTION: Haq closes the folder. Sohel signs the acknowledgement for the
 DIALOGUE:
 HAQ: The inquiry is closed. The finding is against the handover procedure. The forwarding is recorded in the file, and the board can no longer act on it, so the record stands as the last word. The verified account is accepted. The private detail is withheld, as the member asked.
 SOHEL: (quiet) He'd have wanted the procedure changed more than the record.
-HAQ: The procedure has changed. The file lists four names: Montasir Mustafa, Taisir Mustafa, Dr Heba, Ahanaf Abrar. Ahanaf Abrar's leave is recorded. The reason is withheld. His position is recorded as not confirmed.
-RUMI: (counting, one finger for each) Sir. Ma'am. Doctor. Hanu.
+HAQ: The procedure has changed. The file lists four names: Ahanaf Abrar, Dr Heba, Montasir Mustafa, Taisir Mustafa. The leave for Ahanaf Abrar is recorded, and the reason is withheld. One position is recorded as not confirmed.
+RUMI: (counting, one finger for each) Hanu. Doctor. Sir. Ma'am.
 HAQ: Four names on the file. That's the file.
 SOHEL: (signs) The unit's account says what we did.
 PLAYER INTERACTION: No choice. The verified text follows the MAJ-04 (UNIT) write. No write.
@@ -278,7 +278,7 @@ LIGHTING: Morning light, flat and clean. The room is orderly and cold.
 ENVIRONMENTAL AUDIO: A pen. A phone that does not ring. Sohel's bag strap creaking.
 CHARACTER ACTION: Haq reads the Cell's line aloud. Sohel reads it again, slowly. He does not sign the Cell's line. He signs under the unit's line.
 DIALOGUE:
-HAQ: The review is closed. The Joint Cell's finding is "a hostile campaign, with an error by a source." The forward is recorded as an error by a source. The file lists four members of the relay post: Montasir Mustafa, Taisir Mustafa, Dr Heba, Ahanaf Abrar. The matter is closed.
+HAQ: The review is closed. The Joint Cell's finding is "a hostile campaign, with an error by a source." The forward is recorded as an error by a source. The file lists four members of the relay post: Ahanaf Abrar, Dr Heba, Montasir Mustafa, Taisir Mustafa. The matter is closed.
 SOHEL: Whose error?
 HAQ: The source's. (A pause.) The Captain's statement of Day fifteen is attached. The line about the tick is not in it.
 SOHEL: (signs under the unit's line) I'm signing ours. Not the Cell's.
@@ -296,16 +296,16 @@ CHAPTER: ENDING C — THE SILENCE
 LOCATION: Joint Coordination Cell review room. Fictional building; street not yet verified.
 TIME: DAY 22 (24 March 2027, ASSUMPTION), 10:00.
 CHARACTERS: COLONEL IQBAL REZWAN (at the wall board with a pen); CAPTAIN NASRIN HAQ (back row, with folder). The four named are not present.
-SCENE PURPOSE: The Cell's lessons column has no names. Rezwan writes the four, in full, with the times, and writes the fourth line in the record's own words. He does not change the Cell's finding. He adds the names. This is the one place where the silence is broken, by the institution, and only in writing.
+SCENE PURPOSE: The Cell's lessons column has no names. Rezwan writes the four names, in full, and on its own line beneath them writes the record's own words. He does not change the Cell's finding. He adds the names. This is the one place where the silence is broken, by the institution, and only in writing.
 VISUAL DESCRIPTION: A long table, too polished. A wall board with a column headed "Lessons", blank. The Cell's finding is pinned at the top. Rezwan stands at the board. His reading glasses are on his forehead, as on Day 16.
-CAMERA DIRECTION: Two-shot of Rezwan and Haq from the door. A close shot on the pen writing the first name. A close shot on the fourth line, as he writes "position not confirmed".
+CAMERA DIRECTION: Two-shot of Rezwan and Haq from the door. A close shot on the pen writing the first name. A close shot on the line beneath the names, as he writes "One position not confirmed."
 LIGHTING: Overhead strip, white, flat. The map's blue lines are the only colour.
 ENVIRONMENTAL AUDIO: A projector fan. The pen on the board. Shoes on the floor.
 CHARACTER ACTION: Rezwan writes four lines on the board. He caps the pen. He does not look at Haq. Haq looks at the board for a long moment.
 DIALOGUE:
 REZWAN: The lessons column needs names.
 HAQ: The lessons column is for the Cell, sir.
-REZWAN: Then the Cell can read them. (He has written four names in full, with the times. Beside the fourth he has written: position not confirmed.)
+REZWAN: Then the Cell can read them. (He has written four names in full. Beneath them, on its own line, he has written: One position not confirmed.)
 HAQ: The finding says "error by a source." This column does not say that.
 REZWAN: No. (He puts the cap on the pen.) A unit officer told me once that a column with no names in it is a column that can be read by anyone. I am writing the names so that nobody can read it as a rumour.
 HAQ: The annex is attached, sir.
@@ -321,12 +321,12 @@ CHAPTER: ENDING C — THE SILENCE
 LOCATION: Eastern shelter clinic, outdoor bench under the tree. Category only; street not yet verified.
 TIME: DAY 24 (26 March 2027, ASSUMPTION), 16:00.
 CHARACTERS: SHIRIN ABRAR (on the bench, a flask in her lap); NAFEES'S MOTHER (on the bench, her grey shawl around her shoulders); a VOLUNTEER from the families' list (standing, reading from a sheet). The four are not present.
-SCENE PURPOSE: The families' list is read in full, and the fourth line is read as the record reads it. The two mothers sit with one flask. No one says a name that is not on the list. The silence is shared, not punished.
+SCENE PURPOSE: The families' list is read in full, and the line marked not confirmed is read as the record reads it. The two mothers sit with one flask. No one says a name that is not on the list. The silence is shared, not punished.
 VISUAL DESCRIPTION: The bench, the tree, the drying blankets. The flask has a dent in the lid. The garden has nobody else in it except the volunteer at the gate, with the sheet.
-CAMERA DIRECTION: Two-shot of the mothers from the side. A close shot on the flask being opened. A slow move to the volunteer's sheet as she reads the fourth line.
+CAMERA DIRECTION: Two-shot of the mothers from the side. A close shot on the flask being opened. A slow move to the volunteer's sheet as she reads the line marked not confirmed.
 LIGHTING: Late sun through leaves. Patchy and warm.
 ENVIRONMENTAL AUDIO: Drying blankets flapping. A crow. A tap running somewhere. The volunteer's voice, low.
-CHARACTER ACTION: Shirin pours tea into one cup and hands it to Nafees's mother. Nafees's mother holds it. Neither drinks at once. The volunteer reads three names and stops, then reads the fourth line.
+CHARACTER ACTION: Shirin pours tea into one cup and hands it to Nafees's mother. Nafees's mother holds it. Neither drinks at once. The volunteer reads the families' list, and stops at the line marked not confirmed.
 DIALOGUE:
 VOLUNTEER: (reading the families' list, low) Three confirmed. (Beat.) One position not confirmed. (She folds the sheet and nods to the bench.)
 NAFEES'S MOTHER: (quietly) Thik ache. [All right.]
