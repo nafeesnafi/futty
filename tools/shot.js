@@ -62,8 +62,15 @@ fs.mkdirSync(outDir, { recursive: true });
       await view(page, 'c2-alley', [30, 1.7, 34, 0.1, -0.02]);
       await view(page, 'c3-warehouse', [-30, 1.7, 26, 0.15, 0.02]);
       await view(page, 'c4-overview', [-50, 22, 64, -0.6, -0.38]);
-      const info = await page.evaluate(() => { const r = VG.Game.renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geos: r.memory.geometries, texs: r.memory.textures, wx: VG.Game.wx }; });
-      console.log('renderer.info (last pass):', JSON.stringify(info));
+      // renderer.info resets on every render() call (post passes included): sum one whole frame instead
+      const info = await page.evaluate(() => new Promise(res => {
+        const r = VG.Game.renderer.info; r.autoReset = false; r.reset();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const o = { calls: r.render.calls, tris: r.render.triangles, geos: r.memory.geometries, texs: r.memory.textures, wx: VG.Game.wx };
+          r.autoReset = true; res(o);
+        }));
+      }));
+      console.log('renderer.info (whole frame):', JSON.stringify(info));
       await page.close();
     }
     for (const ch of [0, 1, 2, 3]) {
