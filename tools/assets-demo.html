@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gorilla Bahini asset library</title>
+<style>
+  body { margin: 0; background: #222; color: #ddd; font: 12px sans-serif; overflow: hidden; }
+  #signs { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #111; }
+  #signs canvas { width: 236px; height: 59px; }
+  #info { position: absolute; left: 6px; top: 4px; }
+</style>
+</head>
+<body>
+<div id="info">?view=models (default) | pbr | signs &nbsp; ?start=0&amp;count=48 &nbsp; ?ids=a,b</div>
+<div id="signs"></div>
+<!-- Paths: the library resolves assets relative to games/vanguard/ from its own script URL. -->
+<script src="../games/shared/lib/three.min.js"></script>
+<script>window.VG = {};</script>
+<script src="../games/vanguard/js/lib/gltf-loader.js"></script>
+<script src="../games/vanguard/js/assets.js"></script>
+<script src="../games/vanguard/js/signs.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search);
+  const view = q.get('view') || 'models';
+  const W = innerWidth, H = innerHeight - (view === 'signs' ? 0 : 140);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(W, H); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  document.body.insertBefore(renderer.domElement, document.body.firstChild);
+  window.VG.Render = { renderer };
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x9db4c8);
+  // simple sky environment for reflections
+  const envScene = new THREE.Scene();
+  const skyGeo = new THREE.SphereGeometry(50, 32, 16);
+  const cols = []; const pos = skyGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 50; const c = new THREE.Color().lerpColors(new THREE.Color(0x5a5040), new THREE.Color(0xcfe3f5), Math.max(0, y * 0.5 + 0.5)); cols.push(c.r, c.g, c.b); }
+  skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  envScene.add(new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(envScene).texture;
+  scene.add(new THREE.HemisphereLight(0xcfe3f5, 0x5a5040, 0.6));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
+  sun.position.set(30, 50, 25); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 150 });
+  scene.add(sun);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x777777, roughness: 0.9 }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 500);
+
+  function label(text, x, z, y) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 64;
+    const g = c.getContext('2d'); g.fillStyle = 'rgba(0,0,0,0.65)'; g.fillRect(0, 0, 512, 64);
+    g.fillStyle = '#fff'; g.font = '26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 32);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false }));
+    s.scale.set(3.6, 0.45, 1); s.position.set(x, y, z); scene.add(s);
+  }
+
+  const CELL = 4.5;
+  if (view === 'models') {
+    let list = await VG.Assets.list();
+    if (q.get('ids')) { const ids = q.get('ids').split(','); list = ids.map((id) => ({ id, bbox: null })); }
+    const start = +(q.get('start') || 0), count = +(q.get('count') || 48);
+    list = list.slice(start, start + count);
+    const COLS = Math.ceil(Math.sqrt(list.length * 1.4));
+    const groups = await Promise.all(list.map((e) => VG.Assets.load(e.id)));
+    groups.forEach((g, i) => {
+      const col = i % COLS, row = Math.floor(i / COLS);
+      const x = (col - (COLS - 1) / 2) * CELL, z = row * CELL;
+      const box = new THREE.Box3().setFromObject(g); const size = box.getSize(new THREE.Vector3());
+      const fit = Math.min(1, (CELL * 0.85) / Math.max(size.x, size.z, 0.01));
+      g.scale.setScalar(fit);
+      const b2 = new THREE.Box3().setFromObject(g); const c = b2.getCenter(new THREE.Vector3());
+      g.position.set(x - c.x, -b2.min.y, z - c.z);
+      scene.add(g);
+      const id = list[i].id;
+      label(id + ' ' + size.x.toFixed(1) + 'x' + size.y.toFixed(1) + 'x' + size.z.toFixed(1) + 'm' + (fit < 1 ? ' (x' + fit.toFixed(2) + ')' : '') + (g.userData.missing ? ' MISSING' : ''), x, z + CELL * 0.42, 0.05 + 0.3);
+    });
+    const rows = Math.ceil(list.length / COLS);
+    camera.position.set(0, rows * CELL * 0.75 + 4, rows * CELL + 7); camera.lookAt(0, 0, rows * CELL * 0.45);
+    if (q.get('close')) { camera.position.set(0, 3.2, 6.5); camera.lookAt(0, 0.6, 0); }
+  } else if (view === 'pbr') {
+    const sets = (await VG.Assets.pbrSets()).map((p) => p.id).concat(['asphalt_02', 'brick_4', 'corrugated_iron_02']);
+    const COLS = 6;
+    sets.forEach((s, i) => {
+      const col = i % COLS, row = Math.floor(i / COLS);
+      const x = (col - (COLS - 1) / 2) * 3.4, z = row * 3.4;
+      const p = VG.Assets.pbr(s, 1);
+      const geo = new THREE.BoxGeometry(2.4, 2.4, 2.4);
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(Object.assign({}, p, { aoMap: p.aoMap || null })));
+      m.position.set(x, 1.2, z); m.rotation.y = 0.6; m.castShadow = m.receiveShadow = true; scene.add(m);
+      label(s, x, z + 1.75, 0.3);
+    });
+    const rows = Math.ceil(sets.length / COLS);
+    camera.position.set(0, 9, rows * 3.4 + 7); camera.lookAt(0, 0.5, rows * 3.4 * 0.4);
+  }
+
+  // sign strip (2D) and, in the signs view, signs on boards in 3D
+  await Promise.race([VG.Signs.ready, new Promise((r) => setTimeout(r, 4000))]);
+  const strip = document.getElementById('signs');
+  const styles = ['flex', 'lit', 'painted', 'faded'];
+  const n = view === 'signs' ? VG.Signs.names.length : 12;
+  for (let i = 0; i < n; i++) {
+    const nm = VG.Signs.names[i];
+    const t = VG.Signs.texture({ bn: nm.bn, en: i % 3 === 2 ? nm.phoneBn : nm.en, kind: nm.kind, style: styles[i % 4] });
+    strip.appendChild(t.image);
+  }
+  if (view === 'signs') { renderer.domElement.style.display = 'none'; strip.style.position = 'static'; }
+
+  // give textures a moment, then render
+  await new Promise((r) => setTimeout(r, 1500));
+  renderer.render(scene, camera);
+  console.log('tris', renderer.info.render.triangles, 'calls', renderer.info.render.calls);
+  window.__done = true;
+})().catch((e) => { console.error(e); window.__done = true; });
+</script>
+</body>
+</html>

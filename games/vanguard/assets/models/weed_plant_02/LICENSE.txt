@@ -1,0 +1,4 @@
+CC0 1.0 Universal (public domain dedication)
+Source: Poly Haven, https://polyhaven.com/a/weed_plant_02
+Kind: model. Optimised for Gorilla Bahini by tools/fetch-assets.js (simplified, textures resized/re-encoded).
+https://creativecommons.org/publicdomain/zero/1.0/

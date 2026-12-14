@@ -1,0 +1,6081 @@
+{
+ "models": [
+  {
+   "id": "Barrel_01",
+   "file": "assets/models/Barrel_01/Barrel_01.glb",
+   "tris": 2682,
+   "srcTris": 2682,
+   "size": 196696,
+   "bbox": {
+    "min": [
+     -0.282,
+     -0.007,
+     -0.282
+    ],
+    "max": [
+     0.282,
+     0.873,
+     0.282
+    ],
+    "size": [
+     0.563,
+     0.88,
+     0.563
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "oil drum",
+   "source": "https://polyhaven.com/a/Barrel_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "barrel_03",
+   "file": "assets/models/barrel_03/barrel_03.glb",
+   "tris": 1473,
+   "srcTris": 1473,
+   "size": 138236,
+   "bbox": {
+    "min": [
+     -0.317,
+     0,
+     -0.319
+    ],
+    "max": [
+     0.317,
+     0.93,
+     0.319
+    ],
+    "size": [
+     0.634,
+     0.93,
+     0.639
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "oil drum",
+   "source": "https://polyhaven.com/a/barrel_03",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "caged_hanging_light",
+   "file": "assets/models/caged_hanging_light/caged_hanging_light.glb",
+   "tris": 14249,
+   "srcTris": 22893,
+   "size": 614184,
+   "bbox": {
+    "min": [
+     -0.58,
+     -0.75,
+     -0.157
+    ],
+    "max": [
+     0.582,
+     0,
+     0.157
+    ],
+    "size": [
+     1.162,
+     0.75,
+     0.315
+    ]
+   },
+   "scale": 1,
+   "category": "shop",
+   "note": "hanging bulb cage",
+   "source": "https://polyhaven.com/a/caged_hanging_light",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "cardboard_box_01",
+   "file": "assets/models/cardboard_box_01/cardboard_box_01.glb",
+   "tris": 14250,
+   "srcTris": 16952,
+   "size": 408308,
+   "bbox": {
+    "min": [
+     -0.192,
+     -0.007,
+     -0.225
+    ],
+    "max": [
+     0.195,
+     0.335,
+     0.291
+    ],
+    "size": [
+     0.387,
+     0.342,
+     0.516
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "carton",
+   "source": "https://polyhaven.com/a/cardboard_box_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "concrete_road_barrier_02",
+   "file": "assets/models/concrete_road_barrier_02/concrete_road_barrier_02.glb",
+   "tris": 14248,
+   "srcTris": 23822,
+   "size": 719096,
+   "bbox": {
+    "min": [
+     -0.776,
+     -0.003,
+     -0.254
+    ],
+    "max": [
+     0.789,
+     1.109,
+     0.188
+    ],
+    "size": [
+     1.565,
+     1.112,
+     0.442
+    ]
+   },
+   "scale": 1,
+   "category": "street",
+   "note": "jersey barrier, cover",
+   "source": "https://polyhaven.com/a/concrete_road_barrier_02",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "covered_car",
+   "file": "assets/models/covered_car/covered_car.glb",
+   "tris": 12592,
+   "srcTris": 12592,
+   "size": 712980,
+   "bbox": {
+    "min": [
+     -0.847,
+     0,
+     -2.166
+    ],
+    "max": [
+     0.942,
+     1.411,
+     2.214
+    ],
+    "size": [
+     1.789,
+     1.411,
+     4.38
+    ]
+   },
+   "scale": 1,
+   "category": "vehicle",
+   "note": "car under tarp",
+   "source": "https://polyhaven.com/a/covered_car",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "covered_car_wheel_01",
+     "tris": 2016,
+     "size": [
+      0.161,
+      0.598,
+      0.598
+     ],
+     "center": [
+      0.758,
+      0.3,
+      1.281
+     ]
+    },
+    {
+     "name": "covered_car_wheel_02",
+     "tris": 2016,
+     "size": [
+      0.161,
+      0.6,
+      0.6
+     ],
+     "center": [
+      -0.682,
+      0.3,
+      1.281
+     ]
+    },
+    {
+     "name": "covered_car_wheel_03",
+     "tris": 2016,
+     "size": [
+      0.161,
+      0.6,
+      0.6
+     ],
+     "center": [
+      -0.672,
+      0.3,
+      -1.299
+     ]
+    },
+    {
+     "name": "covered_car_wheel_04",
+     "tris": 2016,
+     "size": [
+      0.161,
+      0.6,
+      0.6
+     ],
+     "center": [
+      0.748,
+      0.3,
+      -1.299
+     ]
+    },
+    {
+     "name": "covered_car",
+     "tris": 4528,
+     "size": [
+      1.789,
+      1.285,
+      4.38
+     ],
+     "center": [
+      0.048,
+      0.768,
+      0.024
+     ]
+    }
+   ]
+  },
+  {
+   "id": "exterior_aircon_unit",
+   "file": "assets/models/exterior_aircon_unit/exterior_aircon_unit.glb",
+   "tris": 14274,
+   "srcTris": 18986,
+   "size": 1931136,
+   "bbox": {
+    "min": [
+     -0.893,
+     -0.32,
+     -0.216
+    ],
+    "max": [
+     0.907,
+     0.608,
+     0.158
+    ],
+    "size": [
+     1.8,
+     0.928,
+     0.374
+    ]
+   },
+   "scale": 1,
+   "category": "wall",
+   "note": "split AC outdoor unit; hang on facades",
+   "source": "https://polyhaven.com/a/exterior_aircon_unit",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "exterior_aircon_unit",
+     "tris": 7137,
+     "size": [
+      0.8,
+      0.928,
+      0.374
+     ],
+     "center": [
+      -0.493,
+      0.144,
+      -0.029
+     ]
+    },
+    {
+     "name": "exterior_aircon_unit_rusted",
+     "tris": 7137,
+     "size": [
+      0.8,
+      0.928,
+      0.374
+     ],
+     "center": [
+      0.507,
+      0.144,
+      -0.029
+     ]
+    }
+   ],
+   "presets": [
+    "exterior_aircon_unit",
+    "exterior_aircon_unit_rusted"
+   ]
+  },
+  {
+   "id": "fern_02",
+   "file": "assets/models/fern_02/fern_02.glb",
+   "tris": 6232,
+   "srcTris": 6232,
+   "size": 296248,
+   "bbox": {
+    "min": [
+     -0.528,
+     -0.031,
+     -0.422
+    ],
+    "max": [
+     1.444,
+     0.397,
+     1.302
+    ],
+    "size": [
+     1.973,
+     0.428,
+     1.724
+    ]
+   },
+   "scale": 1,
+   "category": "plant",
+   "note": "fern",
+   "source": "https://polyhaven.com/a/fern_02",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "fern_02_b",
+     "tris": 2384,
+     "size": [
+      0.99,
+      0.428,
+      0.894
+     ],
+     "center": [
+      -0.033,
+      0.183,
+      0.025
+     ]
+    },
+    {
+     "name": "fern_02_c",
+     "tris": 2248,
+     "size": [
+      0.874,
+      0.349,
+      0.765
+     ],
+     "center": [
+      1.007,
+      0.146,
+      -0.035
+     ]
+    },
+    {
+     "name": "fern_02_a",
+     "tris": 784,
+     "size": [
+      0.552,
+      0.287,
+      0.613
+     ],
+     "center": [
+      -0.022,
+      0.115,
+      0.995
+     ]
+    },
+    {
+     "name": "fern_02_d",
+     "tris": 816,
+     "size": [
+      0.573,
+      0.213,
+      0.593
+     ],
+     "center": [
+      0.996,
+      0.093,
+      0.945
+     ]
+    }
+   ],
+   "presets": [
+    "fern_02_a",
+    "fern_02_b",
+    "fern_02_c",
+    "fern_02_d"
+   ]
+  },
+  {
+   "id": "flood_lights",
+   "file": "assets/models/flood_lights/flood_lights.glb",
+   "tris": 14431,
+   "srcTris": 76868,
+   "size": 999532,
+   "bbox": {
+    "min": [
+     -2.434,
+     -0.02,
+     -0.875
+    ],
+    "max": [
+     2.163,
+     1.786,
+     1.238
+    ],
+    "size": [
+     4.597,
+     1.806,
+     2.113
+    ]
+   },
+   "scale": 1,
+   "category": "yard",
+   "note": "flood light mast head",
+   "source": "https://polyhaven.com/a/flood_lights",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "flood_lights_cable_a_geo",
+     "tris": 574,
+     "size": [
+      0.373,
+      1.36,
+      0.811
+     ],
+     "center": [
+      1.977,
+      0.661,
+      0.832
+     ]
+    },
+    {
+     "name": "flood_lights_cable_b_geo",
+     "tris": 504,
+     "size": [
+      0.373,
+      0.981,
+      0.783
+     ],
+     "center": [
+      1.977,
+      0.47,
+      -0.154
+     ]
+    },
+    {
+     "name": "flood_lights_cable_extension_geo",
+     "tris": 164,
+     "size": [
+      0.008,
+      0.957,
+      0.039
+     ],
+     "center": [
+      1.6,
+      0.478,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_a_bar",
+     "tris": 226,
+     "size": [
+      0.646,
+      0.055,
+      0.209
+     ],
+     "center": [
+      -2,
+      0.026,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_a_handle_01",
+     "tris": 350,
+     "size": [
+      0.285,
+      0.239,
+      0.068
+     ],
+     "center": [
+      -2.2,
+      0.299,
+      0.988
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_a_handle_02",
+     "tris": 350,
+     "size": [
+      0.285,
+      0.242,
+      0.05
+     ],
+     "center": [
+      -1.8,
+      0.298,
+      1.003
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_a_light_01",
+     "tris": 848,
+     "size": [
+      0.244,
+      0.179,
+      0.215
+     ],
+     "center": [
+      -2.202,
+      0.209,
+      1.012
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_a_light_02",
+     "tris": 848,
+     "size": [
+      0.244,
+      0.18,
+      0.209
+     ],
+     "center": [
+      -1.798,
+      0.205,
+      1.013
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_a_support_01",
+     "tris": 92,
+     "size": [
+      0.222,
+      0.164,
+      0.046
+     ],
+     "center": [
+      -2.2,
+      0.136,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_a_support_02",
+     "tris": 92,
+     "size": [
+      0.221,
+      0.164,
+      0.034
+     ],
+     "center": [
+      -1.8,
+      0.136,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_b_bar",
+     "tris": 226,
+     "size": [
+      0.646,
+      0.055,
+      0.209
+     ],
+     "center": [
+      -1,
+      0.026,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_b_handle",
+     "tris": 526,
+     "size": [
+      0.063,
+      0.309,
+      0.196
+     ],
+     "center": [
+      -1,
+      0.206,
+      0.967
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_b_light_01",
+     "tris": 878,
+     "size": [
+      0.274,
+      0.18,
+      0.207
+     ],
+     "center": [
+      -1.2,
+      0.203,
+      1.013
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_b_light_02",
+     "tris": 878,
+     "size": [
+      0.274,
+      0.179,
+      0.213
+     ],
+     "center": [
+      -0.8,
+      0.207,
+      1.012
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_b_support_01",
+     "tris": 92,
+     "size": [
+      0.222,
+      0.164,
+      0.047
+     ],
+     "center": [
+      -1.2,
+      0.136,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_floor_double_b_support_02",
+     "tris": 92,
+     "size": [
+      0.222,
+      0.164,
+      0.039
+     ],
+     "center": [
+      -0.8,
+      0.136,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_floor_single_a_bar",
+     "tris": 440,
+     "size": [
+      0.246,
+      0.055,
+      0.209
+     ],
+     "center": [
+      0,
+      0.026,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_floor_single_a_handle",
+     "tris": 350,
+     "size": [
+      0.283,
+      0.239,
+      0.071
+     ],
+     "center": [
+      0,
+      0.298,
+      0.99
+     ]
+    },
+    {
+     "name": "flood_lights_floor_single_a_light",
+     "tris": 848,
+     "size": [
+      0.244,
+      0.179,
+      0.212
+     ],
+     "center": [
+      0.002,
+      0.207,
+      1.013
+     ]
+    },
+    {
+     "name": "flood_lights_floor_single_a_support",
+     "tris": 216,
+     "size": [
+      0.222,
+      0.164,
+      0.06
+     ],
+     "center": [
+      0,
+      0.136,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_floor_single_b_bar",
+     "tris": 440,
+     "size": [
+      0.246,
+      0.055,
+      0.209
+     ],
+     "center": [
+      0.5,
+      0.026,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_floor_single_b_handle",
+     "tris": 512,
+     "size": [
+      0.063,
+      0.309,
+      0.195
+     ],
+     "center": [
+      0.5,
+      0.211,
+      0.967
+     ]
+    },
+    {
+     "name": "flood_lights_floor_single_b_light",
+     "tris": 878,
+     "size": [
+      0.275,
+      0.18,
+      0.215
+     ],
+     "center": [
+      0.5,
+      0.209,
+      1.015
+     ]
+    },
+    {
+     "name": "flood_lights_floor_single_b_support",
+     "tris": 60,
+     "size": [
+      0.223,
+      0.164,
+      0.045
+     ],
+     "center": [
+      0.5,
+      0.136,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_floor_single_handle_c",
+     "tris": 1478,
+     "size": [
+      0.372,
+      0.342,
+      0.205
+     ],
+     "center": [
+      1,
+      0.171,
+      0.942
+     ]
+    },
+    {
+     "name": "flood_lights_floor_single_light_c",
+     "tris": 848,
+     "size": [
+      0.244,
+      0.177,
+      0.211
+     ],
+     "center": [
+      1,
+      0.158,
+      0.99
+     ]
+    },
+    {
+     "name": "flood_lights_plug_a",
+     "tris": 134,
+     "size": [
+      0.046,
+      0.056,
+      0.039
+     ],
+     "center": [
+      1.5,
+      0.028,
+      0.99
+     ]
+    },
+    {
+     "name": "flood_lights_plug_b",
+     "tris": 304,
+     "size": [
+      0.046,
+      0.083,
+      0.046
+     ],
+     "center": [
+      1.4,
+      0.041,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_plug_brick.",
+     "tris": 80,
+     "size": [
+      0.038,
+      0.111,
+      0.02
+     ],
+     "center": [
+      1.6,
+      0.056,
+      1
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_a_bar",
+     "tris": 254,
+     "size": [
+      0.646,
+      0.82,
+      0.199
+     ],
+     "center": [
+      -2,
+      1.01,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_a_cable",
+     "tris": 396,
+     "size": [
+      0.403,
+      1.541,
+      0.91
+     ],
+     "center": [
+      -2.05,
+      0.771,
+      -0.42
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_a_handle_01",
+     "tris": 350,
+     "size": [
+      0.284,
+      0.241,
+      0.05
+     ],
+     "center": [
+      -2.2,
+      1.666,
+      -0.003
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_a_handle_02",
+     "tris": 350,
+     "size": [
+      0.285,
+      0.242,
+      0.09
+     ],
+     "center": [
+      -1.8,
+      1.663,
+      -0.012
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_a_light_01",
+     "tris": 848,
+     "size": [
+      0.244,
+      0.18,
+      0.209
+     ],
+     "center": [
+      -2.201,
+      1.567,
+      0.012
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_a_light_02",
+     "tris": 848,
+     "size": [
+      0.243,
+      0.18,
+      0.214
+     ],
+     "center": [
+      -1.795,
+      1.572,
+      0.016
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_a_stand",
+     "tris": 745,
+     "size": [
+      0.709,
+      0.949,
+      0.762
+     ],
+     "center": [
+      -2.079,
+      0.473,
+      0.026
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_a_support_01",
+     "tris": 92,
+     "size": [
+      0.222,
+      0.164,
+      0.046
+     ],
+     "center": [
+      -2.2,
+      1.503,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_a_support_02",
+     "tris": 92,
+     "size": [
+      0.223,
+      0.164,
+      0.053
+     ],
+     "center": [
+      -1.8,
+      1.503,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_b_bar",
+     "tris": 254,
+     "size": [
+      0.646,
+      0.82,
+      0.199
+     ],
+     "center": [
+      -1,
+      1.01,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_b_cable",
+     "tris": 374,
+     "size": [
+      0.444,
+      1.54,
+      0.807
+     ],
+     "center": [
+      -1.069,
+      0.771,
+      -0.374
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_b_handle",
+     "tris": 526,
+     "size": [
+      0.063,
+      0.309,
+      0.196
+     ],
+     "center": [
+      -1,
+      1.573,
+      -0.033
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_b_light_01",
+     "tris": 878,
+     "size": [
+      0.275,
+      0.18,
+      0.211
+     ],
+     "center": [
+      -1.2,
+      1.567,
+      0.012
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_b_light_02",
+     "tris": 878,
+     "size": [
+      0.275,
+      0.18,
+      0.216
+     ],
+     "center": [
+      -0.8,
+      1.571,
+      0.013
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_b_stand",
+     "tris": 745,
+     "size": [
+      0.707,
+      0.949,
+      0.759
+     ],
+     "center": [
+      -0.92,
+      0.473,
+      0.024
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_b_support_01",
+     "tris": 92,
+     "size": [
+      0.222,
+      0.164,
+      0.046
+     ],
+     "center": [
+      -1.2,
+      1.503,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_b_support_02",
+     "tris": 92,
+     "size": [
+      0.223,
+      0.164,
+      0.048
+     ],
+     "center": [
+      -0.8,
+      1.503,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_c_bar",
+     "tris": 89,
+     "size": [
+      0.646,
+      0.82,
+      0.055
+     ],
+     "center": [
+      0,
+      0.908,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_c_cable",
+     "tris": 388,
+     "size": [
+      0.412,
+      1.421,
+      0.784
+     ],
+     "center": [
+      -0.045,
+      0.71,
+      -0.355
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_c_light_01",
+     "tris": 878,
+     "size": [
+      0.275,
+      0.18,
+      0.213
+     ],
+     "center": [
+      -0.2,
+      1.469,
+      0.015
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_c_light_02",
+     "tris": 878,
+     "size": [
+      0.275,
+      0.18,
+      0.217
+     ],
+     "center": [
+      0.201,
+      1.464,
+      0.013
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_c_stand",
+     "tris": 745,
+     "size": [
+      0.763,
+      0.949,
+      0.705
+     ],
+     "center": [
+      0.022,
+      0.473,
+      -0.084
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_c_support_01",
+     "tris": 92,
+     "size": [
+      0.223,
+      0.164,
+      0.049
+     ],
+     "center": [
+      -0.2,
+      1.401,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_standing_double_c_support_02",
+     "tris": 92,
+     "size": [
+      0.223,
+      0.164,
+      0.049
+     ],
+     "center": [
+      0.2,
+      1.401,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_standing_single_bar",
+     "tris": 250,
+     "size": [
+      0.246,
+      0.82,
+      0.199
+     ],
+     "center": [
+      1,
+      1.01,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_standing_single_cable",
+     "tris": 335,
+     "size": [
+      0.445,
+      1.544,
+      0.804
+     ],
+     "center": [
+      0.863,
+      0.772,
+      -0.395
+     ]
+    },
+    {
+     "name": "flood_lights_standing_single_light",
+     "tris": 878,
+     "size": [
+      0.275,
+      0.18,
+      0.212
+     ],
+     "center": [
+      1,
+      1.566,
+      0.015
+     ]
+    },
+    {
+     "name": "flood_lights_standing_single_stand",
+     "tris": 745,
+     "size": [
+      0.746,
+      0.949,
+      0.732
+     ],
+     "center": [
+      1.049,
+      0.473,
+      0.058
+     ]
+    },
+    {
+     "name": "flood_lights_standing_single_support",
+     "tris": 92,
+     "size": [
+      0.223,
+      0.164,
+      0.046
+     ],
+     "center": [
+      1,
+      1.503,
+      0
+     ]
+    },
+    {
+     "name": "flood_lights_wall_base",
+     "tris": 168,
+     "size": [
+      0.26,
+      0.12,
+      0.18
+     ],
+     "center": [
+      2,
+      1.5,
+      0.09
+     ]
+    },
+    {
+     "name": "flood_lights_wall_light",
+     "tris": 878,
+     "size": [
+      0.273,
+      0.179,
+      0.209
+     ],
+     "center": [
+      2,
+      1.514,
+      0.175
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hand_truck",
+   "file": "assets/models/hand_truck/hand_truck.glb",
+   "tris": 13220,
+   "srcTris": 13220,
+   "size": 658196,
+   "bbox": {
+    "min": [
+     -0.297,
+     0,
+     -0.096
+    ],
+    "max": [
+     0.297,
+     1.402,
+     0.597
+    ],
+    "size": [
+     0.593,
+     1.403,
+     0.693
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "hand trolley",
+   "source": "https://polyhaven.com/a/hand_truck",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "industrial_pastic_container",
+   "file": "assets/models/industrial_pastic_container/industrial_pastic_container.glb",
+   "tris": 7118,
+   "srcTris": 7118,
+   "size": 447080,
+   "bbox": {
+    "min": [
+     -0.226,
+     0,
+     -0.316
+    ],
+    "max": [
+     0.232,
+     0.419,
+     0.315
+    ],
+    "size": [
+     0.457,
+     0.419,
+     0.631
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "IBC tank",
+   "source": "https://polyhaven.com/a/industrial_pastic_container",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "industrial_pastic_container",
+     "tris": 2392,
+     "size": [
+      0.35,
+      0.415,
+      0.626
+     ],
+     "center": [
+      0,
+      0.207,
+      0
+     ]
+    },
+    {
+     "name": "industrial_pastic_container_lid_a",
+     "tris": 2334,
+     "size": [
+      0.07,
+      0.205,
+      0.631
+     ],
+     "center": [
+      0.197,
+      0.316,
+      -0.001
+     ]
+    },
+    {
+     "name": "industrial_pastic_container_lid_b",
+     "tris": 2392,
+     "size": [
+      0.064,
+      0.241,
+      0.631
+     ],
+     "center": [
+      -0.194,
+      0.298,
+      -0.001
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lifebuoy",
+   "file": "assets/models/lifebuoy/lifebuoy.glb",
+   "tris": 10728,
+   "srcTris": 10728,
+   "size": 373484,
+   "bbox": {
+    "min": [
+     -0.39,
+     -0.462,
+     -0.071
+    ],
+    "max": [
+     0.393,
+     0.379,
+     0.084
+    ],
+    "size": [
+     0.783,
+     0.841,
+     0.155
+    ]
+   },
+   "scale": 1,
+   "category": "yard",
+   "note": "quay lifebuoy",
+   "source": "https://polyhaven.com/a/lifebuoy",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "metal_jerrycan",
+   "file": "assets/models/metal_jerrycan/metal_jerrycan.glb",
+   "tris": 14249,
+   "srcTris": 20022,
+   "size": 471136,
+   "bbox": {
+    "min": [
+     -0.17,
+     0,
+     -0.089
+    ],
+    "max": [
+     0.18,
+     0.455,
+     0.083
+    ],
+    "size": [
+     0.35,
+     0.455,
+     0.172
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "jerrycan",
+   "source": "https://polyhaven.com/a/metal_jerrycan",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "metal_trash_can",
+   "file": "assets/models/metal_trash_can/metal_trash_can.glb",
+   "tris": 13960,
+   "srcTris": 13960,
+   "size": 639040,
+   "bbox": {
+    "min": [
+     -0.953,
+     0,
+     -0.278
+    ],
+    "max": [
+     0.825,
+     0.906,
+     0.278
+    ],
+    "size": [
+     1.778,
+     0.906,
+     0.556
+    ]
+   },
+   "scale": 1,
+   "category": "street",
+   "note": "bin",
+   "source": "https://polyhaven.com/a/metal_trash_can",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "metal_trash_can_handle_left",
+     "tris": 416,
+     "size": [
+      0.073,
+      0.09,
+      0.186
+     ],
+     "center": [
+      0.211,
+      0.687,
+      0
+     ]
+    },
+    {
+     "name": "metal_trash_can_lid",
+     "tris": 1548,
+     "size": [
+      0.184,
+      0.54,
+      0.556
+     ],
+     "center": [
+      0.139,
+      0.278,
+      0
+     ]
+    },
+    {
+     "name": "metal_trash_can",
+     "tris": 4048,
+     "size": [
+      0.613,
+      0.906,
+      0.552
+     ],
+     "center": [
+      0.5,
+      0.453,
+      0
+     ]
+    },
+    {
+     "name": "metal_trash_can_handle_right",
+     "tris": 416,
+     "size": [
+      0.073,
+      0.09,
+      0.186
+     ],
+     "center": [
+      0.789,
+      0.687,
+      0
+     ]
+    },
+    {
+     "name": "metal_trash_can_rust",
+     "tris": 4928,
+     "size": [
+      0.611,
+      0.906,
+      0.549
+     ],
+     "center": [
+      -0.499,
+      0.453,
+      0
+     ]
+    },
+    {
+     "name": "metal_trash_can_rust_handle_left",
+     "tris": 448,
+     "size": [
+      0.072,
+      0.1,
+      0.186
+     ],
+     "center": [
+      -0.789,
+      0.692,
+      0
+     ]
+    },
+    {
+     "name": "metal_trash_can_rust_handle_right",
+     "tris": 448,
+     "size": [
+      0.057,
+      0.1,
+      0.186
+     ],
+     "center": [
+      -0.208,
+      0.608,
+      0
+     ]
+    },
+    {
+     "name": "metal_trash_can_rust_lid",
+     "tris": 1708,
+     "size": [
+      0.184,
+      0.54,
+      0.544
+     ],
+     "center": [
+      -0.861,
+      0.278,
+      0.003
+     ]
+    }
+   ],
+   "presets": [
+    "metal_trash_can,metal_trash_can_lid,metal_trash_can_handle_left,metal_trash_can_handle_right",
+    "metal_trash_can_rust*"
+   ]
+  },
+  {
+   "id": "modular_airduct_rectangular_01",
+   "file": "assets/models/modular_airduct_rectangular_01/modular_airduct_rectangular_01.glb",
+   "tris": 14253,
+   "srcTris": 45090,
+   "size": 904660,
+   "bbox": {
+    "min": [
+     -3.332,
+     -0.706,
+     -1.05
+    ],
+    "max": [
+     4.331,
+     0.55,
+     1.537
+    ],
+    "size": [
+     7.662,
+     1.256,
+     2.587
+    ]
+   },
+   "scale": 1,
+   "category": "wall",
+   "note": "kit of duct parts; see parts",
+   "source": "https://polyhaven.com/a/modular_airduct_rectangular_01",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "modular_airduct_rectangular_01_single_01",
+     "tris": 1045,
+     "size": [
+      0.662,
+      0.512,
+      0.6
+     ],
+     "center": [
+      -3.001,
+      0,
+      0.25
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_double_01",
+     "tris": 772,
+     "size": [
+      0.662,
+      0.512,
+      1.2
+     ],
+     "center": [
+      -2.001,
+      0,
+      -0.45
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_tripple_01",
+     "tris": 773,
+     "size": [
+      0.662,
+      0.512,
+      1.8
+     ],
+     "center": [
+      -1.001,
+      0,
+      -0.15
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_corner_01",
+     "tris": 1099,
+     "size": [
+      0.662,
+      0.631,
+      0.631
+     ],
+     "center": [
+      -0.001,
+      0.06,
+      0.766
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_corner_02",
+     "tris": 971,
+     "size": [
+      0.831,
+      0.512,
+      0.831
+     ],
+     "center": [
+      0.915,
+      0,
+      -0.634
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_bend_02",
+     "tris": 1074,
+     "size": [
+      0.831,
+      0.512,
+      0.831
+     ],
+     "center": [
+      3.915,
+      0,
+      -0.634
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_bend_01",
+     "tris": 1221,
+     "size": [
+      0.662,
+      0.631,
+      0.631
+     ],
+     "center": [
+      0.999,
+      0.06,
+      0.766
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_transition_double_01",
+     "tris": 793,
+     "size": [
+      0.662,
+      0.962,
+      1.2
+     ],
+     "center": [
+      1.999,
+      -0.225,
+      -0.45
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_transition_double_02",
+     "tris": 853,
+     "size": [
+      0.662,
+      0.962,
+      1.2
+     ],
+     "center": [
+      2.999,
+      -0.225,
+      -0.45
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_splitter_01",
+     "tris": 1921,
+     "size": [
+      0.8,
+      0.512,
+      0.8
+     ],
+     "center": [
+      -0.001,
+      0,
+      -0.65
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_half_01",
+     "tris": 1046,
+     "size": [
+      0.662,
+      0.512,
+      0.4
+     ],
+     "center": [
+      -3.001,
+      0,
+      -0.85
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_connector_01",
+     "tris": 674,
+     "size": [
+      0.662,
+      0.512,
+      0.096
+     ],
+     "center": [
+      -3.001,
+      0,
+      0.999
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_vent_01",
+     "tris": 300,
+     "size": [
+      0.552,
+      0.42,
+      0.06
+     ],
+     "center": [
+      -2.001,
+      0,
+      1.507
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_vent_02",
+     "tris": 414,
+     "size": [
+      0.552,
+      0.42,
+      0.057
+     ],
+     "center": [
+      -2.001,
+      0,
+      0.979
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_vent_closed_01",
+     "tris": 162,
+     "size": [
+      0.552,
+      0.42,
+      0.066
+     ],
+     "center": [
+      -2.001,
+      0,
+      0.51
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_brace_01",
+     "tris": 92,
+     "size": [
+      0.69,
+      0.045,
+      0.039
+     ],
+     "center": [
+      -1.001,
+      0.012,
+      0.953
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_brace_wire_01",
+     "tris": 26,
+     "size": [
+      0.658,
+      1.099,
+      0.01
+     ],
+     "center": [
+      -1.001,
+      0,
+      0.95
+     ]
+    },
+    {
+     "name": "modular_airduct_rectangular_01_fastener_01.025",
+     "tris": 1017,
+     "size": [
+      0.662,
+      0.512,
+      0.052
+     ],
+     "center": [
+      -3.001,
+      0,
+      1.45
+     ]
+    }
+   ]
+  },
+  {
+   "id": "modular_chainlink_fence",
+   "file": "assets/models/modular_chainlink_fence/modular_chainlink_fence.glb",
+   "tris": 14328,
+   "srcTris": 89232,
+   "size": 1066140,
+   "bbox": {
+    "min": [
+     -6.04,
+     0,
+     -2.074
+    ],
+    "max": [
+     2.074,
+     2.5,
+     0.074
+    ],
+    "size": [
+     8.114,
+     2.5,
+     2.148
+    ]
+   },
+   "scale": 1,
+   "category": "yard",
+   "note": "kit of fence parts; see parts",
+   "source": "https://polyhaven.com/a/modular_chainlink_fence",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "modular_chainlink_fence_door_latch",
+     "tris": 210,
+     "size": [
+      0.257,
+      0.029,
+      0.069
+     ],
+     "center": [
+      1.365,
+      1.14,
+      0
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_door_gate",
+     "tris": 750,
+     "size": [
+      0.951,
+      1.816,
+      0.05
+     ],
+     "center": [
+      1,
+      1.039,
+      0
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_corner_outer",
+     "tris": 1976,
+     "size": [
+      1.109,
+      2.5,
+      1.114
+     ],
+     "center": [
+      -3.519,
+      1.25,
+      -0.483
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_start_01_corner_01",
+     "tris": 782,
+     "size": [
+      0.148,
+      2.5,
+      0.148
+     ],
+     "center": [
+      2,
+      1.25,
+      -1
+     ]
+    },
+    {
+     "name": "modular_chainlink_post_middle",
+     "tris": 767,
+     "size": [
+      0.147,
+      2.5,
+      0.143
+     ],
+     "center": [
+      0.999,
+      1.25,
+      -0.997
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_end_01",
+     "tris": 629,
+     "size": [
+      0.145,
+      2.5,
+      0.148
+     ],
+     "center": [
+      0.001,
+      1.25,
+      -1
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_end_02",
+     "tris": 618,
+     "size": [
+      0.145,
+      2.5,
+      0.14
+     ],
+     "center": [
+      -0.001,
+      1.25,
+      -1.996
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_door_frame",
+     "tris": 3308,
+     "size": [
+      1.908,
+      2.5,
+      0.148
+     ],
+     "center": [
+      0.998,
+      1.25,
+      0
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_bar_bracket_01",
+     "tris": 190,
+     "size": [
+      0.115,
+      0.02,
+      0.08
+     ],
+     "center": [
+      -2.018,
+      1.4,
+      -2
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_post_bracket_02",
+     "tris": 204,
+     "size": [
+      0.144,
+      0.024,
+      0.08
+     ],
+     "center": [
+      -2,
+      0.1,
+      -2
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_bar_bracket_02",
+     "tris": 216,
+     "size": [
+      0.15,
+      0.02,
+      0.08
+     ],
+     "center": [
+      -2,
+      1.2,
+      -2
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_post_bracket_01",
+     "tris": 170,
+     "size": [
+      0.112,
+      0.024,
+      0.08
+     ],
+     "center": [
+      -2.016,
+      0.3,
+      -2
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_double",
+     "tris": 422,
+     "size": [
+      1.911,
+      2.37,
+      0.048
+     ],
+     "center": [
+      -0.995,
+      1.245,
+      0.001
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence",
+     "tris": 412,
+     "size": [
+      0.931,
+      2.37,
+      0.048
+     ],
+     "center": [
+      -2.495,
+      1.245,
+      0.001
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_post_bracket_03",
+     "tris": 228,
+     "size": [
+      0.113,
+      0.024,
+      0.113
+     ],
+     "center": [
+      -1.984,
+      0.5,
+      -2.016
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_bar_bracket_03",
+     "tris": 242,
+     "size": [
+      0.115,
+      0.02,
+      0.114
+     ],
+     "center": [
+      -1.983,
+      1.6,
+      -2.017
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_post",
+     "tris": 197,
+     "size": [
+      0.147,
+      2.5,
+      0.147
+     ],
+     "center": [
+      -1.001,
+      1.25,
+      -1.001
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_corner_support",
+     "tris": 278,
+     "size": [
+      1.08,
+      0.9,
+      0.08
+     ],
+     "center": [
+      -1.5,
+      0.585,
+      -2
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_corner_inner",
+     "tris": 1937,
+     "size": [
+      1.114,
+      2.5,
+      1.109
+     ],
+     "center": [
+      -5.483,
+      1.25,
+      -0.481
+     ]
+    },
+    {
+     "name": "modular_chainlink_fence_start_01_corner_02",
+     "tris": 792,
+     "size": [
+      0.148,
+      2.5,
+      0.143
+     ],
+     "center": [
+      2,
+      1.25,
+      -2.002
+     ]
+    }
+   ],
+   "presets": [
+    "modular_chainlink_fence_door_gate"
+   ]
+  },
+  {
+   "id": "modular_electric_cables",
+   "file": "assets/models/modular_electric_cables/modular_electric_cables.glb",
+   "tris": 14192,
+   "srcTris": 42078,
+   "size": 917180,
+   "bbox": {
+    "min": [
+     -0.729,
+     0,
+     -0.107
+    ],
+    "max": [
+     1.348,
+     0.757,
+     0.107
+    ],
+    "size": [
+     2.077,
+     0.757,
+     0.215
+    ]
+   },
+   "scale": 1,
+   "category": "street",
+   "note": "kit of hanging cable spans; see parts",
+   "source": "https://polyhaven.com/a/modular_electric_cables",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "cable_straight_medium",
+     "tris": 114,
+     "size": [
+      0.042,
+      0.207,
+      0.026
+     ],
+     "center": [
+      0.1,
+      0.104,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_straight_short",
+     "tris": 162,
+     "size": [
+      0.042,
+      0.107,
+      0.026
+     ],
+     "center": [
+      0.05,
+      0.154,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_mount",
+     "tris": 240,
+     "size": [
+      0.042,
+      0.015,
+      0.026
+     ],
+     "center": [
+      0,
+      0.3,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_end",
+     "tris": 104,
+     "size": [
+      0.017,
+      0.104,
+      0.025
+     ],
+     "center": [
+      0,
+      0.452,
+      0.012
+     ]
+    },
+    {
+     "name": "cable_straight_long",
+     "tris": 270,
+     "size": [
+      0.042,
+      0.607,
+      0.026
+     ],
+     "center": [
+      0.15,
+      0.304,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_scurve_1",
+     "tris": 236,
+     "size": [
+      0.126,
+      0.107,
+      0.026
+     ],
+     "center": [
+      0.258,
+      0.054,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_scurve_4",
+     "tris": 220,
+     "size": [
+      0.076,
+      0.107,
+      0.026
+     ],
+     "center": [
+      0.333,
+      0.354,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_turn_long",
+     "tris": 174,
+     "size": [
+      0.221,
+      0.212,
+      0.026
+     ],
+     "center": [
+      0.31,
+      0.601,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_turn_short",
+     "tris": 200,
+     "size": [
+      0.112,
+      0.121,
+      0.026
+     ],
+     "center": [
+      0.251,
+      0.16,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_corner_towards",
+     "tris": 220,
+     "size": [
+      0.042,
+      0.1,
+      0.103
+     ],
+     "center": [
+      0.2,
+      0.25,
+      0.056
+     ]
+    },
+    {
+     "name": "cable_10cm",
+     "tris": 12,
+     "size": [
+      0.01,
+      0.1,
+      0.011
+     ],
+     "center": [
+      0,
+      0.2,
+      0.01
+     ]
+    },
+    {
+     "name": "cable_5cm",
+     "tris": 12,
+     "size": [
+      0.01,
+      0.05,
+      0.011
+     ],
+     "center": [
+      0,
+      0.075,
+      0.01
+     ]
+    },
+    {
+     "name": "cable_2cm",
+     "tris": 12,
+     "size": [
+      0.01,
+      0.02,
+      0.011
+     ],
+     "center": [
+      0,
+      0.01,
+      0.01
+     ]
+    },
+    {
+     "name": "cable_scurve_2",
+     "tris": 172,
+     "size": [
+      0.126,
+      0.207,
+      0.026
+     ],
+     "center": [
+      0.358,
+      0.104,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_scurve_3",
+     "tris": 154,
+     "size": [
+      0.076,
+      0.207,
+      0.026
+     ],
+     "center": [
+      0.433,
+      0.104,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_bridge_2",
+     "tris": 142,
+     "size": [
+      0.042,
+      0.207,
+      0.028
+     ],
+     "center": [
+      0.1,
+      0.404,
+      0.014
+     ]
+    },
+    {
+     "name": "cable_bridge_3",
+     "tris": 206,
+     "size": [
+      0.042,
+      0.107,
+      0.026
+     ],
+     "center": [
+      0.1,
+      0.654,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_bridge_1",
+     "tris": 170,
+     "size": [
+      0.042,
+      0.207,
+      0.044
+     ],
+     "center": [
+      0.05,
+      0.404,
+      0.022
+     ]
+    },
+    {
+     "name": "cable_corner_away",
+     "tris": 192,
+     "size": [
+      0.042,
+      0.126,
+      0.122
+     ],
+     "center": [
+      0.2,
+      0.363,
+      -0.046
+     ]
+    },
+    {
+     "name": "cable_3way_junction",
+     "tris": 416,
+     "size": [
+      0.187,
+      0.209,
+      0.029
+     ],
+     "center": [
+      0.787,
+      0.653,
+      0.014
+     ]
+    },
+    {
+     "name": "cable_double",
+     "tris": 134,
+     "size": [
+      0.056,
+      0.207,
+      0.026
+     ],
+     "center": [
+      0.51,
+      0.104,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_double_10cm",
+     "tris": 24,
+     "size": [
+      0.03,
+      0.1,
+      0.011
+     ],
+     "center": [
+      0.81,
+      0.45,
+      0.01
+     ]
+    },
+    {
+     "name": "cable_double_alt_long",
+     "tris": 482,
+     "size": [
+      0.1,
+      0.614,
+      0.022
+     ],
+     "center": [
+      1.101,
+      0.307,
+      0.011
+     ]
+    },
+    {
+     "name": "cable_double_alt_short",
+     "tris": 230,
+     "size": [
+      0.097,
+      0.214,
+      0.022
+     ],
+     "center": [
+      1.3,
+      0.107,
+      0.011
+     ]
+    },
+    {
+     "name": "cable_double_alt_turn",
+     "tris": 360,
+     "size": [
+      0.119,
+      0.149,
+      0.022
+     ],
+     "center": [
+      1.255,
+      0.374,
+      0.011
+     ]
+    },
+    {
+     "name": "cable_double_end",
+     "tris": 220,
+     "size": [
+      0.037,
+      0.104,
+      0.025
+     ],
+     "center": [
+      1.01,
+      0.702,
+      0.012
+     ]
+    },
+    {
+     "name": "cable_double_junction",
+     "tris": 272,
+     "size": [
+      0.148,
+      0.207,
+      0.026
+     ],
+     "center": [
+      0.653,
+      0.504,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_double_mount",
+     "tris": 214,
+     "size": [
+      0.056,
+      0.015,
+      0.026
+     ],
+     "center": [
+      0.91,
+      0.6,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_double_scurve",
+     "tris": 234,
+     "size": [
+      0.143,
+      0.207,
+      0.026
+     ],
+     "center": [
+      0.866,
+      0.104,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_double_turn_long",
+     "tris": 364,
+     "size": [
+      0.212,
+      0.218,
+      0.026
+     ],
+     "center": [
+      0.701,
+      0.109,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_double_turn_short",
+     "tris": 282,
+     "size": [
+      0.112,
+      0.118,
+      0.026
+     ],
+     "center": [
+      0.751,
+      0.309,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_double_uturn",
+     "tris": 104,
+     "size": [
+      0.035,
+      0.046,
+      0.011
+     ],
+     "center": [
+      0.51,
+      0.623,
+      0.01
+     ]
+    },
+    {
+     "name": "cable_to_double_1",
+     "tris": 240,
+     "size": [
+      0.083,
+      0.107,
+      0.026
+     ],
+     "center": [
+      0.424,
+      0.304,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_to_double_2",
+     "tris": 240,
+     "size": [
+      0.063,
+      0.107,
+      0.026
+     ],
+     "center": [
+      0.426,
+      0.454,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_to_double_3",
+     "tris": 188,
+     "size": [
+      0.133,
+      0.207,
+      0.026
+     ],
+     "center": [
+      0.549,
+      0.354,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_to_double_4",
+     "tris": 182,
+     "size": [
+      0.118,
+      0.207,
+      0.026
+     ],
+     "center": [
+      0.941,
+      0.404,
+      0.013
+     ]
+    },
+    {
+     "name": "cable_box_3way",
+     "tris": 586,
+     "size": [
+      0.132,
+      0.2,
+      0.037
+     ],
+     "center": [
+      -0.166,
+      0.3,
+      0.018
+     ]
+    },
+    {
+     "name": "cable_box_4way",
+     "tris": 686,
+     "size": [
+      0.2,
+      0.2,
+      0.037
+     ],
+     "center": [
+      -0.2,
+      0.55,
+      0.018
+     ]
+    },
+    {
+     "name": "cable_box_double",
+     "tris": 700,
+     "size": [
+      0.064,
+      0.2,
+      0.037
+     ],
+     "center": [
+      -0.29,
+      0.1,
+      0.018
+     ]
+    },
+    {
+     "name": "cable_box_double_to_single",
+     "tris": 584,
+     "size": [
+      0.064,
+      0.2,
+      0.037
+     ],
+     "center": [
+      -0.39,
+      0.1,
+      0.018
+     ]
+    },
+    {
+     "name": "cable_box_double_to_single_2",
+     "tris": 648,
+     "size": [
+      0.122,
+      0.132,
+      0.037
+     ],
+     "center": [
+      -0.361,
+      0.466,
+      0.018
+     ]
+    },
+    {
+     "name": "cable_box_turn",
+     "tris": 518,
+     "size": [
+      0.132,
+      0.132,
+      0.037
+     ],
+     "center": [
+      -0.166,
+      0.066,
+      0.018
+     ]
+    },
+    {
+     "name": "cable_lightswitch",
+     "tris": 280,
+     "size": [
+      0.066,
+      0.135,
+      0.055
+     ],
+     "center": [
+      -0.3,
+      0.368,
+      0.027
+     ]
+    },
+    {
+     "name": "cable_lightswitch_2",
+     "tris": 340,
+     "size": [
+      0.057,
+      0.131,
+      0.053
+     ],
+     "center": [
+      -0.7,
+      0.142,
+      0.026
+     ]
+    },
+    {
+     "name": "cable_lightswitch_double",
+     "tris": 350,
+     "size": [
+      0.094,
+      0.207,
+      0.055
+     ],
+     "center": [
+      -0.474,
+      0.354,
+      0.027
+     ]
+    },
+    {
+     "name": "cable_plug_4x",
+     "tris": 736,
+     "size": [
+      0.092,
+      0.153,
+      0.042
+     ],
+     "center": [
+      -0.5,
+      0.131,
+      0.021
+     ]
+    },
+    {
+     "name": "cable_plug_covered",
+     "tris": 444,
+     "size": [
+      0.063,
+      0.142,
+      0.054
+     ],
+     "center": [
+      -0.6,
+      0.136,
+      0.027
+     ]
+    },
+    {
+     "name": "cable_plug_covered_2",
+     "tris": 370,
+     "size": [
+      0.057,
+      0.182,
+      0.07
+     ],
+     "center": [
+      -0.5,
+      0.566,
+      0.035
+     ]
+    },
+    {
+     "name": "cable_switch",
+     "tris": 752,
+     "size": [
+      0.146,
+      0.377,
+      0.052
+     ],
+     "center": [
+      -0.612,
+      0.419,
+      0.026
+     ]
+    }
+   ]
+  },
+  {
+   "id": "modular_electricity_poles",
+   "file": "assets/models/modular_electricity_poles/modular_electricity_poles.glb",
+   "tris": 38128,
+   "srcTris": 200610,
+   "size": 2878880,
+   "bbox": {
+    "min": [
+     -7.35,
+     0,
+     -1.531
+    ],
+    "max": [
+     5.761,
+     7,
+     0.426
+    ],
+    "size": [
+     13.111,
+     7,
+     1.957
+    ]
+   },
+   "scale": 1,
+   "category": "street",
+   "note": "kit of concrete/wood poles with insulators; see parts",
+   "source": "https://polyhaven.com/a/modular_electricity_poles",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "bolt_large",
+     "tris": 62,
+     "size": [
+      0.02,
+      0.023,
+      0.218
+     ],
+     "center": [
+      -1,
+      2.1,
+      -0.011
+     ]
+    },
+    {
+     "name": "bolt_small",
+     "tris": 62,
+     "size": [
+      0.02,
+      0.023,
+      0.09
+     ],
+     "center": [
+      -1,
+      2,
+      0.103
+     ]
+    },
+    {
+     "name": "cap",
+     "tris": 164,
+     "size": [
+      0.191,
+      0.32,
+      0.03
+     ],
+     "center": [
+      0,
+      4.97,
+      0
+     ]
+    },
+    {
+     "name": "connection_large_01",
+     "tris": 3658,
+     "size": [
+      1.2,
+      0.49,
+      0.852
+     ],
+     "center": [
+      2.7,
+      4.991,
+      0
+     ]
+    },
+    {
+     "name": "connection_large_02",
+     "tris": 2022,
+     "size": [
+      1.2,
+      0.499,
+      0.513
+     ],
+     "center": [
+      2.7,
+      4.187,
+      0.17
+     ]
+    },
+    {
+     "name": "connection_large_offset_01",
+     "tris": 3776,
+     "size": [
+      1.2,
+      0.499,
+      0.852
+     ],
+     "center": [
+      1.15,
+      4.987,
+      0
+     ]
+    },
+    {
+     "name": "connection_large_offset_02",
+     "tris": 2022,
+     "size": [
+      1.2,
+      0.492,
+      0.513
+     ],
+     "center": [
+      1.15,
+      4.184,
+      0.17
+     ]
+    },
+    {
+     "name": "connection_single_01",
+     "tris": 656,
+     "size": [
+      0.156,
+      0.107,
+      0.266
+     ],
+     "center": [
+      0,
+      3.796,
+      0.055
+     ]
+    },
+    {
+     "name": "connection_single_02",
+     "tris": 656,
+     "size": [
+      0.156,
+      0.107,
+      0.266
+     ],
+     "center": [
+      0,
+      4.096,
+      0.055
+     ]
+    },
+    {
+     "name": "connection_single_03",
+     "tris": 848,
+     "size": [
+      0.08,
+      0.126,
+      0.124
+     ],
+     "center": [
+      0,
+      3.4,
+      0.062
+     ]
+    },
+    {
+     "name": "connection_small_01",
+     "tris": 3526,
+     "size": [
+      0.7,
+      0.499,
+      0.852
+     ],
+     "center": [
+      4,
+      4.987,
+      0
+     ]
+    },
+    {
+     "name": "connection_small_02",
+     "tris": 2221,
+     "size": [
+      0.7,
+      0.499,
+      0.516
+     ],
+     "center": [
+      4,
+      4.187,
+      0.168
+     ]
+    },
+    {
+     "name": "fastener",
+     "tris": 249,
+     "size": [
+      1.441,
+      3.057,
+      0.037
+     ],
+     "center": [
+      -0.791,
+      1.574,
+      0.002
+     ]
+    },
+    {
+     "name": "fastener_bolt",
+     "tris": 142,
+     "size": [
+      0.041,
+      0.042,
+      0.014
+     ],
+     "center": [
+      -1,
+      1.9,
+      0.077
+     ]
+    },
+    {
+     "name": "fastener_connection",
+     "tris": 250,
+     "size": [
+      0.188,
+      0.03,
+      0.156
+     ],
+     "center": [
+      -0.016,
+      3.08,
+      0
+     ]
+    },
+    {
+     "name": "fastener_loop",
+     "tris": 140,
+     "size": [
+      0.046,
+      0.073,
+      0.015
+     ],
+     "center": [
+      -1.508,
+      0.038,
+      0
+     ]
+    },
+    {
+     "name": "fastener_nut",
+     "tris": 226,
+     "size": [
+      0.041,
+      0.042,
+      0.025
+     ],
+     "center": [
+      -1,
+      1.9,
+      -0.083
+     ]
+    },
+    {
+     "name": "fuse_01",
+     "tris": 1185,
+     "size": [
+      0.437,
+      0.403,
+      0.352
+     ],
+     "center": [
+      -0.999,
+      4.087,
+      0.24
+     ]
+    },
+    {
+     "name": "fuse_02",
+     "tris": 1072,
+     "size": [
+      0.937,
+      0.45,
+      0.309
+     ],
+     "center": [
+      -1,
+      4.845,
+      0.229
+     ]
+    },
+    {
+     "name": "insulator_01",
+     "tris": 1307,
+     "size": [
+      0.07,
+      0.248,
+      0.343
+     ],
+     "center": [
+      1.45,
+      1.817,
+      0.255
+     ]
+    },
+    {
+     "name": "insulator_02",
+     "tris": 1320,
+     "size": [
+      0.077,
+      0.294,
+      0.343
+     ],
+     "center": [
+      1.096,
+      1.794,
+      0.255
+     ]
+    },
+    {
+     "name": "insulator_03",
+     "tris": 1291,
+     "size": [
+      0.084,
+      0.36,
+      0.343
+     ],
+     "center": [
+      0.707,
+      1.761,
+      0.255
+     ]
+    },
+    {
+     "name": "insulator_cable_01",
+     "tris": 81,
+     "size": [
+      0.046,
+      0.217,
+      0.524
+     ],
+     "center": [
+      1.469,
+      1.8,
+      -0.153
+     ]
+    },
+    {
+     "name": "insulator_cable_02",
+     "tris": 90,
+     "size": [
+      0.065,
+      0.326,
+      0.524
+     ],
+     "center": [
+      1.085,
+      1.744,
+      -0.153
+     ]
+    },
+    {
+     "name": "insulator_cable_03",
+     "tris": 98,
+     "size": [
+      0.051,
+      0.284,
+      0.523
+     ],
+     "center": [
+      0.716,
+      1.765,
+      -0.154
+     ]
+    },
+    {
+     "name": "insulators_large",
+     "tris": 1847,
+     "size": [
+      0.97,
+      0.228,
+      0.343
+     ],
+     "center": [
+      2.7,
+      1.822,
+      0.255
+     ]
+    },
+    {
+     "name": "insulators_small",
+     "tris": 2212,
+     "size": [
+      0.47,
+      0.36,
+      0.343
+     ],
+     "center": [
+      4,
+      1.761,
+      0.255
+     ]
+    },
+    {
+     "name": "nail",
+     "tris": 86,
+     "size": [
+      0.017,
+      0.017,
+      0.022
+     ],
+     "center": [
+      -1,
+      2.2,
+      0.076
+     ]
+    },
+    {
+     "name": "nail_bent",
+     "tris": 124,
+     "size": [
+      0.019,
+      0.048,
+      0.028
+     ],
+     "center": [
+      -0.993,
+      2.321,
+      0.082
+     ]
+    },
+    {
+     "name": "nut",
+     "tris": 92,
+     "size": [
+      0.02,
+      0.023,
+      0.009
+     ],
+     "center": [
+      -1,
+      2.1,
+      -0.16
+     ]
+    },
+    {
+     "name": "pole",
+     "tris": 68,
+     "size": [
+      0.14,
+      6,
+      0.137
+     ],
+     "center": [
+      5.2,
+      3,
+      0.002
+     ]
+    },
+    {
+     "name": "pole_large",
+     "tris": 62,
+     "size": [
+      0.13,
+      7,
+      0.132
+     ],
+     "center": [
+      5.696,
+      3.5,
+      -0.003
+     ]
+    },
+    {
+     "name": "pole_small",
+     "tris": 62,
+     "size": [
+      0.14,
+      5,
+      0.14
+     ],
+     "center": [
+      4.7,
+      2.5,
+      0
+     ]
+    },
+    {
+     "name": "ring_large",
+     "tris": 120,
+     "size": [
+      0.154,
+      0.04,
+      0.154
+     ],
+     "center": [
+      -1,
+      1.7,
+      0
+     ]
+    },
+    {
+     "name": "ring_small",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -1,
+      1.8,
+      0
+     ]
+    },
+    {
+     "name": "support_large_01",
+     "tris": 834,
+     "size": [
+      1.2,
+      0.392,
+      0.283
+     ],
+     "center": [
+      2.7,
+      3.234,
+      0
+     ]
+    },
+    {
+     "name": "support_large_02",
+     "tris": 449,
+     "size": [
+      1.2,
+      0.392,
+      0.237
+     ],
+     "center": [
+      2.7,
+      2.434,
+      0.032
+     ]
+    },
+    {
+     "name": "support_large_offset_01",
+     "tris": 829,
+     "size": [
+      1.2,
+      0.392,
+      0.283
+     ],
+     "center": [
+      1.15,
+      3.234,
+      0
+     ]
+    },
+    {
+     "name": "support_large_offset_02",
+     "tris": 456,
+     "size": [
+      1.2,
+      0.392,
+      0.237
+     ],
+     "center": [
+      1.15,
+      2.434,
+      0.032
+     ]
+    },
+    {
+     "name": "support_small_01",
+     "tris": 917,
+     "size": [
+      0.7,
+      0.392,
+      0.28
+     ],
+     "center": [
+      4,
+      3.234,
+      -0.002
+     ]
+    },
+    {
+     "name": "support_small_02",
+     "tris": 584,
+     "size": [
+      0.7,
+      0.392,
+      0.241
+     ],
+     "center": [
+      4,
+      2.434,
+      0.031
+     ]
+    },
+    {
+     "name": "transformer_01",
+     "tris": 2206,
+     "size": [
+      0.547,
+      0.612,
+      0.291
+     ],
+     "center": [
+      -1.163,
+      3,
+      0.011
+     ]
+    },
+    {
+     "name": "transformer_02",
+     "tris": 468,
+     "size": [
+      0.175,
+      0.297,
+      0.218
+     ],
+     "center": [
+      -1,
+      3.659,
+      0.033
+     ]
+    },
+    {
+     "name": "preset_03_bolt_small_01",
+     "tris": 62,
+     "size": [
+      0.09,
+      0.023,
+      0.02
+     ],
+     "center": [
+      -6.407,
+      1.592,
+      -0.006
+     ]
+    },
+    {
+     "name": "preset_03_bolt_small_02",
+     "tris": 62,
+     "size": [
+      0.09,
+      0.023,
+      0.021
+     ],
+     "center": [
+      -6.417,
+      1.969,
+      -0.001
+     ]
+    },
+    {
+     "name": "preset_03_bolt_small_03",
+     "tris": 62,
+     "size": [
+      0.09,
+      0.024,
+      0.043
+     ],
+     "center": [
+      -6.411,
+      2.478,
+      0.024
+     ]
+    },
+    {
+     "name": "preset_03_bolt_small_04",
+     "tris": 62,
+     "size": [
+      0.091,
+      0.037,
+      0.035
+     ],
+     "center": [
+      -6.42,
+      2.883,
+      -0.023
+     ]
+    },
+    {
+     "name": "preset_03_bolt_small_05",
+     "tris": 62,
+     "size": [
+      0.091,
+      0.023,
+      0.021
+     ],
+     "center": [
+      -6.407,
+      3.178,
+      0.001
+     ]
+    },
+    {
+     "name": "preset_03_bolt_small_06",
+     "tris": 62,
+     "size": [
+      0.09,
+      0.023,
+      0.021
+     ],
+     "center": [
+      -6.417,
+      3.428,
+      -0.005
+     ]
+    },
+    {
+     "name": "preset_03_cap",
+     "tris": 164,
+     "size": [
+      0.191,
+      0.32,
+      0.03
+     ],
+     "center": [
+      -6.5,
+      5.97,
+      0
+     ]
+    },
+    {
+     "name": "preset_03_connection_large_offset_01",
+     "tris": 3776,
+     "size": [
+      1.2,
+      0.499,
+      0.852
+     ],
+     "center": [
+      -6.75,
+      5.587,
+      0
+     ]
+    },
+    {
+     "name": "preset_03_connection_single_01",
+     "tris": 656,
+     "size": [
+      0.156,
+      0.107,
+      0.266
+     ],
+     "center": [
+      -6.5,
+      3.846,
+      0.055
+     ]
+    },
+    {
+     "name": "preset_03_connection_small_01_02",
+     "tris": 3526,
+     "size": [
+      0.7,
+      0.499,
+      0.852
+     ],
+     "center": [
+      -6.5,
+      4.487,
+      0
+     ]
+    },
+    {
+     "name": "preset_03_fuse_01",
+     "tris": 1185,
+     "size": [
+      0.437,
+      0.403,
+      0.352
+     ],
+     "center": [
+      -6.501,
+      4.387,
+      -0.24
+     ]
+    },
+    {
+     "name": "preset_03_nail_bent",
+     "tris": 124,
+     "size": [
+      0.019,
+      0.048,
+      0.028
+     ],
+     "center": [
+      -6.493,
+      1.121,
+      0.082
+     ]
+    },
+    {
+     "name": "preset_03_pole",
+     "tris": 68,
+     "size": [
+      0.14,
+      6,
+      0.137
+     ],
+     "center": [
+      -6.5,
+      3,
+      0.002
+     ]
+    },
+    {
+     "name": "preset_03_ring_large_01",
+     "tris": 120,
+     "size": [
+      0.154,
+      0.04,
+      0.154
+     ],
+     "center": [
+      -6.5,
+      0.02,
+      0
+     ]
+    },
+    {
+     "name": "preset_03_ring_large_02",
+     "tris": 120,
+     "size": [
+      0.154,
+      0.04,
+      0.154
+     ],
+     "center": [
+      -6.5,
+      5.22,
+      0
+     ]
+    },
+    {
+     "name": "preset_03_ring_small_01",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -6.5,
+      1.7,
+      0
+     ]
+    },
+    {
+     "name": "preset_03_ring_small_02",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -6.5,
+      1.8,
+      0
+     ]
+    },
+    {
+     "name": "preset_03_ring_small_03",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -6.5,
+      3.6,
+      0
+     ]
+    },
+    {
+     "name": "preset_03_ring_small_04",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -6.5,
+      4.74,
+      0
+     ]
+    },
+    {
+     "name": "preset_03_transformer_01",
+     "tris": 2206,
+     "size": [
+      0.547,
+      0.612,
+      0.291
+     ],
+     "center": [
+      -6.337,
+      3.92,
+      -0.011
+     ]
+    },
+    {
+     "name": "preset_02_cap",
+     "tris": 164,
+     "size": [
+      0.191,
+      0.32,
+      0.03
+     ],
+     "center": [
+      -4.5,
+      5.97,
+      0
+     ]
+    },
+    {
+     "name": "preset_02_connection_large_01",
+     "tris": 3658,
+     "size": [
+      1.2,
+      0.49,
+      0.852
+     ],
+     "center": [
+      -4.5,
+      5.591,
+      0
+     ]
+    },
+    {
+     "name": "preset_02_connection_single_01",
+     "tris": 656,
+     "size": [
+      0.156,
+      0.107,
+      0.266
+     ],
+     "center": [
+      -4.5,
+      3.83,
+      0.055
+     ]
+    },
+    {
+     "name": "preset_02_connection_single_01_02",
+     "tris": 656,
+     "size": [
+      0.155,
+      0.107,
+      0.263
+     ],
+     "center": [
+      -4.5,
+      3.861,
+      -0.054
+     ]
+    },
+    {
+     "name": "preset_02_connection_small_01",
+     "tris": 3526,
+     "size": [
+      0.7,
+      0.499,
+      0.852
+     ],
+     "center": [
+      -4.5,
+      4.487,
+      0
+     ]
+    },
+    {
+     "name": "preset_02_pole",
+     "tris": 68,
+     "size": [
+      0.14,
+      6,
+      0.137
+     ],
+     "center": [
+      -4.5,
+      3,
+      0.002
+     ]
+    },
+    {
+     "name": "preset_02_ring_large",
+     "tris": 120,
+     "size": [
+      0.154,
+      0.04,
+      0.154
+     ],
+     "center": [
+      -4.5,
+      0.02,
+      0
+     ]
+    },
+    {
+     "name": "preset_02_ring_large_02",
+     "tris": 120,
+     "size": [
+      0.154,
+      0.04,
+      0.154
+     ],
+     "center": [
+      -4.5,
+      5.22,
+      0
+     ]
+    },
+    {
+     "name": "preset_02_ring_small_01",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -4.5,
+      1.69,
+      0
+     ]
+    },
+    {
+     "name": "preset_02_ring_small_02",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -4.5,
+      1.82,
+      0
+     ]
+    },
+    {
+     "name": "preset_02_ring_small_03",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -4.5,
+      3.68,
+      0
+     ]
+    },
+    {
+     "name": "preset_02_ring_small_04",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -4.5,
+      4.18,
+      0
+     ]
+    },
+    {
+     "name": "preset_02_ring_small_05",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -4.5,
+      4.74,
+      0
+     ]
+    },
+    {
+     "name": "preset_01_bolt_small_01",
+     "tris": 62,
+     "size": [
+      0.091,
+      0.029,
+      0.028
+     ],
+     "center": [
+      -2.408,
+      1.577,
+      0.008
+     ]
+    },
+    {
+     "name": "preset_01_bolt_small_02",
+     "tris": 62,
+     "size": [
+      0.091,
+      0.026,
+      0.033
+     ],
+     "center": [
+      -2.418,
+      2.011,
+      -0.021
+     ]
+    },
+    {
+     "name": "preset_01_bolt_small_03",
+     "tris": 62,
+     "size": [
+      0.091,
+      0.023,
+      0.025
+     ],
+     "center": [
+      -2.407,
+      2.466,
+      0.005
+     ]
+    },
+    {
+     "name": "preset_01_bolt_small_04",
+     "tris": 62,
+     "size": [
+      0.091,
+      0.026,
+      0.033
+     ],
+     "center": [
+      -2.418,
+      2.88,
+      -0.022
+     ]
+    },
+    {
+     "name": "preset_01_bolt_small_05",
+     "tris": 62,
+     "size": [
+      0.091,
+      0.023,
+      0.031
+     ],
+     "center": [
+      -2.408,
+      3.196,
+      0.011
+     ]
+    },
+    {
+     "name": "preset_01_bolt_small_06",
+     "tris": 62,
+     "size": [
+      0.091,
+      0.023,
+      0.026
+     ],
+     "center": [
+      -2.417,
+      3.485,
+      -0.014
+     ]
+    },
+    {
+     "name": "preset_01_bolt_small_07",
+     "tris": 62,
+     "size": [
+      0.091,
+      0.023,
+      0.032
+     ],
+     "center": [
+      -2.418,
+      3.897,
+      0.01
+     ]
+    },
+    {
+     "name": "preset_01_bolt_small_08",
+     "tris": 62,
+     "size": [
+      0.091,
+      0.029,
+      0.026
+     ],
+     "center": [
+      -2.408,
+      4.177,
+      -0.016
+     ]
+    },
+    {
+     "name": "preset_01_bolt_small_09",
+     "tris": 62,
+     "size": [
+      0.091,
+      0.023,
+      0.031
+     ],
+     "center": [
+      -2.408,
+      4.796,
+      0.011
+     ]
+    },
+    {
+     "name": "preset_01_cap",
+     "tris": 164,
+     "size": [
+      0.191,
+      0.32,
+      0.03
+     ],
+     "center": [
+      -2.5,
+      5.97,
+      0
+     ]
+    },
+    {
+     "name": "preset_01_connection_large_02",
+     "tris": 2022,
+     "size": [
+      1.2,
+      0.499,
+      0.513
+     ],
+     "center": [
+      -2.5,
+      5.587,
+      0.17
+     ]
+    },
+    {
+     "name": "preset_01_connection_single_01",
+     "tris": 656,
+     "size": [
+      0.156,
+      0.107,
+      0.266
+     ],
+     "center": [
+      -2.5,
+      3.846,
+      0.055
+     ]
+    },
+    {
+     "name": "preset_01_connection_small_02",
+     "tris": 2221,
+     "size": [
+      0.7,
+      0.499,
+      0.516
+     ],
+     "center": [
+      -2.5,
+      4.487,
+      0.168
+     ]
+    },
+    {
+     "name": "preset_01_fastener",
+     "tris": 249,
+     "size": [
+      0.037,
+      3.057,
+      1.441
+     ],
+     "center": [
+      -2.502,
+      1.574,
+      -0.791
+     ]
+    },
+    {
+     "name": "preset_01_fastener_connection",
+     "tris": 250,
+     "size": [
+      0.156,
+      0.03,
+      0.188
+     ],
+     "center": [
+      -2.5,
+      3.08,
+      -0.016
+     ]
+    },
+    {
+     "name": "preset_01_fastener_loop",
+     "tris": 140,
+     "size": [
+      0.015,
+      0.073,
+      0.046
+     ],
+     "center": [
+      -2.5,
+      0.038,
+      -1.508
+     ]
+    },
+    {
+     "name": "preset_01_fuse_01",
+     "tris": 1185,
+     "size": [
+      0.437,
+      0.403,
+      0.352
+     ],
+     "center": [
+      -2.499,
+      4.387,
+      0.24
+     ]
+    },
+    {
+     "name": "preset_01_fuse_02",
+     "tris": 1072,
+     "size": [
+      0.937,
+      0.45,
+      0.309
+     ],
+     "center": [
+      -2.5,
+      5.445,
+      0.229
+     ]
+    },
+    {
+     "name": "preset_01_nail_bent",
+     "tris": 124,
+     "size": [
+      0.019,
+      0.048,
+      0.028
+     ],
+     "center": [
+      -2.493,
+      1.121,
+      0.082
+     ]
+    },
+    {
+     "name": "preset_01_pole",
+     "tris": 68,
+     "size": [
+      0.14,
+      6,
+      0.137
+     ],
+     "center": [
+      -2.5,
+      3,
+      0.002
+     ]
+    },
+    {
+     "name": "preset_01_ring_large",
+     "tris": 120,
+     "size": [
+      0.154,
+      0.04,
+      0.154
+     ],
+     "center": [
+      -2.5,
+      0.02,
+      0
+     ]
+    },
+    {
+     "name": "preset_01_ring_small",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -2.5,
+      1.8,
+      0
+     ]
+    },
+    {
+     "name": "preset_01_ring_small_01",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -2.5,
+      1.7,
+      0
+     ]
+    },
+    {
+     "name": "preset_01_ring_small_02",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -2.5,
+      3.6,
+      0
+     ]
+    },
+    {
+     "name": "preset_01_ring_small_03",
+     "tris": 120,
+     "size": [
+      0.15,
+      0.02,
+      0.15
+     ],
+     "center": [
+      -2.5,
+      4.74,
+      0
+     ]
+    },
+    {
+     "name": "preset_01_transformer_01",
+     "tris": 2206,
+     "size": [
+      0.547,
+      0.612,
+      0.291
+     ],
+     "center": [
+      -2.663,
+      3.92,
+      0.011
+     ]
+    },
+    {
+     "name": "preset_01_transformer_02",
+     "tris": 468,
+     "size": [
+      0.175,
+      0.297,
+      0.218
+     ],
+     "center": [
+      -2.5,
+      5.079,
+      0.033
+     ]
+    }
+   ],
+   "presets": [
+    "preset_01*",
+    "preset_02*",
+    "preset_03*",
+    "pole_large",
+    "transformer_01"
+   ]
+  },
+  {
+   "id": "modular_metal_gutter",
+   "file": "assets/models/modular_metal_gutter/modular_metal_gutter.glb",
+   "tris": 14467,
+   "srcTris": 16490,
+   "size": 535408,
+   "bbox": {
+    "min": [
+     -0.516,
+     -0.006,
+     -1.432
+    ],
+    "max": [
+     1.753,
+     1.836,
+     0.083
+    ],
+    "size": [
+     2.268,
+     1.843,
+     1.515
+    ]
+   },
+   "scale": 1,
+   "category": "wall",
+   "note": "kit of gutter/downpipe parts; see parts",
+   "source": "https://polyhaven.com/a/modular_metal_gutter",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "modular_metal_gutter_outlet",
+     "tris": 1212,
+     "size": [
+      0.153,
+      0.404,
+      0.261
+     ],
+     "center": [
+      0,
+      0.196,
+      -0.134
+     ]
+    },
+    {
+     "name": "modular_metal_gutter_coupler",
+     "tris": 629,
+     "size": [
+      0.157,
+      0.154,
+      0.158
+     ],
+     "center": [
+      -0.35,
+      1.234,
+      -0.19
+     ]
+    },
+    {
+     "name": "modular_metal_gutter_funnel",
+     "tris": 1832,
+     "size": [
+      0.343,
+      0.363,
+      0.344
+     ],
+     "center": [
+      -0.344,
+      1.655,
+      -0.189
+     ]
+    },
+    {
+     "name": "modular_metal_gutter_bend",
+     "tris": 1303,
+     "size": [
+      0.158,
+      0.341,
+      0.346
+     ],
+     "center": [
+      -0.005,
+      0.795,
+      -0.261
+     ]
+    },
+    {
+     "name": "modular_metal_gutter_bracing",
+     "tris": 2219,
+     "size": [
+      0.198,
+      0.1,
+      0.283
+     ],
+     "center": [
+      0.685,
+      1.402,
+      -0.262
+     ]
+    },
+    {
+     "name": "modular_metal_gutter_gutter_plug",
+     "tris": 462,
+     "size": [
+      0.012,
+      0.145,
+      0.394
+     ],
+     "center": [
+      0.261,
+      1.073,
+      -0.201
+     ]
+    },
+    {
+     "name": "modular_metal_gutter",
+     "tris": 638,
+     "size": [
+      1.511,
+      0.137,
+      0.389
+     ],
+     "center": [
+      0.997,
+      0.594,
+      -0.111
+     ]
+    },
+    {
+     "name": "modular_metal_gutter_gutter_bracing",
+     "tris": 622,
+     "size": [
+      0.036,
+      0.48,
+      0.403
+     ],
+     "center": [
+      1.197,
+      1.086,
+      -0.228
+     ]
+    },
+    {
+     "name": "modular_metal_gutter_corner",
+     "tris": 746,
+     "size": [
+      1.508,
+      0.137,
+      1.515
+     ],
+     "center": [
+      0.997,
+      0.072,
+      -0.674
+     ]
+    },
+    {
+     "name": "modular_metal_gutter_shower_receiver",
+     "tris": 2748,
+     "size": [
+      0.424,
+      0.31,
+      0.389
+     ],
+     "center": [
+      0.682,
+      0.985,
+      -0.2
+     ]
+    },
+    {
+     "name": "modular_metal_gutter_gutter_coupler",
+     "tris": 1285,
+     "size": [
+      0.03,
+      0.147,
+      0.394
+     ],
+     "center": [
+      1.589,
+      0.917,
+      -0.223
+     ]
+    },
+    {
+     "name": "modular_metal_gutter_section",
+     "tris": 771,
+     "size": [
+      0.157,
+      1,
+      0.161
+     ],
+     "center": [
+      -0.351,
+      0.504,
+      -0.188
+     ]
+    }
+   ]
+  },
+  {
+   "id": "old_tyre",
+   "file": "assets/models/old_tyre/old_tyre.glb",
+   "tris": 2880,
+   "srcTris": 2880,
+   "size": 180468,
+   "bbox": {
+    "min": [
+     -0.3,
+     -0.3,
+     -0.083
+    ],
+    "max": [
+     0.3,
+     0.3,
+     0.082
+    ],
+    "size": [
+     0.6,
+     0.6,
+     0.165
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "tyre",
+   "source": "https://polyhaven.com/a/old_tyre",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "overhead_crane",
+   "file": "assets/models/overhead_crane/overhead_crane.glb",
+   "tris": 38026,
+   "srcTris": 89964,
+   "size": 2214756,
+   "bbox": {
+    "min": [
+     -6.246,
+     -3.913,
+     -0.955
+    ],
+    "max": [
+     6.246,
+     1.219,
+     3.045
+    ],
+    "size": [
+     12.492,
+     5.133,
+     4
+    ]
+   },
+   "scale": 1,
+   "category": "yard",
+   "note": "gantry crane",
+   "source": "https://polyhaven.com/a/overhead_crane",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "overhead_crane_rails",
+     "tris": 56,
+     "size": [
+      12.492,
+      0.726,
+      4
+     ],
+     "center": [
+      0,
+      -0.404,
+      1.045
+     ]
+    },
+    {
+     "name": "overhead_crane_winch",
+     "tris": 17011,
+     "size": [
+      4.58,
+      4.541,
+      1.222
+     ],
+     "center": [
+      0.05,
+      -1.643,
+      -0.022
+     ]
+    },
+    {
+     "name": "overhead_crane",
+     "tris": 20959,
+     "size": [
+      12.219,
+      3.246,
+      1.79
+     ],
+     "center": [
+      0,
+      -0.404,
+      0.611
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pachira_aquatica_01",
+   "file": "assets/models/pachira_aquatica_01/pachira_aquatica_01.glb",
+   "tris": 14150,
+   "srcTris": 76914,
+   "size": 638548,
+   "bbox": {
+    "min": [
+     -2.309,
+     -0.018,
+     -0.591
+    ],
+    "max": [
+     4.56,
+     1.886,
+     0.406
+    ],
+    "size": [
+     6.869,
+     1.904,
+     0.997
+    ]
+   },
+   "scale": 1,
+   "category": "plant",
+   "note": "potted tree",
+   "source": "https://polyhaven.com/a/pachira_aquatica_01",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "pachira_aquatica_01_bark_a",
+     "tris": 1851,
+     "size": [
+      0.233,
+      0.851,
+      0.241
+     ],
+     "center": [
+      -1.976,
+      0.408,
+      -0.01
+     ]
+    },
+    {
+     "name": "pachira_aquatica_01_bark_b",
+     "tris": 222,
+     "size": [
+      0.155,
+      0.583,
+      0.229
+     ],
+     "center": [
+      0.055,
+      0.284,
+      0.087
+     ]
+    },
+    {
+     "name": "pachira_aquatica_01_bark_c",
+     "tris": 690,
+     "size": [
+      0.593,
+      1.001,
+      0.494
+     ],
+     "center": [
+      2.052,
+      0.494,
+      -0.119
+     ]
+    },
+    {
+     "name": "pachira_aquatica_01_bark_d",
+     "tris": 576,
+     "size": [
+      0.6,
+      1.626,
+      0.432
+     ],
+     "center": [
+      4.063,
+      0.797,
+      -0.093
+     ]
+    },
+    {
+     "name": "pachira_aquatica_01_leaves_a",
+     "tris": 2741,
+     "size": [
+      0.744,
+      0.74,
+      0.647
+     ],
+     "center": [
+      -1.937,
+      0.914,
+      0.047
+     ]
+    },
+    {
+     "name": "pachira_aquatica_01_leaves_b",
+     "tris": 1418,
+     "size": [
+      0.503,
+      0.518,
+      0.607
+     ],
+     "center": [
+      0.014,
+      0.468,
+      0.088
+     ]
+    },
+    {
+     "name": "pachira_aquatica_01_leaves_c",
+     "tris": 3342,
+     "size": [
+      0.974,
+      0.894,
+      0.924
+     ],
+     "center": [
+      2.109,
+      0.696,
+      -0.094
+     ]
+    },
+    {
+     "name": "pachira_aquatica_01_leaves_d",
+     "tris": 3310,
+     "size": [
+      1.052,
+      1.649,
+      0.997
+     ],
+     "center": [
+      4.034,
+      1.062,
+      -0.092
+     ]
+    }
+   ],
+   "presets": [
+    "pachira_aquatica_01_bark_a,pachira_aquatica_01_leaves_a",
+    "pachira_aquatica_01_bark_b,pachira_aquatica_01_leaves_b",
+    "pachira_aquatica_01_bark_c,pachira_aquatica_01_leaves_c",
+    "pachira_aquatica_01_bark_d,pachira_aquatica_01_leaves_d"
+   ]
+  },
+  {
+   "id": "plastic_crate_03",
+   "file": "assets/models/plastic_crate_03/plastic_crate_03.glb",
+   "tris": 14250,
+   "srcTris": 21740,
+   "size": 779908,
+   "bbox": {
+    "min": [
+     -0.241,
+     0,
+     -0.132
+    ],
+    "max": [
+     0.241,
+     0.266,
+     0.132
+    ],
+    "size": [
+     0.481,
+     0.266,
+     0.265
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "plastic crate",
+   "source": "https://polyhaven.com/a/plastic_crate_03",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "portable_generator",
+   "file": "assets/models/portable_generator/portable_generator.glb",
+   "tris": 14306,
+   "srcTris": 26419,
+   "size": 889144,
+   "bbox": {
+    "min": [
+     -0.415,
+     0.002,
+     -0.282
+    ],
+    "max": [
+     0.402,
+     0.577,
+     0.282
+    ],
+    "size": [
+     0.817,
+     0.575,
+     0.564
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "generator",
+   "source": "https://polyhaven.com/a/portable_generator",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "portable_generator",
+     "tris": 14196,
+     "size": [
+      0.817,
+      0.575,
+      0.564
+     ],
+     "center": [
+      -0.006,
+      0.289,
+      0
+     ]
+    },
+    {
+     "name": "portable_generator_dial",
+     "tris": 36,
+     "size": [
+      0.011,
+      0.03,
+      0.009
+     ],
+     "center": [
+      0.094,
+      0.428,
+      0.24
+     ]
+    },
+    {
+     "name": "portable_generator_switch",
+     "tris": 24,
+     "size": [
+      0.027,
+      0.02,
+      0.038
+     ],
+     "center": [
+      -0.26,
+      0.439,
+      0.236
+     ]
+    },
+    {
+     "name": "portable_generator_toggle",
+     "tris": 50,
+     "size": [
+      0.008,
+      0.008,
+      0.015
+     ],
+     "center": [
+      0.012,
+      0.429,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "id": "potted_plant_02",
+   "file": "assets/models/potted_plant_02/potted_plant_02.glb",
+   "tris": 14244,
+   "srcTris": 69806,
+   "size": 715316,
+   "bbox": {
+    "min": [
+     -0.396,
+     0.001,
+     -0.419
+    ],
+    "max": [
+     0.304,
+     0.84,
+     0.236
+    ],
+    "size": [
+     0.701,
+     0.84,
+     0.654
+    ]
+   },
+   "scale": 1,
+   "category": "plant",
+   "note": "potted plant",
+   "source": "https://polyhaven.com/a/potted_plant_02",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "potted_plant_02_pot",
+     "tris": 1292,
+     "size": [
+      0.471,
+      0.336,
+      0.473
+     ],
+     "center": [
+      0,
+      0.168,
+      -0.001
+     ]
+    },
+    {
+     "name": "potted_plant_02_leaves",
+     "tris": 1180,
+     "size": [
+      0.701,
+      0.631,
+      0.642
+     ],
+     "center": [
+      -0.046,
+      0.525,
+      -0.098
+     ]
+    },
+    {
+     "name": "potted_plant_02_dirt",
+     "tris": 11772,
+     "size": [
+      0.414,
+      0.044,
+      0.411
+     ],
+     "center": [
+      -0.001,
+      0.319,
+      -0.002
+     ]
+    }
+   ]
+  },
+  {
+   "id": "propane_tank",
+   "file": "assets/models/propane_tank/propane_tank.glb",
+   "tris": 5238,
+   "srcTris": 5238,
+   "size": 264020,
+   "bbox": {
+    "min": [
+     -0.169,
+     0,
+     -0.169
+    ],
+    "max": [
+     0.169,
+     0.554,
+     0.169
+    ],
+    "size": [
+     0.337,
+     0.554,
+     0.337
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "gas tank",
+   "source": "https://polyhaven.com/a/propane_tank",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "rollershutter_door",
+   "file": "assets/models/rollershutter_door/rollershutter_door.glb",
+   "tris": 1104,
+   "srcTris": 1104,
+   "size": 466932,
+   "bbox": {
+    "min": [
+     -0.54,
+     0,
+     -0.001
+    ],
+    "max": [
+     2.54,
+     2.4,
+     0.299
+    ],
+    "size": [
+     3.08,
+     2.4,
+     0.3
+    ]
+   },
+   "scale": 1,
+   "category": "shop",
+   "note": "shop shutter (door size)",
+   "source": "https://polyhaven.com/a/rollershutter_door",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "rollershutter_door",
+     "tris": 552,
+     "size": [
+      1.08,
+      2.4,
+      0.3
+     ],
+     "center": [
+      0,
+      1.2,
+      0.149
+     ]
+    },
+    {
+     "name": "rollershutter_door_graffiti",
+     "tris": 552,
+     "size": [
+      1.08,
+      2.4,
+      0.3
+     ],
+     "center": [
+      2,
+      1.2,
+      0.149
+     ]
+    }
+   ],
+   "presets": [
+    "rollershutter_door",
+    "rollershutter_door_graffiti"
+   ]
+  },
+  {
+   "id": "rollershutter_window_01",
+   "file": "assets/models/rollershutter_window_01/rollershutter_window_01.glb",
+   "tris": 1104,
+   "srcTris": 1104,
+   "size": 165484,
+   "bbox": {
+    "min": [
+     -1.05,
+     0,
+     -0.001
+    ],
+    "max": [
+     4.05,
+     1.851,
+     0.299
+    ],
+    "size": [
+     5.1,
+     1.851,
+     0.3
+    ]
+   },
+   "scale": 1,
+   "category": "shop",
+   "note": "window shutter",
+   "source": "https://polyhaven.com/a/rollershutter_window_01",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "rollershutter_window_01",
+     "tris": 552,
+     "size": [
+      2.1,
+      1.851,
+      0.3
+     ],
+     "center": [
+      0,
+      0.925,
+      0.149
+     ]
+    },
+    {
+     "name": "rollershutter_window_01_graffiti",
+     "tris": 552,
+     "size": [
+      2.1,
+      1.851,
+      0.3
+     ],
+     "center": [
+      3,
+      0.925,
+      0.149
+     ]
+    }
+   ],
+   "presets": [
+    "rollershutter_window_01",
+    "rollershutter_window_01_graffiti"
+   ]
+  },
+  {
+   "id": "rollershutter_window_02",
+   "file": "assets/models/rollershutter_window_02/rollershutter_window_02.glb",
+   "tris": 1120,
+   "srcTris": 1120,
+   "size": 155860,
+   "bbox": {
+    "min": [
+     -0.8,
+     0,
+     -0.001
+    ],
+    "max": [
+     2.8,
+     1.561,
+     0.167
+    ],
+    "size": [
+     3.6,
+     1.561,
+     0.168
+    ]
+   },
+   "scale": 1,
+   "category": "shop",
+   "note": "window shutter",
+   "source": "https://polyhaven.com/a/rollershutter_window_02",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "rollershutter_window_02 ",
+     "tris": 560,
+     "size": [
+      1.6,
+      1.561,
+      0.168
+     ],
+     "center": [
+      0,
+      0.78,
+      0.083
+     ]
+    },
+    {
+     "name": "rollershutter_window_02_graffiti",
+     "tris": 560,
+     "size": [
+      1.6,
+      1.561,
+      0.168
+     ],
+     "center": [
+      2,
+      0.78,
+      0.083
+     ]
+    }
+   ],
+   "presets": [
+    "rollershutter_window_02",
+    "rollershutter_window_02_graffiti"
+   ]
+  },
+  {
+   "id": "rollershutter_window_03",
+   "file": "assets/models/rollershutter_window_03/rollershutter_window_03.glb",
+   "tris": 1120,
+   "srcTris": 1120,
+   "size": 174072,
+   "bbox": {
+    "min": [
+     -0.488,
+     0,
+     -0.001
+    ],
+    "max": [
+     2.488,
+     1.546,
+     0.152
+    ],
+    "size": [
+     2.976,
+     1.546,
+     0.153
+    ]
+   },
+   "scale": 1,
+   "category": "shop",
+   "note": "window shutter",
+   "source": "https://polyhaven.com/a/rollershutter_window_03",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "rollershutter_window_03",
+     "tris": 560,
+     "size": [
+      0.976,
+      1.546,
+      0.153
+     ],
+     "center": [
+      0,
+      0.773,
+      0.076
+     ]
+    },
+    {
+     "name": "rollershutter_window_03_graffiti",
+     "tris": 560,
+     "size": [
+      0.976,
+      1.546,
+      0.153
+     ],
+     "center": [
+      2,
+      0.773,
+      0.076
+     ]
+    }
+   ],
+   "presets": [
+    "rollershutter_window_03",
+    "rollershutter_window_03_graffiti"
+   ]
+  },
+  {
+   "id": "security_light",
+   "file": "assets/models/security_light/security_light.glb",
+   "tris": 4668,
+   "srcTris": 4668,
+   "size": 374188,
+   "bbox": {
+    "min": [
+     -0.162,
+     -0.359,
+     -0.031
+    ],
+    "max": [
+     0.161,
+     0.172,
+     0.386
+    ],
+    "size": [
+     0.323,
+     0.531,
+     0.417
+    ]
+   },
+   "scale": 1,
+   "category": "wall",
+   "note": "wall flood light",
+   "source": "https://polyhaven.com/a/security_light",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "security_light",
+     "tris": 4540,
+     "size": [
+      0.323,
+      0.411,
+      0.417
+     ],
+     "center": [
+      0,
+      -0.034,
+      0.177
+     ]
+    },
+    {
+     "name": "security_light_glass",
+     "tris": 128,
+     "size": [
+      0.302,
+      0.193,
+      0.302
+     ],
+     "center": [
+      0.001,
+      -0.263,
+      0.223
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shrub_02",
+   "file": "assets/models/shrub_02/shrub_02.glb",
+   "tris": 14237,
+   "srcTris": 27254,
+   "size": 597512,
+   "bbox": {
+    "min": [
+     -2.092,
+     -0.025,
+     -1.13
+    ],
+    "max": [
+     3.962,
+     1.677,
+     1.155
+    ],
+    "size": [
+     6.054,
+     1.703,
+     2.285
+    ]
+   },
+   "scale": 1,
+   "category": "plant",
+   "note": "shrub",
+   "source": "https://polyhaven.com/a/shrub_02",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "shrub_02_a",
+     "tris": 3965,
+     "size": [
+      1.312,
+      1.689,
+      1.641
+     ],
+     "center": [
+      -1.436,
+      0.833,
+      -0.063
+     ]
+    },
+    {
+     "name": "shrub_02_b",
+     "tris": 2737,
+     "size": [
+      1.11,
+      1.506,
+      1.28
+     ],
+     "center": [
+      0.005,
+      0.745,
+      0.124
+     ]
+    },
+    {
+     "name": "shrub_02_c",
+     "tris": 4824,
+     "size": [
+      1.767,
+      1.315,
+      2.285
+     ],
+     "center": [
+      1.711,
+      0.635,
+      0.013
+     ]
+    },
+    {
+     "name": "shrub_02_d",
+     "tris": 2711,
+     "size": [
+      1.08,
+      1.229,
+      1.098
+     ],
+     "center": [
+      3.422,
+      0.589,
+      -0.105
+     ]
+    }
+   ],
+   "presets": [
+    "shrub_02_a",
+    "shrub_02_b",
+    "shrub_02_c",
+    "shrub_02_d"
+   ]
+  },
+  {
+   "id": "shrub_04",
+   "file": "assets/models/shrub_04/shrub_04.glb",
+   "tris": 14232,
+   "srcTris": 27327,
+   "size": 584264,
+   "bbox": {
+    "min": [
+     -0.024,
+     -0.006,
+     -0.075
+    ],
+    "max": [
+     0.559,
+     0.213,
+     0.071
+    ],
+    "size": [
+     0.584,
+     0.219,
+     0.146
+    ]
+   },
+   "scale": 1,
+   "category": "plant",
+   "note": "shrub",
+   "source": "https://polyhaven.com/a/shrub_04",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "small_lpg_tank",
+   "file": "assets/models/small_lpg_tank/small_lpg_tank.glb",
+   "tris": 14248,
+   "srcTris": 15042,
+   "size": 488940,
+   "bbox": {
+    "min": [
+     -0.205,
+     0,
+     -0.205
+    ],
+    "max": [
+     0.205,
+     0.642,
+     0.204
+    ],
+    "size": [
+     0.41,
+     0.642,
+     0.409
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "LPG cylinder",
+   "source": "https://polyhaven.com/a/small_lpg_tank",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "street_lamp_01",
+   "file": "assets/models/street_lamp_01/street_lamp_01.glb",
+   "tris": 14368,
+   "srcTris": 30610,
+   "size": 485724,
+   "bbox": {
+    "min": [
+     -0.352,
+     0,
+     -0.193
+    ],
+    "max": [
+     0.352,
+     3.871,
+     0.193
+    ],
+    "size": [
+     0.704,
+     3.871,
+     0.386
+    ]
+   },
+   "scale": 1,
+   "category": "street",
+   "note": "street light pole",
+   "source": "https://polyhaven.com/a/street_lamp_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "street_lamp_02",
+   "file": "assets/models/street_lamp_02/street_lamp_02.glb",
+   "tris": 14314,
+   "srcTris": 20338,
+   "size": 504780,
+   "bbox": {
+    "min": [
+     -0.193,
+     -0.395,
+     0
+    ],
+    "max": [
+     0.193,
+     1.28,
+     0.807
+    ],
+    "size": [
+     0.386,
+     1.675,
+     0.807
+    ]
+   },
+   "scale": 1,
+   "category": "street",
+   "note": "street light pole",
+   "source": "https://polyhaven.com/a/street_lamp_02",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "utility_box_01",
+   "file": "assets/models/utility_box_01/utility_box_01.glb",
+   "tris": 4404,
+   "srcTris": 4404,
+   "size": 232712,
+   "bbox": {
+    "min": [
+     -0.26,
+     0,
+     -0.21
+    ],
+    "max": [
+     0.26,
+     1.12,
+     0.222
+    ],
+    "size": [
+     0.52,
+     1.12,
+     0.432
+    ]
+   },
+   "scale": 1,
+   "category": "street",
+   "note": "electric cabinet",
+   "source": "https://polyhaven.com/a/utility_box_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "utility_box_02",
+   "file": "assets/models/utility_box_02/utility_box_02.glb",
+   "tris": 6268,
+   "srcTris": 6268,
+   "size": 291956,
+   "bbox": {
+    "min": [
+     -0.46,
+     0,
+     -0.21
+    ],
+    "max": [
+     0.46,
+     1.12,
+     0.222
+    ],
+    "size": [
+     0.92,
+     1.12,
+     0.432
+    ]
+   },
+   "scale": 1,
+   "category": "street",
+   "note": "electric cabinet",
+   "source": "https://polyhaven.com/a/utility_box_02",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "water_manhole_cover",
+   "file": "assets/models/water_manhole_cover/water_manhole_cover.glb",
+   "tris": 6301,
+   "srcTris": 6301,
+   "size": 307928,
+   "bbox": {
+    "min": [
+     -0.345,
+     -0.029,
+     -0.345
+    ],
+    "max": [
+     0.345,
+     0.039,
+     0.345
+    ],
+    "size": [
+     0.691,
+     0.068,
+     0.691
+    ]
+   },
+   "scale": 1,
+   "category": "street",
+   "note": "manhole, flat on ground",
+   "source": "https://polyhaven.com/a/water_manhole_cover",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "water_manhole_cover_frame",
+     "tris": 640,
+     "size": [
+      0.691,
+      0.068,
+      0.691
+     ],
+     "center": [
+      0,
+      0.005,
+      0
+     ]
+    },
+    {
+     "name": "water_manhole_cover",
+     "tris": 5661,
+     "size": [
+      0.61,
+      0.025,
+      0.6
+     ],
+     "center": [
+      0,
+      0.027,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weed_plant_02",
+   "file": "assets/models/weed_plant_02/weed_plant_02.glb",
+   "tris": 5695,
+   "srcTris": 11116,
+   "size": 365244,
+   "bbox": {
+    "min": [
+     -0.086,
+     -0.009,
+     -0.111
+    ],
+    "max": [
+     2.04,
+     0.067,
+     0.18
+    ],
+    "size": [
+     2.125,
+     0.075,
+     0.291
+    ]
+   },
+   "scale": 1,
+   "category": "plant",
+   "note": "weeds for cracks",
+   "source": "https://polyhaven.com/a/weed_plant_02",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "weed_plant_02_a_LOD0",
+     "tris": 1520,
+     "size": [
+      0.219,
+      0.072,
+      0.291
+     ],
+     "center": [
+      0.024,
+      0.028,
+      0.034
+     ]
+    },
+    {
+     "name": "weed_plant_02_b_LOD0",
+     "tris": 1165,
+     "size": [
+      0.188,
+      0.068,
+      0.199
+     ],
+     "center": [
+      0.518,
+      0.033,
+      -0.012
+     ]
+    },
+    {
+     "name": "weed_plant_02_c_LOD0",
+     "tris": 904,
+     "size": [
+      0.142,
+      0.055,
+      0.143
+     ],
+     "center": [
+      1.009,
+      0.026,
+      0.004
+     ]
+    },
+    {
+     "name": "weed_plant_02_d_LOD0",
+     "tris": 988,
+     "size": [
+      0.154,
+      0.039,
+      0.108
+     ],
+     "center": [
+      1.5,
+      0.019,
+      -0.008
+     ]
+    },
+    {
+     "name": "weed_plant_02_e_LOD0",
+     "tris": 1118,
+     "size": [
+      0.119,
+      0.04,
+      0.061
+     ],
+     "center": [
+      1.98,
+      0.017,
+      -0.003
+     ]
+    }
+   ],
+   "presets": [
+    "weed_plant_02_a*",
+    "weed_plant_02_b*",
+    "weed_plant_02_c*",
+    "weed_plant_02_d*",
+    "weed_plant_02_e*"
+   ]
+  },
+  {
+   "id": "wooden_crate_02",
+   "file": "assets/models/wooden_crate_02/wooden_crate_02.glb",
+   "tris": 5176,
+   "srcTris": 5176,
+   "size": 256004,
+   "bbox": {
+    "min": [
+     -0.265,
+     -0.01,
+     -0.583
+    ],
+    "max": [
+     0.265,
+     0.454,
+     0.583
+    ],
+    "size": [
+     0.529,
+     0.464,
+     1.166
+    ]
+   },
+   "scale": 1,
+   "category": "clutter",
+   "note": "wooden crate (no pallet on Poly Haven)",
+   "source": "https://polyhaven.com/a/wooden_crate_02",
+   "license": "CC0-1.0",
+   "parts": [
+    {
+     "name": "wooden_crate_02_crate",
+     "tris": 4492,
+     "size": [
+      0.529,
+      0.445,
+      1.166
+     ],
+     "center": [
+      0,
+      0.213,
+      0
+     ]
+    },
+    {
+     "name": "wooden_crate_02_lid",
+     "tris": 684,
+     "size": [
+      0.479,
+      0.067,
+      1.04
+     ],
+     "center": [
+      0,
+      0.421,
+      0
+     ]
+    }
+   ],
+   "presets": [
+    "wooden_crate_02_crate,wooden_crate_02_lid"
+   ]
+  }
+ ],
+ "pbr": [
+  {
+   "id": "brown_mud_dry",
+   "dir": "assets/pbr/brown_mud_dry/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 823559,
+   "repeat": 4,
+   "note": "mud / dirt ground",
+   "source": "https://polyhaven.com/a/brown_mud_dry",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "clay_roof_tiles_02",
+   "dir": "assets/pbr/clay_roof_tiles_02/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 435280,
+   "repeat": 3,
+   "note": "roof tiles",
+   "source": "https://polyhaven.com/a/clay_roof_tiles_02",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "dirty_concrete",
+   "dir": "assets/pbr/dirty_concrete/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 490912,
+   "repeat": 4,
+   "note": "stained concrete floor",
+   "source": "https://polyhaven.com/a/dirty_concrete",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "painted_concrete",
+   "dir": "assets/pbr/painted_concrete/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 262876,
+   "repeat": 3,
+   "note": "painted concrete",
+   "source": "https://polyhaven.com/a/painted_concrete",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "painted_plaster_wall",
+   "dir": "assets/pbr/painted_plaster_wall/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 232762,
+   "repeat": 3,
+   "note": "painted plaster wall",
+   "source": "https://polyhaven.com/a/painted_plaster_wall",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "peeling_painted_wall",
+   "dir": "assets/pbr/peeling_painted_wall/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 229258,
+   "repeat": 3,
+   "note": "peeling painted wall",
+   "source": "https://polyhaven.com/a/peeling_painted_wall",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "rusted_shutter",
+   "dir": "assets/pbr/rusted_shutter/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 501475,
+   "repeat": 3,
+   "note": "rusted shop shutter",
+   "source": "https://polyhaven.com/a/rusted_shutter",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "rusty_corrugated_iron",
+   "dir": "assets/pbr/rusty_corrugated_iron/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 214938,
+   "repeat": 2,
+   "note": "corrugated rusty sheet",
+   "source": "https://polyhaven.com/a/rusty_corrugated_iron",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "rusty_metal_02",
+   "dir": "assets/pbr/rusty_metal_02/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 271696,
+   "repeat": 2,
+   "note": "rusty metal",
+   "source": "https://polyhaven.com/a/rusty_metal_02",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "rusty_painted_metal",
+   "dir": "assets/pbr/rusty_painted_metal/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 128191,
+   "repeat": 2,
+   "note": "painted metal, rust patches",
+   "source": "https://polyhaven.com/a/rusty_painted_metal",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "terrazzo_tiles",
+   "dir": "assets/pbr/terrazzo_tiles/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 247276,
+   "repeat": 2,
+   "note": "terrazzo floor",
+   "source": "https://polyhaven.com/a/terrazzo_tiles",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "weathered_planks",
+   "dir": "assets/pbr/weathered_planks/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 194344,
+   "repeat": 2,
+   "note": "worn wood planks",
+   "source": "https://polyhaven.com/a/weathered_planks",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "worn_asphalt",
+   "dir": "assets/pbr/worn_asphalt/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 670675,
+   "repeat": 4,
+   "note": "old asphalt",
+   "source": "https://polyhaven.com/a/worn_asphalt",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "worn_patterned_pavers",
+   "dir": "assets/pbr/worn_patterned_pavers/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 297468,
+   "repeat": 3,
+   "note": "pavement tiles",
+   "source": "https://polyhaven.com/a/worn_patterned_pavers",
+   "license": "CC0-1.0"
+  },
+  {
+   "id": "yellow_plaster_02",
+   "dir": "assets/pbr/yellow_plaster_02/",
+   "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+   ],
+   "size": 394065,
+   "repeat": 3,
+   "note": "weathered yellow plaster",
+   "source": "https://polyhaven.com/a/yellow_plaster_02",
+   "license": "CC0-1.0"
+  }
+ ],
+ "generated": "tools/fetch-assets.js"
+}
