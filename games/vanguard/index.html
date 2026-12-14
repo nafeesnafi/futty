@@ -95,8 +95,11 @@
       <label>Field of view <output id="fovOut">80</output>
         <input id="optFov" type="range" min="65" max="105" step="1" value="80">
       </label>
+      <label>Time &amp; weather
+        <select id="optWx"><option value="random" selected>Random</option><option value="morning">Morning haze</option><option value="noon">Noon</option><option value="golden">Golden hour</option><option value="overcast">Overcast</option><option value="rain">Rain</option><option value="night">Night</option></select>
+      </label>
       <label>Graphics
-        <select id="optGfx"><option value="2">High</option><option value="1" selected>Medium</option><option value="0">Low</option></select>
+        <select id="optGfx"><option value="3">Ultra</option><option value="2">High</option><option value="1" selected>Medium</option><option value="0">Low</option></select>
       </label>
     </div>
     <button id="campBtn" class="btn camp">CAMPAIGN · LAST SIGNAL</button>
@@ -230,16 +233,25 @@
 <div id="loading" class="screen hidden"><div class="logo small">BUILDING COMPOUND…</div></div>
 
 <script src="../shared/lib/three.min.js"></script>
+<script src="js/lib/gltf-loader.js"></script>
+<script src="js/lib/rgbe-loader.js"></script>
 <script src="../shared/lib/peerjs.min.js"></script>
 <script src="../shared/lib/ice.js"></script>
 <script src="../shared/lib/relay.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/post.js"></script>
+<script src="js/render.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/matfx.js"></script>
 <script src="js/physics.js"></script>
 <script src="js/textures.js"></script>
 <script src="js/posters.js"></script>
 <script src="js/pbr.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/signs.js"></script>
 <script src="js/map.js"></script>
+<script src="js/city.js"></script>
+<script src="js/detail.js"></script>
 <script src="js/nav.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/weapons.js"></script>
@@ -252,6 +264,7 @@
 <script src="js/voice.js"></script>
 <script src="js/narrative.js"></script>
 <script src="js/trauma.js"></script>
+<script src="js/water.js"></script>
 <script src="js/campaign.js"></script>
 </body>
 </html>

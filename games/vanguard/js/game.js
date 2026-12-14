@@ -10,8 +10,12 @@
   const AIRSTRIKE = { id: 'air', name: 'Airstrike', icon: '✈' };
   const v1 = new THREE.Vector3();
 
+  // per-frame hooks for optional modules (sky, render, detail...): fn(dt, real, G)
+  VG.ticks = VG.ticks || [];
+  // run an optional module call without letting its errors stop the game
+  VG.safe = function (label, fn) { try { return fn(); } catch (e) { console.error('[' + label + ']', e); return undefined; } };
   const G = VG.Game = {
-    settings: Object.assign({ mode: 'ffa', bots: 6, diff: 1, sens: 1, fov: 80, gfx: 2 }, store.get('fsg.vanguard.settings', {})),
+    settings: Object.assign({ mode: 'ffa', bots: 6, diff: 1, sens: 1, fov: 80, gfx: 2, wx: 'random' }, store.get('fsg.vanguard.settings', {})),
     running: false, paused: false, ended: false, built: false, showFps: false, fps: 60,
     killGoal: 30, timeScale: 1, now: 0,
   };
@@ -26,7 +30,7 @@
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.25, 2][gfx]));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.25, 2, 2][gfx] || 1));
     document.body.classList.toggle('lowfx', gfx === 0);
     renderer.setSize(innerWidth, innerHeight);
     const sh = gfx > 0;
@@ -38,7 +42,7 @@
     VG.Post.init(renderer, gfx);
     G.renderer = renderer;
     if (G.sun) {
-      const size = gfx === 2 ? 4096 : 2048;
+      const size = gfx >= 2 ? 4096 : 2048;
       if (G.sun.shadow.mapSize.x !== size) { G.sun.shadow.mapSize.set(size, size); if (G.sun.shadow.map) { G.sun.shadow.map.dispose(); G.sun.shadow.map = null; } }
     }
   }
@@ -64,12 +68,27 @@
     night: { zenith: 0x0a1020, horizon: 0x1a2232, ground: 0x0a0a0a, sun: [-30, 60, -25], sunColor: 0xa8bcd8, sunPower: 3 },
     dark: { zenith: 0x030405, horizon: 0x060807, ground: 0x020202 },
   };
+  // time & weather: menu choice ('random' or a preset) -> concrete preset for this match
+  G.WX = ['morning', 'noon', 'golden', 'overcast', 'rain', 'night'];
+  G.resolveWx = (c) => (G.WX.indexOf(c) >= 0 ? c : G.WX[Math.floor(Math.random() * G.WX.length)]);
+  G.wx = 'noon';
   G.envFor = (k) => { if (!renderer) setupRenderer(); return VG.Post.makeEnv(renderer, ENVS[k] || ENVS.day, k); };
   G.setupRenderer = () => setupRenderer();
   G.store = store;
   function buildWorld() {
     buildCore();
     const scene = G.scene = new THREE.Scene();
+    if (VG.Sky && VG.Sky.setupCompound && VG.safe('sky', () => VG.Sky.setupCompound(scene, G)) !== false && G.sun) {
+      scene.add(G.camera);
+    } else buildLegacySky(scene);
+
+    const info = VG.Map.build(scene, +G.settings.gfx);
+    G.spawns = info.spawns;
+    VG.Nav.build(info.bounds);
+    FX.init(scene);
+    G.built = 'compound';
+  }
+  function buildLegacySky(scene) {
     scene.fog = new THREE.FogExp2(0xc4b9a2, 0.0056); // warm, dusty industrial haze
     scene.background = new THREE.Color(0xb8b6a8);
     const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.MeshBasicMaterial({ map: VG.Tex.sky(), side: THREE.BackSide, fog: false, depthWrite: false }));
@@ -84,12 +103,6 @@
     sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
     scene.add(sun); scene.add(sun.target);
     scene.add(G.camera);
-
-    const info = VG.Map.build(scene, +G.settings.gfx);
-    G.spawns = info.spawns;
-    VG.Nav.build(info.bounds);
-    FX.init(scene);
-    G.built = 'compound';
   }
 
   // ---------- input ----------
@@ -549,6 +562,8 @@
     // let the loading screen paint before the (synchronous) world build
     setTimeout(() => {
       if (G.built !== 'compound') buildWorld();
+      G.wx = online && online.wx ? online.wx : G.resolveWx(s.wx);
+      if (VG.Sky && VG.Sky.applyWeather) VG.safe('sky', () => VG.Sky.applyWeather(G.scene, G, G.wx));
       G.resetModeState();
       setupRenderer();
       if (G.actors) for (const b of G.actors) if (b.model) G.scene.remove(b.model);
@@ -675,6 +690,7 @@
       if (!G.ended) G.timeLeft -= dt;
       if (G.timeLeft <= 0 && !G.ended && !(G.net && !G.net.isHost())) endMatch();
       step(dt, real);
+      for (let i = 0; i < VG.ticks.length; i++) { try { VG.ticks[i](dt, real, G); } catch (e) { console.error('[tick]', e); VG.ticks.splice(i--, 1); } }
     }
     const showVM = G.player.alive && G.vmRoot.visible;
     G.vmScene.environment = G.scene.environment; // guns reflect whatever sky the level has
@@ -771,7 +787,7 @@
     e.addEventListener('input', sync); e.addEventListener('change', sync); sync();
   }
   bindOpt('optMode', 'mode'); bindOpt('optBots', 'bots'); bindOpt('optDiff', 'diff');
-  bindOpt('optSens', 'sens', 'sensOut'); bindOpt('optFov', 'fov', 'fovOut'); bindOpt('optGfx', 'gfx');
+  bindOpt('optSens', 'sens', 'sensOut'); bindOpt('optFov', 'fov', 'fovOut'); bindOpt('optGfx', 'gfx'); bindOpt('optWx', 'wx');
 
   function showRecord() {
     const r = store.get('fsg.vanguard', null);

@@ -246,7 +246,7 @@
       case 'busy': return fail('That lobby is already in a match. Try again when it ends.');
       case 'reject': return fail('The host is on a different version of the game. Both of you should reload the page.');
       case 'lobby': N.players = m.players || []; N.size = m.size; N.me = m.you; if (!N.inMatch) render(); if (VG.Voice) VG.Voice.sync(); return;
-      case 'start': return startMatch(m.roster, m.you, m.size, m.diff);
+      case 'start': return startMatch(m.roster, m.you, m.size, m.diff, m.wx);
     }
     if (!N.inMatch || !G.running) return;
     switch (m.t) {
@@ -281,16 +281,16 @@
       for (const p of N.players.filter(q => q.team === t)) roster.push({ id: p.id, name: p.name, team: t, kind: 'human', idx: idx++ });
       for (let k = teamCount(t); k < N.size; k++) roster.push({ id: 'b' + bi, name: names[bi++] || 'Bot', team: t, kind: 'bot', idx: idx++ });
     }
-    const diff = +G.settings.diff;
-    for (const id of N.conns.keys()) sendTo(id, { t: 'start', roster, you: id, size: N.size, diff });
-    startMatch(roster, 'h', N.size, diff);
+    const diff = +G.settings.diff, wx = G.resolveWx(G.settings.wx); // everyone plays the host's time & weather
+    for (const id of N.conns.keys()) sendTo(id, { t: 'start', roster, you: id, size: N.size, diff, wx });
+    startMatch(roster, 'h', N.size, diff, wx);
   }
-  function startMatch(roster, you, size, diff) {
+  function startMatch(roster, you, size, diff, wx) {
     N.inMatch = true; N.sendT = 0; N.size = size; N.lastHost = performance.now();
     for (const c of N.conns.values()) c.vgSeen = performance.now();
     G.net = N;
     $('online').classList.add('hidden');
-    G.startMatch({ roster, me: you, goal: GOALS[size] || 30, diff, role: N.role });
+    G.startMatch({ roster, me: you, goal: GOALS[size] || 30, diff, role: N.role, wx: G.WX.indexOf(wx) >= 0 ? wx : null });
   }
   N.ready = function () { if (N.role === 'guest') toHost({ t: 'ready' }); };
 

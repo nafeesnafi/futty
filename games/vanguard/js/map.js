@@ -332,9 +332,9 @@
     crate(-8, 50); crate(-9.25, 50); crate(42, 50); crate(4, 44, 1);
     barrel(-14, 36); barrel(20, 36); barrel(-30, 50);
 
-    // ===== skyline outside the walls (no collision) =====
+    // ===== skyline outside the walls (no collision); replaced by city.js when present =====
     const rng = mulberry(7);
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < (VG.City && VG.City.replacesSkyline ? 0 : 46); i++) {
       const a = (i / 46) * Math.PI * 2, r = 105 + rng() * 60;
       const x = Math.cos(a) * r * 0.9, z = Math.sin(a) * r, w = 8 + rng() * 14, d = 8 + rng() * 14, h = 10 + rng() * 34;
       visBox(x - w / 2, 0, z - d / 2, x + w / 2, h, z + d / 2, 'skyline', { noAO: true });
@@ -425,6 +425,9 @@
     }
 
     buildBarrels();
+    // optional dressing modules (visual detail, extra cover); they run before the nav grid is built
+    if (VG.City && VG.City.buildCompound) VG.safe('city', () => VG.City.buildCompound(scene, gfx, Bd));
+    if (VG.Detail && VG.Detail.buildCompound) VG.safe('detail', () => VG.Detail.buildCompound(scene, gfx, Bd, M.kit));
 
     return {
       spawns: [
