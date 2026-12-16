@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><title>viewmodel preview</title>
+<style>body{margin:0;background:#222}canvas{display:block}</style></head><body>
+<script src="../games/shared/lib/three.min.js"></script>
+<script src="../games/vanguard/js/textures.js"></script>
+<script src="../games/vanguard/js/weapons.js"></script>
+<script>
+// Dev page: renders the first-person view models standalone (hip, ADS, side, hands) for tools/vm-preview.js.
+const W = 1280, H = 720;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.autoClear = false; document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xe0ecff, 0x6a5c4c, 2.2));
+const key = new THREE.DirectionalLight(0xfff0d6, 2.2); key.position.set(0.6, 1, 0.4); scene.add(key);
+// gradient sky + warm ground environment
+const N = 128, d = new Uint8Array(N * N / 2 * 4);
+for (let y = 0; y < N / 2; y++) for (let x = 0; x < N; x++) { const v = y / (N / 2), i = (y * N + x) * 4, sun = Math.exp(-((x - 40) ** 2 + (y - 44) ** 2) / 20) * 255;
+  const c = v > 0.5 ? [120 + (1 - v) * 200, 150 + (1 - v) * 150, 200] : [110 * (0.6 + v), 95 * (0.6 + v), 75 * (0.6 + v)]; d[i] = Math.min(255, c[0] + sun); d[i + 1] = Math.min(255, c[1] + sun); d[i + 2] = Math.min(255, c[2] + sun * 0.8); d[i + 3] = 255; }
+const eq = new THREE.DataTexture(d, N, N / 2); eq.mapping = THREE.EquirectangularReflectionMapping; eq.colorSpace = THREE.SRGBColorSpace; eq.needsUpdate = true;
+scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(eq).texture;
+const cam = new THREE.PerspectiveCamera(58, W / H, 0.01, 100);
+const vms = {}; for (const id of VG.WEAPON_ORDER) { vms[id] = VG.buildViewModel(id); scene.add(vms[id].rig); if (vms[id].dotFar) { vms[id].dotFar.position.set(0, 0, -40); scene.add(vms[id].dotFar); } }
+function show(id) { for (const k in vms) { vms[k].rig.visible = k === id; if (vms[k].dotFar) vms[k].dotFar.visible = false; } return vms[id]; }
+// view: 'hip' | 'ads' | 'left' | 'right' | 'top' | 'hands'
+window.render = function (id, view, magOff) {
+  const v = show(id), r = v.rig;
+  renderer.setClearColor(0x6d7480); renderer.clear();
+  r.rotation.set(0, 0, 0); r.userData.ads = view === 'hip' ? 0 : 1; cam.position.set(0, 0, 0); cam.rotation.set(0, 0, 0); cam.fov = 58;
+  if (view === 'hip') r.position.set(0.17, -0.2, -0.5);
+  else if (view === 'ads') { r.position.set(0, -v.sightY, id === 'smg' ? -0.36 : -0.4); cam.fov = 50; if (v.dotFar) v.dotFar.visible = true; }
+  else if (view === 'lhand' || view === 'rhand') { r.position.set(0, 0, 0); r.updateMatrixWorld(true); const h = (view === 'lhand' ? v.hands.left : v.hands.right).getWorldPosition(new THREE.Vector3()); cam.fov = 35; cam.position.copy(h).add(view === 'lhand' ? new THREE.Vector3(-0.28, 0.16, 0.12) : new THREE.Vector3(-0.22, 0.12, 0.2)); cam.lookAt(h.x, h.y + 0.02, h.z - 0.04); }
+  else { r.position.set(0, 0, 0); const t = { left: [-1.3, 0.05, -0.3], right: [1.3, 0.05, -0.3], top: [-0.5, 0.9, -0.25], hands: [-0.45, 0.25, 0.2] }[view]; cam.fov = view === 'hands' ? 40 : 40; cam.position.fromArray(t); cam.lookAt(0, 0, view === 'hands' ? -0.15 : -0.3); }
+  v.mag.position.y = v.magY + (magOff || 0);
+  cam.updateProjectionMatrix(); renderer.render(scene, cam);
+};
+</script></body></html>
