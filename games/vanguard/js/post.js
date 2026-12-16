@@ -378,7 +378,7 @@
       L.sunCol.copy(st.sunColor || tmpC.setRGB(1, 1, 1)); L.sunI = st.sunIntensity == null ? 2.5 : st.sunIntensity;
       if (st.fogColor) L.fogCol.copy(st.fogColor);
       if (st.fogDensity != null && (!fog || fog.isFogExp2)) L.exp2 = st.fogDensity;
-      L.night = !!st.night; L.exposure = st.exposure || 1;
+      L.night = !!st.night; L.exposure = VG.Render && VG.Render.ownsExposure ? (st.exposure || 1) : 1; // else VG.Sky already wrote it into u.exposure
     } else if (sun) {
       L.sunDir.subVectors(sun.position, sun.target.position).normalize();
       L.sunCol.copy(sun.color); L.sunI = sun.intensity; L.night = false; L.exposure = 1;
