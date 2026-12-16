@@ -424,16 +424,18 @@
       return true;
     }
 
-    // conservative sweep: every sample covers the whole vertical range of its path segment
+    // sweep the body along the path: each sample covers the span between the linear and the eased height
+    // (the animation eases y within a segment), plus a body of height h
     pathFits(keys, ux, uz, h) {
       const p = this.pos, r = this.radius;
       for (let i = 0; i < keys.length - 1; i++) {
         const a = keys[i], b = keys[i + 1];
-        const n = Math.max(1, Math.ceil(Math.abs(b[1] - a[1]) / 0.12));
-        const y0 = Math.min(a[2], b[2]) + 0.002, span = Math.abs(b[2] - a[2]);
+        const n = Math.max(1, Math.ceil(Math.max(Math.abs(b[1] - a[1]), Math.abs(b[2] - a[2])) / 0.1));
         for (let j = 0; j <= n; j++) {
-          const s = a[1] + (b[1] - a[1]) * j / n;
-          if (!P.fits(p.x + ux * s, y0, p.z + uz * s, r, span + h)) return false;
+          const f = j / n, s = a[1] + (b[1] - a[1]) * f;
+          const y1 = a[2] + (b[2] - a[2]) * f, y2 = a[2] + (b[2] - a[2]) * ease(f);
+          const lo = Math.min(y1, y2) + 0.002;
+          if (!P.fits(p.x + ux * s, lo, p.z + uz * s, r, Math.abs(y1 - y2) + h)) return false;
         }
       }
       return true;
