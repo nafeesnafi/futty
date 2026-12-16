@@ -147,6 +147,8 @@
         const s = m.s; if (!Array.isArray(s)) return;
         a.setState(num(s[0]), num(s[1]), num(s[2]), num(s[3]), num(s[4]), num(s[5], 1.8), s[6] | 0);
         a.score = num(s[7], a.score);
+        a.tLean = lean(s[8]); // optional: older clients send 8 fields
+        if (a.lean === undefined) a.lean = 0;
         break;
       }
       case 'shot': // relay + let bots hear it
@@ -303,7 +305,7 @@
     const p = G.player, slow = N.tick % 2 === 1; // relay links get every other update (10 Hz) to go easy on the shared brokers
     const now = performance.now();
     if (N.role === 'guest') {
-      if (p.alive && !(slow && N.host && N.host.relay)) toHost({ t: 'me', s: [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z), r2(p.yaw), r2(p.pitch), r2(p.height), VG.WEAPON_ORDER.indexOf(p.cur), p.score] });
+      if (p.alive && !(slow && N.host && N.host.relay)) toHost({ t: 'me', s: [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z), r2(p.yaw), r2(p.pitch), r2(p.height), VG.WEAPON_ORDER.indexOf(p.cur), p.score, r2(p.lean || 0)] });
       if (now - (N.lastHost || now) > 15000) hostGone();
       return;
     }
@@ -316,7 +318,7 @@
     for (const e of G.actors) {
       const yaw = e.isPlayer ? e.yaw : e.aimYaw, pitch = e.isPlayer ? e.pitch : e.aimPitch;
       const w = VG.WEAPON_ORDER.indexOf(e.isPlayer ? e.cur : e.wpn);
-      a.push([e.id, r2(e.pos.x), r2(e.pos.y), r2(e.pos.z), r2(yaw || 0), r2(pitch || 0), r2(e.height), w, e.alive ? 1 : 0, Math.round(e.health), e.kills, e.deaths, e.score]);
+      a.push([e.id, r2(e.pos.x), r2(e.pos.y), r2(e.pos.z), r2(yaw || 0), r2(pitch || 0), r2(e.height), w, e.alive ? 1 : 0, Math.round(e.health), e.kills, e.deaths, e.score, r2(e.isPlayer ? e.lean || 0 : e.tLean || e.lean || 0)]);
     }
     const snap = { t: 's', a, tk: G.teamKills, tl: Math.round(G.timeLeft) };
     for (const c of N.conns.values()) if (!(slow && c.relay)) sendConn(c, snap);
@@ -336,8 +338,22 @@
       if (s[8] && !e.alive) e.spawnAt(num(s[1]), num(s[2]), num(s[3]), num(s[4]));
       else if (!s[8] && e.alive) e.die(null);
       e.setState(num(s[1]), num(s[2]), num(s[3]), num(s[4]), num(s[5]), num(s[6], 1.8), s[7] | 0);
+      e.tLean = lean(s[13]); if (e.lean === undefined) e.lean = 0;
     }
   }
+  // lean of other players (-1..1, + = right; bots.js tilts the upper body, P.rayActor moves the hitbox):
+  // network updates come at 10-20 Hz, so ease toward the last value every frame
+  const lean = (v) => Math.max(-1, Math.min(1, num(v, 0)));
+  VG.ticks = VG.ticks || [];
+  VG.ticks.push((dt) => {
+    if (!G.net || !G.remotes) return;
+    for (const r of G.remotes) {
+      if (r.tLean === undefined) continue;
+      if (!r.alive) { r.lean = r.tLean = 0; continue; }
+      r.lean = (r.lean || 0) + (r.tLean - (r.lean || 0)) * Math.min(1, dt * 14);
+      if (Math.abs(r.lean) < 1e-3) r.lean = 0;
+    }
+  });
 
   // tracer, flash and sound for someone else's shot; radar ping
   function showShot(a, m) {

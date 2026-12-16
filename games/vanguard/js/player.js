@@ -13,6 +13,54 @@
   // CoD-style FOV setting is horizontal on a 4:3 frame; three.js wants vertical
   VG.vfov = (h) => 2 * Math.atan(Math.tan(h * D2R / 2) * 0.75) / D2R;
 
+  // ---------- pure movement helpers (also used by node tests) ----------
+  const Move = VG.Move = {
+    TAC_DUR: 3,        // tactical sprint lasts this long
+    TAC_CD: 4,         // and needs this long to recharge after a full run
+    TAC_MUL: 1.25,     // speed on top of the normal sprint
+    TAP: 0.35,         // double-tap window for the sprint key
+    VAULT_H: 1.3,      // vault over obstacles up to this high...
+    VAULT_THICK: 2.0,  // ...and this deep (barriers, crates, a car across its width)
+    MANTLE_H: 2.7,     // climb onto tops up to this high (cars, containers, low roofs)
+    tacNew() { return { on: false, t: 0, cd: 0 }; },
+    tacTryStart(s) { if (s.on || s.cd > 0) return false; s.on = true; s.t = Move.TAC_DUR; return true; },
+    tacEnd(s) {
+      if (!s.on) return;
+      const used = 1 - Math.max(0, s.t) / Move.TAC_DUR;
+      s.on = false; s.t = 0; s.cd = Move.TAC_CD * Math.max(0.35, used); // a short burst still costs a little
+    },
+    // advance one frame; sprinting = the normal sprint is still on (fire, ADS, stopping or releasing it ends the tac sprint)
+    tacStep(s, dt, sprinting) {
+      if (s.on) { s.t -= dt; if (!sprinting || s.t <= 0) Move.tacEnd(s); }
+      else if (s.cd > 0) s.cd = Math.max(0, s.cd - dt);
+    },
+    // Key binding migration. defs: action -> default key (in menu order). stored: what an older build saved (or null).
+    // opts.moved: action -> its OLD default key, for defaults that changed; opts.marker: actions that are new in this
+    // build (a save without them predates it); opts.fallback: action -> spare keys if its default is taken.
+    // Stored keys win; a new default that collides falls back to a spare key or stays unbound (null). No key twice.
+    migrateBinds(defs, stored, opts) {
+      opts = opts || {};
+      const moved = opts.moved || {}, fb = opts.fallback || {}, marker = opts.marker || [];
+      const st = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+      const old = Object.keys(st).length > 0 && marker.length > 0 && marker.every(a => !(a in st));
+      const out = {}, used = new Set();
+      for (const a in defs) {
+        if (!(a in st)) continue;
+        const v = st[a];
+        if (v !== null && typeof v !== 'string') continue;
+        if (old && moved[a] !== undefined && v === moved[a]) continue; // untouched old default: take the new one
+        if (v !== null && used.has(v)) continue;
+        out[a] = v; if (v) used.add(v);
+      }
+      for (const a in defs) {
+        if (a in out) continue;
+        out[a] = null;
+        for (const c of [defs[a]].concat(fb[a] || [])) if (c && !used.has(c)) { out[a] = c; used.add(c); break; }
+      }
+      return out;
+    },
+  };
+
   class Player {
     constructor(game) {
       this.game = game;
@@ -43,6 +91,10 @@
       this.breath = 4; this.breathOut = false; this.scopeT = 0; this.wasScoped = false;
       this.fovCur = this.game.settings.fov; this.climbing = false; this.ladderSnd = 0;
       this.spreadNow = 2;
+      // movement upgrade: tactical sprint, vault/mantle, lean, landing spring
+      this.tac = Move.tacNew(); this.sprintTap = -9; this.tacWant = -9; this.tacPose = 0;
+      this.trav = null; this.travPose = 0; this.groundY = 0;
+      this.lean = 0; this.landX = 0; this.landV = 0; this.blocked = false;
     }
 
     get def() { return VG.WEAPONS[this.cur]; }
@@ -101,7 +153,12 @@
       this.adsHeld = inp.mouse[2];
       const wantSprint = inp.down.ShiftLeft && fwd > 0 && !this.adsHeld && !this.sliding;
       if (wantSprint && !this.sprint && (this.crouch) && P.fits(this.pos.x, this.pos.y, this.pos.z, this.radius, 1.8)) this.crouch = false;
-      this.sprint = wantSprint && !this.crouch && !ctrlHeld && (this.onGround || this.sprint);
+      this.sprint = wantSprint && !this.crouch && !ctrlHeld && (this.onGround || this.sprint || !!this.trav);
+      // tactical sprint: double-tap sprint (touch: push the stick to the rim twice)
+      if (inp.pressed.ShiftLeft) { if (now - this.sprintTap < Move.TAP) this.tacWant = now; this.sprintTap = now; }
+      if (this.sprint && now - this.tacWant < 0.3) { this.tacWant = -9; if (Move.tacTryStart(this.tac)) A.cloth(0.28, 0.16); }
+      Move.tacStep(this.tac, dt, this.sprint);
+      const tac = this.tac.on;
       const crouched = this.crouch || ctrlHeld || this.sliding;
 
       // ---------- horizontal movement ----------
@@ -113,19 +170,26 @@
         const sp = Math.max(0, hs - 6.5 * dt);
         if (hs > 0.01) { this.vel.x *= sp / hs; this.vel.z *= sp / hs; }
         if (this.slideT <= 0 || sp < 2.6 || !this.onGround && this.slideT < 0.6) { this.sliding = false; this.crouch = true; }
-      } else {
-        let speed = (this.sprint ? 7.0 : 4.6) * (this.game.speedMul || 1);
+      } else if (!this.trav) {
+        let speed = (this.sprint ? 7.0 * (tac ? Move.TAC_MUL : 1) : 4.6) * (this.game.speedMul || 1);
         if (crouched) speed = 2.4;
         if (this.ads > 0.3) speed = Math.min(speed, d.id === 'sniper' ? 1.9 : 2.8);
-        const k = this.onGround ? 13 : 2.2;
+        // weight: build up speed a little slower than you shed it, turn hard when reversing
+        let k = 2.2;
+        if (this.onGround) {
+          const tx = wx * speed, tz = wz * speed;
+          const into = tx * this.vel.x + tz * this.vel.z;
+          k = wl === 0 ? 10 : into < 0 ? 15 : (tx * tx + tz * tz > this.vel.x * this.vel.x + this.vel.z * this.vel.z ? (this.sprint ? 7 : 9) : 11);
+        }
         this.vel.x += (wx * speed - this.vel.x) * Math.min(1, k * dt);
         this.vel.z += (wz * speed - this.vel.z) * Math.min(1, k * dt);
       }
       // ---------- vertical: jump, ladder, gravity ----------
       this.jumpCd -= dt;
-      if (this.onGround) this.lastGround = now;
+      if (this.onGround) { this.lastGround = now; this.groundY = this.pos.y; }
       this.climbing = false;
-      if (ladder && Math.abs(fwd) > 0.3) {
+      if (this.trav) this.stepTrav(dt, now);
+      else if (ladder && Math.abs(fwd) > 0.3) {
         this.climbing = true; this.sliding = false;
         this.vel.y = fwd > 0 ? 3.4 : -3.4;
         this.vel.x *= 0.5; this.vel.z *= 0.5;
@@ -133,20 +197,30 @@
       } else {
         if (inp.pressed.Space && this.jumpCd <= 0 && (this.onGround || now - this.lastGround < 0.12)) {
           if (this.crouch && !this.sliding) { if (P.fits(this.pos.x, this.pos.y, this.pos.z, this.radius, 1.8)) this.crouch = false; }
+          else if (fwd >= 0 && this.tryTraverse(false, hs, now)) { /* vault / mantle instead of a jump */ }
           else { this.vel.y = 5.4; this.jumpCd = 0.42; this.onGround = false; this.lastGround = -9; this.sliding = false; }
+        } else if (!this.onGround && inp.down.Space && fwd > 0 && this.vel.y < 4.5 && !this.sliding) {
+          this.tryTraverse(true, hs, now); // jumped at a ledge: grab it
         }
-        this.vel.y -= P.GRAVITY * dt;
+        if (!this.trav) this.vel.y -= P.GRAVITY * dt;
       }
-      const fall = this.vel.y, wasGround = this.onGround;
-      P.move(this, dt);
-      if (!wasGround && this.onGround && fall < -5) { A.land(fall < -9); this.landDip = Math.min(0.12, -fall * 0.012); }
+      if (!this.trav) {
+        const fall = this.vel.y, wasGround = this.onGround;
+        P.move(this, dt);
+        if (!wasGround && this.onGround && fall < -3) {
+          if (fall < -5) A.land(fall < -9);
+          this.landV += Math.min(1.5, -fall * 0.085);
+        }
+      }
       // height (crouch / slide), only stand up if there is room
-      const th = this.sliding ? 1.0 : crouched ? 1.2 : 1.8;
+      const th = this.trav && this.trav.kind === 'mantle' ? 1.1 : this.sliding ? 1.0 : crouched ? 1.2 : 1.8;
       if (th > this.height && !P.fits(this.pos.x, this.pos.y, this.pos.z, this.radius, th)) { this.crouch = true; }
       else this.height += (th - this.height) * Math.min(1, dt * 12);
       this.eye = this.height - 0.12;
       this.stepUp *= Math.pow(0.0001, dt); // smooth camera over steps
-      this.landDip *= Math.pow(0.002, dt);
+      // landing: a damped spring that dips the camera and comes back with a little overshoot
+      this.landV += (-75 * this.landX - 12 * this.landV) * dt; this.landX += this.landV * dt;
+      this.landDip = this.landX;
 
       // ---------- head bob + footsteps ----------
       const nhs = Math.hypot(this.vel.x, this.vel.z);
@@ -161,8 +235,22 @@
         if (!crouched) this.game.noise(this, this.sprint ? 14 : 7, false);
       }
 
+      // ---------- lean (Q / E) ----------
+      const sy0 = Math.sin(this.yaw), cy0 = Math.cos(this.yaw);
+      let lt = (inp.down.LeanR ? 1 : 0) - (inp.down.LeanL ? 1 : 0);
+      if (this.sprint || this.trav || this.climbing || this.sliding) lt = 0;
+      const side = lt || Math.sign(this.lean);
+      if (side) { // never lean the camera into a wall
+        const h = P.raycast(this.pos.x, this.pos.y + this.eye, this.pos.z, cy0 * side, 0, -sy0 * side, 0.9);
+        const room = h ? Math.max(0, Math.min(1, (h.t - 0.3) / 0.38)) : 1;
+        if (lt) lt *= room;
+        if (Math.abs(this.lean) > room) this.lean = side * room;
+      }
+      this.lean += (lt - this.lean) * Math.min(1, dt * 9);
+      if (Math.abs(this.lean) < 1e-3) this.lean = 0;
+
       // ---------- ADS ----------
-      const canAds = this.adsHeld && !this.sprint && !this.reload && !this.nextWpn && !this.climbing;
+      const canAds = this.adsHeld && !this.sprint && !this.reload && !this.nextWpn && !this.climbing && !this.trav;
       const adsTarget = canAds ? 1 : 0;
       if (adsTarget && this.ads === 0) A.adsIn();
       this.ads = Math.max(0, Math.min(1, this.ads + (adsTarget ? 1 : -1) * dt / d.adsTime));
@@ -219,9 +307,9 @@
       if (this.boltT > 0 && this.boltT < d.bolt - 0.35 && !this.boltPlayed) { this.boltPlayed = true; A.bolt(); this.ejectBrass(true); }
       const trig = inp.mouse[0];
       if (!trig) this.triggerLatch = false;
-      if (trig && this.sprint) { this.sprint = false; this.sprintOut = 0.12; }
+      if (trig && this.sprint && !this.trav) { this.sprint = false; this.sprintOut = tac ? 0.22 : 0.12; Move.tacEnd(this.tac); }
       this.sprintOut -= dt;
-      const ready = !this.reload && !this.nextWpn && this.boltT <= 0 && this.sprintOut <= 0 && !this.climbing && now >= this.nextFire;
+      const ready = !this.reload && !this.nextWpn && this.boltT <= 0 && this.sprintOut <= 0 && !this.climbing && !this.trav && this.travPose < 0.3 && now >= this.nextFire;
       if (trig && ready && (d.auto || !this.triggerLatch)) {
         if (a.mag <= 0) {
           if (!this.triggerLatch) A.dryFire();
@@ -254,7 +342,7 @@
       this.spreadNow = sp;
 
       // ---------- FOV ----------
-      const base = g.settings.fov + (this.sprint ? 10 : 0) + (this.sliding ? 6 : 0);
+      const base = g.settings.fov + (this.sprint ? (this.tac.on ? 17 : 10) : 0) + (this.sliding ? 6 : 0) + (this.trav ? 3 : 0);
       const fovT = lerp(base, d.adsFov * g.settings.fov / 80, adsE);
       this.fovCur += (fovT - this.fovCur) * Math.min(1, dt * (this.ads > 0 && this.ads < 1 ? 30 : 10));
       g.camera.fov = VG.vfov(this.fovCur);
@@ -264,13 +352,24 @@
       const bobY = Math.sin(this.bob * 2) * this.bobAmp * 0.5, bobX = Math.sin(this.bob) * this.bobAmp * 0.6;
       const breath = Math.sin(now * 1.6) * 0.004 * (1 - adsE);
       const cam = g.camera;
-      const rx = cy * bobX, rz = -sy * bobX;
-      cam.position.set(this.pos.x + rx, this.pos.y + this.eye - this.stepUp - this.landDip + bobY + breath, this.pos.z + rz);
+      const ln = this.lean, lx = ln * 0.35 + bobX;
+      const rx = cy * lx, rz = -sy * lx;
+      let camY = this.pos.y + this.eye - this.stepUp - this.landDip + bobY + breath - Math.abs(ln) * 0.05;
+      let travPitch = 0, travRoll = 0;
+      if (this.trav) { // vault: the head stays low and just clears the top; mantle: the body pull-up drives it
+        const T = this.trav, k = Math.min(1, T.t / T.dur), arc = Math.sin(Math.PI * k);
+        if (T.kind === 'vault') camY = lerp(T.y0, T.yEnd, ease(k)) + 1.68 + T.bump * arc - this.landDip;
+        travPitch = -(T.kind === 'vault' ? 0.09 : 0.16) * arc;
+        travRoll = (T.kind === 'vault' ? 0.07 : 0.03) * arc * T.side;
+      }
+      cam.position.set(this.pos.x + rx, camY, this.pos.z + rz);
       const shake = VG.FX.shake;
-      const roll = -str * 0.012 * (1 - adsE) + (this.sliding ? 0.06 : 0);
+      // strafe tilt from the real sideways speed, plus the lean roll (~10 degrees)
+      const lat = (this.vel.x * cy - this.vel.z * sy) / 4.6;
+      const roll = -Math.max(-1.3, Math.min(1.3, lat)) * 0.02 * (1 - adsE * 0.7) + (this.sliding ? 0.06 : 0) + travRoll;
       this.roll = (this.roll || 0) + (roll - (this.roll || 0)) * Math.min(1, dt * 8);
-      cam.rotation.set(this.pitch + this.recP + swP + (Math.random() - 0.5) * shake * 0.04,
-        this.yaw + this.recY + swY + (Math.random() - 0.5) * shake * 0.04, this.roll + this.rollK * 0.03, 'YXZ');
+      cam.rotation.set(this.pitch + this.recP + swP + travPitch - this.landX * 0.35 + (Math.random() - 0.5) * shake * 0.04,
+        this.yaw + this.recY + swY + (Math.random() - 0.5) * shake * 0.04, this.roll - ln * 0.175 + this.rollK * 0.03, 'YXZ');
 
       // ---------- viewmodel ----------
       this.updateViewModel(dt, now, adsE, scoped, crouched);
@@ -293,6 +392,111 @@
       const hs = Math.hypot(this.vel.x, this.vel.z) || 1, boost = Math.max(hs, 9) / hs;
       this.vel.x *= boost; this.vel.z *= boost;
       A.slide();
+    }
+
+    // ---------- vault / mantle ----------
+    // Jump at cover: vault over thin, low obstacles keeping your speed, or climb onto tops up to 2.7 m.
+    // The move is a scripted path (keys: [time 0..1, distance along the face normal, feet y]) checked against
+    // the collision world before it starts, so it can never end inside geometry.
+    tryTraverse(air, hs, now) {
+      if (this.trav || this.climbing || !this.alive) return false;
+      const p = this.pos, y = p.y;
+      const maxH = Math.min(Move.MANTLE_H - Math.max(0, y - this.groundY), air ? 1.9 : Move.MANTLE_H);
+      if (maxH < P.LEDGE_MIN) return false;
+      const L = P.ledgeAt(p.x, y, p.z, -Math.sin(this.yaw), -Math.cos(this.yaw), maxH, this.radius);
+      if (!L) return false;
+      const rise = L.top - y;
+      const vaultable = rise <= Move.VAULT_H && L.thick <= Move.VAULT_THICK && !L.rises;
+      // standing still at something deep enough to stand on: climb onto it; on the move: go over
+      const climbFirst = hs < 1.2 && L.thick >= 0.9;
+      let plan = null;
+      if (vaultable && !climbFirst) plan = this.planVault(L, hs);
+      if (!plan && L.thick >= 0.4) plan = this.planMantle(L, air);
+      if (!plan && vaultable && climbFirst) plan = this.planVault(L, hs);
+      if (!plan) return false;
+      plan.t = 0; plan.x0 = p.x; plan.z0 = p.z; plan.y0 = y; plan.seg = 0; plan.mat = L.mat;
+      plan.side = Math.random() < 0.5 ? -1 : 1;
+      this.trav = plan;
+      this.vel.set(0, 0, 0); this.onGround = false; this.sliding = false; this.lean = 0;
+      this.jumpCd = 0.3; this.lastGround = -9;
+      if (plan.kind === 'vault') A.vault(L.mat); else A.mantle(L.mat, rise);
+      this.game.noise(this, 9, false);
+      return true;
+    }
+
+    // conservative sweep: every sample covers the whole vertical range of its path segment
+    pathFits(keys, ux, uz, h) {
+      const p = this.pos, r = this.radius;
+      for (let i = 0; i < keys.length - 1; i++) {
+        const a = keys[i], b = keys[i + 1];
+        const n = Math.max(1, Math.ceil(Math.abs(b[1] - a[1]) / 0.12));
+        const y0 = Math.min(a[2], b[2]) + 0.002, span = Math.abs(b[2] - a[2]);
+        for (let j = 0; j <= n; j++) {
+          const s = a[1] + (b[1] - a[1]) * j / n;
+          if (!P.fits(p.x + ux * s, y0, p.z + uz * s, r, span + h)) return false;
+        }
+      }
+      return true;
+    }
+
+    planVault(L, hs) {
+      const y = this.pos.y, r = this.radius, over = L.top + 0.04;
+      const s1 = Math.max(0, L.dist - r - 0.03), s2 = L.dist + L.thick + r + 0.06;
+      // land on whatever is beyond; if it is a long way down (a railing, a wall top), finish at the top and fall
+      const landOk = L.beyond >= y - 0.7;
+      const yEnd = landOk ? L.beyond : over;
+      const s3 = s2 + (landOk ? 0.3 : 0.1);
+      const keys = [[0, 0, y], [0.36, s1, over], [0.78, s2, over], [1, s3, yEnd]];
+      if (!this.pathFits(keys, L.dx, L.dz, 1.05)) return null;
+      if (!P.fits(this.pos.x + L.dx * s3, yEnd + 0.002, this.pos.z + L.dz * s3, r, landOk ? 1.2 : 1.05)) return null;
+      const rise = L.top - y, carry = Math.max(hs, 3.4);
+      return {
+        kind: 'vault', keys, ux: L.dx, uz: L.dz, yEnd, endGround: landOk,
+        dur: Math.max(0.35, (0.3 + 0.1 * rise) * (carry > 6 ? 0.9 : 1)), carry: carry * 0.92,
+        bump: Math.max(0.05, (L.top + 0.72) - (Math.max(y, yEnd) + 1.68)),
+      };
+    }
+
+    planMantle(L, air) {
+      const p = this.pos, y = p.y, r = this.radius, over = L.top + 0.03;
+      const s1 = Math.max(0, L.dist - r - 0.03);
+      const s2 = L.dist + Math.min(r + 0.12, Math.max(0.2, L.thick - 0.25)); // centre on the top, not past its far edge
+      const keys = [[0, 0, y], [0.62, s1, over], [1, s2, L.top]];
+      if (!this.pathFits(keys, L.dx, L.dz, 1.05)) return null;
+      const ex = p.x + L.dx * s2, ez = p.z + L.dz * s2;
+      if (!P.fits(ex, L.top + 0.002, ez, r, 1.2)) return null;
+      const stand = P.fits(ex, L.top + 0.002, ez, r, 1.8);
+      const rise = L.top - y;
+      return {
+        kind: 'mantle', keys, ux: L.dx, uz: L.dz, yEnd: L.top, endGround: true, crouchEnd: !stand,
+        dur: Math.min(0.8, Math.max(0.4, 0.38 + 0.16 * rise - (air ? 0.06 : 0))), carry: 1.2, bump: 0,
+      };
+    }
+
+    stepTrav(dt, now) {
+      const T = this.trav; T.t += dt;
+      const k = Math.min(1, T.t / T.dur), K = T.keys;
+      let i = 0; while (i < K.length - 2 && k > K[i + 1][0]) i++;
+      const a = K[i], b = K[i + 1], local = Math.max(0, Math.min(1, (k - a[0]) / (b[0] - a[0])));
+      // vault keeps its momentum (linear along), mantle eases in and out
+      const ls = T.kind === 'vault' ? local : ease(local);
+      const s = a[1] + (b[1] - a[1]) * ls, y = a[2] + (b[2] - a[2]) * ease(local);
+      this.pos.set(T.x0 + T.ux * s, y, T.z0 + T.uz * s);
+      if (i !== T.seg) { // hands land on the top / boots clear it
+        T.seg = i;
+        if (i === 1 && T.kind === 'mantle') A.mantleTop(T.mat);
+      }
+      if (k >= 1) {
+        const last = K[K.length - 1];
+        this.pos.set(T.x0 + T.ux * last[1], last[2], T.z0 + T.uz * last[1]);
+        this.vel.set(T.ux * T.carry, 0, T.uz * T.carry);
+        this.onGround = !!T.endGround;
+        if (this.onGround) { this.lastGround = now; this.groundY = this.pos.y; }
+        if (T.crouchEnd) this.crouch = true;
+        this.landV += T.kind === 'vault' ? 0.55 : 0.35;
+        if (T.endGround) A.land(false);
+        this.trav = null; this.jumpCd = 0.18;
+      }
     }
 
     fire(now, scoped, crouched, hs) {
@@ -356,11 +560,23 @@
       p.z += this.kick * (this.def.id === 'sniper' ? 0.09 : 0.035);
       let rx = this.kick * (this.def.id === 'sniper' ? 0.12 : 0.05) + this.swayY * 0.05 * swK, ry = this.swayX * 0.08 * swK, rz = this.swayX * 0.1 * swK;
       // sprint carry pose
-      this.sprintPose = (this.sprintPose || 0) + ((this.sprint ? 1 : 0) - (this.sprintPose || 0)) * Math.min(1, dt * 9);
+      this.sprintPose = (this.sprintPose || 0) + ((this.sprint && !this.tac.on ? 1 : 0) - (this.sprintPose || 0)) * Math.min(1, dt * 9);
       const sp = ease(this.sprintPose);
       p.x += -0.04 * sp; p.y += -0.05 * sp; p.z += 0.03 * sp;
       rx += -0.3 * sp; ry += 0.45 * sp; rz += 0.2 * sp;
       p.y += Math.sin(this.bob * 2) * 0.012 * sp; p.x += Math.sin(this.bob) * 0.02 * sp;
+      // tactical sprint: rifle up and canted across the chest, muzzle high
+      this.tacPose += ((this.sprint && this.tac.on ? 1 : 0) - this.tacPose) * Math.min(1, dt * 10);
+      const tp = ease(this.tacPose);
+      p.x += -0.05 * tp; p.y += 0.01 * tp; p.z += 0.07 * tp;
+      rx += 0.62 * tp; ry += 0.3 * tp; rz += 0.55 * tp;
+      p.y += Math.sin(this.bob * 2) * 0.018 * tp; p.x += Math.sin(this.bob) * 0.025 * tp;
+      // vault / mantle: weapon swings down and aside while a hand takes the ledge
+      this.travPose += ((this.trav ? 1 : 0) - this.travPose) * Math.min(1, dt * (this.trav ? 14 : 7));
+      const vp = ease(this.travPose);
+      p.x += -0.06 * vp; p.y += -0.2 * vp; p.z += 0.04 * vp;
+      rx += -0.45 * vp; ry += 0.25 * vp; rz += 0.45 * vp;
+      rz += this.lean * 0.06;
       // slide tilt
       if (this.sliding) { rz += 0.25; p.x -= 0.03; }
       // reload dip: weapon drops off screen and comes back
