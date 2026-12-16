@@ -1,1 +1,233 @@
-// Shadows, reflections, dynamic resolution (task 2). Stub: filled in by its workstream; must stay optional (game checks for it).
+// Rendering upgrades around the post pipeline (task 2):
+//   - per-preset quality table (read by post.js and setupRenderer)
+//   - camera-following, texel-snapped sun shadow frustum (crisper near shadows on High/Ultra)
+//   - Ultra: contact-hardening soft shadows (PCSS patched into three's PCF shadow branch)
+//   - High/Ultra: planar ground reflection when the street is wet (mirror render, composited in post)
+//   - dynamic resolution: pixel ratio follows the frame rate (VG.Render.dynRes = true/false)
+// The pure helpers at the top have no THREE dependency so node can test them (test/render*.test.js).
+(function () {
+  // ---------- pure helpers ----------
+  // gfx: 0 Low (phones, no post), 1 Medium, 2 High, 3 Ultra
+  const PRESETS = [
+    { name: 'Low', pr: 1, post: false, shadowSize: 2048, shadowFollow: false, shadowExtent: 64, pcss: false, reflect: false,
+      msaa: 0, aoSamples: 0, aoStr: 0, bloomHalf: false, fog: false, shafts: false, shaftSamples: 0, ae: false, mb: 0, sharpen: 0 },
+    { name: 'Medium', pr: 1.25, post: true, shadowSize: 2048, shadowFollow: false, shadowExtent: 64, pcss: false, reflect: false,
+      msaa: 2, aoSamples: 7, aoStr: 1.3, bloomHalf: false, fog: true, shafts: true, shaftSamples: 20, ae: true, mb: 0, sharpen: 0 },
+    { name: 'High', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 56, pcss: false, reflect: true,
+      msaa: 4, aoSamples: 12, aoStr: 1.6, bloomHalf: false, fog: true, shafts: true, shaftSamples: 28, ae: true, mb: 8, sharpen: 0.18 },
+    { name: 'Ultra', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 44, pcss: true, reflect: true,
+      msaa: 4, aoSamples: 16, aoStr: 1.7, bloomHalf: true, fog: true, shafts: true, shaftSamples: 40, ae: true, mb: 12, sharpen: 0.26 },
+  ];
+  function preset(gfx) { return PRESETS[Math.max(0, Math.min(3, Math.round(+gfx || 0)))]; }
+
+  // dynamic resolution: pixel ratio range for a preset on a display
+  function dynResRange(gfx, dpr) {
+    const max = Math.min(dpr || 1, preset(gfx).pr);
+    return { min: Math.max(0.5, +(max * 0.75).toFixed(3)), max };
+  }
+  // one controller step. st = { ratio, min, max, fps (smoothed), sinceChange, goodFor }
+  // Lower 12% when below 52 fps, raise 6% after 3 s steadily above 58 fps (dead band between = hysteresis);
+  // never more often than every 2 s. Returns the (possibly new) ratio.
+  const DR = { low: 52, high: 58, every: 2, goodNeeded: 3, down: 0.88, up: 1.06 };
+  function dynResStep(st, dt) {
+    st.sinceChange += dt;
+    st.goodFor = st.fps > DR.high ? st.goodFor + dt : 0;
+    if (st.sinceChange < DR.every) return st.ratio;
+    let r = st.ratio;
+    if (st.fps < DR.low && r > st.min) r = Math.max(st.min, r * DR.down);
+    else if (st.goodFor >= DR.goodNeeded && r < st.max) r = Math.min(st.max, r * DR.up);
+    if (r !== st.ratio) { st.ratio = +r.toFixed(3); st.sinceChange = 0; st.goodFor = 0; }
+    return st.ratio;
+  }
+
+  // shadow camera basis, matching three's lookAt from (target + sunDir) toward target with up = +Y
+  function norm(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function lightBasis(sunDir) {
+    const z = norm(sunDir);
+    let x = cross([0, 1, 0], z);
+    if (Math.hypot(x[0], x[1], x[2]) < 1e-4) x = cross([0, 0, 1], z); // sun straight overhead
+    x = norm(x);
+    return { x, y: cross(z, x), z };
+  }
+  // move the frustum centre only in whole shadow-map texels (in light space), so static shadows don't shimmer
+  // while the camera moves. extent = half width of the ortho frustum (m), mapSize = shadow map texels.
+  function snapShadowCenter(center, sunDir, extent, mapSize) {
+    const b = lightBasis(sunDir), t = (2 * extent) / mapSize;
+    const u = Math.round(dot(center, b.x) / t) * t, v = Math.round(dot(center, b.y) / t) * t, w = dot(center, b.z);
+    return [0, 1, 2].map(i => b.x[i] * u + b.y[i] * v + b.z[i] * w);
+  }
+  // frustum centre: on the ground, pushed ahead of the camera so what you look at gets the texels
+  function followCenter(camPos, camFwd, extent) {
+    const h = Math.hypot(camFwd[0], camFwd[2]) || 1, k = extent * 0.45;
+    return [camPos[0] + camFwd[0] / h * k, 0, camPos[2] + camFwd[2] / h * k];
+  }
+
+  const api = { PRESETS, preset, dynResRange, dynResStep, DR, lightBasis, snapShadowCenter, followCenter };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof window === 'undefined' || typeof THREE === 'undefined') return;
+
+  // ---------- browser ----------
+  const VG = window.VG = window.VG || {};
+  const R = VG.Render = Object.assign(VG.Render || {}, api);
+  R.dynRes = !navigator.webdriver; // automated screenshots: software GL, frame rate means nothing
+  R.forceWet = -1;                  // debug: >= 0 overrides the sky's wetness
+  let renderer = null, gfx = 0, P = PRESETS[0], ground = null, errLogged = false;
+  const dyn = { ratio: 1, min: 0.75, max: 1, fps: 60, sinceChange: 0, goodFor: 0 };
+  R.dyn = dyn;
+
+  // ---- PCSS: replaces three's 17-tap PCF in getShadow() (only reached when shadowMap.type = PCFShadowMap,
+  // which only Ultra uses). Blocker search -> penumbra from receiver/blocker depth gap -> wide or tight PCF.
+  // Tuned for the Ultra frustum (88 m wide, ~260 m deep): a sun disc ~1 degree across.
+  const PCSS_FN = `
+    #define PCSS_K 0.05
+    #define PCSS_SEARCH 0.0035
+    #define PCSS_MIN 0.00028
+    #define PCSS_MAX 0.0035
+    float pcssIGN(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+    vec2 pcssVogel(float i, float n, float phi) { float r = sqrt((i + 0.5) / n); float t = i * 2.39996323 + phi; return r * vec2(cos(t), sin(t)); }
+    float PCSS(sampler2D sm, vec4 sc) {
+      float phi = pcssIGN(gl_FragCoord.xy) * 6.2831853;
+      float sum = 0.0, cnt = 0.0;
+      for (int i = 0; i < 8; i++) {
+        float d = unpackRGBAToDepth(texture2D(sm, sc.xy + pcssVogel(float(i), 8.0, phi) * PCSS_SEARCH));
+        if (d < sc.z) { sum += d; cnt += 1.0; }
+      }
+      if (cnt < 0.5) return 1.0;
+      float pen = clamp((sc.z - sum / cnt) * PCSS_K, PCSS_MIN, PCSS_MAX);
+      float s = 0.0;
+      for (int i = 0; i < 16; i++) s += texture2DCompare(sm, sc.xy + pcssVogel(float(i), 16.0, phi + 1.7) * pen, sc.z);
+      return s / 16.0;
+    }
+  `;
+  let pcssReady = false;
+  (function patchPCSS() {
+    try {
+      const C = THREE.ShaderChunk, s = C.shadowmap_pars_fragment;
+      const i = s.indexOf('float getShadow(');
+      const tag = '#if defined( SHADOWMAP_TYPE_PCF )';
+      const j = s.indexOf(tag, i);
+      if (i < 0 || j < 0 || s.indexOf('unpackRGBAToDepth') < 0) return;
+      C.shadowmap_pars_fragment = s.slice(0, i) + PCSS_FN + s.slice(i, j + tag.length) + '\n\t\t\treturn PCSS( shadowMap, shadowCoord );' + s.slice(j + tag.length);
+      pcssReady = true;
+    } catch (e) { console.warn('[render] PCSS patch skipped', e); }
+  })();
+  R.shadowType = function (g) { return preset(g).pcss && pcssReady ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; };
+
+  // called from setupRenderer() every match / settings change
+  R.init = function (r, g, G) {
+    renderer = r; gfx = +g || 0; P = preset(gfx);
+    const range = dynResRange(gfx, window.devicePixelRatio || 1);
+    dyn.min = range.min; dyn.max = range.max; dyn.ratio = range.max; dyn.fps = 60; dyn.sinceChange = 0; dyn.goodFor = 0;
+    if (!P.reflect) freeRefl();
+    if (!R._ticked && VG.ticks) { R._ticked = true; VG.ticks.push((dt, real, GG) => R.update(real, GG)); }
+  };
+
+  // ---------- dynamic resolution (tick: runs only while the match is unpaused) ----------
+  R.update = function (real, G) {
+    if (!renderer || !(real > 0)) return;
+    dyn.fps += (1 / real - dyn.fps) * Math.min(1, real * 2); // ~0.5 s smoothing
+    if (!R.dynRes) { if (renderer.getPixelRatio() !== dyn.max) { dyn.ratio = dyn.max; renderer.setPixelRatio(dyn.max); } return; }
+    const before = dyn.ratio, r = dynResStep(dyn, real);
+    if (r !== before || Math.abs(renderer.getPixelRatio() - r) > 1e-3) renderer.setPixelRatio(r);
+  };
+
+  // ---------- ground for reflections ----------
+  R.setGround = function (mesh) { ground = mesh || null; };
+  function findGround(scene) {
+    let best = null, area = 0;
+    const box = new THREE.Box3(), sz = new THREE.Vector3();
+    scene.traverse(o => {
+      if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.visible) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); box.getSize(sz);
+      if (sz.y > 0.05 || Math.abs(box.max.y) > 0.3) return;
+      const a = sz.x * sz.z;
+      if (a > area) { area = a; best = o; }
+    });
+    return area > 400 ? best : null;
+  }
+
+  // ---------- per-frame, right before the world render (also while paused: screenshots move the camera) ----------
+  const v3 = new THREE.Vector3(), fwd = new THREE.Vector3(), sunDir = new THREE.Vector3();
+  R.sunDir = function (G) {
+    const st = VG.Sky && VG.Sky.state;
+    if (st && st.sunDir) return sunDir.copy(st.sunDir).normalize();
+    const s = G && G.sun;
+    if (!s) return null;
+    return sunDir.subVectors(s.position, s.target.position).normalize();
+  };
+  R.preRender = function (scene, camera) {
+    try {
+      const G = VG.Game;
+      if (!G || !renderer) return;
+      if (G.sun && G.sun.castShadow && P.shadowFollow && G.mode !== 'campaign') followShadow(G, camera);
+      reflect(scene, camera, G);
+    } catch (e) { if (!errLogged) { errLogged = true; console.error('[render]', e); } }
+  };
+
+  function followShadow(G, camera) {
+    const s = G.sun, d = R.sunDir(G);
+    if (!d || d.y < 0.02) return;
+    const sc = s.shadow.camera, ext = P.shadowExtent, size = s.shadow.mapSize.x || 2048;
+    if (sc.right !== ext || sc.far !== 300) {
+      sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 300; sc.updateProjectionMatrix();
+    }
+    camera.getWorldDirection(fwd); camera.getWorldPosition(v3);
+    const c = snapShadowCenter(followCenter([v3.x, v3.y, v3.z], [fwd.x, fwd.y, fwd.z], ext), [d.x, d.y, d.z], ext, size);
+    s.target.position.set(c[0], c[1], c[2]);
+    s.position.set(c[0] + d.x * 160, c[1] + d.y * 160, c[2] + d.z * 160);
+    s.updateMatrixWorld(); s.target.updateMatrixWorld();
+  }
+
+  // ---------- planar reflection of the street (rendered half-res, composited by post.js from depth) ----------
+  const refl = R.refl = { active: false, texture: null, vp: new THREE.Matrix4(), groundY: 0, wet: 0 };
+  let rtRefl = null, mirrorCam = null, scannedScene = null;
+  const plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4(), tgt = new THREE.Vector3(), up = new THREE.Vector3(), sz2 = new THREE.Vector2();
+  function freeRefl() { if (rtRefl) { rtRefl.dispose(); rtRefl = null; } refl.active = false; refl.texture = null; }
+  R.wetness = function () {
+    if (R.forceWet >= 0) return R.forceWet;
+    const st = VG.Sky && VG.Sky.state;
+    return st && st.wet > 0 ? st.wet : 0;
+  };
+  function reflect(scene, camera, G) {
+    refl.active = false;
+    const wet = R.wetness();
+    if (!P.reflect || wet <= 0.2 || !VG.Post || !VG.Post.active) return;
+    if (!ground && scannedScene !== scene) { scannedScene = scene; R._autoGround = findGround(scene); }
+    const gm = ground || R._autoGround;
+    const gy = gm ? gm.getWorldPosition(v3).y : 0;
+    camera.getWorldPosition(v3);
+    if (v3.y < gy + 0.05) return;
+    renderer.getDrawingBufferSize(sz2);
+    const w = Math.max(1, sz2.x >> 1), h = Math.max(1, sz2.y >> 1);
+    if (!rtRefl) rtRefl = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    if (rtRefl.width !== w || rtRefl.height !== h) rtRefl.setSize(w, h);
+    if (!mirrorCam) mirrorCam = new THREE.PerspectiveCamera();
+    // mirror the camera position, look target and up across y = gy
+    mirrorCam.fov = camera.fov; mirrorCam.aspect = camera.aspect; mirrorCam.near = camera.near; mirrorCam.far = camera.far;
+    mirrorCam.position.set(v3.x, 2 * gy - v3.y, v3.z);
+    camera.getWorldDirection(fwd); tgt.copy(v3).add(fwd); tgt.y = 2 * gy - tgt.y;
+    up.set(0, 1, 0).applyQuaternion(camera.quaternion); up.y = -up.y;
+    mirrorCam.up.copy(up); mirrorCam.lookAt(tgt); mirrorCam.updateMatrixWorld(); mirrorCam.updateProjectionMatrix();
+    // oblique near plane = the ground, so nothing below the street leaks into the mirror (as three's Reflector)
+    plane.set(new THREE.Vector3(0, 1, 0), -gy).applyMatrix4(mirrorCam.matrixWorldInverse);
+    clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+    const e = mirrorCam.projectionMatrix.elements;
+    q.x = (Math.sign(clip.x) + e[8]) / e[0]; q.y = (Math.sign(clip.y) + e[9]) / e[5]; q.z = -1; q.w = (1 + e[10]) / e[14];
+    clip.multiplyScalar(2 / clip.dot(q));
+    e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1 - 0.003; e[14] = clip.w;
+    mirrorCam.projectionMatrixInverse.copy(mirrorCam.projectionMatrix).invert();
+    refl.vp.multiplyMatrices(mirrorCam.projectionMatrix, mirrorCam.matrixWorldInverse);
+    const auto = renderer.shadowMap.autoUpdate, gvis = gm ? gm.visible : true;
+    renderer.shadowMap.autoUpdate = false; // reuse this frame's shadow map instead of drawing it twice
+    if (gm) gm.visible = false;
+    renderer.setRenderTarget(rtRefl);
+    renderer.render(scene, mirrorCam);
+    renderer.setRenderTarget(null);
+    renderer.shadowMap.autoUpdate = auto;
+    if (gm) gm.visible = gvis;
+    refl.active = true; refl.texture = rtRefl.texture; refl.groundY = gy; refl.wet = Math.min(1, wet);
+  }
+})();

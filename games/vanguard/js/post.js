@@ -1,17 +1,26 @@
-// Post-processing for Medium/High graphics, written against core three.js (the vendored r160 build has no
-// EffectComposer). Pipeline per frame:
-//   world  -> rtScene (HDR, depth texture, MSAA on High)
-//   gun    -> rtVM    (HDR, transparent, own depth) so SSAO only sees the world
+// Post-processing for Medium/High/Ultra graphics, written against core three.js (the vendored r160 build has no
+// EffectComposer). Pipeline per frame (quality table: VG.Render.PRESETS):
+//   world  -> rtScene (HDR, depth texture, MSAA)            [scene fog thinned: the rest is done here]
+//   gun    -> rtVM    (HDR, transparent, own depth) so world effects never see or smear it
 //   depth  -> rtAO    (half res, depth-plane SSAO)
-//   scene  -> bright pass -> 2x separable blur (quarter res) = bloom
-//   final  -> composite + AO + bloom, ADS peripheral blur, ACES, grading (campaign guilt), vignette,
-//             chromatic aberration, film grain, sRGB  -> screen
+//   atmos  -> rtWorld (full res): AO, wet-street reflection (render.js mirror), height fog with sun inscatter
+//   lum    -> 64² -> 16² -> 4² -> 1² log luminance, adapted over time (auto exposure, eye adaptation)
+//   bloom  -> bright pass + separable blur (quarter res; Ultra: half res + a wide 1/8 level)
+//   shafts -> sky mask around the sun -> two radial blurs (quarter res), only when the sun is near the screen
+//   final  -> camera motion blur (world only), sharpen, composite gun, bloom, shafts, ADS blur, exposure, ACES,
+//             white balance / grade (VG.Post.setGrade), campaign grade (PP.u.sat/sepia/...), vignette, CA, grain
 // Low graphics never touches this file: the game renders straight to the canvas as before.
 (function () {
   const VG = window.VG = window.VG || {};
   const PP = VG.Post = { active: false };
-  let renderer = null, rtScene, rtVM, rtAO, rtBright, rtBlurA, rtBlurB, quad, cam, mats = {}, quality = 0;
+  let renderer = null, rtScene, rtVM, rtAO, rtWorld, rtBright, rtBlurA, rtBlurB, rtWideA, rtWideB, rtShA, rtShB, rtL = [], rtAd = [],
+    quad, cam, mats = {}, quality = -1, Q = null, adPing = 0, aeReset = true, lastT = 0, lastScene = null, errLogged = false;
   const size = new THREE.Vector2();
+
+  const FALLBACK = [{}, { msaa: 2, aoSamples: 7, aoStr: 1.3, fog: true, shafts: true, shaftSamples: 20, ae: true, mb: 0, sharpen: 0 },
+    { msaa: 4, aoSamples: 12, aoStr: 1.6, fog: true, shafts: true, shaftSamples: 28, ae: true, mb: 8, sharpen: 0.18 },
+    { msaa: 4, aoSamples: 16, aoStr: 1.7, bloomHalf: true, fog: true, shafts: true, shaftSamples: 40, ae: true, mb: 12, sharpen: 0.26 }];
+  function presetFor(q) { return (VG.Render && VG.Render.preset) ? VG.Render.preset(q) : FALLBACK[q]; }
 
   const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
   const COMMON = `
@@ -45,11 +54,114 @@
       gl_FragColor = vec4(vec3(clamp(1.0 - strength * 0.75 * occ / float(SAMPLES), 0.0, 1.0)), 1.0);
     }`;
 
-  const BRIGHT = COMMON + `
+  // World pass: AO, puddle reflections and aerial perspective. Height fog: density a*exp(-f*y), integrated
+  // analytically along the view ray; inscatter = fog colour + sun colour shaped by a Henyey-Greenstein lobe,
+  // so the haze glows warm toward the sun and is thickest near the ground.
+  const ATMOS = COMMON + `
+    uniform sampler2D tScene, tDepth, tAO, tRefl; uniform vec2 aoTexel;
+    uniform mat4 invVP, reflVP; uniform vec3 camPos, fogCol, sunDir, sunCol;
+    uniform float useAO, fogA, fogF, fogSky, linNear, linFar, linGlow, sunGlow, useRefl, groundY, wet, time;
+    float aoAt(vec2 uv) {
+      if (useAO < 0.5) return 1.0;
+      vec2 t = aoTexel;
+      return 0.25 * (texture2D(tAO, uv + vec2(t.x, t.y)).r + texture2D(tAO, uv + vec2(-t.x, t.y)).r +
+                     texture2D(tAO, uv + vec2(t.x, -t.y)).r + texture2D(tAO, uv + vec2(-t.x, -t.y)).r);
+    }
+    float vnoise(vec2 p) {
+      vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
+    void main() {
+      float d = texture2D(tDepth, vUv).x;
+      vec3 col = texture2D(tScene, vUv).rgb;
+      vec4 wp = invVP * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+      vec3 P = wp.xyz / wp.w, V = P - camPos;
+      float dist = length(V);
+      vec3 dir = V / max(dist, 1e-4);
+      bool sky = d >= 0.99999;
+      if (!sky) col *= aoAt(vUv);
+      // wet street: mirror image where the depth buffer says "ground plane"
+      if (useRefl > 0.5 && !sky && abs(P.y - groundY) < 0.035 && dist < 160.0) {
+        float puddle = smoothstep(0.38, 0.62, vnoise(P.xz * 0.21) * 0.7 + vnoise(P.xz * 0.9) * 0.3);
+        vec2 rip = (vec2(vnoise(P.xz * 6.0 + time), vnoise(P.xz * 6.0 - time + 9.0)) - 0.5) * 0.006 * (1.0 - puddle * 0.7);
+        vec4 rc = reflVP * vec4(P, 1.0);
+        vec2 ruv = rc.xy / rc.w * 0.5 + 0.5 + rip;
+        if (rc.w > 0.0 && ruv.x > 0.0 && ruv.x < 1.0 && ruv.y > 0.0 && ruv.y < 1.0) {
+          float cosV = clamp(-dir.y, 0.0, 1.0);
+          float F = 0.03 + 0.97 * pow(1.0 - cosV, 5.0);
+          float k = clamp(F * wet * mix(0.35, 1.0, puddle) * 1.25, 0.0, 0.92);
+          vec3 r = texture2D(tRefl, ruv).rgb;
+          col = mix(col, r, k);
+        }
+      }
+      float cosT = dot(dir, sunDir);
+      float hg = 0.0144 / pow(1.0 + 0.7225 - 1.7 * cosT, 1.5); // HG g=0.85, scaled (peak ~1.6)
+      vec3 inscat = fogCol + sunCol * (hg * sunGlow + 0.06 * sunGlow);
+      if (fogA > 0.0) {
+        float tau;
+        float cy = camPos.y;
+        if (sky) {
+          tau = fogA * exp(-fogF * cy) / (fogF * max(dir.y, 0.015));
+        } else {
+          float dy = V.y;
+          float h = abs(fogF * dy) > 1e-3 ? (1.0 - exp(-fogF * dy)) / (fogF * dy) : 1.0;
+          tau = fogA * exp(-fogF * cy) * dist * h;
+        }
+        float fa = 1.0 - exp(-tau);
+        if (sky) fa *= fogSky;
+        col = mix(col, inscat, fa);
+      }
+      if (linGlow > 0.0) { // linear scene fog (campaign): no extra extinction, just the light in the haze
+        float fl = sky ? 1.0 : clamp((dist - linNear) / max(linFar - linNear, 1.0), 0.0, 1.0);
+        col += sunCol * hg * linGlow * fl;
+      }
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+
+  // log-luminance of the world, centre weighted (an eye looks at the middle of the screen)
+  const LUM0 = COMMON + `
+    uniform sampler2D tIn; uniform vec2 cell;
+    void main() {
+      float s = 0.0, w = 0.0;
+      for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) {
+        vec2 uv = vUv + (vec2(float(x), float(y)) - 1.0) * cell * 0.33;
+        vec3 c = texture2D(tIn, uv).rgb;
+        s += log(max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4));
+        w += 1.0;
+      }
+      float cw = 1.0 - 0.6 * smoothstep(0.1, 0.7, length(vUv - 0.5));
+      gl_FragColor = vec4(s / w * cw, cw, 0.0, 1.0);
+    }`;
+  const DOWN4 = COMMON + `
+    uniform sampler2D tIn; uniform vec2 texel;
+    void main() {
+      vec4 s = vec4(0.0);
+      for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) s += texture2D(tIn, vUv + (vec2(float(x), float(y)) - 1.5) * texel);
+      gl_FragColor = s / 16.0;
+    }`;
+  const ADAPT = COMMON + `
+    uniform sampler2D tPrev, tCur; uniform float dt, reset;
+    void main() {
+      vec4 c = texture2D(tCur, vec2(0.5));
+      float cur = c.x / max(c.y, 1e-4);
+      float prev = texture2D(tPrev, vec2(0.5)).x;
+      // eyes open up slowly in the dark, close faster in the light
+      float k = reset > 0.5 ? 1.0 : 1.0 - exp(-dt * (cur > prev ? 2.6 : 1.3));
+      gl_FragColor = vec4(mix(prev, cur, k), 0.0, 0.0, 1.0);
+    }`;
+  const EYE = `
+    uniform sampler2D tAdapt; uniform float useAE, aeKey, aeStr, aeMin, aeMax;
+    float eye() {
+      if (useAE < 0.5) return 1.0;
+      float L = exp(texture2D(tAdapt, vec2(0.5)).x);
+      return clamp(pow(aeKey / max(L, 1e-4), aeStr), aeMin, aeMax);
+    }`;
+
+  const BRIGHT = COMMON + EYE + `
     uniform sampler2D tScene, tVM; uniform float threshold, exposure;
     void main() {
       vec4 v = texture2D(tVM, vUv);
-      vec3 c = (texture2D(tScene, vUv).rgb * (1.0 - v.a) + v.rgb) * exposure;
+      vec3 c = (texture2D(tScene, vUv).rgb * (1.0 - v.a) + v.rgb) * exposure * eye();
       float l = max(c.r, max(c.g, c.b));
       gl_FragColor = vec4(c * max(l - threshold, 0.0) / max(l, 1e-4), 1.0);
     }`;
@@ -63,45 +175,89 @@
       gl_FragColor = vec4(c, 1.0);
     }`;
 
-  const FINAL = COMMON + `
-    uniform sampler2D tScene, tVM, tAO, tBloom; uniform vec2 res, aoTexel;
-    uniform float useAO, bloomStr, exposure, time, ads, sat, sepia, contrast, bright, vig, ca, grain, aspect, debugAO;
+  // sun shafts: open sky near the sun (not hidden by the gun), then smeared away from the sun twice
+  const SHMASK = COMMON + `
+    uniform sampler2D tDepth, tVM; uniform vec2 sunUV; uniform float aspect;
+    void main() {
+      float sky = step(0.99999, texture2D(tDepth, vUv).x) * (1.0 - texture2D(tVM, vUv).a);
+      vec2 d = (vUv - sunUV) * vec2(aspect, 1.0);
+      float r = length(d);
+      gl_FragColor = vec4(vec3(sky * (0.25 * exp(-r * 2.5) + exp(-r * 14.0))), 1.0);
+    }`;
+  const SHBLUR = COMMON + `
+    uniform sampler2D tIn; uniform vec2 sunUV; uniform float len;
+    void main() {
+      vec2 step1 = (sunUV - vUv) * len / float(SAMPLES);
+      vec2 uv = vUv + step1 * hash(gl_FragCoord.xy);
+      float decay = 1.0, s = 0.0, w = 0.0;
+      for (int i = 0; i < SAMPLES; i++) { s += texture2D(tIn, uv).r * decay; w += decay; decay *= 0.965; uv += step1; }
+      gl_FragColor = vec4(vec3(s / w), 1.0);
+    }`;
+
+  const FINAL = COMMON + EYE + `
+    uniform sampler2D tScene, tVM, tBloom, tBloom2, tShaft, tDepth; uniform vec2 res;
+    uniform float bloomStr, bloom2Str, exposure, time, ads, sat, sepia, contrast, bright, vig, ca, grain, aspect, debugAO;
+    uniform float mbScale, mbMax, sharpen, shaftStr;
+    uniform vec3 shaftCol, wb, lift, gain; uniform vec2 sunUV;
+    uniform float gSat, gCon;
+    uniform mat4 invVP, prevVP;
     vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
     vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
-    float aoAt(vec2 uv) {
-      if (useAO < 0.5) return 1.0;
-      vec2 t = aoTexel;
-      return 0.25 * (texture2D(tAO, uv + vec2(t.x, t.y)).r + texture2D(tAO, uv + vec2(-t.x, t.y)).r +
-                     texture2D(tAO, uv + vec2(t.x, -t.y)).r + texture2D(tAO, uv + vec2(-t.x, -t.y)).r);
-    }
-    vec3 comp(vec2 uv, float ao) { vec4 v = texture2D(tVM, uv); return texture2D(tScene, uv).rgb * ao * (1.0 - v.a) + v.rgb; }
+    vec3 comp(vec2 uv) { vec4 v = texture2D(tVM, uv); return texture2D(tScene, uv).rgb * (1.0 - v.a) + v.rgb; }
     void main() {
       vec2 uv = vUv, d = uv - 0.5;
-      float ao = aoAt(uv);
-      vec3 col = comp(uv, ao);
+      vec3 world = texture2D(tScene, uv).rgb;
+      // mild sharpening (recovers detail lost to MSAA resolve and the soft upscale of dynamic resolution)
+      if (sharpen > 0.0) {
+        vec2 px = 1.0 / res;
+        vec3 n = texture2D(tScene, uv + vec2(px.x, 0.0)).rgb + texture2D(tScene, uv - vec2(px.x, 0.0)).rgb +
+                 texture2D(tScene, uv + vec2(0.0, px.y)).rgb + texture2D(tScene, uv - vec2(0.0, px.y)).rgb;
+        world = max(world + (world - n * 0.25) * sharpen * 4.0 / (1.0 + dot(world, vec3(0.3))), 0.0);
+      }
+      // camera motion blur: where this pixel was last frame, from depth + previous view-projection (world only)
+      if (mbScale > 0.0) {
+        float z = texture2D(tDepth, uv).x;
+        vec4 wp = invVP * vec4(uv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0);
+        vec4 pc = prevVP * vec4(wp.xyz / wp.w, 1.0);
+        vec2 vel = (uv - (pc.xy / pc.w * 0.5 + 0.5)) * mbScale;
+        float vl = length(vel * res);
+        if (pc.w > 0.0 && vl > 1.5) {
+          vel *= min(1.0, mbMax / length(vel));
+          vec3 acc = vec3(0.0);
+          float j = hash(gl_FragCoord.xy) - 0.5;
+          for (int i = 0; i < MB_SAMPLES; i++) acc += texture2D(tScene, uv + vel * ((float(i) + 0.5 + j) / float(MB_SAMPLES) - 0.5)).rgb;
+          world = mix(world, acc / float(MB_SAMPLES), clamp((vl - 1.5) / 3.0, 0.0, 1.0));
+        }
+      }
+      vec4 vm = texture2D(tVM, uv);
+      vec3 col = world * (1.0 - vm.a) + vm.rgb;
       // chromatic aberration toward the edges of the lens
       if (ca > 0.0) {
         vec2 off = d * dot(d, d) * ca;
-        col.r = comp(uv + off, ao).r;
-        col.b = comp(uv - off, ao).b;
+        col.r = comp(uv + off).r;
+        col.b = comp(uv - off).b;
       }
       // aiming down sights: the periphery smears radially, the optic stays sharp
       if (ads > 0.01) {
         vec3 b = vec3(0.0);
-        for (int i = 1; i <= 5; i++) b += comp(0.5 + d * (1.0 - float(i) * 0.014), ao);
+        for (int i = 1; i <= 5; i++) b += comp(0.5 + d * (1.0 - float(i) * 0.014));
         col = mix(col, b / 5.0, smoothstep(0.22, 0.62, length(d * vec2(aspect, 1.0))) * ads * 0.7);
       }
-      col += texture2D(tBloom, uv).rgb * bloomStr;
-      col = aces(col * exposure);
+      col += texture2D(tBloom, uv).rgb * bloomStr + texture2D(tBloom2, uv).rgb * bloom2Str;
+      if (shaftStr > 0.0) col += shaftCol * texture2D(tShaft, uv).r * shaftStr;
+      col *= wb;
+      col = aces(col * exposure * eye());
+      // filmic grade (per scene, VG.Post.setGrade): lift / gain, saturation, contrast
+      col = col * gain + lift * (1.0 - col);
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-      col = mix(vec3(l), col, sat);
+      col = mix(vec3(l), col, gSat * sat);
       col = mix(col, vec3(l) * vec3(1.07, 0.95, 0.78), sepia);
-      col = (col - 0.5) * contrast + 0.5;
+      col = (col - 0.5) * contrast * gCon + 0.5;
       col *= bright;
       col *= 1.0 - vig * smoothstep(0.35, 0.95, length(d * vec2(aspect, 1.0)));
       col = clamp(col, 0.0, 1.0);
       col += (hash(uv * res + fract(time) * 91.7) - 0.5) * grain;
-      if (debugAO > 0.5) col = vec3(ao);
+      if (debugAO > 0.5) col = vec3(texture2D(tScene, uv).r);
       gl_FragColor = vec4(toSRGB(clamp(col, 0.0, 1.0)), 1.0);
     }`;
 
@@ -111,48 +267,90 @@
   function rt(w, h, o) {
     return new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), Object.assign({ type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }, o || {}));
   }
+  const U = (v) => ({ value: v });
 
-  // quality: 1 = Medium (bloom + lens, light SSAO, 2x MSAA), 2 = High (full SSAO, 4x MSAA)
+  // ---------- grade hooks: VG.Post.setGrade({ temperature, tint, saturation, contrast, lift, gain }) ----------
+  // temperature/tint -1..1 (warm/cool, magenta/green), lift/gain: number or [r, g, b]. Partial updates merge;
+  // setGrade(null) restores the default look. Campaign uniforms (PP.u.sat/sepia/contrast/bright) stack on top.
+  const GRADE0 = { temperature: 0.04, tint: 0, saturation: 1.02, contrast: 1.04, lift: [0.006, 0.008, 0.013], gain: [1.0, 0.995, 0.975] };
+  PP.grade = Object.assign({}, GRADE0);
+  function applyGrade() {
+    if (!mats.final) return;
+    const g = PP.grade, u = mats.final.uniforms, v3 = (x) => Array.isArray(x) ? x : [x, x, x];
+    const t = g.temperature || 0, n = g.tint || 0;
+    u.wb.value.set(1 + 0.12 * t - 0.03 * n, 1 + 0.06 * n, 1 - 0.14 * t - 0.03 * n);
+    u.gSat.value = g.saturation == null ? 1 : g.saturation;
+    u.gCon.value = g.contrast == null ? 1 : g.contrast;
+    u.lift.value.fromArray(v3(g.lift || 0)); u.gain.value.fromArray(v3(g.gain == null ? 1 : g.gain));
+  }
+  PP.setGrade = function (o) { PP.grade = o ? Object.assign(PP.grade, o) : Object.assign({}, GRADE0); applyGrade(); return PP.grade; };
+
+  // quality: 1 Medium, 2 High, 3 Ultra (see VG.Render.PRESETS)
   PP.init = function (r, q) {
     renderer = r;
     if (quality === q && rtScene) { PP.active = q > 0; return; }
     PP.dispose();
     quality = q; PP.active = q > 0;
     if (!PP.active) return;
+    Q = presetFor(q);
     cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
     quad.frustumCulled = false;
-    const samples = q === 2 ? 4 : 2;
+    const samples = Q.msaa || 2;
     rtScene = rt(1, 1, { depthBuffer: true, depthTexture: new THREE.DepthTexture(1, 1, THREE.FloatType), samples });
     rtVM = rt(1, 1, { depthBuffer: true, samples });
     rtAO = rt(1, 1, { type: THREE.UnsignedByteType });
+    rtWorld = rt(1, 1);
     rtBright = rt(1, 1); rtBlurA = rt(1, 1); rtBlurB = rt(1, 1);
-    mats.ssao = mat(SSAO, { tDepth: { value: null }, res: { value: new THREE.Vector2() }, projXY: { value: new THREE.Vector2(1, 1) }, cNear: { value: 0.05 }, cFar: { value: 900 }, focal: { value: 500 }, radius: { value: 0.7 }, strength: { value: q === 2 ? 1.6 : 1.3 } }, { SAMPLES: q === 2 ? 12 : 7 });
-    mats.bright = mat(BRIGHT, { tScene: { value: null }, tVM: { value: null }, threshold: { value: 0.9 }, exposure: { value: 1.15 } });
-    mats.blur = mat(BLUR, { tIn: { value: null }, dir: { value: new THREE.Vector2() } });
-    mats.final = mat(FINAL, {
-      tScene: { value: null }, tVM: { value: null }, tAO: { value: null }, tBloom: { value: null }, res: { value: new THREE.Vector2() }, aoTexel: { value: new THREE.Vector2() },
-      useAO: { value: 1 }, debugAO: { value: 0 }, bloomStr: { value: 0.5 }, exposure: { value: 1.15 }, time: { value: 0 }, ads: { value: 0 }, aspect: { value: 1.7 },
-      sat: { value: 1.0 }, sepia: { value: 0 }, contrast: { value: 1.03 }, bright: { value: 1 }, vig: { value: 0.28 }, ca: { value: 0.003 }, grain: { value: 0.012 },
+    if (Q.bloomHalf) { rtWideA = rt(1, 1); rtWideB = rt(1, 1); }
+    rtShA = rt(1, 1, { type: THREE.UnsignedByteType }); rtShB = rt(1, 1, { type: THREE.UnsignedByteType });
+    const nearest = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
+    rtL = [rt(64, 64), rt(16, 16, nearest), rt(4, 4, nearest), rt(1, 1, nearest)];
+    rtAd = [rt(1, 1, nearest), rt(1, 1, nearest)];
+    aeReset = true;
+    mats.ssao = mat(SSAO, { tDepth: U(null), res: U(new THREE.Vector2()), projXY: U(new THREE.Vector2(1, 1)), cNear: U(0.05), cFar: U(900), focal: U(500), radius: U(0.7), strength: U(Q.aoStr || 1.3) }, { SAMPLES: Q.aoSamples || 7 });
+    mats.atmos = mat(ATMOS, {
+      tScene: U(null), tDepth: U(null), tAO: U(null), tRefl: U(null), aoTexel: U(new THREE.Vector2()), invVP: U(new THREE.Matrix4()), reflVP: U(new THREE.Matrix4()),
+      camPos: U(new THREE.Vector3()), fogCol: U(new THREE.Color()), sunDir: U(new THREE.Vector3(0, 1, 0)), sunCol: U(new THREE.Color()),
+      useAO: U(1), fogA: U(0), fogF: U(0.055), fogSky: U(0.55), linNear: U(0), linFar: U(1), linGlow: U(0), sunGlow: U(0), useRefl: U(0), groundY: U(0), wet: U(0), time: U(0),
     });
+    mats.lum0 = mat(LUM0, { tIn: U(null), cell: U(new THREE.Vector2(1 / 64, 1 / 64)) });
+    mats.down = mat(DOWN4, { tIn: U(null), texel: U(new THREE.Vector2()) });
+    mats.adapt = mat(ADAPT, { tPrev: U(null), tCur: U(null), dt: U(0.016), reset: U(1) });
+    const eyeU = () => ({ tAdapt: U(null), useAE: U(Q.ae ? 1 : 0), aeKey: U(0.16), aeStr: U(0.55), aeMin: U(0.65), aeMax: U(1.9) });
+    mats.bright = mat(BRIGHT, Object.assign(eyeU(), { tScene: U(null), tVM: U(null), threshold: U(0.9), exposure: U(1.15) }));
+    mats.blur = mat(BLUR, { tIn: U(null), dir: U(new THREE.Vector2()) });
+    mats.shmask = mat(SHMASK, { tDepth: U(null), tVM: U(null), sunUV: U(new THREE.Vector2()), aspect: U(1.7) });
+    mats.shblur = mat(SHBLUR, { tIn: U(null), sunUV: U(new THREE.Vector2()), len: U(0.9) }, { SAMPLES: Q.shaftSamples || 20 });
+    mats.final = mat(FINAL, Object.assign(eyeU(), {
+      tScene: U(null), tVM: U(null), tBloom: U(null), tBloom2: U(null), tShaft: U(null), tDepth: U(null), res: U(new THREE.Vector2()),
+      debugAO: U(0), bloomStr: U(0.5), bloom2Str: U(0), exposure: U(1.15), time: U(0), ads: U(0), aspect: U(1.7),
+      sat: U(1.0), sepia: U(0), contrast: U(1.03), bright: U(1), vig: U(0.28), ca: U(0.003), grain: U(0.012),
+      mbScale: U(0), mbMax: U(0.03), sharpen: U(Q.sharpen || 0), shaftStr: U(0), shaftCol: U(new THREE.Color()), sunUV: U(new THREE.Vector2()),
+      wb: U(new THREE.Vector3(1, 1, 1)), lift: U(new THREE.Vector3()), gain: U(new THREE.Vector3(1, 1, 1)), gSat: U(1), gCon: U(1),
+      invVP: U(new THREE.Matrix4()), prevVP: U(new THREE.Matrix4()),
+    }), { MB_SAMPLES: Q.mb || 1 });
     PP.u = mats.final.uniforms;
+    applyGrade();
     PP.resize();
   };
   PP.dispose = function () {
-    for (const t of [rtScene, rtVM, rtAO, rtBright, rtBlurA, rtBlurB]) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); }
+    for (const t of [rtScene, rtVM, rtAO, rtWorld, rtBright, rtBlurA, rtBlurB, rtWideA, rtWideB, rtShA, rtShB].concat(rtL, rtAd)) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); }
     for (const k in mats) mats[k].dispose();
-    rtScene = rtVM = null; mats = {}; PP.active = false; quality = -1;
+    rtScene = rtVM = rtWideA = rtWideB = null; rtL = []; rtAd = []; mats = {}; PP.active = false; quality = -1;
   };
   PP.resize = function () {
     if (!PP.active) return;
     renderer.getDrawingBufferSize(size);
-    const w = size.x, h = size.y;
-    rtScene.setSize(w, h); rtVM.setSize(w, h);
-    rtAO.setSize(w >> 1, h >> 1); rtBright.setSize(w >> 1, h >> 1); rtBlurA.setSize(w >> 2, h >> 2); rtBlurB.setSize(w >> 2, h >> 2);
+    const w = size.x, h = size.y, bw = Q.bloomHalf ? w >> 1 : w >> 2, bh = Q.bloomHalf ? h >> 1 : h >> 2;
+    rtScene.setSize(w, h); rtVM.setSize(w, h); rtWorld.setSize(w, h);
+    rtAO.setSize(w >> 1, h >> 1); rtBright.setSize(w >> 1, h >> 1); rtBlurA.setSize(bw, bh); rtBlurB.setSize(bw, bh);
+    if (rtWideA) { rtWideA.setSize(w >> 3, h >> 3); rtWideB.setSize(w >> 3, h >> 3); }
+    rtShA.setSize(w >> 2, h >> 2); rtShB.setSize(w >> 2, h >> 2);
     mats.ssao.uniforms.res.value.set(w, h);
     mats.final.uniforms.res.value.set(w, h);
-    mats.final.uniforms.aoTexel.value.set(1 / (w >> 1), 1 / (h >> 1));
-    mats.final.uniforms.aspect.value = w / h;
+    mats.atmos.uniforms.aoTexel.value.set(1 / (w >> 1), 1 / (h >> 1));
+    mats.final.uniforms.aspect.value = mats.shmask.uniforms.aspect.value = w / h;
   };
 
   function pass(material, target) {
@@ -160,16 +358,55 @@
     renderer.setRenderTarget(target);
     renderer.render(quad, cam);
   }
+  function blur2(src, a, b, scale) {
+    const bl = mats.blur.uniforms;
+    bl.tIn.value = src.texture; bl.dir.value.set(scale / a.width, 0); pass(mats.blur, a);
+    bl.tIn.value = a.texture; bl.dir.value.set(0, scale / a.height); pass(mats.blur, b);
+  }
+
+  // ---------- light & atmosphere inputs: VG.Sky.state when the sky module publishes it, else the scene ----------
+  const L = { sunDir: new THREE.Vector3(0, 1, 0), sunCol: new THREE.Color(1, 1, 1), sunI: 0, fogCol: new THREE.Color(), exp2: 0, linNear: 0, linFar: 0, night: false, exposure: 1 };
+  const tmpC = new THREE.Color();
+  function readLight(scene) {
+    const st = VG.Sky && VG.Sky.state, G = VG.Game, fog = scene.fog;
+    L.exp2 = 0; L.linNear = L.linFar = 0;
+    if (fog) { L.fogCol.copy(fog.color); if (fog.isFogExp2) L.exp2 = fog.density; else { L.linNear = fog.near; L.linFar = fog.far; } }
+    else L.fogCol.setRGB(0, 0, 0);
+    const sun = G && G.sun;
+    if (st && st.sunDir) {
+      L.sunDir.copy(st.sunDir).normalize();
+      L.sunCol.copy(st.sunColor || tmpC.setRGB(1, 1, 1)); L.sunI = st.sunIntensity == null ? 2.5 : st.sunIntensity;
+      if (st.fogColor) L.fogCol.copy(st.fogColor);
+      if (st.fogDensity != null && (!fog || fog.isFogExp2)) L.exp2 = st.fogDensity;
+      L.night = !!st.night; L.exposure = st.exposure || 1;
+    } else if (sun) {
+      L.sunDir.subVectors(sun.position, sun.target.position).normalize();
+      L.sunCol.copy(sun.color); L.sunI = sun.intensity; L.night = false; L.exposure = 1;
+    } else { L.sunI = 0; L.night = true; L.exposure = 1; }
+    if (L.sunDir.y < -0.05) L.sunI = 0;
+  }
 
   // drop-in replacement for the two renderer.render calls in the frame loop
   const clearCol = new THREE.Color(), emptyScene = new THREE.Scene();
+  const invVP = new THREE.Matrix4(), curVP = new THREE.Matrix4(), prevVP = new THREE.Matrix4(), prevPos = new THREE.Vector3(), vd = new THREE.Vector3();
+  let hasPrev = false;
+  PP.FOG_KEEP = 0.5; // share of FogExp2 density left to the scene; the rest becomes height fog with scattering
   PP.render = function (scene, camera, vmScene, vmCamera, showVM, opts) {
     renderer.getDrawingBufferSize(size);
     if (size.x !== rtScene.width || size.y !== rtScene.height) PP.resize();
-    const u = mats.final.uniforms;
-    renderer.autoClear = true;
-    renderer.setRenderTarget(rtScene);
-    renderer.render(scene, camera);
+    const now = performance.now() / 1000, dt = lastT ? Math.min(0.25, Math.max(0, now - lastT)) : 0.016; lastT = now;
+    if (scene !== lastScene) { lastScene = scene; aeReset = true; hasPrev = false; }
+    const u = mats.final.uniforms, a = mats.atmos.uniforms, G = VG.Game;
+    readLight(scene);
+    // thin the scene's exponential fog while the world renders (restored right after: other modules own it)
+    const fog = scene.fog, thin = Q.fog && fog && fog.isFogExp2, dens = thin ? fog.density : 0;
+    if (thin) fog.density = dens * PP.FOG_KEEP;
+    try {
+      if (VG.Render && VG.Render.preRender) VG.Render.preRender(scene, camera);
+      renderer.autoClear = true;
+      renderer.setRenderTarget(rtScene);
+      renderer.render(scene, camera);
+    } finally { if (thin) fog.density = dens; }
     // viewmodel into its own transparent target
     renderer.setRenderTarget(rtVM);
     const cc = renderer.getClearColor(clearCol), ca = renderer.getClearAlpha();
@@ -178,9 +415,10 @@
     // when the gun is hidden (scoped); otherwise the last gun frame would stay on screen
     renderer.render(showVM ? vmScene : emptyScene, vmCamera);
     renderer.setClearColor(cc, ca);
+    curVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    invVP.copy(curVP).invert();
     // SSAO
     const useAO = opts.ao !== false;
-    u.useAO.value = useAO ? 1 : 0;
     if (useAO) {
       const s = mats.ssao.uniforms;
       s.tDepth.value = rtScene.depthTexture; s.cNear.value = camera.near; s.cFar.value = camera.far;
@@ -188,20 +426,84 @@
       s.projXY.value.set(camera.projectionMatrix.elements[0], camera.projectionMatrix.elements[5]);
       pass(mats.ssao, rtAO);
     }
+    // world: AO + reflections + aerial perspective
+    const dayGlow = L.night ? 0.12 : 1;
+    const sunScale = Math.min(1.6, L.sunI / 2.6) * dayGlow;
+    a.tScene.value = rtScene.texture; a.tDepth.value = rtScene.depthTexture; a.tAO.value = rtAO.texture; a.useAO.value = useAO ? 1 : 0;
+    a.invVP.value.copy(invVP); camera.getWorldPosition(a.camPos.value);
+    a.fogCol.value.copy(L.fogCol); a.sunDir.value.copy(L.sunDir); a.sunCol.value.copy(L.sunCol);
+    a.fogA.value = Q.fog ? L.exp2 * (1 - PP.FOG_KEEP) * 1.1 : 0;
+    a.sunGlow.value = Q.fog ? sunScale * 0.55 : 0;
+    a.linGlow.value = Q.fog && L.linFar > 0 ? sunScale * 0.25 : 0; a.linNear.value = L.linNear; a.linFar.value = L.linFar;
+    const rf = VG.Render && VG.Render.refl;
+    a.useRefl.value = rf && rf.active ? 1 : 0;
+    if (rf && rf.active) { a.tRefl.value = rf.texture; a.reflVP.value.copy(rf.vp); a.groundY.value = rf.groundY; a.wet.value = rf.wet; }
+    a.time.value = now % 1000;
+    pass(mats.atmos, rtWorld);
+    // auto exposure: log-average luminance -> 1x1, adapted toward over time on the GPU
+    if (Q.ae) {
+      const l0 = mats.lum0.uniforms; l0.tIn.value = rtWorld.texture; pass(mats.lum0, rtL[0]);
+      for (let i = 1; i < 4; i++) { const d = mats.down.uniforms; d.tIn.value = rtL[i - 1].texture; d.texel.value.set(1 / rtL[i - 1].width, 1 / rtL[i - 1].height); pass(mats.down, rtL[i]); }
+      const ad = mats.adapt.uniforms, src = rtAd[adPing], dst = rtAd[adPing ^ 1];
+      ad.tPrev.value = src.texture; ad.tCur.value = rtL[3].texture; ad.dt.value = dt; ad.reset.value = aeReset ? 1 : 0;
+      pass(mats.adapt, dst); adPing ^= 1; aeReset = false;
+      // night scenes stay dark: the eye opens less
+      const mx = L.night ? 1.35 : 1.9;
+      u.tAdapt.value = mats.bright.uniforms.tAdapt.value = dst.texture;
+      u.aeMax.value = mats.bright.uniforms.aeMax.value = mx;
+    }
+    const expo = u.exposure.value * L.exposure;
     // bloom
-    mats.bright.uniforms.tScene.value = rtScene.texture; mats.bright.uniforms.tVM.value = rtVM.texture;
-    mats.bright.uniforms.exposure.value = u.exposure.value;
+    mats.bright.uniforms.tScene.value = rtWorld.texture; mats.bright.uniforms.tVM.value = rtVM.texture;
+    mats.bright.uniforms.exposure.value = expo;
     pass(mats.bright, rtBright);
-    const bl = mats.blur.uniforms;
-    bl.tIn.value = rtBright.texture; bl.dir.value.set(1 / rtBlurA.width, 0); pass(mats.blur, rtBlurA);
-    bl.tIn.value = rtBlurA.texture; bl.dir.value.set(0, 1 / rtBlurA.height); pass(mats.blur, rtBlurB);
-    bl.tIn.value = rtBlurB.texture; bl.dir.value.set(2 / rtBlurA.width, 0); pass(mats.blur, rtBlurA);
-    bl.tIn.value = rtBlurA.texture; bl.dir.value.set(0, 2 / rtBlurA.height); pass(mats.blur, rtBlurB);
+    blur2(rtBright, rtBlurA, rtBlurB, 1); blur2(rtBlurB, rtBlurA, rtBlurB, 2);
+    if (rtWideA) { blur2(rtBlurB, rtWideA, rtWideB, 1); blur2(rtWideB, rtWideA, rtWideB, 2); }
+    u.tBloom2.value = rtWideA ? rtWideB.texture : rtBlurB.texture; u.bloom2Str.value = rtWideA ? 0.35 : 0;
+    // sun shafts, only while the sun is in front of the camera and near the screen
+    u.shaftStr.value = 0;
+    if (Q.shafts && sunScale > 0.15 && L.sunDir.y > 0.02) {
+      vd.copy(L.sunDir).transformDirection(camera.matrixWorldInverse);
+      if (vd.z < -0.05) {
+        const e = camera.projectionMatrix.elements, w = -vd.z;
+        const nx = (e[0] * vd.x + e[8] * vd.z) / w, ny = (e[5] * vd.y + e[9] * vd.z) / w;
+        const edge = Math.max(Math.abs(nx), Math.abs(ny));
+        const fade = 1 - Math.min(1, Math.max(0, (edge - 0.9) / 0.8));
+        if (fade > 0) {
+          const sm = mats.shmask.uniforms, sb = mats.shblur.uniforms;
+          sm.sunUV.value.set(nx * 0.5 + 0.5, ny * 0.5 + 0.5); sb.sunUV.value.copy(sm.sunUV.value);
+          sm.tDepth.value = rtScene.depthTexture; sm.tVM.value = rtVM.texture; pass(mats.shmask, rtShA);
+          sb.tIn.value = rtShA.texture; sb.len.value = 0.85; pass(mats.shblur, rtShB);
+          sb.tIn.value = rtShB.texture; sb.len.value = 0.3; pass(mats.shblur, rtShA);
+          u.tShaft.value = rtShA.texture; u.shaftStr.value = fade * sunScale * 0.55;
+          u.shaftCol.value.copy(L.sunCol).lerp(L.fogCol, 0.25);
+        }
+      }
+    }
+    // camera motion blur: off while paused, scoped or right after a teleport / respawn
+    camera.getWorldPosition(vd);
+    const p = G && G.player;
+    const still = !G || G.paused || (p && (p.scopedNow || !p.alive || p.ads > 0.6));
+    const jump = hasPrev && vd.distanceTo(prevPos) > 3;
+    u.mbScale.value = Q.mb && hasPrev && !still && !jump ? Math.min(1, 0.5 * (1 / 60) / Math.max(dt, 1 / 240)) * 1.0 : 0;
+    u.invVP.value.copy(invVP); u.prevVP.value.copy(hasPrev ? prevVP : curVP); u.tDepth.value = rtScene.depthTexture;
+    prevVP.copy(curVP); prevPos.copy(vd); hasPrev = true;
     // final
-    u.tScene.value = rtScene.texture; u.tVM.value = rtVM.texture; u.tAO.value = rtAO.texture; u.tBloom.value = rtBlurB.texture;
-    u.time.value = performance.now() / 1000;
+    u.tScene.value = rtWorld.texture; u.tVM.value = rtVM.texture; u.tBloom.value = rtBlurB.texture;
+    if (!u.tShaft.value) u.tShaft.value = rtShA.texture;
+    u.time.value = now;
     u.ads.value = opts.ads || 0;
+    const e0 = u.exposure.value; u.exposure.value = expo;
     pass(mats.final, null);
+    u.exposure.value = e0;
+  };
+
+  // debug: current adapted luminance (reads back one pixel; never called by the game)
+  PP.readLum = function () {
+    if (!PP.active || !rtAd.length) return null;
+    const b = new Uint16Array(4);
+    renderer.readRenderTargetPixels(rtAd[adPing], 0, 0, 1, 1, b);
+    return Math.exp(THREE.DataUtils.fromHalfFloat(b[0]));
   };
 
   // ---------- image-based lighting: a procedural sky baked into a PMREM environment map ----------

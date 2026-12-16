@@ -25,26 +25,31 @@
   let renderer;
   function setupRenderer() {
     const gfx = +G.settings.gfx;
+    const R = VG.Render, pre = R && R.preset ? R.preset(gfx) : null;
     if (!renderer) {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: gfx > 0, powerPreference: 'high-performance' });
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.25, 2, 2][gfx] || 1));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, pre ? pre.pr : [1, 1.25, 2, 2][gfx] || 1));
     document.body.classList.toggle('lowfx', gfx === 0);
     renderer.setSize(innerWidth, innerHeight);
     const sh = gfx > 0;
-    if (renderer.shadowMap.enabled !== sh) {
-      renderer.shadowMap.enabled = sh;
-      if (G.scene) G.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+    // Ultra: contact-hardening soft shadows (render.js swaps PCSS into the PCF branch); others: PCF soft
+    const type = R && R.shadowType ? VG.safe('render', () => R.shadowType(gfx)) || THREE.PCFSoftShadowMap : THREE.PCFSoftShadowMap;
+    if (renderer.shadowMap.enabled !== sh || renderer.shadowMap.type !== type) {
+      renderer.shadowMap.enabled = sh; renderer.shadowMap.type = type;
+      if (G.scene) G.scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
     }
-    // Medium/High: custom post pipeline (SSAO, bloom, lens). Low: straight to the canvas.
+    // Medium/High/Ultra: custom post pipeline (SSAO, fog, exposure, bloom, shafts, blur, grade). Low: straight to the canvas.
     VG.Post.init(renderer, gfx);
     G.renderer = renderer;
     if (G.sun) {
-      const size = gfx >= 2 ? 4096 : 2048;
+      const size = pre ? pre.shadowSize : gfx >= 2 ? 4096 : 2048;
       if (G.sun.shadow.mapSize.x !== size) { G.sun.shadow.mapSize.set(size, size); if (G.sun.shadow.map) { G.sun.shadow.map.dispose(); G.sun.shadow.map = null; } }
     }
+    // shadow frustum follow, wet-street reflections, dynamic resolution
+    if (R && R.init) VG.safe('render', () => R.init(renderer, gfx, G));
   }
 
   // camera + viewmodel scene are shared by every mode; levels swap G.scene
