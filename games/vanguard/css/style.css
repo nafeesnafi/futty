@@ -260,6 +260,9 @@ body.touch .menuBox, body.touch .menuBox * { touch-action: pan-y; }
 #tFire { right: calc(22px + env(safe-area-inset-right)); bottom: 34px; width: 92px; height: 92px; font-size: 16px; border-color: rgba(255,90,70,.7); }
 #tAds { right: calc(126px + env(safe-area-inset-right)); bottom: 20px; width: 62px; height: 62px; }
 #tJump { right: calc(22px + env(safe-area-inset-right)); bottom: 142px; width: 60px; height: 60px; }
+#tLeanL, #tLeanR { width: 40px; height: 40px; font-size: 16px; }
+#tLeanL { right: calc(70px + env(safe-area-inset-right)); bottom: 238px; }
+#tLeanR { right: calc(22px + env(safe-area-inset-right)); bottom: 214px; }
 #tCrouch { right: calc(98px + env(safe-area-inset-right)); bottom: 104px; width: 56px; height: 56px; font-size: 11px; }
 #tReload { right: calc(168px + env(safe-area-inset-right)); bottom: 92px; width: 50px; height: 50px; font-size: 18px; }
 #tSwap { right: calc(92px + env(safe-area-inset-right)); bottom: 178px; width: 50px; height: 50px; font-size: 22px; }

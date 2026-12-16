@@ -181,6 +181,65 @@
     // ceiling stays the job of the caller (crouch checks P.fits before standing up)
   };
 
+  // ---------- ledges (vault / mantle) ----------
+  // Highest box top in a small column around (px, pz), among boxes that reach into [yLo, yHi]. -1 = nothing.
+  function colTop(px, pz, yLo, yHi, wx, wz) {
+    if (wz === undefined) wz = wx;
+    const list = P.query(px - wx, pz - wz, px + wx, pz + wz);
+    let top = -1;
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (px + wx <= b.x0 || px - wx >= b.x1 || pz + wz <= b.z0 || pz - wz >= b.z1) continue;
+      if (b.y1 > yLo && b.y0 < yHi && b.y1 > top) top = b.y1;
+    }
+    return top;
+  }
+  P.colTop = colTop;
+  P.LEDGE_CAP = 4.9;   // no ledge top at or above this height (perimeter walls 6 m, building 7 m, warehouse 5 m)
+  P.LEDGE_MIN = 0.55;  // lower than this is a step, P.move handles it
+  // What is in front of a body at feet (x, y, z) facing (dirX, dirZ)? Returns null, or
+  // { top, thick, dist, dx, dz, beyond }: top = height of the obstacle's top surface (absolute y, at most y + maxH),
+  // thick = its depth along the (face-aligned) direction dx/dz, dist = distance from the centre to the face,
+  // beyond = height of the surface just past it (0 = ground), rises = a taller obstacle ends the ledge.
+  P.ledgeAt = function (x, y, z, dirX, dirZ, maxH, r) {
+    r = r || 0.35;
+    const dl = Math.hypot(dirX, dirZ); if (dl < 1e-6) return null;
+    let dx = dirX / dl, dz = dirZ / dl;
+    const reach = r + 0.75;
+    // 1. the face: horizontal rays at a few body heights
+    let face = null;
+    for (const hy of [0.62, 0.95, 1.35, 1.8, 2.3, 2.65]) {
+      if (hy > maxH + 0.05) break;
+      const h = P.raycast(x, y + hy, z, dx, 0, dz, reach);
+      if (h && h.box && h.ny === 0 && (!face || h.t < face.t - 0.01)) face = { t: h.t, nx: h.nx, nz: h.nz, mat: h.mat };
+    }
+    if (!face) return null;
+    // go straight at the face (boxes are axis aligned) if we are roughly facing it
+    const ux = -face.nx, uz = -face.nz, cos = dx * ux + dz * uz;
+    if (cos < 0.5) return null;
+    dx = ux; dz = uz;
+    const dist = face.t * cos;
+    const yLo = y + 0.05, yHi = y + maxH + 0.3;
+    // thin along the direction, a hand's width across it
+    const wx = Math.abs(dx) > 0.5 ? 0.02 : 0.15, wz = Math.abs(dx) > 0.5 ? 0.15 : 0.02;
+    // 2. top of the obstacle right behind the face
+    const top = colTop(x + dx * (dist + 0.05), z + dz * (dist + 0.05), yLo, yHi, wx, wz);
+    if (top < y + P.LEDGE_MIN || top > y + maxH || top >= P.LEDGE_CAP) return null;
+    // 3. depth: walk along until the column drops back to near our feet
+    let s = 0.05, rises = false;
+    while (s < 4) {
+      const t2 = colTop(x + dx * (dist + s + 0.05), z + dz * (dist + s + 0.05), yLo, yHi, wx, wz);
+      if (t2 < y + P.LEDGE_MIN) break;
+      if (t2 > top + 0.6) { rises = true; break; } // something taller stands on it: the ledge ends there
+      s += 0.05;
+    }
+    const thick = Math.min(4, s + 0.025);
+    // 4. surface beyond (for landing a vault)
+    const bx = x + dx * (dist + thick + r + 0.2), bz = z + dz * (dist + thick + r + 0.2);
+    const beyond = Math.max(0, colTop(bx, bz, -1, top - 0.2, r * 0.5));
+    return { top, thick, dist, dx, dz, beyond, rises, mat: face.mat };
+  };
+
   P.ladderAt = function (x, y, z, r) {
     for (const l of P.ladders) {
       if (x + r > l.x0 && x - r < l.x1 && z + r > l.z0 && z - r < l.z1 && y < l.y1 && y >= l.y0 - 0.1) return l;
@@ -190,22 +249,36 @@
 
   // ---------- hitboxes ----------
   // returns { t, zone: 'head'|'upper'|'lower' } or null. actor: pos (feet), height
+  // a.lean (-1..1, + = right) moves the head and upper body sideways (relative to a.yaw), like the camera does
+  const LEAN_HEAD = 0.35, LEAN_BODY = 0.18;
   P.rayActor = function (ox, oy, oz, dx, dy, dz, a, maxT) {
     const p = a.pos, h = a.height;
+    const ln = a.lean ? Math.max(-1, Math.min(1, a.lean)) : 0;
+    const rx = ln ? Math.cos(a.yaw || 0) * ln : 0, rz = ln ? -Math.sin(a.yaw || 0) * ln : 0;
     // head sphere
-    const hx = p.x, hy = p.y + h - 0.17, hz = p.z, hr = 0.2;
+    const hx = p.x + rx * LEAN_HEAD, hy = p.y + h - 0.17 - Math.abs(ln) * 0.06, hz = p.z + rz * LEAN_HEAD, hr = 0.2;
     const lx = ox - hx, ly = oy - hy, lz = oz - hz;
     const bq = lx * dx + ly * dy + lz * dz, cq = lx * lx + ly * ly + lz * lz - hr * hr;
     const disc = bq * bq - cq;
     let best = -1, zone = null;
     if (disc >= 0) { const t = -bq - Math.sqrt(disc); if (t > 0 && t < maxT) { best = t; zone = 'head'; } }
-    // torso + legs box
+    // torso + legs box (split at the hips when leaning: the upper half shifts with the lean)
     const w = 0.3;
-    const box = { x0: p.x - w, x1: p.x + w, y0: p.y, y1: p.y + h - 0.34, z0: p.z - w, z1: p.z + w };
-    const t = rayBox(ox, oy, oz, dx, dy, dz, box, maxT);
-    if (t >= 0 && (best < 0 || t < best)) {
-      best = t; const yy = oy + dy * t - p.y;
-      zone = yy > h * 0.52 ? 'upper' : 'lower';
+    if (!ln) {
+      const box = { x0: p.x - w, x1: p.x + w, y0: p.y, y1: p.y + h - 0.34, z0: p.z - w, z1: p.z + w };
+      const t = rayBox(ox, oy, oz, dx, dy, dz, box, maxT);
+      if (t >= 0 && (best < 0 || t < best)) {
+        best = t; const yy = oy + dy * t - p.y;
+        zone = yy > h * 0.52 ? 'upper' : 'lower';
+      }
+    } else {
+      const hip = p.y + h * 0.52, ux = rx * LEAN_BODY, uz = rz * LEAN_BODY;
+      const lo = { x0: p.x - w, x1: p.x + w, y0: p.y, y1: hip, z0: p.z - w, z1: p.z + w };
+      const up = { x0: p.x + ux - w, x1: p.x + ux + w, y0: hip, y1: p.y + h - 0.34, z0: p.z + uz - w, z1: p.z + uz + w };
+      let t = rayBox(ox, oy, oz, dx, dy, dz, lo, maxT);
+      if (t >= 0 && (best < 0 || t < best)) { best = t; zone = 'lower'; }
+      t = rayBox(ox, oy, oz, dx, dy, dz, up, maxT);
+      if (t >= 0 && (best < 0 || t < best)) { best = t; zone = 'upper'; }
     }
     return best < 0 ? null : { t: best, zone };
   };

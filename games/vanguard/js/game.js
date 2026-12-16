@@ -112,24 +112,29 @@
   if (G.touch) { G.noLock = true; if (store.get('fsg.vanguard.settings', null) === null) G.settings.gfx = 0; }
 
   // ---------- key bindings ----------
-  // The game logic reads the default codes (KeyW, Mouse0...). A rebound key is translated to the default code
-  // of its action, and a default key whose action moved elsewhere is ignored.
+  // The game logic reads fixed internal codes (KeyW, Mouse0, KeyE for examine, LeanL...). A bound key is translated
+  // to the internal code of its action; a default or internal code whose action moved elsewhere is ignored.
+  // [action, label, default key, internal code (defaults to the default key)]
   const ACTIONS = [
     ['forward', 'Move forward', 'KeyW'], ['back', 'Move back', 'KeyS'], ['left', 'Move left', 'KeyA'], ['right', 'Move right', 'KeyD'],
-    ['sprint', 'Sprint · hold breath', 'ShiftLeft'], ['crouch', 'Crouch / slide (toggle)', 'KeyC'], ['crouchHold', 'Crouch (hold)', 'ControlLeft'],
-    ['jump', 'Jump · climb', 'Space'], ['fire', 'Fire', 'Mouse0'], ['ads', 'Aim down sights', 'Mouse2'], ['reload', 'Reload', 'KeyR'],
+    ['sprint', 'Sprint (double-tap: tactical) · hold breath', 'ShiftLeft'], ['crouch', 'Crouch / slide (toggle)', 'KeyC'], ['crouchHold', 'Crouch (hold)', 'ControlLeft'],
+    ['jump', 'Jump · vault · climb', 'Space'], ['leanL', 'Lean left (hold)', 'KeyQ', 'LeanL'], ['leanR', 'Lean right (hold)', 'KeyE', 'LeanR'],
+    ['fire', 'Fire', 'Mouse0'], ['ads', 'Aim down sights', 'Mouse2'], ['reload', 'Reload', 'KeyR'],
     ['w1', 'Assault rifle', 'Digit1'], ['w2', 'SMG', 'Digit2'], ['w3', 'Sniper rifle', 'Digit3'],
-    ['uav', 'UAV', 'Digit4'], ['air', 'Airstrike', 'Digit5'], ['board', 'Scoreboard (hold)', 'Tab'], ['fps', 'FPS counter', 'KeyF'],
+    ['uav', 'UAV', 'Digit4'], ['air', 'Airstrike', 'Digit5'], ['board', 'Scoreboard (hold)', 'Tab'], ['fps', 'FPS counter', 'Backquote', 'KeyF'],
     ['talk', 'Push to talk (online)', 'KeyV'],
-    ['light', 'Flashlight (campaign)', 'KeyL'], ['nv', 'Night vision (campaign)', 'KeyN'], ['use', 'Examine (campaign)', 'KeyE'],
+    ['light', 'Flashlight (campaign)', 'KeyL'], ['nv', 'Night vision (campaign)', 'KeyN'], ['use', 'Examine (campaign)', 'KeyF', 'KeyE'],
   ];
-  const DEF = {}; for (const [a, , c] of ACTIONS) DEF[a] = c;
-  const DEFAULT_CODES = new Set(Object.values(DEF));
-  G.binds = Object.assign({}, DEF, store.get('fsg.vanguard.keys', {}));
+  const DEF = {}, CANON = {}; for (const [a, , c, k] of ACTIONS) { DEF[a] = c; CANON[a] = k || c; }
+  const DEFAULT_CODES = new Set(Object.values(DEF).concat(Object.values(CANON)));
+  // saves from older builds: examine was E and the FPS counter F; lean is new (keep the user's own keys, no key twice)
+  const BIND_MIGRATE = { moved: { use: 'KeyE', fps: 'KeyF' }, marker: ['leanL', 'leanR'], fallback: { leanL: ['KeyZ'], leanR: ['KeyX'], use: ['KeyG'], fps: ['F2'] } };
+  G.binds = VG.Move && VG.Move.migrateBinds ? VG.Move.migrateBinds(DEF, store.get('fsg.vanguard.keys', null), BIND_MIGRATE)
+    : Object.assign({}, DEF, store.get('fsg.vanguard.keys', {}));
   let codeToCanon = new Map();
   function rebuildBinds() {
     codeToCanon = new Map();
-    for (const a in G.binds) codeToCanon.set(G.binds[a], DEF[a]);
+    for (const a in G.binds) if (G.binds[a] && CANON[a]) codeToCanon.set(G.binds[a], CANON[a]);
     store.set('fsg.vanguard.keys', G.binds);
   }
   rebuildBinds();
@@ -159,8 +164,8 @@
   let capture = null; // action waiting for a new key on the controls screen
   function bindTo(action, code) {
     if (typeof action === 'object') action = action.action;
-    const prev = G.binds[action];
-    for (const a in G.binds) if (a !== action && G.binds[a] === code) G.binds[a] = prev; // swap on conflict
+    const prev = G.binds[action] || null;
+    for (const a in G.binds) if (a !== action && G.binds[a] === code) G.binds[a] = prev; // swap on conflict (may leave it unbound)
     G.binds[action] = code; capture = null; rebuildBinds(); renderKeys();
     if (VG.Voice) VG.Voice.render();
   }
@@ -197,10 +202,12 @@
     $('helpRows').innerHTML = [
       ['Move / sprint', `${k('forward')} ${k('left')} ${k('back')} ${k('right')} / ${k('sprint')}`],
       ['Crouch (slide while sprinting)', `${k('crouch')} toggle, or hold ${k('crouchHold')}`],
-      ['Jump · climb ladders', `${k('jump')} · ${k('forward')} at a ladder`],
+      ['Jump · vault · climb', `${k('jump')} at cover · ${k('forward')} at a ladder`],
+      ['Tactical sprint', `double-tap ${k('sprint')}`], ['Lean left / right', `${k('leanL')} / ${k('leanR')}`],
       ['Fire / aim down sights', `${k('fire')} / ${k('ads')}`], ['Reload', k('reload')],
       ['Weapons', `${k('w1')} ${k('w2')} ${k('w3')} or mouse wheel`], ['Killstreaks (UAV / airstrike)', `${k('uav')} / ${k('air')}`],
-      ['Hold breath (scoped)', k('sprint')], ['Push to talk (online)', k('talk')], ['Scoreboard · FPS counter', `${k('board')} · ${k('fps')}`], ['Pause', 'ESC'],
+      ['Hold breath (scoped)', k('sprint')], ['Push to talk (online)', k('talk')], ['Examine (campaign)', k('use')],
+      ['Scoreboard · FPS counter', `${k('board')} · ${k('fps')}`], ['Pause', 'ESC'],
     ].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   }
   G.renderKeys = renderKeys;

@@ -183,6 +183,33 @@
     const t = ctx.currentTime, o = out(0.05 / (1 + sp.d / 3), sp.pan), f = 3800 + Math.random() * 1600;
     tone(o, t, 'triangle', f, f * 0.97, 0.6, 0.001, 0.07); tone(o, t + 0.06 + Math.random() * 0.04, 'triangle', f * 1.1, f, 0.35, 0.001, 0.05);
   };
+  // ---------- movement foley: cloth, hands and boots on cover ----------
+  // cloth rustle: band-passed noise swept up and back down
+  A.cloth = function (dur, vol) {
+    if (!ctx) return; const t = ctx.currentTime, o = out(vol || 0.2);
+    dur = dur || 0.3;
+    const f = noiseHit(o, t, 'bandpass', 800, 0.7, 1, dur * 0.35, dur * 0.65);
+    f.frequency.setValueAtTime(650 + Math.random() * 200, t);
+    f.frequency.exponentialRampToValueAtTime(2100 + Math.random() * 500, t + dur * 0.4);
+    f.frequency.exponentialRampToValueAtTime(800, t + dur);
+  };
+  // a hand or boot planted on cover: dull thud plus the ring of the material
+  A.grab = function (mat, vol, delay) {
+    if (!ctx) return; const t = ctx.currentTime + (delay || 0), o = out(vol || 0.32);
+    noiseHit(o, t, 'lowpass', 520, 0.7, 1, 0.003, 0.09);
+    tone(o, t, 'sine', 150, 70, 0.6, 0.003, 0.08);
+    if (mat === 'metal') { const f = 700 + Math.random() * 400; tone(o, t + 0.004, 'triangle', f, f * 0.93, 0.22, 0.002, 0.3); tone(o, t + 0.004, 'sine', f * 2.7, f * 2.6, 0.08, 0.002, 0.18); }
+    else if (mat === 'wood' || mat === 'plywood') tone(o, t, 'triangle', 340 + Math.random() * 80, 260, 0.35, 0.002, 0.07);
+    else noiseHit(o, t, 'highpass', 2600, 0.5, 0.3, 0.002, 0.05); // grit on concrete
+  };
+  A.vault = function (mat) { if (!ctx) return; A.cloth(0.34, 0.2); A.grab(mat, 0.3, 0.1); };
+  A.mantle = function (mat, h) { if (!ctx) return; A.grab(mat, 0.36); A.cloth(0.3 + Math.min(0.4, (h || 1) * 0.12), 0.22); };
+  A.mantleTop = function (mat) { // knee/boot comes up onto the top: a scrape
+    if (!ctx) return; const t = ctx.currentTime, o = out(0.16);
+    const f = noiseHit(o, t, 'bandpass', 1900, 1.1, 1, 0.02, 0.16);
+    f.frequency.exponentialRampToValueAtTime(900, t + 0.18);
+    A.grab(mat, 0.2, 0.05);
+  };
   A.ladder = function () { if (!ctx) return; click(ctx.currentTime, 900, 0.25); };
   A.impact = function (mat, x, z) {
     if (!ctx) return; const sp = spatial(x, z); if (sp.d > 30) return;

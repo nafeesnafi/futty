@@ -1,6 +1,7 @@
 // Touch controls for phones and tablets. Writes into the same input object as keyboard/mouse:
-// left thumb = floating move stick (push to the edge to sprint), right side = drag to look,
-// buttons for fire (drag it to aim while shooting), ADS toggle, jump, crouch/slide, reload, swap.
+// left thumb = floating move stick (push to the edge to sprint, twice quickly for a tactical sprint),
+// right side = drag to look, buttons for fire (drag it to aim while shooting), ADS toggle, jump (also vaults and
+// climbs at cover), crouch/slide, reload, swap, lean left/right (hold).
 (function () {
   const VG = window.VG, G = VG.Game;
   if (!G.touch) return;
@@ -18,6 +19,8 @@
     <button class="tb" id="tFire">FIRE</button>
     <button class="tb" id="tAds">AIM</button>
     <button class="tb" id="tJump">JUMP</button>
+    <button class="tb lean" id="tLeanL">◂</button>
+    <button class="tb lean" id="tLeanR">▸</button>
     <button class="tb" id="tCrouch">CROUCH</button>
     <button class="tb" id="tReload">R</button>
     <button class="tb" id="tSwap">⇄</button>
@@ -73,7 +76,9 @@
     const x = dx / R, y = dy / R;
     inp.stick = { x: Math.abs(x) < 0.12 ? 0 : x, y: Math.abs(y) < 0.12 ? 0 : y };
     // auto-sprint when the stick is pushed all the way forward (or past the rim)
-    inp.down.ShiftLeft = (d > R * 1.05 || Math.hypot(x, y) > 0.95) && y < -0.65 && !steadyHeld;
+    const run = (d > R * 1.05 || Math.hypot(x, y) > 0.95) && y < -0.65 && !steadyHeld;
+    if (run && !inp.down.ShiftLeft) inp.pressed.ShiftLeft = true; // a fresh push to the rim: twice quickly = tactical sprint
+    inp.down.ShiftLeft = run;
   });
   const endStick = (e) => {
     if (e.pointerId !== stickId) return;
@@ -102,7 +107,7 @@
   // ---- buttons ----
   // ---- layout (custom button positions/sizes, saved per device) ----
   const LAYOUT_KEY = 'fsg.vanguard.touchLayout';
-  const EDITABLE = ['tFire', 'tAds', 'tJump', 'tCrouch', 'tReload', 'tSwap', 'tSteady', 'tUav', 'tAir', 'tPause', 'tBoard', 'tMic', 'tLight', 'tNV', 'tUse'];
+  const EDITABLE = ['tFire', 'tAds', 'tJump', 'tLeanL', 'tLeanR', 'tCrouch', 'tReload', 'tSwap', 'tSteady', 'tUav', 'tAir', 'tPause', 'tBoard', 'tMic', 'tLight', 'tNV', 'tUse'];
   let layout = {};
   try { layout = JSON.parse(localStorage.getItem(LAYOUT_KEY)) || {}; } catch (_) { layout = {}; }
   let editing = false, sel = null, drag = null;
@@ -166,6 +171,8 @@
   $('tFire').addEventListener('pointermove', lookMove);
   const ads = btn('tAds', () => { inp.mouse[2] = !inp.mouse[2]; });
   btn('tJump', () => { inp.pressed.Space = true; });
+  btn('tLeanL', () => { inp.down.LeanL = true; }, () => { inp.down.LeanL = false; });
+  btn('tLeanR', () => { inp.down.LeanR = true; }, () => { inp.down.LeanR = false; });
   btn('tCrouch', () => { inp.pressed.KeyC = true; });
   btn('tReload', () => { inp.pressed.KeyR = true; });
   btn('tSwap', () => { inp.wheel = 1; inp.mouse[2] = false; });
