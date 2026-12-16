@@ -140,9 +140,9 @@
     reaction: [0.7, 0.45, 0.26], aimErr: [4.2, 2.6, 1.5], turn: [4, 6.5, 10], dmg: [0.5, 0.72, 0.92], head: [0.04, 0.1, 0.2],
   };
   // uniform colours (trousers/shirt, carrier/helmet cover) per index; the camo map multiplies them, so they stay light
-  const CAMO = [[0x737257, 0x7d7b5f], [0x626a56, 0x5a6150], [0x7d735f, 0x928670], [0x60666a, 0x52595d], [0x726252, 0x86725f], [0x5e6852, 0x6e7860]];
+  const CAMO = [[0x626250, 0x6a6a56], [0x585e4e, 0x50564a], [0x6c6656, 0x787060], [0x55595a, 0x4c5152], [0x655a4c, 0x726656], [0x565e4c, 0x626a56]];
   // team deathmatch: one woodland (olive) and one arid (tan) palette so the sides read apart at a glance
-  const TEAM_CAMO = [[0x6c7256, 0x74785c, 'wood'], [0x9a8a6e, 0xa29078, 'arid']];
+  const TEAM_CAMO = [[0x5f6250, 0x666a55, 'wood'], [0x77705c, 0x7a725e, 'arid']];
   // soft rim light on soldiers so their silhouette reads against the level (lower in the campaign's dark levels)
   const RIM = VG.SOLDIER_RIM = { value: 0.38 };
   const RIM_COL = new THREE.Color(0.75, 0.8, 0.85);
@@ -173,9 +173,10 @@
           'diffuseColor.rgb = mix(diffuseColor.rgb, shirtCol, isShirt);',
           '#ifdef USE_MAP',
           '\tvec4 sampledDiffuseColor = texture2D(map, vMapUv);',
-          '\tdiffuseColor.rgb *= mix(vec3(1.0), sampledDiffuseColor.rgb, min(vTint.a, 1.0));',
+          '\tdiffuseColor.rgb *= mix(vec3(1.0), sampledDiffuseColor.rgb, clamp(vTint.a, 0.0, 1.0));',
           '#endif',
           'diffuseColor.rgb *= vTint.rgb;'].join('\n'))
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\tif (vTint.a < -0.5) roughnessFactor = 0.62;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + RIM_GLSL);
     };
     m.customProgramCacheKey = () => 'vgSoldierCloth';
@@ -204,7 +205,7 @@
     return out;
   }
   function fbm(size, seed) {
-    const a = noiseField(size, 6, seed), b = noiseField(size, 12, seed + 7), c = noiseField(size, 24, seed + 13), d = noiseField(size, 64, seed + 29);
+    const a = noiseField(size, 6, seed), b = noiseField(size, 12, seed + 7), c = noiseField(size, 24, seed + 13), d = noiseField(size, 48, seed + 29);
     for (let i = 0; i < a.length; i++) a[i] = a[i] * 0.5 + b[i] * 0.28 + c[i] * 0.15 + d[i] * 0.07;
     return a;
   }
@@ -217,8 +218,8 @@
     const seeds = style === 'arid' ? [11, 23, 37] : [5, 17, 31];
     const n1 = fbm(size, seeds[0]), n2 = fbm(size, seeds[1]), n3 = fbm(size, seeds[2]), grain = noiseField(size, size >> 1, 3);
     const pal = style === 'arid'
-      ? [[1.0, 0.97, 0.92], [0.84, 0.8, 0.7], [0.68, 0.6, 0.5], [0.48, 0.45, 0.4]]
-      : [[1.0, 0.98, 0.92], [0.76, 0.8, 0.68], [0.62, 0.56, 0.47], [0.34, 0.34, 0.31]];
+      ? [[1.0, 0.97, 0.93], [0.86, 0.82, 0.75], [0.7, 0.64, 0.56], [0.52, 0.48, 0.43]]
+      : [[1.0, 0.98, 0.93], [0.82, 0.84, 0.75], [0.67, 0.61, 0.53], [0.44, 0.43, 0.39]];
     const th = style === 'arid' ? [0.52, 0.6, 0.66] : [0.5, 0.56, 0.62];
     for (let i = 0; i < size * size; i++) {
       let c = pal[0];
@@ -233,24 +234,44 @@
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     return (texCache[key] = t);
   }
-  // fabric weave (over-under rip-stop) as a normal map
+  // fabric normal map: fine over-under weave plus soft horizontal folds (the canvas spans 25 cm of cloth)
   function weaveNormal() {
     if (texCache.weave !== undefined) return texCache.weave;
     texCache.weave = null;
     try {
-      const S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S;
+      const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
       const g = cv.getContext('2d');
       g.fillStyle = '#808080'; g.fillRect(0, 0, S, S);
-      for (let y = 0; y < S; y += 4) for (let x = 0; x < S; x += 4) {
-        const over = ((x + y) >> 2) & 1;
-        const gr = over ? g.createLinearGradient(x, 0, x + 4, 0) : g.createLinearGradient(0, y, 0, y + 4);
-        gr.addColorStop(0, '#5a5a5a'); gr.addColorStop(0.5, '#c8c8c8'); gr.addColorStop(1, '#5a5a5a');
-        g.fillStyle = gr; g.fillRect(x, y, 4, 4);
+      // folds: light ridge with a dark trough under it, wavy, wrapping across the tile
+      g.filter = 'blur(2px)';
+      let sd = 7; const r = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; };
+      for (let i = 0; i < 22; i++) {
+        const y0 = r() * S, amp = 3 + r() * 8, len = 60 + r() * 180, x0 = r() * S, w = 4 + r() * 9, ph = r() * 6;
+        for (const [col, dy] of [['rgba(175,175,175,0.35)', 0], ['rgba(60,60,60,0.35)', w * 0.7]]) {
+          g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round';
+          for (const ox of [0, -S]) for (const oy of [0, -S, S]) { // copies keep the tile seamless
+            g.beginPath();
+            for (let k = 0; k <= 20; k++) {
+              const x = x0 + ox + len * k / 20, y = y0 + oy + dy + Math.sin(ph + k * 0.5) * amp;
+              if (k) g.lineTo(x, y); else g.moveTo(x, y);
+            }
+            g.stroke();
+          }
+        }
       }
-      const t = VG.Tex && VG.Tex.normal ? VG.Tex.normal('vgSoldierWeave', 1.2, cv) : null;
-      if (t) { t.repeat.set(24, 24); t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+      g.filter = 'none';
+      // weave cells (4 px ~ 4 mm)
+      const img = g.getImageData(0, 0, S, S), d = img.data;
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        const over = ((x >> 2) + (y >> 2)) & 1, t = over ? (x & 3) / 3 : (y & 3) / 3;
+        const v = Math.sin(t * Math.PI) * 26 - 13, i = (y * S + x) * 4;
+        d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, d[i] + v));
+      }
+      g.putImageData(img, 0, 0);
+      const t = VG.Tex && VG.Tex.normal ? VG.Tex.normal('vgSoldierCloth', 1.6, cv) : null;
+      if (t) t.wrapS = t.wrapT = THREE.RepeatWrapping;
       texCache.weave = t;
-    } catch (e) { console.warn('[bots] weave', e); }
+    } catch (e) { console.warn('[bots] cloth normal', e); }
     return texCache.weave;
   }
 
@@ -263,9 +284,11 @@
     return geo.applyMatrix4(_m4.compose(_p.set(x, y, z), _q, _s));
   }
   const cyl = (r0, r1, h, seg, open, ts, tl) => new THREE.CylinderGeometry(r0, r1, h, seg || 8, 1, !!open, ts || 0, tl || Math.PI * 2);
-  const sph = (r, ws, hs, ts, tl) => new THREE.SphereGeometry(r, ws, hs, 0, Math.PI * 2, ts || 0, tl || Math.PI);
+  const sph = (r, ws, hs, ts, tl) => new THREE.SphereGeometry(r, LO ? Math.min(ws, 8) : ws, LO ? Math.max(3, Math.min(hs, 6)) : hs, 0, Math.PI * 2, ts || 0, tl || Math.PI);
   // rounded box (soft edges catch light like padded fabric)
+  let LO = false; // set while building the gfx 0 model
   function rbox(w, h, d, r) {
+    if (LO) return new THREE.BoxGeometry(w, h, d);
     r = Math.min(r || 0.012, w / 2 - 0.001, h / 2 - 0.001);
     const sh = new THREE.Shape(), x = -w / 2, y = -h / 2;
     sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r); sh.lineTo(x + w, y + h - r);
@@ -300,7 +323,7 @@
         const x = p.getX(i), y = p.getY(i), z = p.getZ(i), nx = nr.getX(i), ny = nr.getY(i), nz = nr.getZ(i);
         this.pos.push(x, y, z); this.nor.push(nx, ny, nz);
         const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
-        if (ax >= ay && ax >= az) this.uv.push(z * 1.8, y * 1.8); else if (ay >= az) this.uv.push(x * 1.8, z * 1.8); else this.uv.push(x * 1.8, y * 1.8);
+        if (ax >= ay && ax >= az) this.uv.push(z * 4, y * 4); else if (ay >= az) this.uv.push(x * 4, z * 4); else this.uv.push(x * 4, y * 4);
         this.tint.push(tn[0], tn[1], tn[2], camo);
         let w = o.wv ? o.wv[i] : o.w;
         if (typeof w === 'number') w = [[w, 1]];
@@ -359,11 +382,12 @@
   function soldierGeo(hi) {
     const key = hi ? 'hi' : 'lo';
     if (SOLDIER[key]) return SOLDIER[key];
-    const seg = hi ? 12 : 8, sseg = hi ? 13 : 9;
-    const body = new Builder(), skin = new Builder(), kit = new Builder(), helmet = new Builder(), band = new Builder(), hband = new Builder(), lens = new Builder();
+    LO = !hi;
+    const seg = hi ? 12 : 6, sseg = hi ? 13 : 8;
+    const body = new Builder(), skin = new Builder(), kit = new Builder(), band = new Builder(), hband = new Builder(), lens = new Builder();
     const add = (B, lo, o) => B.add(lo.g, Object.assign({ wv: lo.wv }, o));
-    const BOOT = [0.2, 0.17, 0.14], SOLE = [0.07, 0.065, 0.06], DARK = [0.16, 0.155, 0.14], BLACK = [0.07, 0.07, 0.07];
-    const GLOVE = [0.15, 0.14, 0.12], KNIT = [0.2, 0.2, 0.17], PAD = [0.14, 0.14, 0.12], HAIR = [0.05, 0.04, 0.035];
+    const BOOT = [0.1, 0.085, 0.07], SOLE = [0.045, 0.042, 0.04], DARK = [0.12, 0.115, 0.1], BLACK = [0.05, 0.05, 0.05];
+    const GLOVE = [0.075, 0.07, 0.062], KNIT = [0.13, 0.13, 0.11], PAD = [0.09, 0.09, 0.08], HAIR = [0.035, 0.028, 0.024];
 
     // ---- trousers, pelvis, shirt (camo uniform) ----
     add(body, loft([[0, 0.885, 0.0, 0.11, 0.085, W(HIPS)], [0, 0.93, 0, 0.162, 0.114, W(HIPS)], [0, 1.0, 0, 0.172, 0.122, W(HIPS)], [0, 1.08, 0, 0.165, 0.115, W(HIPS, 0.6, SPINE)]], seg, 2.4, false, true), { camo: 1 });
@@ -376,16 +400,16 @@
         [x, 0.18, 0, 0.052, 0.056, W(S)], [x, 0.135, 0, 0.056, 0.06, W(S, 0.7, FOOT(s))]], seg, 2), { camo: 1 });
       // cargo pocket with a flap
       body.add(xf(rbox(0.032, 0.15, 0.12, 0.012), s * 0.185, 0.73, 0.0, 0, 0, s * 0.06), { w: T, camo: 1, tint: [0.93, 0.93, 0.93] });
-      body.add(xf(rbox(0.036, 0.035, 0.125, 0.01), s * 0.188, 0.81, 0.0, 0, 0, s * 0.06), { w: T, camo: 1, tint: [0.85, 0.85, 0.85] });
+      if (hi) body.add(xf(rbox(0.036, 0.035, 0.125, 0.01), s * 0.188, 0.81, 0.0, 0, 0, s * 0.06), { w: T, camo: 1, tint: [0.85, 0.85, 0.85] });
       // boots: shaft, foot, toe cap, sole with a heel
       const F = FOOT(s);
-      add(body, loft([[x, 0.2, 0.004, 0.06, 0.066, W(S, 0.6, F)], [x, 0.13, 0.004, 0.06, 0.068, W(F, 0.7, S)], [x, 0.06, 0.004, 0.058, 0.07, W(F)]], seg, 2.2, true, false), { tint: BOOT, camo: 0 });
-      body.add(xf(rbox(0.098, 0.075, 0.22, 0.03), x, 0.05, -0.055), { w: F, tint: BOOT, camo: 0 });
-      body.add(xf(sph(0.05, 10, 6, 0, Math.PI / 2), x, 0.03, -0.155, 0, 0, 0, 0.98, 0.95, 1.1), { w: F, tint: BOOT, camo: 0 });
-      body.add(xf(rbox(0.108, 0.028, 0.272, 0.01), x, 0.014, -0.06), { w: F, tint: SOLE, camo: 0 });
+      add(body, loft([[x, 0.2, 0.004, 0.06, 0.066, W(S, 0.6, F)], [x, 0.13, 0.004, 0.06, 0.068, W(F, 0.7, S)], [x, 0.06, 0.004, 0.058, 0.07, W(F)]], seg, 2.2, true, false), { tint: BOOT, camo: -1 });
+      body.add(xf(rbox(0.098, 0.075, 0.22, 0.03), x, 0.05, -0.055), { w: F, tint: BOOT, camo: -1 });
+      if (hi) body.add(xf(sph(0.05, 10, 6, 0, Math.PI / 2), x, 0.03, -0.155, 0, 0, 0, 0.98, 0.95, 1.1), { w: F, tint: BOOT, camo: -1 });
+      body.add(xf(rbox(0.108, 0.028, 0.272, 0.01), x, 0.014, -0.06), { w: F, tint: SOLE, camo: -1 });
     }
     add(body, loft([[0, 1.06, 0, 0.162, 0.112, W(SPINE, 0.7, HIPS)], [0, 1.16, 0, 0.155, 0.108, W(SPINE)], [0, 1.26, -0.004, 0.164, 0.112, W(SPINE, 0.5, CHEST)],
-      [0, 1.35, -0.006, 0.172, 0.118, W(CHEST)], [0, 1.42, -0.004, 0.17, 0.112, W(CHEST)], [0, 1.475, 0.002, 0.135, 0.096, W(CHEST)], [0, 1.515, 0.006, 0.07, 0.064, W(CHEST, 0.5, NECK)]], seg, 2.6), { camo: 2 });
+      [0, 1.35, -0.006, 0.172, 0.118, W(CHEST)], [0, 1.42, -0.004, 0.17, 0.112, W(CHEST)], [0, 1.475, 0.002, 0.135, 0.096, W(CHEST)], [0, 1.515, 0.006, 0.07, 0.064, W(CHEST, 0.5, NECK)]], seg, 2.3), { camo: 2 });
     // collar
     add(body, loft([[0, 1.5, 0.006, 0.085, 0.075, W(CHEST, 0.6, NECK)], [0, 1.545, 0.01, 0.07, 0.064, W(NECK)]], seg, 2), { camo: 2, tint: [0.9, 0.9, 0.9] });
     // sleeves: deltoid -> elbow -> cuff
@@ -406,11 +430,18 @@
 
     // ---- skin: neck, head, ears, hands ----
     add(skin, loft([[0, 1.47, 0.01, 0.052, 0.05, W(NECK, 0.7, CHEST)], [0, 1.55, 0.01, 0.054, 0.052, W(NECK)], [0, 1.62, 0.0, 0.056, 0.056, W(HEAD, 0.6, NECK)]], seg, 2), { camo: 0 });
-    skin.add(xf(sph(0.1, sseg, 12), 0, 1.672, 0.005, 0, 0, 0, 0.86, 1.08, 1.0), { w: HEAD, camo: 0 });
-    skin.add(xf(sph(0.068, sseg, 8), 0, 1.607, -0.016, 0, 0, 0, 0.95, 0.85, 0.95), { w: HEAD, camo: 0 }); // jaw
-    skin.add(xf(rbox(0.024, 0.045, 0.03, 0.009), 0, 1.655, -0.098, -0.25), { w: HEAD, camo: 0 }); // nose
-    skin.add(xf(sph(0.06, 10, 6), 0, 1.69, -0.045, 0, 0, 0, 1.25, 0.35, 0.8), { w: HEAD, camo: 0 }); // brow
-    for (const s of [-1, 1]) skin.add(xf(sph(0.026, 8, 6), s * 0.088, 1.66, 0.012, 0, 0, 0, 0.45, 1, 0.75), { w: HEAD, camo: 0 });
+    skin.add(xf(sph(0.1, sseg, 12), 0, 1.672, 0.008, 0, 0, 0, 0.82, 1.05, 0.95), { w: HEAD, camo: 0 });
+    skin.add(xf(sph(0.064, sseg, 8), 0, 1.612, -0.012, 0, 0, 0, 0.95, 0.85, 0.95), { w: HEAD, camo: 0 }); // jaw
+    skin.add(xf(rbox(0.02, 0.04, 0.026, 0.008), 0, 1.652, -0.09, -0.3), { w: HEAD, camo: 0 }); // nose
+    if (hi) skin.add(xf(sph(0.012, 6, 4), 0, 1.637, -0.096, 0, 0, 0, 1.4, 0.8, 1), { w: HEAD, camo: 0, tint: [0.92, 0.88, 0.86] }); // nose tip
+    skin.add(xf(sph(0.016, 8, 4), 0, 1.613, -0.083, 0, 0, 0, 1.5, 0.45, 0.8), { w: HEAD, camo: 0, tint: [0.62, 0.45, 0.42] }); // lips
+    for (const s of [-1, 1]) {
+      skin.add(xf(sph(0.026, 8, 6), s * 0.083, 1.665, 0.012, 0, 0, 0, 0.45, 1, 0.75), { w: HEAD, camo: 0 }); // ears
+      skin.add(xf(sph(0.011, 8, 6), s * 0.032, 1.68, -0.078), { w: HEAD, camo: 0, tint: [0.9, 0.86, 0.8] }); // eye white
+      skin.add(xf(sph(0.0065, 6, 4), s * 0.032, 1.68, -0.088), { w: HEAD, camo: 0, tint: [0.03, 0.02, 0.015] }); // iris
+      skin.add(xf(rbox(0.03, 0.007, 0.012, 0.003), s * 0.033, 1.697, -0.084, 0, 0, -s * 0.12), { w: HEAD, camo: 0, tint: [0.06, 0.05, 0.045] }); // brow
+      if (hi) skin.add(xf(sph(0.016, 6, 4), s * 0.038, 1.643, -0.07, 0, 0, 0, 1.2, 0.8, 0.8), { w: HEAD, camo: 0 }); // cheekbone
+    }
     // hands hang palm-in at the wrist joint (x = +-0.18, y = 0.87); gloves are a slightly larger copy in the kit
     const hand = (B, s, k, tn) => {
       const H = HAND(s), x = s * 0.18, y = 0.87, pin = -s; // palm faces the body
@@ -421,9 +452,9 @@
     for (const s of [-1, 1]) hand(skin, s, 1, [1, 1, 1]);
 
     // ---- kit: plate carrier, pouches, radio, hydration carrier, pads, gloves (hidden on civilians) ----
-    add(kit, loft([[0, 1.12, 0.004, 0.186, 0.134, W(SPINE)], [0, 1.2, 0.0, 0.188, 0.135, W(SPINE, 0.6, CHEST)], [0, 1.29, -0.004, 0.194, 0.136, W(CHEST, 0.8, SPINE)]], seg, 2.6), { camo: 1 });
-    kit.add(xf(rbox(0.31, 0.33, 0.056, 0.022), 0, 1.33, -0.146, -0.05), { w: CHEST, camo: 1 });
-    kit.add(xf(rbox(0.31, 0.35, 0.056, 0.022), 0, 1.33, 0.14, 0.03), { w: CHEST, camo: 1 });
+    add(kit, loft([[0, 1.12, 0.004, 0.186, 0.134, W(SPINE)], [0, 1.2, 0.0, 0.188, 0.135, W(SPINE, 0.6, CHEST)], [0, 1.29, -0.004, 0.194, 0.136, W(CHEST, 0.8, SPINE)]], seg, 2.4), { camo: 1 });
+    kit.add(xf(rbox(0.3, 0.32, 0.056, 0.03), 0, 1.33, -0.146, -0.05), { w: CHEST, camo: 1 });
+    kit.add(xf(rbox(0.3, 0.34, 0.056, 0.03), 0, 1.33, 0.14, 0.03), { w: CHEST, camo: 1 });
     for (const s of [-1, 1]) {
       kit.add(xf(rbox(0.07, 0.03, 0.3, 0.012), s * 0.105, 1.5, -0.004, 0, 0, s * -0.12), { w: CHEST, camo: 1, tint: [0.92, 0.92, 0.92] });
       kit.add(xf(cyl(0.036, 0.036, 0.1, hi ? 10 : 6), s * 0.192, 1.18, -0.05), { w: SPINE, camo: 1 }); // side pouches
@@ -431,53 +462,64 @@
     for (const x of [-0.088, 0, 0.088]) {
       kit.add(xf(rbox(0.076, 0.12, 0.05, 0.012), x, 1.215, -0.198), { w: CHEST, camo: 1, tint: [0.96, 0.96, 0.96] });
       kit.add(xf(rbox(0.058, 0.05, 0.026, 0.008), x, 1.29, -0.196), { w: CHEST, tint: BLACK, camo: 0 }); // magazine
-      kit.add(xf(rbox(0.07, 0.018, 0.052, 0.006), x, 1.28, -0.2), { w: CHEST, tint: [0.12, 0.12, 0.1], camo: 0 }); // bungee retention
+      if (hi) kit.add(xf(rbox(0.07, 0.018, 0.052, 0.006), x, 1.28, -0.2), { w: CHEST, tint: [0.12, 0.12, 0.1], camo: 0 }); // bungee retention
     }
     kit.add(xf(rbox(0.18, 0.09, 0.03, 0.01), 0, 1.405, -0.188), { w: CHEST, camo: 1, tint: [0.9, 0.9, 0.9] }); // admin pouch
-    kit.add(xf(rbox(0.06, 0.012, 0.004, 0.002), 0.04, 1.42, -0.205), { w: CHEST, tint: [0.25, 0.25, 0.22], camo: 0 }); // blank velcro patch
+    if (hi) kit.add(xf(rbox(0.06, 0.012, 0.004, 0.002), 0.04, 1.42, -0.205), { w: CHEST, tint: [0.25, 0.25, 0.22], camo: 0 }); // blank velcro patch
     kit.add(xf(rbox(0.07, 0.13, 0.05, 0.012), -0.12, 1.34, 0.19), { w: CHEST, camo: 1 }); // radio pouch
     kit.add(xf(rbox(0.058, 0.045, 0.045, 0.01), -0.12, 1.425, 0.19), { w: CHEST, tint: [0.1, 0.1, 0.1], camo: 0 }); // radio
     kit.add(xf(cyl(0.005, 0.004, 0.34, 4), -0.13, 1.6, 0.2, 0.08, 0, 0.1), { w: CHEST, tint: BLACK, camo: 0 }); // antenna
-    kit.add(xf(cyl(0.006, 0.006, 0.22, 4), -0.06, 1.47, 0.02, 0.6, 0, 0.9), { w: CHEST, tint: BLACK, camo: 0 }); // PTT cable
+    if (hi) kit.add(xf(cyl(0.006, 0.006, 0.22, 4), -0.06, 1.47, 0.02, 0.6, 0, 0.9), { w: CHEST, tint: BLACK, camo: 0 }); // PTT cable
     kit.add(xf(rbox(0.2, 0.26, 0.045, 0.016), 0.035, 1.31, 0.188), { w: CHEST, camo: 1, tint: [0.94, 0.94, 0.94] }); // hydration carrier
-    kit.add(xf(cyl(0.018, 0.018, 0.13, 6), 0.1, 1.46, -0.13, 0.15), { w: CHEST, tint: [0.12, 0.1, 0.09], camo: 0 }); // tourniquet on the strap
+    if (hi) kit.add(xf(cyl(0.018, 0.018, 0.13, 6), 0.1, 1.46, -0.13, 0.15), { w: CHEST, tint: [0.12, 0.1, 0.09], camo: 0 }); // tourniquet on the strap
     kit.add(xf(rbox(0.16, 0.08, 0.06, 0.016), 0.0, 1.1, 0.16), { w: HIPS, camo: 1 }); // butt pack
     for (const s of [-1, 1]) {
-      kit.add(xf(rbox(0.105, 0.12, 0.045, 0.02), s * 0.098, 0.485, -0.072, -0.1), { w: SHIN(s), tint: PAD, camo: 0 }); // knee pads
-      kit.add(xf(rbox(0.11, 0.022, 0.13, 0.006), s * 0.098, 0.44, -0.005), { w: SHIN(s), tint: BLACK, camo: 0 }); // strap
-      kit.add(xf(sph(0.045, 8, 6), s * 0.18, 1.14, 0.04, 0, 0, 0, 1.05, 1.2, 0.7), { w: FORE(s), tint: PAD, camo: 0 }); // elbow pads
+      kit.add(xf(rbox(0.105, 0.12, 0.045, 0.02), s * 0.098, 0.485, -0.072, -0.1), { w: SHIN(s), tint: PAD, camo: -1 }); // knee pads
+      if (hi) kit.add(xf(rbox(0.11, 0.022, 0.13, 0.006), s * 0.098, 0.44, -0.005), { w: SHIN(s), tint: BLACK, camo: 0 }); // strap
+      kit.add(xf(sph(0.045, 8, 6), s * 0.18, 1.14, 0.04, 0, 0, 0, 1.05, 1.2, 0.7), { w: FORE(s), tint: PAD, camo: -1 }); // elbow pads
       hand(kit, s, 1.13, GLOVE);
-      kit.add(xf(cyl(0.045, 0.043, 0.05, seg), s * 0.18, 0.875, 0), { w: HAND(s), tint: GLOVE, camo: 0 }); // glove cuff
+      kit.add(xf(cyl(0.045, 0.043, 0.05, seg), s * 0.18, 0.875, 0), { w: HAND(s), tint: GLOVE, camo: -1 }); // glove cuff
     }
 
     // ---- helmet: cover, rails, NVG mount, headset, balaclava, goggles (hidden for civilians/insurgents) ----
+    // helmet set, three faces: 0 balaclava over the lower face, 1 shemagh round the neck, 2 bare face; goggles ride on the helmet
     const hy = 1.69, hz = 0.005;
-    helmet.add(xf(sph(0.128, sseg + 2, 9, 0, Math.PI * 0.52), 0, hy, hz, -0.08, 0, 0, 1, 0.92, 1.1), { w: HEAD, camo: 1 });
-    helmet.add(xf(cyl(0.131, 0.133, 0.022, sseg, true), 0, hy - 0.002, hz, -0.08, 0, 0, 1, 1, 1.1), { w: HEAD, camo: 1, tint: [0.85, 0.85, 0.85] });
-    helmet.add(xf(rbox(0.08, 0.012, 0.06, 0.004), 0, hy + 0.118, 0.01), { w: HEAD, tint: [0.3, 0.3, 0.25], camo: 0 }); // velcro
-    for (const s of [-1, 1]) {
-      helmet.add(xf(rbox(0.016, 0.026, 0.15, 0.006), s * 0.128, hy + 0.012, 0.012), { w: HEAD, tint: DARK, camo: 0 }); // rails
-      helmet.add(xf(cyl(0.046, 0.046, 0.036, hi ? 14 : 8), s * 0.112, 1.655, 0.01, 0, 0, Math.PI / 2), { w: HEAD, tint: [0.11, 0.11, 0.1], camo: 0 }); // ear cups
-      helmet.add(xf(cyl(0.036, 0.036, 0.012, hi ? 12 : 6), s * 0.133, 1.655, 0.01, 0, 0, Math.PI / 2), { w: HEAD, tint: [0.2, 0.2, 0.18], camo: 0 });
-    }
-    helmet.add(xf(rbox(0.055, 0.045, 0.022, 0.008), 0, hy + 0.06, -0.138, -0.35), { w: HEAD, tint: [0.1, 0.1, 0.1], camo: 0 }); // NVG shroud
-    helmet.add(xf(rbox(0.04, 0.032, 0.055, 0.008), 0, hy + 0.088, -0.165, -0.2), { w: HEAD, tint: [0.12, 0.12, 0.12], camo: 0 }); // mount arm
-    for (const s of [-1, 1]) helmet.add(xf(cyl(0.019, 0.021, 0.075, hi ? 10 : 6), s * 0.024, hy + 0.115, -0.18, -0.25), { w: HEAD, tint: [0.09, 0.09, 0.09], camo: 0 }); // tubes flipped up
-    helmet.add(xf(rbox(0.075, 0.045, 0.035, 0.01), 0, hy + 0.04, 0.142, 0.4), { w: HEAD, tint: [0.14, 0.14, 0.12], camo: 0 }); // counterweight pouch
-    helmet.add(xf(cyl(0.004, 0.004, 0.09, 4), 0.075, 1.6, -0.075, 0.2, 0.8, 1.4), { w: HEAD, tint: BLACK, camo: 0 }); // boom mic
-    // balaclava: lower face and neck (eyes sit behind the goggles, the cover hides the rest)
-    helmet.add(xf(sph(0.105, sseg, 8, Math.PI * 0.5, Math.PI * 0.5), 0, 1.668, 0.004, 0, 0, 0, 0.9, 1.12, 1.03), { w: HEAD, tint: KNIT, camo: 0 });
-    helmet.add(xf(sph(0.08, sseg, 6, Math.PI * 0.45, Math.PI * 0.55), 0, 1.6, -0.028, 0, 0, 0, 1.02, 0.9, 1.04), { w: HEAD, tint: KNIT, camo: 0 });
-    add(helmet, loft([[0, 1.46, 0.01, 0.064, 0.062, W(NECK, 0.6, CHEST)], [0, 1.55, 0.01, 0.062, 0.06, W(NECK)], [0, 1.62, 0.002, 0.066, 0.066, W(HEAD, 0.6, NECK)]], seg, 2), { tint: KNIT, camo: 0 });
-    // goggles: frame band, strap round the helmet
-    helmet.add(xf(cyl(0.106, 0.106, 0.06, sseg, true, Math.PI - 1.15, 2.3), 0, 1.69, 0.008, 0, 0, 0, 0.92, 1, 1.03), { w: HEAD, tint: [0.12, 0.12, 0.11], camo: 0 });
-    helmet.add(xf(cyl(0.123, 0.123, 0.018, sseg, true), 0, 1.7, 0.01, -0.06, 0, 0, 1.02, 1, 1.12), { w: HEAD, tint: [0.15, 0.15, 0.13], camo: 0 });
-    lens.add(xf(cyl(0.109, 0.109, 0.044, sseg, true, Math.PI - 0.95, 1.9), 0, 1.69, 0.008, 0, 0, 0, 0.92, 1, 1.03), { w: HEAD, camo: 0 });
+    const helmets = [0, 1, 2].map(face => {
+      const H = new Builder();
+      H.add(xf(sph(0.126, sseg + 2, 9, 0, Math.PI * 0.5), 0, hy - 0.004, hz + 0.004, -0.1, 0, 0, 1, 0.86, 1.08), { w: HEAD, camo: 1 });
+      H.add(xf(cyl(0.128, 0.13, 0.018, sseg, true), 0, hy - 0.006, hz + 0.004, -0.1, 0, 0, 1, 1, 1.08), { w: HEAD, camo: 1, tint: [0.8, 0.8, 0.8] });
+      for (const s of [-1, 1]) {
+        H.add(xf(rbox(0.014, 0.022, 0.13, 0.005), s * 0.126, hy + 0.008, 0.014), { w: HEAD, tint: DARK, camo: -1 }); // rails
+        H.add(xf(cyl(0.04, 0.042, 0.032, hi ? 14 : 8), s * 0.106, 1.656, 0.012, 0, 0, Math.PI / 2), { w: HEAD, tint: [0.08, 0.08, 0.075], camo: -1 }); // ear cups
+        if (hi) H.add(xf(rbox(0.012, 0.012, 0.075, 0.004), s * 0.112, 1.705, 0.012, 0, 0, 0), { w: HEAD, tint: [0.08, 0.08, 0.075], camo: -1 }); // cup arms
+      }
+      H.add(xf(rbox(0.045, 0.038, 0.016, 0.006), 0, hy + 0.05, -0.132, -0.4), { w: HEAD, tint: [0.08, 0.08, 0.08], camo: -1 }); // NVG shroud (no device)
+      if (hi) H.add(xf(rbox(0.07, 0.01, 0.05, 0.004), 0, hy + 0.104, 0.012), { w: HEAD, tint: [0.22, 0.22, 0.19], camo: 0 }); // velcro
+      H.add(xf(rbox(0.06, 0.035, 0.025, 0.008), 0, hy + 0.035, 0.13, 0.45), { w: HEAD, tint: [0.12, 0.12, 0.1], camo: 0 }); // battery pouch
+      if (hi && face !== 1) H.add(xf(cyl(0.0035, 0.0035, 0.08, 4), 0.07, 1.61, -0.07, 0.2, 0.8, 1.4), { w: HEAD, tint: BLACK, camo: -1 }); // boom mic
+      // goggles pushed up on the helmet front: frame + strap
+      H.add(xf(cyl(0.131, 0.131, 0.042, sseg, true, Math.PI - 0.95, 1.9), 0, hy + 0.045, hz + 0.004, 0.3, 0, 0, 1, 1, 1.08), { w: HEAD, tint: [0.07, 0.07, 0.065], camo: -1 });
+      H.add(xf(cyl(0.129, 0.129, 0.016, sseg, true), 0, hy + 0.045, hz + 0.004, 0.3, 0, 0, 1, 1, 1.08), { w: HEAD, tint: [0.1, 0.1, 0.09], camo: 0 });
+      if (face === 0) { // balaclava: lower face and neck, eyes and nose bridge open
+        H.add(xf(new THREE.SphereGeometry(0.104, sseg, LO ? 5 : 8, Math.PI * 1.5 + 0.9, Math.PI * 2 - 1.8, 0, Math.PI * 0.6), 0, 1.668, 0.008, 0, 0, 0, 0.87, 1.1, 1.01), { w: HEAD, tint: KNIT, camo: 0 }); // back and sides of the head
+        H.add(xf(sph(0.104, sseg, 8, Math.PI * 0.56, Math.PI * 0.44), 0, 1.668, 0.008, 0, 0, 0, 0.86, 1.1, 1.0), { w: HEAD, tint: KNIT, camo: 0 });
+        H.add(xf(sph(0.074, sseg, 6, Math.PI * 0.4, Math.PI * 0.6), 0, 1.612, -0.012, 0, 0, 0, 1.0, 0.9, 1.0), { w: HEAD, tint: KNIT, camo: 0 });
+        add(H, loft([[0, 1.46, 0.01, 0.062, 0.06, W(NECK, 0.6, CHEST)], [0, 1.55, 0.01, 0.06, 0.058, W(NECK)], [0, 1.62, 0.004, 0.064, 0.064, W(HEAD, 0.6, NECK)]], seg, 2), { tint: KNIT, camo: 0 });
+      } else if (face === 1) { // shemagh wrapped round the neck
+        const SH = [0.5, 0.45, 0.36];
+        add(H, loft([[0, 1.47, 0.012, 0.085, 0.08, W(NECK, 0.5, CHEST)], [0, 1.52, 0.006, 0.09, 0.085, W(NECK)], [0, 1.575, 0.0, 0.08, 0.078, W(NECK, 0.5, HEAD)], [0, 1.6, 0.0, 0.066, 0.066, W(HEAD, 0.6, NECK)]], seg, 2, true), { tint: SH, camo: 0 });
+        H.add(xf(sph(0.05, 8, 5), 0.0, 1.49, 0.07, 0.4, 0, 0, 1.2, 0.8, 0.6), { w: NECK, tint: SH, camo: 0 }); // knot
+      }
+      return H.build();
+    });
+    lens.add(xf(cyl(0.134, 0.134, 0.032, sseg, true, Math.PI - 0.8, 1.6), 0, hy + 0.045, hz + 0.004, 0.3, 0, 0, 1, 1, 1.08), { w: HEAD, camo: 0 });
     // ID band round the helmet in the team colour
-    hband.add(xf(cyl(0.132, 0.132, 0.02, sseg, true), 0, hy + 0.03, hz, -0.08, 0, 0, 1, 1, 1.1), { w: HEAD, camo: 0 });
-
-    return (SOLDIER[key] = { body: body.build(), skin: skin.build(), kit: kit.build(), helmet: helmet.build(), band: band.build(), hband: hband.build(), lens: lens.build() });
+    hband.add(xf(cyl(0.129, 0.129, 0.016, sseg, true), 0, hy + 0.062, hz + 0.004, -0.1, 0, 0, 1, 1, 1.08), { w: HEAD, camo: 0 });
+    LO = false;
+    return (SOLDIER[key] = { body: body.build(), skin: skin.build(), kit: kit.build(), helmets, band: band.build(), hband: hband.build(), lens: lens.build() });
   }
+
+  VG._soldierGeo = soldierGeo; // dev: geometry stats
 
   // bot guns: the shared third-person gun, merged per material (about 29 meshes -> 6) and cached
   const gunCache = {};
@@ -517,7 +559,7 @@
     try { return mergedGun(id); } catch (e) { console.warn('[bots] gun merge', e); return VG.buildBotGun(id); }
   }
   // where the hands go on each gun (gun space: origin at the grip, muzzle along -z), and the butt for the shoulder
-  const GUN_FIT = { ar: { hz: -0.33, hy: -0.02, butt: 0.25 }, smg: { hz: -0.29, hy: -0.03, butt: 0.22 }, sniper: { hz: -0.4, hy: -0.035, butt: 0.33 } };
+  const GUN_FIT = { ar: { hz: -0.33, hy: -0.02, butt: 0.25 }, smg: { hz: -0.29, hy: -0.03, butt: 0.22 }, sniper: { hz: -0.36, hy: -0.035, butt: 0.33 } };
 
   // pose scratch
   const SPHERE = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.1);
@@ -562,12 +604,12 @@
       const camo = camoTex(style, hi ? 512 : 256), weave = hi ? weaveNormal() : null;
       const fabric = (col, rough) => {
         const o = { color: col, roughness: rough, metalness: 0, map: camo };
-        if (weave) { o.normalMap = weave; o.normalScale = new THREE.Vector2(0.35, 0.35); }
+        if (weave) { o.normalMap = weave; o.normalScale = new THREE.Vector2(0.7, 0.7); }
         return cloth(new THREE.MeshStandardMaterial(o));
       };
       const mPants = fabric(pants, 0.93), mVest = fabric(vest, 0.86);
       mPants.userData.shirt.value.setHex(pants).multiplyScalar(1.04);
-      const mSkin = rim(new THREE.MeshStandardMaterial({ color: [0xc69c7d, 0x8d5f43, 0xe0b899, 0x6b4630][idx % 4], roughness: 0.62 }));
+      const mSkin = cloth(new THREE.MeshStandardMaterial({ color: [0x9c6b4c, 0x7a5038, 0xb07c5a, 0x8d5f43, 0x6b4630][idx % 5], roughness: 0.58 }));
       const teamCol = tdm ? (this.team === 0 ? 0x2f8fe0 : 0xd8352a) : 0x9a2a20;
       const mBand = new THREE.MeshStandardMaterial({ color: teamCol, roughness: 0.6, emissive: teamCol, emissiveIntensity: 0.45 });
       const G = soldierGeo(hi);
@@ -591,7 +633,7 @@
       this.kit.push(mesh(root, G.kit, mVest));
       // helmet kit: cover, NVG, headset, balaclava, goggles (hidden as one for civilians and insurgents)
       const helmet = new THREE.Group(); root.add(helmet);
-      mesh(helmet, G.helmet, mVest); mesh(helmet, G.hband, mBand); mesh(helmet, G.lens, GLASS, false);
+      mesh(helmet, G.helmets[idx % 3], mVest); mesh(helmet, G.hband, mBand); mesh(helmet, G.lens, GLASS, false);
       this.helmet = helmet; this.mats = { pants: mPants, vest: mVest, skin: mSkin, band: mBand };
       this.bones = bones; this.skel = skel;
       // guns ride on a rig placed every frame; the hands are solved onto them
@@ -980,6 +1022,12 @@
           if (s > 0) vT.set(0.022, -0.045, 0.035); else vT.set(-0.015, fit.hy, fit.hz);
           vW.copy(vT).applyQuaternion(qG).add(vG).addScaledVector(vTmp.set(0, 0.075, 0).applyQuaternion(handQ), 1);
           if (s > 0) vPole.set(1, -0.45, 0.35); else vPole.set(-0.35, -1, 0.05);
+          // never over-reach: slide the support hand back along the gun until the arm can bend
+          if (s < 0) for (let it = 0; it < 3; it++) {
+            const over = vW.distanceTo(vSh) - 0.53;
+            if (over <= 0) break;
+            vW.addScaledVector(vTmp.set(0, 0, 1).applyQuaternion(qG), over * 1.1);
+          }
         } else {
           const h = s < 0 ? o.handL : o.handR;
           vW.set(h[0], h[1], h[2]).applyQuaternion(qH).add(vSh);
