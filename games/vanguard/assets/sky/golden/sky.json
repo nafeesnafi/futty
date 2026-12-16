@@ -1,0 +1,30 @@
+{
+ "hdri": "table_mountain_2_puresky",
+ "source": "https://polyhaven.com/a/table_mountain_2_puresky",
+ "crop": 0.5625,
+ "encK": 1.54004,
+ "sunDir": [
+  0.6402,
+  0.1266,
+  0.7577
+ ],
+ "sunColor": [
+  1,
+  0.8437,
+  0.4396
+ ],
+ "sunPixels": 3,
+ "contrast": 367410.282,
+ "skyMean": 0.1948,
+ "sunToSky": 9.7535,
+ "horizon": [
+  0.4364,
+  0.524,
+  0.5146
+ ],
+ "zenith": [
+  0.0887,
+  0.1011,
+  0.1382
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "hdri": "kloppenheim_07_puresky",
+ "source": "https://polyhaven.com/a/kloppenheim_07_puresky",
+ "crop": 0.5625,
+ "encK": 0.91603,
+ "sunDir": [
+  0.6319,
+  0.6226,
+  0.4616
+ ],
+ "sunColor": [
+  0.7521,
+  0.9118,
+  1
+ ],
+ "sunPixels": 18,
+ "contrast": 40.5867,
+ "skyMean": 0.3275,
+ "sunToSky": 0.0055,
+ "horizon": [
+  0.3221,
+  0.3236,
+  0.3356
+ ],
+ "zenith": [
+  0.2683,
+  0.3189,
+  0.3889
+ ]
+}

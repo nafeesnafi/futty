@@ -1,0 +1,30 @@
+{
+ "hdri": "kloofendal_28d_misty_puresky",
+ "source": "https://polyhaven.com/a/kloofendal_28d_misty_puresky",
+ "crop": 0.5625,
+ "encK": 0.2986,
+ "sunDir": [
+  0.863,
+  0.4773,
+  -0.1655
+ ],
+ "sunColor": [
+  0.9914,
+  1,
+  0.9602
+ ],
+ "sunPixels": 4,
+ "contrast": 8357.7188,
+ "skyMean": 1.0047,
+ "sunToSky": 0.285,
+ "horizon": [
+  1.2168,
+  1.2072,
+  1.2193
+ ],
+ "zenith": [
+  0.452,
+  0.5099,
+  0.6405
+ ]
+}
