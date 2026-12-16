@@ -91,7 +91,7 @@ fs.mkdirSync(outDir, { recursive: true });
     const shot = async (name) => {
       await page.evaluate(() => { document.getElementById('hud').classList.remove('hidden'); });
       await page.waitForTimeout(1200);
-      await page.screenshot({ path: path.join(outDir, `move-${name}.png`) });
+      await page.screenshot({ path: path.join(outDir, `move-${name}.png`), timeout: 120000 });
       console.log('saved', `move-${name}.png`);
     };
     const W = { KeyW: true };
@@ -107,8 +107,8 @@ fs.mkdirSync(outDir, { recursive: true });
     const fitV = await page.evaluate(() => __mv.fits());
     check('vault lands beyond, on the ground, keeps speed', r.x < -18.6 && Math.abs(r.y) < 0.05 && r.hs > 3 && fitV, JSON.stringify(r));
 
-    // 2. mantle: container at x -5.22..-3.22, z -6..6, 2.6 m (z = 4: no stacked box on top); standing still
-    await page.evaluate(() => { __mv.place(-2.86, 0, 4, Math.PI / 2); __mv.sim(0.1, {}); });
+    // 2. mantle: container at x -5.22..-2.78, z -6..6, 2.6 m (z = 4: no stacked box on top); standing still
+    await page.evaluate(() => { __mv.place(-2.42, 0, 4, Math.PI / 2); __mv.sim(0.1, {}); });
     r = await page.evaluate(() => __mv.sim(1 / 60, {}, { Space: true }));
     check('mantle starts at the container', r.trav === 'mantle', JSON.stringify(r));
     r = await page.evaluate(() => __mv.until(p => p.trav && p.trav.t / p.trav.dur > 0.55, 1));
@@ -116,10 +116,10 @@ fs.mkdirSync(outDir, { recursive: true });
     r = await page.evaluate(() => __mv.until(p => !p.trav, 2));
     r = await page.evaluate(() => __mv.sim(0.4, {}));
     const fitM = await page.evaluate(() => __mv.fits());
-    check('mantle ends on top of the container (y 2.6), not inside it', Math.abs(r.y - 2.6) < 0.02 && r.x < -3.3 && fitM && r.onGround, JSON.stringify(r));
+    check('mantle ends on top of the container (y 2.6), not inside it', Math.abs(r.y - 2.6) < 0.02 && r.x < -2.9 && fitM && r.onGround, JSON.stringify(r));
 
     // 2b. crate 1.2 m (crate at 16, 6): running -> vault over it; mid-air grab of the container from a jump
-    await page.evaluate(() => { __mv.place(-2.4, 0, 3.5, Math.PI / 2); __mv.sim(0.05, {}); });
+    await page.evaluate(() => { __mv.place(-1.98, 0, 3.5, Math.PI / 2); __mv.sim(0.05, {}); });
     r = await page.evaluate(() => { __mv.sim(1 / 60, {}, { Space: true }); return __mv.sim(0.05, { Space: true }); });
     check('jump at a container from 0.8 m away climbs it (forward not held)', r.trav === 'mantle' || r.y > 2.5, JSON.stringify(r));
     await page.evaluate(() => __mv.until(p => !p.trav, 2));
@@ -148,12 +148,12 @@ fs.mkdirSync(outDir, { recursive: true });
     check('lean works while aiming', r.lean > 0.95, JSON.stringify({ lean: r.lean }));
     r = await page.evaluate(() => __mv.sim(0.6, { LeanR: true, KeyW: true, ShiftLeft: true }));
     check('no lean while sprinting', Math.abs(r.lean) < 0.05 && r.sprint, JSON.stringify({ lean: r.lean, sprint: r.sprint }));
-    // container (-4, 0) x -5.22..-3.22: stand at x -2.85 facing +Z (yaw PI): right = -X, into the container
-    await page.evaluate(() => { __mv.place(-2.83, 0, 3, Math.PI); __mv.sim(0.1, {}); });
+    // container (-4, 0) x -5.22..-2.78: stand at x -2.42 facing +Z (yaw PI): right = -X, into the container
+    await page.evaluate(() => { __mv.place(-2.42, 0, 3, Math.PI); __mv.sim(0.1, {}); });
     r = await page.evaluate(() => __mv.sim(0.6, { LeanR: true }));
     check('lean is blocked by a wall', Math.abs(r.lean) < 0.25, JSON.stringify({ lean: r.lean }));
     // peek around the container corner (north end z = 6) for the screenshot
-    await page.evaluate(() => { __mv.place(-2.6, 0, 6.6, Math.PI); __mv.sim(0.1, {}); });
+    await page.evaluate(() => { __mv.place(-2.2, 0, 6.6, Math.PI); __mv.sim(0.1, {}); });
     r = await page.evaluate(() => __mv.sim(0.5, { LeanL: true }));
     await shot('lean-mid');
     // lean reaches the hitbox: a ray through the leaned head hits it
