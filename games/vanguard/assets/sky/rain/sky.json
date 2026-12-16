@@ -1,0 +1,30 @@
+{
+ "hdri": "overcast_soil_puresky",
+ "source": "https://polyhaven.com/a/overcast_soil_puresky",
+ "crop": 0.5625,
+ "encK": 0.20182,
+ "sunDir": [
+  0.8032,
+  0.5714,
+  -0.1686
+ ],
+ "sunColor": [
+  1,
+  0.9131,
+  0.8083
+ ],
+ "sunPixels": 26,
+ "contrast": 3.4427,
+ "skyMean": 1.4865,
+ "sunToSky": 0.0011,
+ "horizon": [
+  0.7857,
+  0.7385,
+  0.6923
+ ],
+ "zenith": [
+  1.8245,
+  1.8101,
+  1.8258
+ ]
+}

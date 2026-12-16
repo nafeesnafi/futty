@@ -1,0 +1,4 @@
+Sky: "kloppenheim_07_puresky" by Poly Haven, https://polyhaven.com/a/kloppenheim_07_puresky
+License: CC0 1.0 Universal (public domain), https://creativecommons.org/publicdomain/zero/1.0/
+Files: sky_1k.hdr is the original 1k HDRI; bg_4k.jpg / bg_2k.jpg are derived from the 4k HDRI by tools/fetch-sky.js
+(upper part of the panorama, radiance encoded as x / (1 + x)).

@@ -1,0 +1,30 @@
+{
+ "hdri": "kloofendal_48d_partly_cloudy_puresky",
+ "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+ "crop": 0.5625,
+ "encK": 0.69703,
+ "sunDir": [
+  0.554,
+  0.7421,
+  0.3774
+ ],
+ "sunColor": [
+  0.9836,
+  1,
+  0.9045
+ ],
+ "sunPixels": 4,
+ "contrast": 175213.2198,
+ "skyMean": 0.4304,
+ "sunToSky": 5.3654,
+ "horizon": [
+  0.4411,
+  0.4811,
+  0.5945
+ ],
+ "zenith": [
+  0.4662,
+  0.5129,
+  0.6713
+ ]
+}

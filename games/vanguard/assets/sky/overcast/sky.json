@@ -1,0 +1,30 @@
+{
+ "hdri": "kloofendal_overcast_puresky",
+ "source": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+ "crop": 0.5625,
+ "encK": 0.23363,
+ "sunDir": [
+  0.7776,
+  0.3839,
+  0.4979
+ ],
+ "sunColor": [
+  1,
+  0.8916,
+  0.7712
+ ],
+ "sunPixels": 790,
+ "contrast": 5.601,
+ "skyMean": 1.2841,
+ "sunToSky": 0.0525,
+ "horizon": [
+  0.7146,
+  0.7651,
+  0.862
+ ],
+ "zenith": [
+  0.9736,
+  1.1153,
+  1.3934
+ ]
+}
