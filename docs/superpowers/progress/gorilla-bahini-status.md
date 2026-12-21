@@ -1,6 +1,6 @@
 # Gorilla Bahini: live status
 
-Kept up to date after every merge. Last update: 2026-12-21 · Branch `claude/relaxed-wozniak-ka3nip` (pushed)
+Kept up to date after every merge. Last update: 2026-12-21 (paused) · Branch `claude/relaxed-wozniak-ka3nip` (pushed)
 
 Plans: realism `docs/superpowers/plans/2026-12-14-gorilla-bahini-realism.md` ·
 islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
@@ -31,11 +31,11 @@ islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
 ## Islands mode
 | # | System | Status |
 |---|---|---|
-| 1 | World: 7 islands, sea, roads, bridges, full airport, AERD space center | 🔨 Agent running |
-| 2 | Vehicles: every car, jeep, CNG, rickshaw, microbus, pickup, boat drivable | 🔨 Agent running |
-| 3 | Buildings: high-rises with lifts, hospital, armory, garage, safehouse, terminal, tower, hangars, AERD interiors | 🔨 Agent running |
-| 4 | Audio: Bangla music, radio, place sounds, Chittagonian dialogue | 🔨 Agent running |
-| 5 | Physics: ragdolls, props, explosions, splashes, wind | 🔨 Agent running |
+| 1 | World: 7 islands, sea, roads, bridges, full airport, AERD space center | ⏸ Paused (unfinished work saved on this machine) |
+| 2 | Vehicles: every car, jeep, CNG, rickshaw, microbus, pickup, boat drivable | ⏸ Paused (unfinished work saved on this machine) |
+| 3 | Buildings: high-rises with lifts, hospital, armory, garage, safehouse, terminal, tower, hangars, AERD interiors | ⏸ Paused (unfinished work saved on this machine) |
+| 4 | Audio: Bangla music, radio, place sounds, Chittagonian dialogue | ⏸ Paused (unfinished work saved on this machine) |
+| 5 | Physics: ragdolls, props, explosions, splashes, wind | ⏸ Paused (unfinished work saved on this machine) |
 | 6 | Air: plane, helicopter, AERD rockets, parachute | ⏳ After vehicles |
 | 7 | AI: NPCs, pedestrians, traffic, police/army response, world simulation | ⏳ After world |
 | 8 | Economy & interactive world: taka, shops, restaurants, property, activities | ⏳ After buildings |
