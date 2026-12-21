@@ -1,0 +1,52 @@
+# Gorilla Bahini: live status
+
+Kept up to date after every merge. Last update: 2026-12-21 · Branch `claude/relaxed-wozniak-ka3nip` (pushed)
+
+Plans: realism `docs/superpowers/plans/2026-12-14-gorilla-bahini-realism.md` ·
+islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
+
+## Game modes (main menu)
+| Mode | Status |
+|---|---|
+| Campaign · Last Signal (story, separate section) | Upgraded visuals merged; story unchanged |
+| Islands · Free roam (GTA 6 / MW2 style) | In progress |
+| Deploy vs bots (Compound deathmatch) | Upgraded, merged |
+| Play online | Works as before; vehicle sync to do |
+
+## Realism plan: all merged
+| Part | Status |
+|---|---|
+| Asset library (41 scanned props, 15 photo textures, Bangla signs) | ✅ Merged |
+| Sky & weather (real skies, rain, night, wet ground) | ✅ Merged |
+| Rendering (haze, sunbeams, eye adaptation, motion blur, Ultra) | ✅ Merged |
+| Movement (tactical sprint, vault, climb, lean Q/E) | ✅ Merged |
+| Weapons & effects (detailed guns, hands, smoke) | ✅ Merged |
+| Soldiers (gear, camo, faces, animations) | ✅ Merged |
+| Bot guns | ✅ Merged |
+| City outside the walls | ✅ Merged |
+| Campaign (skies, sea and river water, surge) | ✅ Merged |
+| Yard (black containers fixed, shopfronts, cables, vehicles as cover) | ✅ Merged |
+| Final check of all presets and missions | ⏳ To do |
+
+## Islands mode
+| # | System | Status |
+|---|---|---|
+| 1 | World: 7 islands, sea, roads, bridges, full airport, AERD space center | 🔨 Agent running |
+| 2 | Vehicles: every car, jeep, CNG, rickshaw, microbus, pickup, boat drivable | 🔨 Agent running |
+| 3 | Buildings: high-rises with lifts, hospital, armory, garage, safehouse, terminal, tower, hangars, AERD interiors | 🔨 Agent running |
+| 4 | Audio: Bangla music, radio, place sounds, Chittagonian dialogue | 🔨 Agent running |
+| 5 | Physics: ragdolls, props, explosions, splashes, wind | 🔨 Agent running |
+| 6 | Air: plane, helicopter, AERD rockets, parachute | ⏳ After vehicles |
+| 7 | AI: NPCs, pedestrians, traffic, police/army response, world simulation | ⏳ After world |
+| 8 | Economy & interactive world: taka, shops, restaurants, property, activities | ⏳ After buildings |
+| 9 | Map & navigation: map screen, GPS routes, minimap, landmarks | ⏳ After world |
+| 10 | Gameplay: missions, XP, progression, collectibles | ⏳ Last |
+| 11 | Online sync for vehicles; integration and budgets | ⏳ Last |
+
+## Known issues
+- Voices speak standard Bangla (no Chittagonian accent available); record lines into `assets/voice/` to replace them.
+- Cars and CNGs are fairly blocky; rain doubles drawing cost (reflections).
+- Mission 2 is heavy to draw; Mission 4 looks washed out toward the sun.
+
+## How to continue
+Say "continue the Gorilla Bahini plan". Usage limits may pause agents; their saved work resumes.
