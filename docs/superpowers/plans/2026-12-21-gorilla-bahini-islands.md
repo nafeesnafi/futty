@@ -58,8 +58,25 @@
 - [ ] `air.js` on the vehicle framework; runway take-off, helipad spawns, rocket launch sequence from the
   launch pad, eject and parachute; tests; screenshots.
 
-### Task 5 (wave 2, agent "life"): traffic, pedestrians, trouble level, bots
+### Task 5 (wave 2, agent "life"): NPC behaviour, traffic, pedestrians, police/army response, world simulation
 - [ ] `life.js`: traffic on roads, pedestrians on sidewalks (flee), trouble level 0-5 with escalating squads
   and a helicopter, bots using existing AI on local nav; tests; screenshots.
+
+### Task 5b (wave 2, agent "physics"): ragdolls, object interactions, environment
+- [ ] Ragdolls for soldiers and pedestrians, pushable/breakable props, exploding barrels and LPG tanks,
+  vehicle crash damage, splashes and wind; tests; screenshots.
+
+### Task 7 (wave 3, agent "economy"): money and businesses (owner request 7 + 8)
+- [ ] Taka (৳) wallet + HUD, shops (food, weapons, clothes), restaurants (eat to heal), buy property and
+  businesses that earn income, ATM, purchase menus, saves; interactive interiors and objects; activities
+  (boat race, street cricket, carrom); tests.
+
+### Task 8 (wave 3, agent "map"): map and navigation (owner request 9)
+- [ ] Full map screen (M) with islands, roads and landmarks; GPS waypoint with a route along roads shown on
+  minimap and ground; discovered-area fog; landmark names in Bangla and English; tests for routing.
+
+### Task 9 (wave 3, agent "gameplay"): missions and progression (owner request 10)
+- [ ] Mission system (givers, objectives, markers, rewards), progression (XP, levels, unlocks), unified
+  interaction prompts, exploration collectibles; tests.
 
 ### Task 6 (orchestrator): integrate, budgets, online sync of vehicles, README, push.
