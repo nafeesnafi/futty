@@ -82,7 +82,7 @@ const VIEWS = {
         }, v.cam);
         await page.waitForTimeout(2500);
         const f = `${label}-${m}-${v.name}.png`;
-        await page.screenshot({ path: path.join(outDir, f) });
+        await page.screenshot({ path: path.join(outDir, f), timeout: 120000 });
         console.log('saved', f);
       }
       const info = await page.evaluate(() => new Promise(res => {

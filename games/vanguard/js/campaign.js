@@ -311,7 +311,7 @@
     const plank = new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: 0.95, map: wood ? wood.map : null });
     for (const zz of [-1.6, 0, 1.4]) { const t = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.05, 0.28), plank); t.position.set(0, 0.16, zz); t.castShadow = true; g.add(t); }
     if (opts && opts.canopy) { // a curved bamboo-mat hood over the middle
-      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 2.2, 12, 1, true, PI / 2, PI), new THREE.MeshStandardMaterial({ color: 0x6a5838, roughness: 1, side: THREE.DoubleSide }));
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 2.2, 12, 1, true, PI / 2, PI), new THREE.MeshStandardMaterial({ color: 0x55483a, roughness: 1, side: THREE.DoubleSide }));
       c.rotation.x = PI / 2; c.position.set(0, 0.12, 0.2); c.castShadow = true; g.add(c);
     }
     g.position.set(x, opts && opts.y != null ? opts.y : 0, z); g.rotation.y = rotY || 0;
@@ -365,7 +365,7 @@
       level.scene.add(im);
     };
     add(dark, new THREE.MeshStandardMaterial({ color: 0x0b0d10, roughness: 0.08, metalness: 0.1 }));
-    const lm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffb46a).multiplyScalar(1.3) }); lm.userData.noFX = true;
+    const lm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffb46a).multiplyScalar(0.75) }); lm.userData.noFX = true;
     add(lit, lm);
   }
   // a little glowing bulb (emissive only: real lights are kept to a handful)
