@@ -49,8 +49,9 @@ test('budgets: view models <= 45k tris / 35 draws, bot guns tiny', () => {
   for (const id of ids) {
     const s = stats(vms[id].rig);
     assert.ok(s.tris < 45000 && s.calls <= 35, id + ' ' + JSON.stringify(s));
-    const b = stats(VG.buildBotGun(id).group);
-    assert.ok(b.tris < 400 && b.calls <= 3, 'bot ' + id + ' ' + JSON.stringify(b));
+    const b = stats(VG.buildBotGun(id).group), lo = stats(VG.buildBotGun(id, true).group);
+    assert.ok(b.tris <= 1500 && b.calls <= 2, 'bot ' + id + ' ' + JSON.stringify(b));
+    assert.ok(lo.tris <= 400 && lo.calls <= 2, 'bot lo ' + id + ' ' + JSON.stringify(lo));
   }
   const a = VG.buildBotGun('ar'), b = VG.buildBotGun('ar');
   assert.strictEqual(a.group.children[0].geometry, b.group.children[0].geometry, 'bot guns share geometry');

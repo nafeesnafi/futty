@@ -206,6 +206,7 @@
 
   // ---------- geometry builders (cached) ----------
   const GC = {};
+  let LO = false; // low-detail extrusion (bot guns): one bevel segment, no corner subdivision
   function cached(key, fn) { return GC[key] || (GC[key] = fn()); }
   // closed polygon path with rounded corners (r: number or per-corner array)
   function addPath(path, pts, r) {
@@ -228,7 +229,7 @@
     const s = addPath(new THREE.Shape(), pts, round);
     if (holes) for (const h of holes) s.holes.push(addPath(new THREE.Path(), h.pts || h, h.r != null ? h.r : round));
     const b = Math.max(0, Math.min(bev, depth * 0.45));
-    const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(1e-4, depth - 2 * b), bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: b > 0 ? 2 : 1, curveSegments: 4 });
+    const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(1e-4, depth - 2 * b), bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: b > 0 && !LO ? 2 : 1, curveSegments: LO ? 1 : 4 });
     g.translate(0, 0, -(depth - 2 * b) / 2);
     g.computeVertexNormals();
     const n = g.attributes.normal, w = new Float32Array(n.count);
@@ -713,38 +714,118 @@
   };
 
   // ---------- cheap third-person guns for bots: a few primitives merged into <= 3 meshes, geometry shared ----------
+  // ---------- third-person guns for bots: same silhouettes as the view models at a fraction of the cost ----------
+  // Two materials per gun (black metal/polymer + tan or olive Cerakote) so bots.js merges each gun to <= 2 draws;
+  // geometry is cached and shared by every bot. gfx 0 gets a box-only version (< 400 triangles).
   const BM = {};
   function botMats() {
     if (BM.dark) return BM;
-    BM.dark = new THREE.MeshStandardMaterial({ color: 0x222326, roughness: 0.55, metalness: 0.6 });
-    BM.tan = new THREE.MeshStandardMaterial({ color: 0x8c7552, roughness: 0.65, metalness: 0.15 });
-    BM.olive = new THREE.MeshStandardMaterial({ color: 0x4a5040, roughness: 0.65, metalness: 0.15 });
-    for (const k in BM) { BM[k].userData.uvs = 4; BM[k].userData.wear = 1; }
+    const T = textures(), sv = (k) => new THREE.Vector2(k, k);
+    BM.dark = new THREE.MeshStandardMaterial({ color: 0x1f2124, roughness: 0.5, metalness: 0.55, normalMap: T.scratch, normalScale: sv(0.3), roughnessMap: T.rough });
+    BM.tan = new THREE.MeshStandardMaterial({ color: 0x8c7552, roughness: 0.62, metalness: 0.15, normalMap: T.stipple, normalScale: sv(0.08), roughnessMap: T.rough });
+    BM.olive = new THREE.MeshStandardMaterial({ color: 0x4a5040, roughness: 0.62, metalness: 0.15, normalMap: T.stipple, normalScale: sv(0.08), roughnessMap: T.rough });
+    for (const k in BM) { BM[k].userData.uvs = 14; BM[k].userData.wear = 1; }
     return BM;
   }
   const botGunCache = {};
-  function buildBotGeo(id) {
-    const b = botMats(), g = new THREE.Group(), D = b.dark, box = (w, h, d, mat, x, y, z, rx) => { const m = new THREE.Mesh(cached('bb' + [w, h, d], () => new THREE.BoxGeometry(w, h, d)), mat); m.position.set(x, y, z); if (rx) m.rotation.x = rx; g.add(m); };
-    const cyl = (r, len, mat, x, y, z) => { const m = new THREE.Mesh(cached('bc' + [r, len], () => { const c = new THREE.CylinderGeometry(r, r, len, 7); c.rotateX(Math.PI / 2); return c; }), mat); m.position.set(x, y, z); g.add(m); };
+  function buildBotGeo(id, lo) {
+    const b = botMats(), g = new THREE.Group(), D = b.dark, A = id === 'sniper' ? b.olive : id === 'ar' ? b.tan : D, B = BORE[id], S = SIGHT[id];
+    const box = (w, h, d, mat, x, y, z, rx, rz) => mesh(g, lo || Math.min(w, h, d) < 0.012 ? cached('bb' + [w, h, d], () => new THREE.BoxGeometry(w, h, d)) : gBox(w, h, d, Math.min(0.002, Math.min(w, h, d) * 0.2)), mat, x, y, z, rx, 0, rz);
+    const cyl = (r, len, mat, x, y, z, seg) => mesh(g, cached('bc' + [r, len, seg || 7], () => { const c = new THREE.CylinderGeometry(r, r, len, seg || 7, 1); c.rotateX(Math.PI / 2); return c; }), mat, x, y, z);
+    const side = (k, pts, w, mat) => mesh(g, gSide('bot' + k, pts, w, 0.0025, 0), mat, 0, 0, 0);
     let mz;
-    if (id === 'ar') {
-      box(0.046, 0.085, 0.27, b.tan, 0, 0.028, -0.05); box(0.05, 0.05, 0.28, b.tan, 0, 0.041, -0.332); box(0.022, 0.012, 0.56, D, 0, 0.076, -0.19);
-      cyl(0.01, 0.2, D, 0, 0.035, -0.56); box(0.026, 0.13, 0.06, D, 0, -0.085, -0.15, 0.2); box(0.03, 0.1, 0.04, D, 0, -0.08, 0.07, -0.35);
-      box(0.04, 0.1, 0.14, D, 0, 0.0, 0.24); box(0.05, 0.045, 0.1, D, 0, 0.11, -0.055); mz = -0.668;
-    } else if (id === 'smg') {
-      box(0.044, 0.065, 0.27, D, 0, 0.04, -0.04); box(0.054, 0.05, 0.16, D, 0, 0.022, -0.255); cyl(0.012, 0.18, D, 0, 0.057, -0.26);
-      box(0.022, 0.15, 0.045, D, 0, -0.08, -0.12, 0.45); box(0.032, 0.1, 0.04, D, 0, -0.07, 0.06, -0.35); box(0.05, 0.08, 0.2, D, 0, 0.03, 0.19); mz = -0.406;
-    } else {
-      box(0.044, 0.05, 0.26, D, 0, 0.043, -0.02); box(0.052, 0.06, 0.32, b.olive, 0, 0.0, -0.04); box(0.06, 0.06, 0.36, b.olive, 0, 0.044, -0.38);
-      cyl(0.014, 0.42, D, 0, 0.04, -0.77); box(0.042, 0.038, 0.085, D, 0, 0.04, -0.943); box(0.036, 0.1, 0.1, D, 0, -0.06, -0.105);
-      box(0.032, 0.11, 0.045, D, 0, -0.08, 0.09, -0.35); box(0.04, 0.13, 0.24, b.olive, 0, -0.02, 0.26);
-      cyl(0.018, 0.34, D, 0, 0.132, -0.08); cyl(0.03, 0.08, D, 0, 0.132, -0.26); box(0.03, 0.05, 0.12, D, 0, 0.095, -0.07); mz = -0.99;
-    }
-    return { group: bake(g, 'botgun-' + id), muzzleZ: mz, B: BORE[id] };
+    LO = true;
+    try {
+      if (id === 'ar') {
+        if (lo) {
+          box(0.046, 0.085, 0.27, A, 0, 0.028, -0.05); box(0.05, 0.05, 0.28, A, 0, 0.041, -0.332); box(0.022, 0.012, 0.56, D, 0, 0.076, -0.19);
+          cyl(0.01, 0.2, D, 0, B, -0.56); box(0.026, 0.13, 0.06, D, 0, -0.085, -0.15, 0.2); box(0.03, 0.1, 0.04, D, 0, -0.08, 0.07, -0.35);
+          box(0.04, 0.1, 0.14, D, 0, 0.0, 0.24); box(0.05, 0.045, 0.1, D, 0, 0.11, -0.055);
+        } else {
+          side('arUp', [[0.088, 0.014], [0.088, 0.064], [0.08, 0.0705], [-0.19, 0.0705], [-0.19, 0.02], [-0.15, 0.006], [-0.14, 0.014]], 0.046, A);
+          side('arLo', [[0.082, 0.0135], [0.082, -0.018], [0.07, -0.032], [-0.094, -0.032], [-0.097, -0.058], [-0.176, -0.061], [-0.172, -0.03], [-0.166, 0.0135]], 0.044, A);
+          box(0.021, 0.011, 0.27, D, 0, 0.076, -0.05); box(0.021, 0.011, 0.27, D, 0, 0.076, -0.33); // rails
+          for (let k = 0; k < 9; k++) box(0.023, 0.003, 0.004, D, 0, 0.083, 0.07 - k * 0.03);
+          box(0.0015, 0.02, 0.05, D, 0.0232, 0.041, -0.036); // ejection port
+          box(0.044, 0.006, 0.012, D, 0, 0.064, 0.095); // charging handle
+          // octagonal handguard with dark M-LOK slots
+          const oct = []; for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k * Math.PI / 4, r = 0.026 / Math.cos(Math.PI / 8); oct.push([Math.cos(a) * r, Math.sin(a) * r]); }
+          mesh(g, gSec('botHg', oct, 0.28, 0.002, 0), A, 0, 0.041, -0.332);
+          for (let k = 0; k < 4; k++) for (const sx of [1, -1]) box(0.0012, 0.007, 0.032, D, sx * 0.0262, 0.041, -0.23 - k * 0.06);
+          cyl(0.0095, 0.15, D, 0, B, -0.54); cyl(0.012, 0.055, D, 0, B, -0.633, 8);
+          side('arGrip', [[0.032, -0.03], [0.045, -0.075], [0.065, -0.128], [0.072, -0.137], [0.108, -0.137], [0.093, -0.07], [0.086, -0.029]], 0.031, D);
+          side('arTg', [[-0.1, -0.055], [0.01, -0.055], [0.01, -0.061], [-0.1, -0.061]], 0.012, D);
+          cyl(0.0145, 0.1, D, 0, 0.03, 0.13); // buffer tube
+          side('arStock', [[0.165, 0.006], [0.165, 0.05], [0.3, 0.062], [0.326, 0.07], [0.326, -0.088], [0.292, -0.09], [0.21, -0.008]], 0.042, D);
+          side('arMag', [[-0.103, -0.02], [-0.167, -0.02], [-0.17, -0.07], [-0.188, -0.18], [-0.116, -0.191], [-0.106, -0.09]], 0.025, D);
+          // holographic sight: base, housing, window frame
+          box(0.032, 0.009, 0.1, D, 0, 0.0865, -0.055); box(0.05, 0.018, 0.104, D, 0, 0.1, -0.055);
+          mesh(g, gSec('botHolo', rrect(-0.03, -0.0215, 0.03, 0.0225), 0.1, 0.002, 0, [{ pts: rrect(-0.022, -0.017, 0.022, 0.017), r: 0 }]), D, 0, S, -0.055);
+          box(0.044, 0.034, 0.002, D, 0, S, -0.1);
+        }
+        mz = -0.668;
+      } else if (id === 'smg') {
+        if (lo) {
+          box(0.044, 0.065, 0.27, D, 0, 0.04, -0.04); box(0.054, 0.05, 0.16, D, 0, 0.022, -0.255); cyl(0.012, 0.18, D, 0, 0.057, -0.26);
+          box(0.022, 0.15, 0.045, D, 0, -0.08, -0.12, 0.45); box(0.032, 0.1, 0.04, D, 0, -0.07, 0.06, -0.35); box(0.05, 0.08, 0.2, D, 0, 0.03, 0.19);
+        } else {
+          mesh(g, gSec('botSmgRec', [[-0.022, 0.008], [0.022, 0.008], [0.022, 0.058], [0.012, 0.073], [-0.012, 0.073], [-0.022, 0.058]], 0.27, 0.002, 0), D, 0, 0, -0.04);
+          box(0.048, 0.06, 0.012, D, 0, 0.04, 0.099);
+          cyl(0.0125, 0.18, D, 0, 0.057, -0.26, 8);
+          side('smgHg', [[-0.172, 0.047], [-0.335, 0.047], [-0.335, 0.008], [-0.325, -0.004], [-0.182, -0.004], [-0.172, 0.006]], 0.054, D);
+          for (let k = 0; k < 3; k++) for (const sx of [1, -1]) box(0.003, 0.004, 0.14, D, sx * 0.0275, 0.01 + k * 0.012, -0.255);
+          cyl(0.008, 0.06, D, 0, B, -0.375); box(0.016, 0.05, 0.016, D, 0, 0.065, -0.338);
+          mesh(g, cached('botGlobe', () => new THREE.TorusGeometry(0.0115, 0.0025, 4, 10)), D, 0, S, -0.338);
+          box(0.022, 0.034, 0.03, D, 0, 0.09, 0.06); // rear drum
+          box(0.02, 0.005, 0.008, D, -0.02, 0.064, -0.31); // cocking handle
+          box(0.032, 0.04, 0.062, D, 0, -0.008, -0.1); // magwell
+          side('smgMag', [[-0.078, -0.02], [-0.122, -0.02], [-0.13, -0.08], [-0.168, -0.195], [-0.128, -0.212], [-0.095, -0.1]], 0.02, D);
+          side('smgGrip', [[0.025, -0.018], [0.036, -0.068], [0.056, -0.122], [0.094, -0.124], [0.078, -0.05], [0.074, -0.02]], 0.032, D);
+          side('smgTg', [[-0.075, -0.048], [0.02, -0.048], [0.02, -0.056], [-0.075, -0.056]], 0.014, D);
+          for (const sx of [1, -1]) box(0.005, 0.01, 0.18, D, sx * 0.025, 0.052, 0.185);
+          box(0.052, 0.13, 0.018, D, 0, 0.004, 0.28);
+        }
+        mz = -0.406;
+      } else {
+        if (lo) {
+          box(0.044, 0.05, 0.26, D, 0, 0.043, -0.02); box(0.052, 0.06, 0.32, A, 0, 0.0, -0.04); box(0.06, 0.06, 0.36, A, 0, 0.044, -0.38);
+          cyl(0.014, 0.42, D, 0, B, -0.77); box(0.042, 0.038, 0.085, D, 0, B, -0.943); box(0.036, 0.1, 0.1, D, 0, -0.06, -0.105);
+          box(0.032, 0.11, 0.045, D, 0, -0.08, 0.09, -0.35); box(0.04, 0.13, 0.24, A, 0, -0.02, 0.26);
+          cyl(0.018, 0.34, D, 0, S, -0.08); cyl(0.03, 0.08, D, 0, S, -0.26); box(0.03, 0.05, 0.12, D, 0, 0.095, -0.07);
+        } else {
+          mesh(g, gSec('botSnAct', [[-0.021, 0.02], [0.021, 0.02], [0.021, 0.058], [0.014, 0.066], [-0.014, 0.066], [-0.021, 0.058]], 0.26, 0.002, 0), D, 0, 0, -0.02);
+          box(0.021, 0.01, 0.27, D, 0, 0.071, -0.03);
+          side('snChassis', [[0.125, 0.022], [0.125, -0.012], [0.1, -0.03], [-0.04, -0.03], [-0.046, -0.072], [-0.165, -0.072], [-0.17, -0.02], [-0.2, 0.0], [-0.2, 0.022]], 0.052, A);
+          const oct = []; for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k * Math.PI / 4, r = 0.03 / Math.cos(Math.PI / 8); oct.push([Math.cos(a) * r, Math.sin(a) * r]); }
+          mesh(g, gSec('botSnHg', oct, 0.36, 0.002, 0), A, 0, B + 0.004, -0.38);
+          for (let k = 0; k < 5; k++) for (const sx of [1, -1]) box(0.0012, 0.008, 0.035, D, sx * 0.0302, B + 0.004, -0.24 - k * 0.065);
+          box(0.021, 0.01, 0.34, A, 0, B + 0.038, -0.38);
+          cyl(0.014, 0.34, D, 0, B, -0.73, 8);
+          mesh(g, gSide('botBrake', rrect(-0.985, B - 0.019, -0.9, B + 0.019), 0.042, 0.002, 0, [0, 1, 2].map(k => ({ pts: rrect(-0.918 - k * 0.022, B - 0.012, -0.906 - k * 0.022, B + 0.012), r: 0 }))), D, 0, 0, 0);
+          box(0.036, 0.1, 0.1, D, 0, -0.06, -0.105); // magazine
+          side('snGrip', [[0.05, -0.03], [0.064, -0.077], [0.083, -0.13], [0.09, -0.139], [0.126, -0.139], [0.111, -0.072], [0.11, -0.03]], 0.032, D);
+          side('snTg', [[-0.07, -0.059], [0.03, -0.059], [0.03, -0.065], [-0.07, -0.065]], 0.012, A);
+          box(0.05, 0.05, 0.03, D, 0, 0.0, 0.14);
+          mesh(g, gSide('botSnStock', [[0.155, 0.035], [0.37, 0.045], [0.375, -0.09], [0.35, -0.1], [0.155, -0.03]], 0.04, 0.0025, 0, [{ pts: [[0.19, 0.012], [0.33, 0.02], [0.34, -0.03], [0.2, -0.016]], r: 0 }]), A, 0, 0, 0);
+          side('snCheek', [[0.22, 0.072], [0.34, 0.075], [0.345, 0.062], [0.22, 0.058]], 0.044, A);
+          box(0.048, 0.155, 0.014, D, 0, -0.02, 0.38); // buttpad
+          box(0.008, 0.012, 0.15, D, 0.011, B - 0.045, -0.43); box(0.008, 0.012, 0.15, D, -0.011, B - 0.045, -0.43); // folded bipod
+          // scope: rings, tube, objective bell, eyepiece, turrets
+          for (const z of [-0.02, -0.125]) box(0.024, S - 0.07, 0.018, D, 0, (S + 0.07) / 2, z);
+          cyl(0.017, 0.24, D, 0, S, -0.08, 10); cyl(0.0225, 0.05, D, 0, S, -0.215, 10); cyl(0.03, 0.08, D, 0, S, -0.27, 12);
+          cyl(0.022, 0.09, D, 0, S, 0.085, 10);
+          box(0.03, 0.022, 0.03, D, 0, S + 0.024, -0.075); box(0.024, 0.026, 0.026, D, 0.026, S, -0.075);
+          box(0.016, 0.016, 0.016, D, 0.05, B + 0.01, 0.085); // bolt knob
+        }
+        mz = -0.99;
+      }
+    } finally { LO = false; }
+    return { group: bake(g, 'botgun-' + id), muzzleZ: mz, B };
   }
-  VG.buildBotGun = function (id) {
-    if (!botGunCache[id]) botGunCache[id] = buildBotGeo(id);
-    const src = botGunCache[id];
+  VG.buildBotGun = function (id, lowDetail) {
+    const lo = lowDetail != null ? !!lowDetail : !!(VG.Game && VG.Game.settings && +VG.Game.settings.gfx === 0), key = id + (lo ? ':lo' : '');
+    if (!botGunCache[key]) botGunCache[key] = buildBotGeo(id, lo);
+    const src = botGunCache[key];
     const g = src.group.clone();
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const muzzle = new THREE.Object3D(); muzzle.position.set(0, src.B, src.muzzleZ); g.add(muzzle);
