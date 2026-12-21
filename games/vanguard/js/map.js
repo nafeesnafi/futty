@@ -76,7 +76,7 @@
       }
     }
   }
-  const TRIM = { concrete: 1, brick: 1, plaster: 1, metal: 1, tile: 1, sewer: 1 };
+  const TRIM = { concrete: 1, brick: 1, plaster: 1, metal: 1, tile: 1, sewer: 1, perim: 1, bldg: 1 };
   function matOf(key) {
     if (key.startsWith('cont') || key === 'metal' || key === 'dark' || key === 'rail') return 'metal';
     if (key === 'wood' || key === 'plywood') return 'wood';
@@ -105,22 +105,32 @@
     if (x < x1) B(x, z - t / 2, x1, z + t / 2, 0, h, key, opt);
   }
 
-  const CONT_COLORS = ['contRed', 'contBlue', 'contGreen', 'contOrange'];
+  const CONT_COLORS = ['contRed', 'contBlue', 'contGreen', 'contOrange', 'contGrey', 'contTeal'];
   let contIdx = 0;
+  M.containers = []; // {cx, cz, alongX, len, y0, key}: read by detail.js for doors, markings and rust
   function container(cx, cz, alongX, len, y0, key) {
     const w = 2.44, h = 2.6, hl = len / 2, hw = w / 2;
     key = key || CONT_COLORS[contIdx++ % CONT_COLORS.length];
     y0 = y0 || 0;
     if (alongX) B(cx - hl, cz - hw, cx + hl, cz + hw, y0, y0 + h, key, { tex: 2.6 });
     else B(cx - hw, cz - hl, cx + hw, cz + hl, y0, y0 + h, key, { tex: 2.6 });
-    // dark corner castings / end frames (visual only)
-    const ex = alongX ? hl : hw, ez = alongX ? hw : hl, f = 0.08;
-    if (alongX) {
-      visBox(cx - ex - f, y0, cz - ez - f, cx - ex + 0.12, y0 + h + 0.02, cz + ez + f, 'dark');
-      visBox(cx + ex - 0.12, y0, cz - ez - f, cx + ex + f, y0 + h + 0.02, cz + ez + f, 'dark');
-    } else {
-      visBox(cx - ex - f, y0, cz - ez - f, cx + ex + f, y0 + h + 0.02, cz - ez + 0.12, 'dark');
-      visBox(cx - ex - f, y0, cz + ez - 0.12, cx + ex + f, y0 + h + 0.02, cz + ez + f, 'dark');
+    M.containers.push({ cx, cz, alongX, len, y0, key });
+    // steel frame (visual only): corner posts, top and bottom rails, end headers/sills, corner castings
+    const ex = alongX ? hl : hw, ez = alongX ? hw : hl, f = 0.04, p = 0.15, y1 = y0 + h;
+    const fr = (a0, b0, a1, b1, ya, yb, k) => visBox(cx + a0, ya, cz + b0, cx + a1, yb, cz + b1, k || key, { noAO: true, tex: 1 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const x0 = sx < 0 ? -ex - f : ex - p, z0 = sz < 0 ? -ez - f : ez - p;
+      fr(x0, z0, x0 + p + f, z0 + p + f, y0, y1);                                   // corner post
+      fr(x0 - 0.01, z0 - 0.01, x0 + p + f + 0.01, z0 + p + f + 0.01, y0, y0 + 0.13, 'dark');  // castings
+      fr(x0 - 0.01, z0 - 0.01, x0 + p + f + 0.01, z0 + p + f + 0.01, y1 - 0.13, y1 + 0.01, 'dark');
+    }
+    for (const s of [-1, 1]) {
+      // long-side top and bottom rails
+      if (alongX) { fr(-ex, s * ez - 0.05, ex, s * ez + 0.05, y1 - 0.12, y1); fr(-ex, s * ez - 0.05, ex, s * ez + 0.05, y0, y0 + 0.14); }
+      else { fr(s * ex - 0.05, -ez, s * ex + 0.05, ez, y1 - 0.12, y1); fr(s * ex - 0.05, -ez, s * ex + 0.05, ez, y0, y0 + 0.14); }
+      // end header and sill
+      if (alongX) { fr(s * ex - 0.06, -ez, s * ex + 0.06, ez, y1 - 0.22, y1); fr(s * ex - 0.06, -ez, s * ex + 0.06, ez, y0, y0 + 0.2); }
+      else { fr(-ex, s * ez - 0.06, ex, s * ez + 0.06, y1 - 0.22, y1); fr(-ex, s * ez - 0.06, ex, s * ez + 0.06, y0, y0 + 0.2); }
     }
   }
   function crate(cx, cz, s, y0) {
@@ -162,7 +172,7 @@
     mats = {
       concrete: pbr('concrete', {}, 2.4, 0.86, 0.12),
       brick: pbr('brick', {}, 3, 0.9, 0.08),
-      metal: pbr('metal', { color: 0xc4cac8, metalness: 0.55, envMapIntensity: 0.9 }, 4, 0.5, 0.22),
+      metal: pbr('metal', { color: 0xc4cac8, metalness: 0.15, envMapIntensity: 0.9 }, 4, 0.5, 0.22),
       wood: pbr('wood', {}, 2.5, 0.8, 0.15),
       plywood: pbr('plywood', {}, 1.6, 0.8, 0.1),
       barrier: pbr('barrier', { normalScale: new THREE.Vector2(0.45, 0.45) }, 1.2, 0.85, 0.06),
@@ -170,9 +180,13 @@
       contBlue: pbr('container', { color: 0x2f5c8a, metalness: 0.45, normalScale: new THREE.Vector2(0.55, 0.55) }, 2.2, 0.5, 0.18),
       contGreen: pbr('container', { color: 0x4c6b3a, metalness: 0.45, normalScale: new THREE.Vector2(0.55, 0.55) }, 2.2, 0.5, 0.18),
       contOrange: pbr('container', { color: 0xc4772b, metalness: 0.45, normalScale: new THREE.Vector2(0.55, 0.55) }, 2.2, 0.5, 0.18),
-      dark: std({ color: 0x6a6e70, roughness: 0.45, metalness: 0.6 }),
-      rail: std({ color: 0x5a5f5e, roughness: 0.38, metalness: 0.8 }),
-      roof: pbr('metal', { color: 0xd0d4d2, metalness: 0.45, emissive: 0x2a2a28 }, 4, 0.55, 0.25),
+      contGrey: pbr('container', { color: 0xb8bab6, metalness: 0.45, normalScale: new THREE.Vector2(0.55, 0.55) }, 2.2, 0.5, 0.18),
+      contTeal: pbr('container', { color: 0x2f8a86, metalness: 0.45, normalScale: new THREE.Vector2(0.55, 0.55) }, 2.2, 0.5, 0.18),
+      perim: pbr('concrete', { color: 0xc8c0b0 }, 2.4, 0.86, 0.12),   // Compound perimeter wall (collides as 'metal')
+      bldg: pbr('concrete', { color: 0xc9b48a }, 2.4, 0.86, 0.12),    // Compound building block
+      dark: std({ color: 0x8a8c8a, roughness: 0.55, metalness: 0.3 }),
+      rail: std({ color: 0x8c908e, roughness: 0.4, metalness: 0.6 }),
+      roof: pbr('metal', { color: 0xd0d4d2, metalness: 0.15, emissive: 0x2a2a28 }, 4, 0.55, 0.25),
       floor: pbr('concrete', { color: 0xbab3a3 }, 2, 0.7, 0.2),
       trim: pbr('concrete', { color: 0x8c877c }, 2, 0.8, 0.1),
       lamp: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff1c8).multiplyScalar(3) }),
@@ -194,21 +208,29 @@
         m.map = t.map; m.normalMap = t.normalMap; m.roughnessMap = t.roughnessMap; m.roughness = 1; m.needsUpdate = true;
         if (extra) Object.assign(m, extra);
       };
-      swap('concrete', 'concrete_block_wall_02', 0.25, { color: new THREE.Color(0x9c978d) });
-      swap('brick', 'brick_4', 0.5);
-      swap('floor', 'concrete_block_wall_02', 0.2);
-      swap('trim', 'concrete_block_wall_02', 0.4);
-      swap('contRed', 'corrugated_iron_02', 0.6, { metalness: 0.12 });
-      swap('contBlue', 'corrugated_iron_02', 0.6, { metalness: 0.12 });
-      swap('contGreen', 'corrugated_iron_02', 0.6, { metalness: 0.12 });
-      swap('contOrange', 'corrugated_iron_02', 0.6, { metalness: 0.12 });
+      // Linear colour multipliers chosen so map average x colour lands around 0.2-0.35 (measured averages of the
+      // diffuse maps: painted_plaster_wall 0.37, dirty_concrete 0.23, brick_4 0.19, yellow_plaster_02 0.10,
+      // corrugated_iron_02 0.097). The old concrete_block_wall_02 (0.04) multiplied by a grey tint rendered near black.
+      const lin = (r, g, b) => new THREE.Color().setRGB(r, g, b);
+      swap('concrete', 'painted_plaster_wall', 1.0, { color: lin(0.78, 0.74, 0.66) });
+      swap('brick', 'brick_4', 0.5, { color: lin(1.25, 1.18, 1.12) });
+      swap('floor', 'dirty_concrete', 0.9, { color: lin(1.12, 1.08, 1.02) });
+      swap('trim', 'dirty_concrete', 0.7, { color: lin(0.95, 0.93, 0.88) });
+      swap('perim', 'painted_plaster_wall', 1.2, { color: lin(0.74, 0.7, 0.62) });
+      swap('bldg', 'yellow_plaster_02', 1.2, { color: lin(2.5, 2.55, 2.6) });
+      swap('metal', 'corrugated_iron_02', 0.5, { color: lin(2.5, 2.5, 2.45), metalness: 0.15 });
+      swap('roof', 'corrugated_iron_02', 0.5, { color: lin(2.6, 2.6, 2.55), metalness: 0.15 });
+      // container paint over the neutral corrugated sheet (x ~3 to undo its 0.1 average)
+      const paint = { contRed: [3.5, 0.62, 0.42], contBlue: [0.5, 1.45, 3.4], contGreen: [1.0, 2.0, 1.0], contOrange: [5.2, 1.9, 0.45],
+        contGrey: [3.1, 3.1, 3.2], contTeal: [0.45, 2.3, 2.5] };
+      for (const k in paint) swap(k, 'corrugated_iron_02', 0.6, { metalness: 0.1, color: lin.apply(null, paint[k]) });
     }
     if (gfx === 0) for (const k in mats) if (mats[k].map) mats[k].map.anisotropy = 1;
   }
 
   // ---------- level kit (also used by the campaign to build its own levels) ----------
   M.begin = function (sceneRef, gfx) {
-    scene = sceneRef; batches = {}; contIdx = 0; barrels.length = 0;
+    scene = sceneRef; batches = {}; contIdx = 0; barrels.length = 0; M.containers = [];
     P.reset();
     makeMats(gfx);
   };
@@ -252,10 +274,10 @@
     visBox(-45, 0, -30, -24.4, 0.02, 30, 'floor', { tex: 4, noAO: true });
 
     // perimeter
-    B(Bd.x0, Bd.z0, Bd.x0 + 1, Bd.z1, 0, 6, 'metal', { tex: 4 });
-    B(Bd.x1 - 1, Bd.z0, Bd.x1, Bd.z1, 0, 6, 'metal', { tex: 4 });
-    B(Bd.x0, Bd.z0, Bd.x1, Bd.z0 + 1, 0, 6, 'metal', { tex: 4 });
-    B(Bd.x0, Bd.z1 - 1, Bd.x1, Bd.z1, 0, 6, 'metal', { tex: 4 });
+    B(Bd.x0, Bd.z0, Bd.x0 + 1, Bd.z1, 0, 6, 'perim', { tex: 4, mat: 'metal' });
+    B(Bd.x1 - 1, Bd.z0, Bd.x1, Bd.z1, 0, 6, 'perim', { tex: 4, mat: 'metal' });
+    B(Bd.x0, Bd.z0, Bd.x1, Bd.z0 + 1, 0, 6, 'perim', { tex: 4, mat: 'metal' });
+    B(Bd.x0, Bd.z1 - 1, Bd.x1, Bd.z1, 0, 6, 'perim', { tex: 4, mat: 'metal' });
 
     // ===== LEFT FLANK: warehouse =====
     wallZ(-24.2, -30.4, 30.4, 0.4, 5, 'brick', [{ c: -16, w: 2.4 }, { c: 0, w: 2.4 }, { c: 16, w: 2.4 }]);
@@ -296,8 +318,8 @@
     barrel(-8, -14); barrel(-7.3, -14.6); barrel(16, 14); barrel(0, 24); barrel(-20, 12); barrel(4, -30.8);
 
     // ===== RIGHT FLANK: building block + alley + balcony =====
-    B(20, -26, 24, -2, 0, 7, 'concrete', { tex: 4 });
-    B(20, 2, 24, 26, 0, 7, 'concrete', { tex: 4 });
+    B(20, -26, 24, -2, 0, 7, 'bldg', { tex: 4, mat: 'concrete' });
+    B(20, 2, 24, 26, 0, 7, 'bldg', { tex: 4, mat: 'concrete' });
     // window ledges / trims for detail
     for (const z0 of [-24, -16, -8, 4, 12, 20]) {
       visBox(24, 3.6, z0, 24.12, 3.72, z0 + 3, 'dark', { noAO: true });
@@ -428,6 +450,7 @@
     // optional dressing modules (visual detail, extra cover); they run before the nav grid is built
     if (VG.City && VG.City.buildCompound) VG.safe('city', () => VG.City.buildCompound(scene, gfx, Bd));
     if (VG.Detail && VG.Detail.buildCompound) VG.safe('detail', () => VG.Detail.buildCompound(scene, gfx, Bd, M.kit));
+    flush(); // anything the dressing modules added through the kit
 
     return {
       spawns: [
