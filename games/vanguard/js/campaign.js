@@ -58,57 +58,371 @@
     for (let i = 0; i < n; i++) box(x0, yBase, z0 + i * 0.5, x1, yBase + (i + 1) * rise, z0 + (i + 1) * 0.5, key, { walk: true, tex: 1.5 });
   }
 
+  // the look of each mission (sky preset, wetness, ground, water): a pure table in water.js (tested in node)
+  const LOOK_FALLBACK = [{ preset: 'night', wet: 0.85 }, { preset: 'night', wet: 0.8 }, { preset: 'overcast', wet: 0.6 }, { preset: 'golden', finale: 'overcast', wet: 0.4 }];
+  const look = (n) => (VG.Water && VG.Water.MISSIONS && VG.Water.MISSIONS[n]) || LOOK_FALLBACK[n];
+  const gfxNow = () => +G.settings.gfx || 0;
+
+  // Per-level copy of the sky preset's values (the shared VG.Sky.presets table is never touched): wetness,
+  // exposure. VG.Sky republishes these every frame (wet streets, puddles, reflections), so they stick.
+  function skyTune(over) {
+    const ctx = level && level.sky;
+    if (!ctx || !ctx.D) return;
+    const p = Object.assign({}, ctx.D.p, over || {});
+    if (over && over.exposureMul) p.exposure = ctx.D.p.exposure * over.exposureMul;
+    ctx.D = Object.assign({}, ctx.D, { p });
+    const U = VG.MatFX && VG.MatFX.U;
+    if (U) { U.fxWet.value = p.wet; U.fxRain.value = level.rainAmt > 0 ? 1 : 0; }
+    level.tune = over;
+  }
+
   function newLevel(cfg) {
     G.buildCore();
+    restoreGrade(); // night vision grade from the previous level (re-applied if NV is still on)
     if (VG.SOLDIER_RIM) VG.SOLDIER_RIM.value = 0.14; // subtler in the story's dusk and night scenes
     if (!G.player) G.player = new VG.Player(G);
+    const gfx = gfxNow();
     const scene = G.scene = new THREE.Scene();
-    scene.background = new THREE.Color(cfg.bg);
-    scene.fog = new THREE.Fog(cfg.bg, cfg.fog[0], cfg.fog[1]);
-    scene.environment = G.envFor(cfg.env || 'night');
-    const hemi = new THREE.HemisphereLight(cfg.sky, cfg.ground, cfg.hemi);
-    scene.add(hemi);
-    const moon = new THREE.DirectionalLight(cfg.moonColor || 0xa8bcd8, cfg.moon);
-    moon.position.set(-30, 60, -25);
-    if (cfg.shadows) {
-      moon.castShadow = true;
-      const sc = moon.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 5; sc.far = 160;
-      moon.shadow.mapSize.set(2048, 2048); moon.shadow.bias = -0.0006; moon.shadow.normalBias = 0.04;
-      moon.target.position.set(cfg.center[0], 0, cfg.center[1]); moon.position.set(cfg.center[0] - 30, 60, cfg.center[1] - 25);
+    // real sky, image-based light and fog from VG.Sky; the old hand-set lights stay as the fallback
+    let sky = null;
+    if (cfg.preset && VG.Sky && VG.Sky.setupLevel) {
+      try { sky = VG.Sky.setupLevel(scene, { preset: cfg.preset, center: cfg.center, shadows: gfx > 0 && cfg.shadows !== false, size: cfg.size || 45 }); }
+      catch (e) { console.warn('[campaign] sky setup failed, using the plain lights', e); sky = null; }
     }
-    scene.add(moon, moon.target);
-    G.sun = cfg.shadows ? moon : null;
+    let hemi, moon;
+    if (sky) {
+      hemi = sky.hemi; moon = sky.sun;
+      G.sun = moon.castShadow ? moon : null;
+      if (cfg.finale && VG.Sky.preload) VG.Sky.preload(cfg.finale);
+    } else {
+      scene.background = new THREE.Color(cfg.bg);
+      scene.fog = new THREE.Fog(cfg.bg, cfg.fog[0], cfg.fog[1]);
+      scene.environment = G.envFor(cfg.env || 'night');
+      hemi = new THREE.HemisphereLight(cfg.sky, cfg.ground, cfg.hemi);
+      scene.add(hemi);
+      moon = new THREE.DirectionalLight(cfg.moonColor || 0xa8bcd8, cfg.moon);
+      moon.position.set(-30, 60, -25);
+      if (cfg.shadows) {
+        moon.castShadow = true;
+        const sc = moon.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 5; sc.far = 160;
+        moon.shadow.mapSize.set(2048, 2048); moon.shadow.bias = -0.0006; moon.shadow.normalBias = 0.04;
+        moon.target.position.set(cfg.center[0], 0, cfg.center[1]); moon.position.set(cfg.center[0] - 30, 60, cfg.center[1] - 25);
+      }
+      scene.add(moon, moon.target);
+      G.sun = cfg.shadows ? moon : null;
+    }
     scene.add(G.camera);
     FX.init(scene);
-    VG.Map.begin(scene, +G.settings.gfx);
+    VG.Map.begin(scene, gfx);
     // the flashlight rides on the camera
     if (flashlight) { G.camera.remove(flashlight); G.camera.remove(flashlight.target); }
     flashlight = new THREE.SpotLight(0xfff0d8, 0, 34, 0.42, 0.6, 1.3);
     flashlight.position.set(0.15, -0.12, 0); flashlight.target.position.set(0.05, -0.2, -6);
     G.camera.add(flashlight); G.camera.add(flashlight.target);
+    let ground = null;
     if (cfg.groundKey !== false) {
-      const r50 = (t) => { const c2 = t.clone(); c2.needsUpdate = true; c2.repeat.set(50, 50); return c2; };
-      const g = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshStandardMaterial({ map: r50(VG.Tex.asphalt()), color: cfg.groundColor || 0x777777,
-        normalMap: r50(VG.Tex.normal('asphalt', 2.2)), roughnessMap: r50(VG.Tex.rough('asphalt', cfg.rain ? 0.55 : 0.9, 0.2)), roughness: 1 }));
-      g.rotation.x = -PI / 2; g.receiveShadow = true; scene.add(g);
+      // ground: only where there is land (the sea and the river get their own surface), scanned PBR when present
+      const gr = cfg.groundRect || [-150, -150, 150, 150], gw = gr[2] - gr[0], gd = gr[3] - gr[1];
+      const tile = cfg.groundTile || 4;
+      const set = cfg.groundPBR && VG.Assets && VG.Assets.pbr ? VG.safe('assets', () => VG.Assets.pbr(cfg.groundPBR, [gw / tile, gd / tile])) : null;
+      let mat;
+      if (set && set.map) {
+        mat = new THREE.MeshStandardMaterial({ map: set.map, normalMap: set.normalMap, roughnessMap: set.roughnessMap, aoMap: set.aoMap || null, color: cfg.groundTint || 0xffffff, roughness: 1 });
+      } else {
+        const rr = (t) => { const c2 = t.clone(); c2.needsUpdate = true; c2.repeat.set(gw / 6, gd / 6); return c2; };
+        mat = new THREE.MeshStandardMaterial({ map: rr(VG.Tex.asphalt()), color: cfg.groundColor || 0x777777,
+          normalMap: rr(VG.Tex.normal('asphalt', 2.2)), roughnessMap: rr(VG.Tex.rough('asphalt', cfg.rain ? 0.55 : 0.9, 0.2)), roughness: 1 });
+      }
+      ground = new THREE.Mesh(new THREE.PlaneGeometry(gw, gd), mat);
+      ground.rotation.x = -PI / 2; ground.position.set((gr[0] + gr[2]) / 2, 0, (gr[1] + gr[3]) / 2); ground.receiveShadow = true; scene.add(ground);
     }
-    level = { scene, hemi, hemiBase: cfg.hemi, skyCol: hemi.color.clone(), groundCol: hemi.groundColor.clone(), fogCol: scene.fog.color.clone(), nvOn: false, moon, moonBase: cfg.moon, lightningT: cfg.lightning ? 6 : -1, rain: null, roofs: cfg.roofs || [], light: cfg.flashOn !== false };
+    if (VG.Render && VG.Render.setGround) VG.Render.setGround(ground);
+    level = { scene, hemi, hemiBase: cfg.hemi, skyCol: hemi.color.clone(), groundCol: hemi.groundColor.clone(), fogCol: scene.fog.color.clone(), nvOn: false, moon, moonBase: cfg.moon,
+      lightningT: cfg.lightning && !sky ? 6 : -1, rain: null, roofs: cfg.roofs || [], light: cfg.flashOn !== false,
+      sky: sky ? sky.ctx : null, waters: [], bobbers: [], anims: [], rainAmt: cfg.rain || 0, gfx, ground, rnd: rand(cfg.seed || 1) };
+    if (sky) skyTune({ wet: cfg.wet != null ? cfg.wet : look(0).wet, exposureMul: cfg.exposureMul || 1 });
     if (cfg.rain) level.rain = makeRain(scene, cfg.rain);
     waterY = null;
     return scene;
   }
   function finishLevel(bounds) {
     VG.Map.end();
+    if (level.pendingWindows) { windows(level.pendingWindows); level.pendingWindows = null; }
     N.build(bounds);
     G.built = 'campaign';
     G.setupRenderer();
+  }
+
+  // ---------- realism: water, props, signs, cables (visual only: nothing here adds collision) ----------
+  function rand(seed) {
+    if (VG.Water && VG.Water.rng) return VG.Water.rng(seed);
+    let a = seed >>> 0; return () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296);
+  }
+  function addWater(o) {
+    if (!VG.Water || !VG.Water.create) return null;
+    const w = VG.safe('water', () => VG.Water.create(Object.assign({ gfx: level.gfx }, o)));
+    if (!w) return null;
+    level.scene.add(w.mesh); level.waters.push(w);
+    return w;
+  }
+  // a library model placed in the world; resolves to the group (or null if the level was replaced meanwhile)
+  function prop(id, x, y, z, rotY, scale, opts) {
+    if (!VG.Assets || !VG.Assets.load) return Promise.resolve(null);
+    const lv = level;
+    return VG.Assets.load(id).then((g) => {
+      if (level !== lv || !g || g.userData.missing) return null;
+      g.position.set(x, y, z); g.rotation.y = rotY || 0;
+      if (scale) g.scale.setScalar(scale);
+      if (opts && opts.noShadow) g.traverse((o) => { o.castShadow = false; });
+      lv.scene.add(g);
+      return g;
+    });
+  }
+  // many copies of one model, one draw call per sub-mesh: items [[x, y, z, rotY, scale], ...]
+  function props(id, items, opts) {
+    if (!VG.Assets || !VG.Assets.instanced || !items.length) return;
+    const lv = level, q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3();
+    const ms = items.map(([x, y, z, r, k, tilt]) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(tilt || 0, r || 0, 0)), s.setScalar(k || 1)));
+    VG.Assets.instanced(id, ms, opts).then((g) => { if (level === lv && g) lv.scene.add(g); });
+  }
+  // a Bangla shop signboard (flex print / backlit) on a wall; x/z = centre of the board's face
+  function signboard(x, y, z, rotY, w, h, seed, style) {
+    if (!VG.Signs || !VG.Signs.texture) return null;
+    const pick = VG.Signs.random(seed);
+    const tex = VG.Signs.texture(Object.assign({}, pick, { style: style || 'flex', w: 1024, h: Math.round(1024 * h / w) }));
+    const lit = style === 'lit';
+    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, emissiveMap: lit ? tex : null, emissive: lit ? 0xffffff : 0x000000, emissiveIntensity: lit ? 0.42 : 0 });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    m.position.set(x, y, z); m.rotation.y = rotY || 0; m.receiveShadow = true;
+    level.scene.add(m);
+    return m;
+  }
+  // sagging cables: [[ax, ay, az, bx, by, bz, sag], ...] merged into one mesh (tubes on Medium+, lines on Low)
+  function cables(list, radius) {
+    const pos = [], idx = [], lines = level.gfx === 0;
+    const r = radius || 0.018, seg = 14, rs = 4;
+    for (const [ax, ay, az, bx, by, bz, sag] of list) {
+      const pts = [];
+      for (let i = 0; i <= seg; i++) { const t = i / seg; pts.push(new THREE.Vector3(ax + (bx - ax) * t, ay + (by - ay) * t - 4 * (sag || 0.5) * t * (1 - t), az + (bz - az) * t)); }
+      if (lines) { for (let i = 0; i < seg; i++) pos.push(pts[i].x, pts[i].y, pts[i].z, pts[i + 1].x, pts[i + 1].y, pts[i + 1].z); continue; }
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg, r, rs, false);
+      const base = pos.length / 3, p = g.attributes.position.array;
+      for (let i = 0; i < p.length; i++) pos.push(p[i]);
+      const ix = g.index.array; for (let i = 0; i < ix.length; i++) idx.push(ix[i] + base);
+      g.dispose();
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    let m;
+    if (lines) m = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x0c0c0c }));
+    else { geo.setIndex(idx); geo.computeVertexNormals(); m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.55 })); m.castShadow = true; }
+    level.scene.add(m);
+    return m;
+  }
+  // sandbags stacked over a low cover box (the box keeps its collision; the bags only dress it)
+  let bagGeo = null;
+  function sandbags(x0, z0, x1, z1, h) {
+    if (!bagGeo) {
+      bagGeo = new THREE.SphereGeometry(0.5, 10, 6);
+      const p = bagGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) { // a flattened pillow: squarer ends, a flat bottom
+        let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        x = Math.sign(x) * Math.pow(Math.abs(x * 2), 0.35) * 0.5; z = Math.sign(z) * Math.pow(Math.abs(z * 2), 0.6) * 0.5; y = Math.max(Math.min(y, 0.36), -0.3);
+        p.setXYZ(i, x * 0.66, y * 0.34, z * 0.4);
+      }
+      bagGeo.computeVertexNormals();
+    }
+    const along = (x1 - x0) >= (z1 - z0), L = along ? x1 - x0 : z1 - z0, D = along ? z1 - z0 : x1 - x0;
+    const rows = Math.max(1, Math.round(D / 0.36)), layers = Math.max(1, Math.round(h / 0.15)), cols = Math.max(1, Math.round(L / 0.6));
+    const R = level.rnd, mats = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(1, 1, 1);
+    for (let l = 0; l < layers; l++) for (let r = 0; r < rows; r++) for (let c = 0; c < cols + (l % 2); c++) {
+      const u = Math.min(L - 0.3, Math.max(0.3, (c + (l % 2 ? 0 : 0.5)) * (L / cols))), v = (r + 0.5) * (D / rows);
+      const x = along ? x0 + u : x0 + v, z = along ? z0 + v : z0 + u, y = 0.09 + l * (h - 0.05) / layers + 0.02;
+      q.setFromEuler(e.set((R() - 0.5) * 0.08, (along ? 0 : PI / 2) + (R() - 0.5) * 0.25, (R() - 0.5) * 0.08));
+      s.set(1 + R() * 0.12, 1 + R() * 0.15, 1.12);
+      mats.push(m4.compose(new THREE.Vector3(x, y, z), q, s).clone());
+    }
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+    const map = VG.Assets && VG.Assets.pbr ? VG.safe('assets', () => VG.Assets.pbr('weathered_planks', 0.6)) : null;
+    if (map && map.normalMap) { mat.normalMap = map.normalMap; mat.normalScale.set(0.6, 0.6); }
+    const im = new THREE.InstancedMesh(bagGeo, mat, mats.length);
+    mats.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, new THREE.Color(0xa08e68).multiplyScalar(0.8 + R() * 0.3)); });
+    im.castShadow = im.receiveShadow = true;
+    level.scene.add(im);
+  }
+  // reed beds and wild grass: crossed bending blades, instanced (walk-through)
+  function reeds(count, place, tall) {
+    const blades = 9, pos = [], nrm = [];
+    const R = rand(77);
+    for (let b = 0; b < blades; b++) {
+      const a = R() * PI * 2, lean = 0.15 + R() * 0.35, hgt = (tall || 1.8) * (0.6 + R() * 0.5), w = 0.035 + R() * 0.02;
+      const ox = (R() - 0.5) * 0.35, oz = (R() - 0.5) * 0.35, dx = Math.cos(a), dz = Math.sin(a);
+      const P = (t, side) => { const bend = lean * t * t * hgt; return [ox + dx * bend + (-dz) * w * (1 - t) * side, hgt * t, oz + dz * bend + dx * w * (1 - t) * side]; };
+      for (let i = 0; i < 4; i++) {
+        const t0 = i / 4, t1 = (i + 1) / 4, A = P(t0, -1), B = P(t0, 1), C = P(t1, -1), D = P(t1, 1);
+        pos.push(...A, ...B, ...C, ...B, ...D, ...C);
+        for (let k = 0; k < 6; k++) nrm.push(dx * 0.3, 0.6, dz * 0.3);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    const mat = new THREE.MeshStandardMaterial({ color: 0x8a8150, roughness: 0.85, side: THREE.DoubleSide });
+    const im = new THREE.InstancedMesh(geo, mat, count);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), c = new THREE.Color();
+    const r2 = level.rnd;
+    for (let i = 0; i < count; i++) {
+      const [x, y, z] = place(r2, i), k = 0.7 + r2() * 0.6;
+      im.setMatrixAt(i, m4.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(0, r2() * PI * 2, 0)), s.set(k, k * (0.8 + r2() * 0.4), k)));
+      im.setColorAt(i, c.setHSL(0.13 + r2() * 0.06, 0.25 + r2() * 0.15, 0.22 + r2() * 0.14));
+    }
+    im.castShadow = level.gfx > 0; im.receiveShadow = true;
+    level.scene.add(im);
+    return im;
+  }
+  // a wooden country boat (nouka): an open hull with an upswept bow and stern, thwarts, painted strake
+  let boatGeo = null;
+  function boatGeometry() {
+    if (boatGeo) return boatGeo;
+    const L = 7, Wd = 0.85, D = 0.62, nu = 24, nv = 10, pos = [], uv = [], idx = [];
+    for (let i = 0; i <= nu; i++) {
+      const u = i / nu, s = Math.sin(PI * u);
+      const w = Wd * Math.pow(s, 0.7), d = D * Math.pow(s, 0.45), rise = 0.75 * Math.pow(Math.abs(2 * u - 1), 3.2);
+      for (let j = 0; j <= nv; j++) {
+        const v = j / nv * 2 - 1;
+        pos.push(v * w, rise - d * (1 - v * v) + d * 0.1, (u - 0.5) * L); uv.push(u * 3, j / nv);
+      }
+    }
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const a = i * (nv + 1) + j, b = a + nv + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    boatGeo = new THREE.BufferGeometry();
+    boatGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    boatGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    boatGeo.setIndex(idx); boatGeo.computeVertexNormals();
+    return boatGeo;
+  }
+  function boat(x, z, rotY, paint, opts) {
+    const g = new THREE.Group();
+    const wood = VG.Assets && VG.Assets.pbr ? VG.safe('assets', () => VG.Assets.pbr('weathered_planks', 1)) : null;
+    const mat = new THREE.MeshStandardMaterial({ color: paint || 0x6a5236, roughness: 0.9, side: THREE.DoubleSide, map: wood ? wood.map : null, normalMap: wood ? wood.normalMap : null });
+    const hull = new THREE.Mesh(boatGeometry(), mat); hull.castShadow = hull.receiveShadow = true; g.add(hull);
+    const plank = new THREE.MeshStandardMaterial({ color: 0x4a3a28, roughness: 0.95, map: wood ? wood.map : null });
+    for (const zz of [-1.6, 0, 1.4]) { const t = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.05, 0.28), plank); t.position.set(0, 0.16, zz); t.castShadow = true; g.add(t); }
+    if (opts && opts.canopy) { // a curved bamboo-mat hood over the middle
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 2.2, 12, 1, true, PI / 2, PI), new THREE.MeshStandardMaterial({ color: 0x55483a, roughness: 1, side: THREE.DoubleSide }));
+      c.rotation.x = PI / 2; c.position.set(0, 0.12, 0.2); c.castShadow = true; g.add(c);
+    }
+    g.position.set(x, opts && opts.y != null ? opts.y : 0, z); g.rotation.y = rotY || 0;
+    level.scene.add(g);
+    if (opts && opts.water) level.bobbers.push({ o: g, w: opts.water, x, z, yaw: rotY || 0, off: opts.off != null ? opts.off : 0.32, ph: level.rnd() * 6 });
+    return g;
+  }
+  // far shore / skyline silhouettes beyond the playable area (no collision, lost in the haze)
+  // facing: +1/-1 = the side (z for a row along x, x for a row along z) that gets window panes; litK = lit share
+  function skyline(x0, z0, x1, z1, n, hmin, hmax, key, facing, litK) {
+    const R = level.rnd, alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0), win = [];
+    for (let i = 0; i < n; i++) {
+      const t = (i + R() * 0.5) / n, w = 6 + R() * 10, h = hmin + R() * (hmax - hmin), d = 6 + R() * 6;
+      const cx = x0 + (x1 - x0) * t, cz = z0 + (z1 - z0) * t;
+      if (alongX) kit().visBox(cx - w / 2, 0, cz - d / 2, cx + w / 2, h, cz + d / 2, key || 'concrete', { noAO: true, tex: 4 });
+      else kit().visBox(cx - d / 2, 0, cz - w / 2, cx + d / 2, h, cz + w / 2, key || 'concrete', { noAO: true, tex: 4 });
+      if (!facing) continue;
+      kit().visBox(alongX ? cx - w / 2 - 0.2 : cx - d / 2 - 0.2, h, alongX ? cz - d / 2 - 0.2 : cz - w / 2 - 0.2, alongX ? cx + w / 2 + 0.2 : cx + d / 2 + 0.2, h + 0.35, alongX ? cz + d / 2 + 0.2 : cz + w / 2 + 0.2, 'trim', { noAO: true });
+      for (let fy = 2.2; fy < h - 1; fy += 3.1) for (let u = -w / 2 + 1.6; u < w / 2 - 1; u += 2.6) {
+        const face = (alongX ? d : d) / 2 + 0.03;
+        if (alongX) win.push([cx + u, fy, cz + facing * face, facing > 0 ? 0 : PI, R() < (litK || 0.12)]);
+        else win.push([cx + facing * face, fy, cz + u, facing > 0 ? PI / 2 : -PI / 2, R() < (litK || 0.12)]);
+      }
+    }
+    if (win.length) level.pendingWindows = (level.pendingWindows || []).concat(win);
+  }
+  // the mission's look merged into its level config (explicit cfg values win)
+  function lookCfg(n, cfg) {
+    const L = look(n);
+    return Object.assign({ preset: L.preset, finale: L.finale, wet: L.wet, groundPBR: L.ground, groundTile: L.groundTile, exposureMul: L.exposure, seed: 101 + n * 17 }, cfg);
+  }
+  // tumbled concrete blocks (breakwater): [[x, y, z, size, yaw, tilt], ...], one instanced mesh
+  function blocks(list) {
+    const set = VG.Assets && VG.Assets.pbr ? VG.safe('assets', () => VG.Assets.pbr('dirty_concrete', 0.5)) : null;
+    const mat = new THREE.MeshStandardMaterial({ color: 0x9a968e, roughness: 0.95, map: set ? set.map : null, normalMap: set ? set.normalMap : null });
+    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, list.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    list.forEach(([x, y, z, k, yaw, tilt], i) => im.setMatrixAt(i, m4.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(tilt || 0, yaw || 0, (tilt || 0) * 0.7)), new THREE.Vector3(k, k * 0.85, k))));
+    im.castShadow = im.receiveShadow = true;
+    level.scene.add(im);
+    return im;
+  }
+  // window panes on a facade (dark glass, a few lit), instanced: face = {x|z, dir}
+  function windows(list) {
+    const dark = [], lit = [];
+    for (const w of list) (w[4] ? lit : dark).push(w);
+    const add = (arr, mat) => {
+      if (!arr.length) return;
+      const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mat, arr.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+      arr.forEach(([x, y, z, rot], i) => im.setMatrixAt(i, m4.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), new THREE.Vector3(1.1, 1.35, 1))));
+      level.scene.add(im);
+    };
+    add(dark, new THREE.MeshStandardMaterial({ color: 0x0b0d10, roughness: 0.08, metalness: 0.1 }));
+    const lm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffb46a).multiplyScalar(0.75) }); lm.userData.noFX = true;
+    add(lit, lm);
+  }
+  // a little glowing bulb (emissive only: real lights are kept to a handful)
+  function glow(x, y, z, color, size) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(size || 0.06, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(4) }));
+    m.position.set(x, y, z); m.material.userData.noFX = true; level.scene.add(m); return m;
+  }
+  function updateWater(dt) {
+    if (!level || !level.waters) return;
+    for (const w of level.waters) w.update(dt);
+    for (const f of level.anims) f(dt);
+    for (const b of level.bobbers) {
+      const s = b.w.slopeAt(b.x, b.z);
+      b.o.position.y = b.w.heightAt(b.x, b.z) + b.off + Math.sin(G.now * 1.3 + b.ph) * 0.025;
+      b.o.rotation.set(Math.atan(-s[1]) * 0.8 + Math.sin(G.now * 0.9 + b.ph) * 0.02, b.yaw, Math.atan(s[0]) * 0.8 + Math.sin(G.now * 1.1 + b.ph) * 0.03, 'YXZ');
+    }
+  }
+
+  // ---------- night vision: green phosphor through the lights (all graphics levels) and the post grade (Medium+) ----------
+  let gradeSaved = null;
+  function setNVLook(on) {
+    const L = level, ctx = L.sky;
+    if (ctx) {
+      if (on) {
+        L.nvSave = { hemiBase: ctx.hemiBase, sky: L.hemi.color.clone(), gnd: L.hemi.groundColor.clone(), fog: ctx.fogLin ? ctx.fogLin.clone() : null };
+        ctx.hemiBase = Math.max(0.35, ctx.hemiBase) * 5;
+        L.hemi.color.setRGB(0.55, 1, 0.6); L.hemi.groundColor.setRGB(0.12, 0.35, 0.16);
+        if (ctx.fogLin) ctx.fogLin.setRGB(0.012, 0.05, 0.02);
+      } else if (L.nvSave) {
+        const s = L.nvSave; ctx.hemiBase = s.hemiBase; L.hemi.color.copy(s.sky); L.hemi.groundColor.copy(s.gnd);
+        if (s.fog && ctx.fogLin) ctx.fogLin.copy(s.fog);
+        L.nvSave = null;
+      }
+    } else if (on) { L.hemi.color.setHex(0x9dffaa); L.hemi.groundColor.setHex(0x2a6a34); L.scene.fog.color.setHex(0x06140a); }
+    else { L.hemi.color.copy(L.skyCol); L.hemi.groundColor.copy(L.groundCol); L.scene.fog.color.copy(L.fogCol); }
+    const PP = VG.Post;
+    if (PP && PP.setGrade && PP.u) {
+      if (on) {
+        if (!gradeSaved) gradeSaved = { grade: Object.assign({}, PP.grade), grain: PP.u.grain ? PP.u.grain.value : 0.012 };
+        PP.setGrade({ temperature: 0, tint: 0.4, saturation: 0.45, contrast: 1.1, lift: [0.0, 0.018, 0.006], gain: [0.42, 1.18, 0.5] });
+        if (PP.u.grain) PP.u.grain.value = 0.07;
+      } else restoreGrade();
+    }
+  }
+  function restoreGrade() {
+    const PP = VG.Post;
+    if (!gradeSaved || !PP || !PP.setGrade) return;
+    PP.setGrade(null); PP.setGrade(gradeSaved.grade);
+    if (PP.u && PP.u.grain) PP.u.grain.value = gradeSaved.grain;
+    gradeSaved = null;
   }
 
   function makeRain(scene, amount) {
     const n = Math.round(1400 * amount), pos = new Float32Array(n * 6);
     for (let i = 0; i < n; i++) { const x = (Math.random() - 0.5) * 40, y = Math.random() * 20, z = (Math.random() - 0.5) * 40; pos.set([x, y, z, x + 0.03, y - 0.5, z], i * 6); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x9fb0c0, transparent: true, opacity: 0.35 }));
+    const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x8a98a6, transparent: true, opacity: 0.22 }));
     lines.frustumCulled = false; scene.add(lines);
     return { lines, pos, n, off: new Float32Array(n * 3).map(() => 0) };
   }
@@ -341,6 +655,8 @@
     $('useHint').textContent = '';
     G.timeScale = 1; G.camHook = null; G.cinematic = false; G.freezeAI = false;
     if (flashlight) { G.camera.remove(flashlight); G.camera.remove(flashlight.target); flashlight = null; }
+    restoreGrade();
+    if (VG.Render && VG.Render.setGround) VG.Render.setGround(null);
     T.reset();
   };
 
@@ -358,12 +674,9 @@
     if (inp.pressed.KeyN && !G.cinematic) T.setNV(!T.nv);
     if (flashlight) flashlight.intensity = level.light && pl.alive && !level.noLight ? 240 : 0;
     // night vision: green phosphor via the lights themselves (no post-processing, cheap on phones)
-    if (level.nvOn !== T.nv) {
-      level.nvOn = T.nv;
-      if (T.nv) { level.hemi.color.setHex(0x9dffaa); level.hemi.groundColor.setHex(0x2a6a34); level.scene.fog.color.setHex(0x06140a); }
-      else { level.hemi.color.copy(level.skyCol); level.hemi.groundColor.copy(level.groundCol); level.scene.fog.color.copy(level.fogCol); }
-    }
-    level.hemi.intensity = level.hemiBase * (T.nv ? 6 : 1);
+    if (level.nvOn !== T.nv) { level.nvOn = T.nv; setNVLook(T.nv); }
+    if (!level.sky) level.hemi.intensity = level.hemiBase * (T.nv ? 6 : 1); // with VG.Sky: ctx.hemiBase (setNVLook)
+    updateWater(dt);
     for (const b of squad) if (b.tag) b.tag.visible = b.alive && b.pos.distanceTo(pl.pos) > 5;
     // lightning
     if (level.lightningT >= 0) {
@@ -412,7 +725,8 @@
   const m2 = {}, m3 = {}, m4 = {};
   function mission1() {}
   mission1.build = function () {
-    newLevel({ bg: 0x05080b, fog: [14, 70], sky: 0x2c3a4c, ground: 0x0e1012, hemi: 0.4, moon: 0.5, moonColor: 0x9fb4d0, rain: 0.4, center: [0, 18], groundColor: 0x2a2e30 });
+    newLevel(lookCfg(0, { bg: 0x05080b, fog: [14, 70], sky: 0x2c3a4c, ground: 0x0e1012, hemi: 0.4, moon: 0.5, moonColor: 0x9fb4d0, rain: 0.4, center: [0, 18], groundColor: 0x2a2e30,
+      size: 50, groundRect: [-150, -150, 150, 30.5] }));
     // sea wall at the south edge (the sea is beyond it, out of the bounds)
     box(-30, 0, 29, 30, 1.3, 30.5, 'concrete', { tex: 4 });
     // the post: a plywood shack with a lamp, sandbags, a generator
@@ -425,12 +739,62 @@
     // cover on the north road: containers and crates
     kit().container(-14, 14, true, 6); kit().container(12, 12, false, 6); kit().crate(8, 4); kit().barrel(-4, 12);
     boundary(-30, -22, 30, 29);
+    dressM1a();
     finishLevel({ x0: -30, z0: -22, x1: 30, z1: 29 });
+    dressM1b();
     const lamp = new THREE.PointLight(0xffb070, 3, 8, 2); lamp.position.set(0, 2.2, 4); level.scene.add(lamp);
     const blink = new THREE.PointLight(0xff3020, 0, 7, 2); blink.position.set(-8, 13.5, 22); level.scene.add(blink);
     level.extra = () => { blink.intensity = Math.sin(G.now * 4) > 0.4 ? 2.5 : 0; };
     setCP(0, 0, 6, 0);
   };
+  // M1 dressing, visual only. (a) merged static boxes before finishLevel, (b) models, water, lights after it.
+  function dressM1a() {
+    const V = kit().visBox;
+    // the sea wall runs on past the post and drops into the water on its far side
+    V(-90, 0, 29, -30, 1.3, 30.5, 'concrete', { tex: 4 }); V(30, 0, 29, 90, 1.3, 30.5, 'concrete', { tex: 4 });
+    V(-90, -3, 30.5, 90, 0.05, 31.1, 'concrete', { tex: 4, noAO: true });
+    // relay mast: panel antennas, a dish bracket and a platform
+    V(-8.55, 10.2, 21.9, -8.3, 11.6, 22.1, 'metal', { noAO: true }); V(-7.7, 10.2, 21.9, -7.45, 11.6, 22.1, 'metal', { noAO: true });
+    V(-8.1, 11.9, 21.45, -7.9, 13.1, 21.7, 'metal', { noAO: true }); V(-8.7, 8.8, 21.3, -7.3, 8.9, 22.7, 'metal', { noAO: true });
+    // old jetty stakes standing in the surf
+    for (const [x, z] of [[14, 35], [15.6, 35.3], [17.2, 35.1], [18.8, 35.6], [-21, 38], [-19.4, 38.4]]) V(x - 0.12, -2.5, z - 0.12, x + 0.12, 0.7, z + 0.12, 'burnt', { noAO: true });
+    // the town behind the north road, lost in the rain
+    skyline(-110, -52, 110, -52, 14, 6, 15, 'dark', 1, 0.16); skyline(-130, -85, 130, -85, 10, 10, 26, 'dark', 1, 0.1);
+  }
+  function dressM1b() {
+    const R = level.rnd, gfx = level.gfx, lk = look(0);
+    // the Bay of Bengal: swell, foam against the wall and round the stakes and blocks
+    const sea = addWater({ kind: 'sea', width: 700, depth: 360, y: -0.6, center: [0, 31 + 180], amp: lk.water ? lk.water.amp : 0.34,
+      shoreLine: { at: [0, 31.1], normal: [0, 1] }, foamWidth: 3.5,
+      posts: [[14, 35, 0.12], [15.6, 35.3, 0.12], [17.2, 35.1, 0.12], [18.8, 35.6, 0.12], [-21, 38, 0.12], [-19.4, 38.4, 0.12], [-6, 32.2, 0.8], [6.5, 32.4, 0.8]] });
+    // breakwater blocks at the foot of the wall
+    const bl = [];
+    for (let i = 0; i < (gfx ? 46 : 20); i++) { const x = -60 + R() * 120, z = 31.6 + R() * 2.4; bl.push([x, -0.7 + R() * 0.5, z, 0.9 + R() * 0.7, R() * 3, (R() - 0.5) * 0.7]); }
+    bl.push([-6, -0.4, 32.2, 1.4, 0.4, 0.2], [6.5, -0.45, 32.4, 1.3, 1.1, -0.3]);
+    blocks(bl);
+    // sandbags over the two firing positions, the shack's lamp, Rumi's generator, gas and fuel
+    sandbags(-6.05, 7.95, -1.95, 9.05, 1.12); sandbags(2.95, 8.95, 7.05, 10.05, 1.12);
+    prop('caged_hanging_light', 0, 2.55, 6.35, 0, 0.8);
+    const porch = new THREE.PointLight(0xffb070, 5, 10, 1.8); porch.position.set(0, 2.4, 6.8); level.scene.add(porch);
+    glow(0, 2.42, 6.45, 0xffc890, 0.07);
+    prop('portable_generator', 3.5, 0, 3.4, PI / 2); prop('small_lpg_tank', -3.35, 0, 2.6, 0.4); prop('metal_jerrycan', -3.3, 0, 3.4, 1.2);
+    prop('lifebuoy', 6, 0.75, 28.88, 0); prop('lifebuoy', -19, 0.75, 28.88, 0);
+    // fuel drums, tyres and barriers along the inside of the sea wall (out of the way)
+    props('Barrel_01', [[10.4, 0, 28.4, 0.3], [11.1, 0, 28.5, 1.2], [10.7, 0, 27.8, 2], [-24.5, 0, 28.4, 0.6], [-27.6, 0, 2, 1], [-27.7, 0, 2.7, 2.2]]);
+    props('concrete_road_barrier_02', [[19, 0, 28.55, 0], [20.6, 0, 28.55, 0.05], [22.2, 0, 28.6, -0.04]]);
+    if (gfx) props('old_tyre', [[15.5, 0.085, 28.4, 0, 1, PI / 2], [15.5, 0.25, 28.4, 0.4, 1, PI / 2], [15.5, 0.42, 28.4, 0.9, 1, PI / 2], [16.2, 0.3, 28.6, 0.2, 1, 0]]);
+    // power poles at the edges, cables to the post and the mast; guy wires on the mast
+    if (gfx) for (const [x, z] of [[-27.5, -14], [-27.5, 8], [27.5, -6], [27.5, 16]]) prop('modular_electricity_poles#preset_02*', x, 0, z, PI / 2);
+    const cab = [[-27.5, 5.6, -14, -27.5, 5.6, 8, 0.5], [-27.5, 5.45, -14.2, -27.5, 5.45, 8.2, 0.55], [-27.5, 5.6, 8, -3, 2.95, 4, 0.6], [27.5, 5.6, -6, 27.5, 5.6, 16, 0.5],
+      [27.5, 5.5, 16, 3, 2.95, 4, 0.7], [-27.5, 5.5, 8, -8, 8.8, 22, 0.4], [-8, 13.5, 22, -14.5, 0, 22.5, 0.05], [-8, 13.5, 22, -3, 0, 17.5, 0.05], [-8, 13.5, 22, -6.5, 0, 28.6, 0.05]];
+    cables(cab, 0.016);
+    // mast lights: the warning lamp and a white beacon halfway up
+    const beacon = glow(-8, 9.2, 21.6, 0xdfe8ff, 0.09);
+    // anchored ships far out in the bay, and the lights of the town
+    for (const [x, z, c] of [[-150, 260, 0xffe0a0], [120, 230, 0xffffff], [40, 330, 0xff6040]]) glow(x, 3, z, c, 0.9);
+        level.anims.push(() => { beacon.visible = Math.sin(G.now * 1.7) > 0.85; });
+    return sea;
+  }
   mission1.setup = function () {
     squaddie('Taisir', -2, 0, 8, 0, -1.5, 1.2);
     squaddie('Nafees', 2, 0, 9, 0, 1.5, 1.2);
@@ -480,7 +844,8 @@
   // =====================================================================
   function mission2() {}
   mission2.build = function () {
-    newLevel({ env: 'night', bg: 0x0a0d12, fog: [20, 110], sky: 0x3c4c66, ground: 0x2a2a2a, hemi: 0.5, moon: 0.8, moonColor: 0xb8c8e0, rain: 0.2, shadows: +G.settings.gfx > 0, center: [0, 56], roofs: [[6, 86, 14, 100]] });
+    newLevel(lookCfg(1, { env: 'night', bg: 0x0a0d12, fog: [20, 110], sky: 0x3c4c66, ground: 0x2a2a2a, hemi: 0.5, moon: 0.8, moonColor: 0xb8c8e0, rain: 0.2, shadows: +G.settings.gfx > 0, center: [0, 56], roofs: [[6, 86, 14, 100]],
+      size: 72 }));
     // west: outer block, back alley (x -14..-9.5) and the street facade with two doors into it
     box(-24, 0, -8, -14, 8, 84, 'concrete', { tex: 4 });
     box(-14, 0, -8, -9.5, 7, 8, 'brick'); box(-14, 0, 82, -9.5, 7, 84, 'brick');
@@ -505,11 +870,61 @@
     box(1.5, 0, 26, 3.5, 1.4, 30, 'burnt'); box(-4, 0, 66, -1.5, 1.3, 70, 'burnt'); kit().crate(2, 86); kit().crate(-8, 112); kit().barrel(-21, 96);
     box(-15, 0, 99, -13, 0.6, 101.5, 'dark'); // the drone
     finishLevel({ x0: -24, z0: -8, x1: 24, z1: 126 });
+    dressM2();
     const blink = new THREE.PointLight(0xff3020, 0, 5, 2); blink.position.set(-14, 0.9, 100.2); level.scene.add(blink);
     const bulb = new THREE.PointLight(0xffc880, 4, 9, 1.6); bulb.position.set(10, 2.9, 93); level.scene.add(bulb);
     level.extra = () => { blink.intensity = Math.sin(G.now * 6) > 0.6 ? 3 : 0; bulb.intensity = Math.random() < 0.02 ? 1 : 4; };
     setCP(0, 0, 2, PI);
   };
+  // M2 dressing (visual only): shopfronts with shutters and Bangla signboards on both facades, AC units, windows,
+  // a tangle of cables over the street, drums and gas cylinders against the walls, sodium wall lamps.
+  function dressM2() {
+    const R = level.rnd, gfx = level.gfx;
+    // facades: west face x = -6 (faces +x), east face x = 6 (faces -x); door openings in the west at z 29-31, 63-65
+    const W = { x: -6, rot: PI / 2, dir: 1, shops: [-4, 3, 12, 19, 25, 36, 43, 57, 70, 77] };
+    const E = { x: 6, rot: -PI / 2, dir: -1, shops: [-3, 5, 13, 21, 28, 35, 43, 59, 67, 74, 81] };
+    const shutters = { 'rollershutter_door#rollershutter_door': [], 'rollershutter_door#rollershutter_door_graffiti': [] };
+    const acs = { 'exterior_aircon_unit#exterior_aircon_unit': [], 'exterior_aircon_unit#exterior_aircon_unit_rusted': [] };
+    const win = [], drums = [], crates = [], lpg = [];
+    let n = 0;
+    for (const F of [W, E]) {
+      for (const z of F.shops) {
+        n++;
+        (R() < 0.3 ? shutters['rollershutter_door#rollershutter_door_graffiti'] : shutters['rollershutter_door#rollershutter_door']).push([F.x + F.dir * 0.12, 0, z, F.rot]);
+        if (gfx || n % 2) signboard(F.x + F.dir * 0.05, 2.95, z, F.rot, 3.4, 0.86, 1000 + n * 31, n % 3 === 0 ? 'lit' : n % 4 === 1 ? 'faded' : 'flex');
+        if (n % (gfx >= 2 ? 2 : 3) === 0) (R() < 0.5 ? acs['exterior_aircon_unit#exterior_aircon_unit'] : acs['exterior_aircon_unit#exterior_aircon_unit_rusted']).push([F.x + F.dir * 0.2, 4.1 + R() * 1.2, z + (R() - 0.5) * 2.4, F.rot, 0.9]);
+        for (const dz of [-1.6, 1.6]) win.push([F.x + F.dir * 0.02, 5.6, z + dz, F.rot, R() < 0.22]);
+        const k = R();
+        if (k < 0.3) drums.push([F.x + F.dir * 0.45, 0, z + 2.1, R() * 6]);
+        else if (k < 0.55 && lpg.length < 8) { lpg.push([F.x + F.dir * 0.3, 0, z + 1.9, R() * 6], [F.x + F.dir * 0.3, 0, z + 2.35, R() * 6]); }
+        else if (k < 0.75 && crates.length < 6) crates.push([F.x + F.dir * 0.3, 0, z - 2.0, F.rot], [F.x + F.dir * 0.3, 0.27, z - 2.0, F.rot + 0.2]);
+      }
+    }
+    for (const id in shutters) props(id, shutters[id]);
+    for (const id in acs) props(id, acs[id]);
+    windows(win);
+    props('Barrel_01', drums); props('small_lpg_tank', lpg); props('plastic_crate_03', crates);
+    // cables: zigzag across the street, and runs along each facade on brackets
+    const cab = [];
+    for (let z = -6; z < 84; z += 5 + R() * 4) {
+      if (z > 47 && z < 59) continue; // the collapsed overpass
+      const y1 = 5.2 + R() * 1.4, y2 = 5.2 + R() * 1.4, dz = (R() - 0.5) * 6;
+      cab.push([-6, y1, z, 6, y2, z + dz, 0.35 + R() * 0.5]);
+      if (gfx && R() < 0.6) cab.push([-6, y1 - 0.2, z + 0.3, 6, y2 + 0.15, z + dz - 0.4, 0.5 + R() * 0.5]);
+    }
+    for (const F of [W, E]) for (let z = -8; z < 82; z += 8) cab.push([F.x + F.dir * 0.25, 5.9, z, F.x + F.dir * 0.25, 5.9, z + 8, 0.3], [F.x + F.dir * 0.32, 5.6, z, F.x + F.dir * 0.32, 5.6, z + 8, 0.35]);
+    // market square: a string of bulbs over the stalls
+    cab.push([-20, 4.2, 88, -4, 4.4, 112, 0.6]);
+    cables(cab, 0.014);
+    for (let i = 1; i < 10; i++) { const t = i / 10; glow(-20 + 16 * t, 4.2 + 0.2 * t - 4 * 0.6 * t * (1 - t) - 0.08, 88 + 24 * t, 0xffd08a, 0.07); }
+    // sodium wall lamps: a few real lights, the rest only glow
+    const lamps = [[E, 15], [W, 39], [E, 72], [W, 8], [E, 46]];
+    lamps.forEach(([F, z], i) => {
+      prop('security_light', F.x + F.dir * 0.2, 4.6, z, F.rot);
+      glow(F.x + F.dir * 0.45, 4.5, z, 0xffa040, 0.11);
+      if (i < (gfx ? 3 : 2)) { const l = new THREE.PointLight(0xff9a40, 9, 18, 1.6); l.position.set(F.x + F.dir * 1.0, 4.4, z); level.scene.add(l); }
+    });
+  }
   mission2.setup = function () {
     squaddie('Taisir', -1.5, 0, 0, PI, -1.5, 1.2);
     squaddie('Nafees', 1.5, 0, -0.5, PI, 1.5, 1.4);
@@ -593,19 +1008,48 @@
   // =====================================================================
   function mission3() {}
   mission3.build = function () {
-    newLevel({ env: 'overcast', bg: 0x6a7078, fog: [18, 95], sky: 0x9aa4ae, ground: 0x4a4438, hemi: 0.85, moon: 0.9, moonColor: 0xdfe4ea, rain: 0.1, center: [0, 14], groundColor: 0x5a5040 });
-    // the river: a flat dark plane beyond the bank (x < -8, outside the bounds)
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(40, 90), new THREE.MeshStandardMaterial({ color: 0x1c2a2e, roughness: 0.2, metalness: 0.4, transparent: true, opacity: 0.9 }));
-    water.rotation.x = -PI / 2; water.position.set(-28, 0.05, 14); level.scene.add(water);
-    // reed beds along the bank (visual only, you can walk through them)
-    for (let i = 0; i < 90; i++) kit().visBox(-8 + Math.random() * 4, 0, -26 + Math.random() * 74, -7.6 + Math.random() * 0.2, 1.4 + Math.random() * 0.8, -25.6 + Math.random() * 0.2, 'cloth', { noAO: true });
+    newLevel(lookCfg(2, { env: 'overcast', bg: 0x6a7078, fog: [18, 95], sky: 0x9aa4ae, ground: 0x4a4438, hemi: 0.85, moon: 0.9, moonColor: 0xdfe4ea, rain: 0.1, center: [0, 14], groundColor: 0x5a5040,
+      size: 48, groundRect: [-10.6, -150, 150, 150], groundTint: 0xb8aa98 }));
+    // the river (x < -10.6, outside the bounds) and the reed beds along the bank: see dressM3 (visual only, walk-through)
     // mudflat debris and a ruined hut on the east side
     box(2, 0, 4, 3.2, 1.2, 5, 'rubble'); kit().barrel(6, 12); kit().crate(-1, 24);
     box(8, 0, 18, 14, 2.8, 22, 'burnt', { tex: 2 });
     boundary(-10, -30, 26, 50);
+    // moored boats' bamboo stakes, the far bank's houses and trees in the haze
+    for (const [x, z] of M3_STAKES) kit().visBox(x - 0.07, -1.5, z - 0.07, x + 0.07, 1.4, z + 0.07, 'burnt', { noAO: true });
+    skyline(-150, -120, -150, 160, 24, 3, 10, 'plaster', 1, 0.05);
     finishLevel({ x0: -10, z0: -30, x1: 26, z1: 50 });
+    dressM3();
     setCP(4, 0, -24, 0);
   };
+  const M3_STAKES = [[-13.4, 4.2], [-16.2, 16.8], [-12.9, 35.2], [-11.6, -12]];
+  // M3 dressing: the murky river, a sloping mud bank, reeds, moored country boats, weeds and debris on the mudflat
+  function dressM3() {
+    const R = level.rnd, gfx = level.gfx;
+    const river = addWater({ kind: 'river', envIntensity: 0.7, width: 260, depth: 400, y: -0.22, center: [-10.2 - 130, 14], shoreLine: { at: [-10.9, 0], normal: [-1, 0] },
+      posts: M3_STAKES.map(([x, z]) => [x, z, 0.08]).concat([[-15.2, 5.2, 0.6], [-17.8, 18, 0.6], [-14.6, 36, 0.6]]) });
+    // the bank: wet mud sloping from the flat into the water
+    const set = VG.Assets && VG.Assets.pbr ? VG.safe('assets', () => VG.Assets.pbr('brown_mud_dry', [1, 75])) : null;
+    const bank = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 300), new THREE.MeshStandardMaterial({ color: 0x8a7c6a, roughness: 1, map: set ? set.map : null, normalMap: set ? set.normalMap : null, roughnessMap: set ? set.roughnessMap : null }));
+    bank.geometry.rotateX(-PI / 2); bank.geometry.rotateZ(0.21);
+    bank.position.set(-10.6 - 1.65, -0.36, 14); bank.receiveShadow = true; level.scene.add(bank);
+    // reeds: thick along the bank (where the old reed boxes were) and in the shallows
+    reeds(gfx ? 190 : 70, (r, i) => i % 4 === 3 ? [-10.4 - r() * 2.2, -0.25, -40 + r() * 100] : [-8.6 + Math.pow(r(), 1.6) * 4.6, 0, -26 + r() * 74], 2.0);
+    if (gfx) reeds(120, (r) => [-6 + r() * 30, 0, -28 + r() * 76], 0.7); // short grass tufts on the flat
+    // trees along the far bank between the houses
+    if (gfx) props('shrub_02#shrub_02_a', Array.from({ length: 22 }, (_, i) => [-142 + R() * 10, 0, -110 + i * 12 + R() * 6, R() * 6, 3 + R() * 2]), { castShadow: false });
+    // country boats tied to stakes, riding the river
+    boat(-15.2, 5.2, 0.25, 0x5f7e8a, { water: river, canopy: true, off: 0.3 });
+    boat(-17.8, 18, -0.15, 0x9a6a48, { water: river, off: 0.3 });
+    if (gfx) boat(-14.6, 36, 0.4, 0x6e8a6a, { water: river, canopy: true, off: 0.3 });
+    cables([[-13.4, 0.9, 4.2, -15.0, 0.25, 7.6, 0.15], [-16.2, 0.9, 16.8, -17.6, 0.25, 15.0, 0.15], [-12.9, 0.9, 35.2, -14.4, 0.25, 33.0, 0.15]], 0.012);
+    // weeds, a half-buried tyre, a drum on its side, a plastic container by the hut
+    if (gfx) props('weed_plant_02#weed_plant_02_a*', Array.from({ length: 14 }, () => [-4 + R() * 28, 0.01, -26 + R() * 72, R() * 6, 2.4 + R() * 1.4]));
+    props('shrub_04', Array.from({ length: gfx ? 18 : 6 }, () => [-6 + R() * 30, 0, -26 + R() * 72, R() * 6, 1.5 + R()]));
+    props('old_tyre', [[-2.5, 0.1, -8, 0.6, 1, 1.25], [16.5, 0.08, 23.4, 1.7, 1, PI / 2]]);
+    props('Barrel_01', [[14.8, 0.28, 17.2, 0.3, 1, PI / 2]]);
+    prop('industrial_pastic_container#0', 7.4, 0, 21, 0.4);
+  }
   mission3.setup = function () {
     squaddie('Taisir', 3, 0, -22, 0, -1.5, 1.2);
     squaddie('Nafees', 5, 0, -23, 0, 1.5, 1.4);
@@ -678,14 +1122,24 @@
   // =====================================================================
   function mission4() {}
   mission4.build = function () {
-    newLevel({ env: 'dusk', bg: 0x4a4038, fog: [30, 150], sky: 0xb4a490, ground: 0x4a4036, hemi: 0.85, moon: 1.2, moonColor: 0xffb070, rain: 0.3, shadows: +G.settings.gfx > 0, center: [0, 16], groundColor: 0x5a5448 });
-    // sea wall with a repaired section in the middle and a rail on top
+    newLevel(lookCfg(3, { env: 'dusk', bg: 0x4a4038, fog: [30, 150], sky: 0xb4a490, ground: 0x4a4036, hemi: 0.85, moon: 1.2, moonColor: 0xffb070, rain: 0.3, shadows: +G.settings.gfx > 0, center: [0, 16], groundColor: 0x5a5448,
+      size: 45, groundRect: [-150, -150, 150, 13.5] }));
+    // sea wall with a repaired section in the middle and a rail on top (posts and two bars: the sea shows between them)
     box(-30, 0, 12, 30, 1.3, 13.5, 'concrete', { tex: 4 });
     box(-3, 0, 12, 3, 1.3, 13.5, 'concrete', { tex: 2 });
-    kit().visBox(-30, 1.3, 12.2, 30, 1.9, 12.5, 'metal', { noAO: true });
-    // the sea beyond the wall (it rises during the surge)
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(400, 300), new THREE.MeshStandardMaterial({ color: 0x2a3a40, roughness: 0.3, metalness: 0.2 }));
-    sea.rotation.x = -PI / 2; sea.position.set(0, -0.4, 170); level.scene.add(sea); m4.sea = sea;
+    for (let x = -30; x <= 30.01; x += 2) kit().visBox(x - 0.04, 1.3, 12.31, x + 0.04, 1.9, 12.39, 'metal', { noAO: true });
+    kit().visBox(-30, 1.84, 12.3, 30, 1.9, 12.4, 'metal', { noAO: true }); kit().visBox(-30, 1.55, 12.32, 30, 1.59, 12.38, 'metal', { noAO: true });
+    kit().visBox(-90, 0, 12, -30, 1.3, 13.5, 'concrete', { tex: 4 }); kit().visBox(30, 0, 12, 90, 1.3, 13.5, 'concrete', { tex: 4 });
+    // the sea beyond the wall and the beach (it rises during the surge): animated water, or a plain plane without VG.Water
+    const water = addWater({ kind: 'sea', width: 700, depth: 340, y: -0.4, center: [0, 13.6 + 170], amp: look(3).water ? look(3).water.amp : 0.26,
+      shoreLine: { at: [0, 26], normal: [0, 1] }, foamWidth: 4.5, posts: [[-12, 15.6, 0.7], [-20, 16.2, 0.7], [11, 15.8, 0.7], [22, 16.4, 0.7]] });
+    let sea = water && water.mesh;
+    if (!sea) {
+      sea = new THREE.Mesh(new THREE.PlaneGeometry(400, 300), new THREE.MeshStandardMaterial({ color: 0x2a3a40, roughness: 0.3, metalness: 0.2 }));
+      sea.rotation.x = -PI / 2; sea.position.set(0, -0.4, 170); level.scene.add(sea);
+    }
+    m4.sea = sea; m4.water = water;
+    dressM4a();
     // relay post with its green lamp, a boat ramp to the east
     box(-1.2, 0, 4, 1.2, 2.4, 6, 'plywood', { tex: 1 });
     box(-0.1, 2.4, 4.9, 0.1, 4.6, 5.1, 'metal', { tex: 2 });
@@ -696,8 +1150,66 @@
     finishLevel({ x0: -30, z0: -6, x1: 30, z1: 11 });
     const lampL = new THREE.PointLight(0x40ff70, 1.2, 6, 2); lampL.position.set(0, 4.7, 5); level.scene.add(lampL);
     m4.lamp = lampL;
+    dressM4b();
     setCP(-1, 0, 7, PI);
   };
+  // M4 dressing: the beach below the wall, breakwater blocks, boats tied at the ramp, promenade lamps, the city behind.
+  // The surge itself is untouched (the script still raises m4.sea); the water only reacts to its height with a
+  // foam front running up the beach.
+  const BEACH_SLOPE = 0.04;
+  function dressM4a() {
+    skyline(-120, -62, 120, -62, 16, 7, 18, 'plaster', 1, 0.1); skyline(-150, -105, 150, -105, 12, 12, 30, 'concrete', 1, 0.08);
+  }
+  function dressM4b() {
+    const R = level.rnd, gfx = level.gfx;
+    // damp sand from the wall down into the sea (flat to z 16, then 4 cm per metre)
+    const set = VG.Assets && VG.Assets.pbr ? VG.safe('assets', () => VG.Assets.pbr('damp_beach_sand', [60, 14])) : null;
+    const bg = new THREE.PlaneGeometry(300, 70, 1, 28); bg.rotateX(-PI / 2);
+    const bp = bg.attributes.position;
+    for (let i = 0; i < bp.count; i++) { const z = bp.getZ(i) + 13.5 + 35; bp.setY(i, -Math.max(0, z - 16) * BEACH_SLOPE); }
+    bg.computeVertexNormals();
+    const beach = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: 0xb0a490, roughness: 1, map: set ? set.map : null, normalMap: set ? set.normalMap : null, roughnessMap: set ? set.roughnessMap : null }));
+    beach.position.set(0, 0, 13.5 + 35); beach.receiveShadow = true; level.scene.add(beach);
+    // breakwater blocks below the wall, clear of the steps in the middle
+    const bl = [];
+    for (let i = 0; i < (gfx ? 40 : 18); i++) { let x = -60 + R() * 120; if (x > -2 && x < 9) x += 12; bl.push([x, 0.25 + R() * 0.2, 14.2 + R() * 2.6, 0.9 + R() * 0.6, R() * 3, (R() - 0.5) * 0.6]); }
+    bl.push([-12, 0.3, 15.6, 1.3, 0.5, 0.2], [-20, 0.3, 16.2, 1.2, 1.4, -0.2], [11, 0.3, 15.8, 1.3, 2.2, 0.3], [22, 0.3, 16.4, 1.2, 0.2, -0.1]);
+    blocks(bl);
+    // boats tied off below the ramp, riding the swell; mooring lines to rings on the wall
+    if (m4.water) {
+      boat(15.2, 30, 0.08, 0x4f86a0, { water: m4.water, canopy: true, off: 0.32 });
+      boat(18.4, 31.5, -0.12, 0xa84a30, { water: m4.water, off: 0.32 });
+      if (gfx) boat(21.8, 30.5, 0.2, 0x5f8a5a, { water: m4.water, canopy: true, off: 0.32 });
+      cables([[15.6, 1.2, 13.6, 15.3, 0.3, 26.6, 0.4], [17.6, 1.2, 13.6, 18.2, 0.3, 28.0, 0.45], [19.6, 1.2, 13.6, 21.6, 0.3, 27.0, 0.45]], 0.012);
+    }
+    // promenade lamps against the wall; two light the scene, the rest glow
+    [-24, -12, 12, 24].forEach((x, i) => {
+      prop('street_lamp_01', x, 0, 11.4, PI);
+      glow(x, 3.75, 11.2, 0xffc070, 0.12);
+      if (i === 1 || i === 2) { const l = new THREE.PointLight(0xffb060, 6, 16, 1.6); l.position.set(x, 3.6, 10.8); level.scene.add(l); }
+    });
+    prop('lifebuoy', -6, 1.25, 12.25, 0); prop('lifebuoy', 8, 1.25, 12.25, 0);
+    props('Barrel_01', [[-28.5, 0, 10.5, 0.4], [-27.8, 0, 10.6, 1.3]]);
+    if (gfx) props('plastic_crate_03', [[26, 0, 10.6, 0.2], [26, 0.27, 10.6, -0.1], [26.6, 0, 10.5, 0.4]]);
+    // the surge: the water's own height drives the foam front and the waterline up the beach
+    const y0 = m4.sea.position.y;
+    level.anims.push(() => {
+      if (!m4.water) return;
+      const rise = Math.max(0, m4.sea.position.y - y0);
+      m4.water.setShoreShift(Math.min(13, rise / BEACH_SLOPE));
+      m4.water.setFoamFront(Math.min(1, rise * 1.6));
+    });
+  }
+  // Day 19, dawn after the storm: grey sky, wet stone (switched behind the title card)
+  function m4Dawn() {
+    if (level.sky && VG.Sky.applyWeather) {
+      VG.Sky.applyWeather(level.scene, null, look(3).finale || 'overcast');
+      skyTune({ wet: 0.55, exposureMul: 0.95 }); level.nvOn = null;
+    } else {
+      level.hemi.color.setHex(0x9fb0a4); level.hemi.intensity = 0.9; level.scene.fog.color.setHex(0x7d8a88); level.scene.background = new THREE.Color(0x7d8a88);
+      level.scene.fog.near = 25; level.scene.fog.far = 130;
+    }
+  }
   mission4.setup = function () {
     const t = squaddie('Taisir', -2.5, 0, 9.4, PI, 0, 0); t.follow = null; t.hold = true; t.holdYaw = PI;
     m4.heba = figure('Dr Heba', -0.8, 0, 9.6, PI, {});
@@ -734,8 +1246,7 @@
     // Day 19, dawn
     S.objective('');
     await S.card([['small', 'Patenga Sea Beach · Day 19 · 05:40'], ['small', 'Storm advisory in force. Wind only, per the bulletin.']], 2.6); guard(tk);
-    level.hemi.color.setHex(0x9fb0a4); level.hemi.intensity = 0.9; level.scene.fog.color.setHex(0x7d8a88); level.scene.background = new THREE.Color(0x7d8a88);
-    level.scene.fog.near = 25; level.scene.fog.far = 130;
+    m4Dawn();
     m4.lamp.intensity = 0.4;
     await moveAlong(m4.ahanaf, [[1.5, 9.2]], 1.3); guard(tk);
     S.objective('Wall at six. Last check-in at ten past.');
@@ -809,4 +1320,5 @@
   // test hook: jump straight to a chapter with a given psyche
   C._jump = (n, psyche, f) => { S.reset(); if (psyche) Object.assign(S.psyche, psyche); flags = f || {}; T.memories = []; startChapter(n); };
   C._flags = () => flags;
+  C._dev = { level: () => level, m4, m4Dawn }; // screenshot tooling (tools/campaign-shots.js)
 })();
