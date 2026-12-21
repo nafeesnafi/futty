@@ -106,8 +106,7 @@
 
   City.plan = plan;
   City._test = { PALETTE, SEED, FLOOR, GROUND, STREET, mulberry,
-    // async instanced models (not part of the merged geometry the tests measure): calls / tris per gfx
-    asyncCost: (gfx) => (gfx >= 2 ? { calls: 2, tris: 8 * 7137 } : { calls: 0, tris: 0 }) };
+  };
 
   const THREE = root.THREE;
   if (typeof THREE === 'undefined') return;
@@ -337,7 +336,7 @@
     x.clearRect(0, 0, 64, 256);
     for (let i = 0; i < 26; i++) {
       const sx = R() * 64, w = 1 + R() * 6, len = 80 + R() * 176;
-      const g = x.createLinearGradient(0, 0, 0, len); g.addColorStop(0, 'rgba(28,25,20,0.55)'); g.addColorStop(1, 'rgba(28,25,20,0)');
+      const g = x.createLinearGradient(0, 0, 0, len); g.addColorStop(0, 'rgba(26,23,18,0.8)'); g.addColorStop(0.35, 'rgba(26,23,18,0.45)'); g.addColorStop(1, 'rgba(26,23,18,0)');
       x.fillStyle = g; x.fillRect(sx, 0, w, len);
     }
     return cv;
@@ -413,7 +412,7 @@
   const SHUTCOL = [[1, 1, 1], [0.55, 0.75, 1], [0.6, 1, 0.7], [1, 0.85, 0.6], [0.9, 0.9, 0.9]];
   const W1 = [1, 1, 1];
 
-  function nearBuilding(BK, rowF, b, Q, acM) {
+  function nearBuilding(BK, rowF, b, Q) {
     const R = mulberry(b.seed);
     const pick = (a) => a[Math.floor(R() * a.length)];
     const f = frame(P(rowF, b.u0, 0, 0), rowF.n);
@@ -473,7 +472,7 @@
           fqR(winBucket(), f, uL, ys, uR, yt, -dd, W1, winCell());
           fbox(BK.trim, f, uL - 0.06, uR + 0.06, ys - 0.07, ys, -dd, 0.08, tc, 'ftlr');
         } else fqR(winBucket(), f, uL, ys, uR, yt, 0.015, W1, winCell());
-        if (Q.chajja) fbox(BK.trim, f, uL - 0.22, uR + 0.22, yt + 0.08, yt + 0.17, 0, 0.5, tc, 'ftdlr');
+        if (Q.chajja) fbox(BK.trim, f, uL - 0.22, uR + 0.22, yt + 0.08, yt + 0.17, 0, 0.5, tc, 'ftd');
         if (colType[k] === 'balc') {
           const bl = cu - ww_bw / 2 + 0.15, br = cu + ww_bw / 2 - 0.15, by = y0;
           fbox(BK.trim, f, bl, br, by - 0.06, by + 0.1, 0, 1.15, tc, 'ftdlr');
@@ -496,16 +495,14 @@
         } else if (R() < 0.2) { // AC unit beside the window
           const ax = uR + (Q.chajja ? 0.3 : 0.12);
           if (ax + 0.85 < W - 0.1) {
-            if (acM && acM.length < 8 && R() < 0.5) {
-              const p = P(f, ax + 0.42, ys - 0.1, 0.23);
-              acM.push(new THREE.Matrix4().compose(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(f.n[0], f.n[2])), new THREE.Vector3(1, 1, 1)));
-            } else {
-              fbox(BK.misc, f, ax, ax + 0.85, ys - 0.3, ys + 0.28, 0, 0.3, [0.62, 0.61, 0.58], 'tdlr');
-              fqR(BK.win, f, ax, ys - 0.3, ax + 0.85, ys + 0.28, 0.3, W1, cellRect(CELL.AC));
-            }
+            // procedural box with a drawn fan grille: the 7k-triangle AC model would blow the budget in the
+            // mirror pass on wet High/Ultra
+            fbox(BK.misc, f, ax, ax + 0.85, ys - 0.3, ys + 0.28, 0, 0.3, [0.62, 0.61, 0.58], 'tdlr');
+            fqR(BK.win, f, ax, ys - 0.3, ax + 0.85, ys + 0.28, 0.3, W1, cellRect(CELL.AC));
+            fbox(BK.misc, f, ax + 0.1, ax + 0.14, ys - 0.45, ys - 0.3, 0.05, 0.25, [0.2, 0.2, 0.2], 'flr');
           }
         }
-        if (Q.streaks && R() < 0.4) { const len = 0.8 + R() * 1.6; fqR(BK.streak, f, uL + 0.05, ys - 0.1 - len, uR - 0.05, ys - 0.07, 0.014, W1, [0, 0, 1, 1]); }
+        if (Q.streaks && R() < 0.6) { const len = 1 + R() * 2.2; fqR(BK.streak, f, uL + 0.05, ys - 0.1 - len, uR - 0.05, ys - 0.07, 0.014, W1, [0, 0, 1, 1]); }
       }
       // stacked signboards on the lower storeys (coaching centres, clinics, tailors...)
       if (s <= signFloors && R() < 0.8) {
@@ -524,8 +521,25 @@
       BK.sign.quad(P(f, u - 0.06, y0, 0.3), P(f, u - 0.06, y0, 1.2), P(f, u - 0.06, y1, 1.2), P(f, u - 0.06, y1, 0.3), [r[0], r[1], r[0], r[3], r[2], r[3], r[2], r[1]], W1);
     }
     // slab edges and parapet
-    for (let k = 0; k < b.floors; k++) { const y = GROUND + k * FLOOR; fbox(BK.trim, f, -0.06, W + 0.06, y - 0.12, y + 0.1, 0, 0.12, tc, 'ftd'); }
+    for (let k = 0; k < b.floors; k++) {
+      const y = GROUND + k * FLOOR;
+      fbox(BK.trim, f, -0.06, W + 0.06, y - 0.12, y + 0.1, 0, 0.12, tc, 'ftd');
+      if (Q.streaks && k > 0) for (let i = 0, n = Math.floor(R() * 3); i < n; i++) { // run-off below the slab edge
+        const w = 0.5 + R() * 1.6, u = R() * (W - w), len = 0.6 + R() * 2;
+        fqR(BK.streak, f, u, y - 0.12 - len, u + w, y - 0.12, 0.013, W1, [0, 0, 1, 1]);
+      }
+    }
     pl(f, 0, H, W, TOP, 0);
+    if (Q.roof && b.floors <= 9 && R() < 0.25) { // unfinished storey on the roof: bare columns with rebar
+      const cols = [], nu = Math.max(1, Math.round(W / 3.6)), nd = Math.max(1, Math.round(D / 3.6));
+      for (let i = 0; i <= nu; i++) for (const d of [-0.2, -D + 0.2]) cols.push([0.2 + (W - 0.4) * i / nu, d]);
+      for (let i = 1; i < nd; i++) for (const u of [0.2, W - 0.2]) cols.push([u, -0.2 - (D - 0.4) * i / nd]);
+      const ch = 1.2 + R() * 1.8;
+      for (const [u, d] of cols) {
+        fbox(BK.trim, f, u - 0.15, u + 0.15, TOP, TOP + ch, d - 0.15, d + 0.15, tc, 'fblrt');
+        for (const [a, c] of [[-0.09, -0.09], [0.07, -0.09], [-0.09, 0.07], [0.07, 0.07]]) fbox(BK.misc, f, u + a, u + a + 0.025, TOP + ch, TOP + ch + 0.5 + R() * 0.6, d + c, d + c + 0.025, [0.18, 0.08, 0.04], 'fblr');
+      }
+    }
     if (Q.streaks) for (let i = 0, n = 1 + Math.floor(R() * 3); i < n; i++) {
       const w = 1 + R() * 2.5, u = R() * (W - w), len = 2 + R() * 4;
       fqR(BK.streak, f, u, TOP - len, u + w, TOP - 0.02, 0.013, W1, [0, 0, 1, 1]);
@@ -561,7 +575,7 @@
       const pp = onHead ? P(f, su + sw / 2 + (R() - 0.5) * 0.8, 0, sdd + sd / 2) : P(f, 0.9 + R() * (W - 1.8), 0, -1 - R() * (D - 2));
       const y = onHead ? H + 2.6 : H + (Q.roof ? 0.7 : 0);
       if (!onHead && Q.roof) wbox(BK.misc, pp[0] - r, H, pp[2] - r, pp[0] + r, H + 0.7, pp[2] + r, [0.2, 0.19, 0.18], 'fblr');
-      cyl(BK.misc, pp[0], y, pp[2], r, r * 0.97, h, Q.roof ? 10 : 7, pick(TANK), true);
+      cyl(BK.misc, pp[0], y, pp[2], r, r * 0.97, h, Q.roof ? 8 : 6, pick(TANK), true);
     }
     if (Q.roof && R() < 0.6) { // TV antenna
       const p = P(f, 0.5 + R() * (W - 1), 0, -0.5 - R() * (D - 1)), h = 3 + R() * 2.5;
@@ -642,7 +656,7 @@
       for (let i = 0; i < nb; i++) {
         const y = arms[i % 2] + 0.15 - (i > 3 ? R() * 1.6 : 0), du = (R() - 0.5) * 1.6;
         const a = P(rowF, p.u + du * 0.2, y, p.d + (R() - 0.5) * 0.3), c = P(rowF, next.u + du * 0.2, next.h - (p.h - y), next.d + (R() - 0.5) * 0.3);
-        cable(BK.cable, a, c, 0.35 + R() * 1.1, 0.035 + R() * 0.02, [0.03, 0.03, 0.03], Q.cables ? 12 : 6);
+        cable(BK.cable, a, c, 0.35 + R() * 1.1, 0.035 + R() * 0.02, [0.03, 0.03, 0.03], Q.cables ? 9 : 6);
       }
     }
   }
@@ -793,15 +807,14 @@
     const pl = plan(Bd, SEED);
     const Q = {
       recess: gfx >= 1, chajja: gfx >= 1, balcony: gfx >= 1, laundry: gfx >= 1, streaks: gfx >= 1, roof: gfx >= 1,
-      sideWindows: gfx >= 1, signs: true, cables: gfx >= 1, palmSeg: gfx >= 1 ? 6 : 4, palmSides: gfx >= 1 ? 6 : 4, fronds: gfx >= 2 ? 13 : gfx >= 1 ? 11 : 8,
+      sideWindows: gfx >= 1, signs: true, cables: gfx >= 1, palmSeg: gfx >= 1 ? 6 : 4, palmSides: gfx >= 1 ? 6 : 4, fronds: gfx >= 2 ? 12 : gfx >= 1 ? 11 : 8,
     };
     const BK = {};
     for (const k of ['plasterA', 'plasterB', 'plasterC', 'trim', 'shutter', 'win', 'winLit', 'grill', 'misc', 'cable', 'miscFar', 'sign', 'streak', 'frond', 'facade', 'sea']) BK[k] = new Bucket();
     BK.cable.dbl = true;
     const rowFrames = pl.rows.map((r) => frame([r.o[0], 0, r.o[1]], [r.n[0], 0, r.n[1]]));
-    const acM = gfx >= 2 && VG.Assets && VG.Assets.instanced ? [] : null;
 
-    for (const b of pl.near) nearBuilding(BK, rowFrames[b.row], b, Q, acM);
+    for (const b of pl.near) nearBuilding(BK, rowFrames[b.row], b, Q);
     // footpaths along the building fronts
     if (gfx >= 1) pl.rows.forEach((r, i) => fbox(BK.trim, rowFrames[i], 0, r.L, 0, 0.15, 0, 1.8, setCol('T', [0.3, 0.29, 0.27]), 'ftlr', 0.5));
     // poles + cables; drops from poles to the facades
@@ -857,15 +870,6 @@
       const me = cur;
       const go = () => { if (cur !== me) return; try { composeSigns(tex.signCanvas, false, 1717); tex.sign.needsUpdate = true; } catch (e) { console.warn('[city] signs', e); } };
       (VG.Signs.ready && VG.Signs.ready.then ? VG.Signs.ready : Promise.resolve()).then(go, go);
-    }
-    // real AC units on the near facades (High/Ultra only)
-    if (acM && acM.length) {
-      VG.Assets.instanced('exterior_aircon_unit#exterior_aircon_unit', acM, { castShadow: false, receiveShadow: true }).then((g) => {
-        if (City.root !== group) return;
-        group.add(g);
-        g.updateMatrixWorld(true);
-        if (VG.MatFX && VG.MatFX.patchScene) VG.safe ? VG.safe('city', () => VG.MatFX.patchScene(g, { quality: gfx })) : VG.MatFX.patchScene(g, { quality: gfx });
-      }).catch((e) => console.warn('[city] ac', e));
     }
     return group;
   };

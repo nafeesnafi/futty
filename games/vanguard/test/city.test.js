@@ -9,25 +9,26 @@ require('../js/city.js');
 const City = globalThis.VG.City;
 const T = City._test;
 const BOUNDS = { x0: -46, x1: 46, z0: -56, z1: 56 };
-// whole-frame budgets over the gfx 0 baseline (shot.js: main pass + shadow pass)
-const LIMIT = { 0: { calls: 40, tris: 500000 }, 1: { calls: 100, tris: 500000 }, 2: { calls: 150, tris: 500000 }, 3: { calls: 150, tris: 500000 } };
+// budgets per frame over the city-less scene. Measured by tools/shot.js (whole frame incl. shadows; on wet
+// High/Ultra also the street mirror pass, which redraws every non-shadow pass once more): the estimate counts the
+// main + shadow passes and, for gfx >= 2, one more main pass for the mirror. Everything is merged (no async models).
+const LIMIT = { 0: { calls: 40, tris: 250000 }, 1: { calls: 100, tris: 250000 }, 2: { calls: 150, tris: 250000 }, 3: { calls: 150, tris: 250000 } };
 
 function build(gfx) {
   const scene = new THREE.Scene();
   const g = City.buildCompound(scene, gfx, BOUNDS);
   return { scene, g };
 }
-function cost(g, gfx) {
+function cost(g, gfx) { // calls / triangles drawn by the city in one frame
   let calls = 0, tris = 0;
   g.traverse((o) => {
     if (!o.isMesh || !o.visible) return;
     const n = o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3;
     const inst = o.isInstancedMesh ? o.count : 1;
-    const passes = 1 + (o.castShadow ? 1 : 0);
+    const passes = 1 + (o.castShadow ? 1 : 0) + (gfx >= 2 ? 1 : 0);
     calls += passes; tris += n * inst * passes;
   });
-  const a = T.asyncCost(gfx);
-  return { calls: calls + a.calls, tris: tris + a.tris };
+  return { calls, tris };
 }
 function hashGeo(g) {
   let h = 0;
@@ -87,7 +88,6 @@ for (const gfx of [0, 1, 2, 3]) {
     console.log('gfx', gfx, 'meshes', g.children.length, 'calls', c.calls, 'tris', c.tris);
     assert.ok(c.calls <= LIMIT[gfx].calls, 'calls ' + c.calls);
     assert.ok(c.tris <= LIMIT[gfx].tris, 'tris ' + c.tris);
-    if (gfx === 0) assert.deepStrictEqual(T.asyncCost(0), { calls: 0, tris: 0 }, 'no async models on Low');
   });
 }
 
