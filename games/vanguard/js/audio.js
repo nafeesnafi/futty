@@ -274,6 +274,7 @@
   // Campaign sound design: score, weather, radio, breathing, trauma layers
   // =====================================================================
   A.ctx = () => ctx;
+  A.bus = () => dry; // dry mix bus (Islands vehicles, radio and ambience connect here)
   // everything (except sounds routed around it) goes through this low-pass: used for time dilation / underwater
   A.setMuffle = function (freq, time) {
     if (!ctx) return;

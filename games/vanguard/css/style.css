@@ -382,7 +382,7 @@ body.touch #voiceList { left: 150px; top: 10px; }
 .warn b { display: block; color: #ff7a5a; letter-spacing: 3px; margin-bottom: 4px; }
 body.campaign #radarWrap, body.campaign #topCenter, body.campaign #killfeed, body.campaign #streaks,
 body.campaign #board, body.campaign #popups, body.campaign #banner, body.campaign #voiceList { display: none !important; }
-body:not(.campaign) .tb.story { display: none !important; }
+body:not(.campaign):not(.islands) .tb.story { display: none !important; }
 #touch .tb.story { top: 30%; width: 50px; height: 50px; font-size: 11px; }
 #tLight { left: calc(16px + env(safe-area-inset-left)); }
 #tNV { left: calc(74px + env(safe-area-inset-left)); }
@@ -459,4 +459,21 @@ body.deciding #crosshair, body.deciding #aimName, body.letterbox #aimName, body.
   font: 700 17px Rajdhani, sans-serif; letter-spacing: 2px; color: #f2e6c8; text-shadow: 0 1px 4px #000; }
 #touch #tUse { left: auto; right: calc(186px + env(safe-area-inset-right)); top: auto; bottom: 170px; width: 64px; height: 64px; display: none; border-color: rgba(255,220,140,.8); }
 #touch #tUse.show { display: flex; }
-body:not(.campaign) #useHint { display: none; }
+body:not(.campaign):not(.islands) #useHint { display: none; }
+
+/* ---------- Islands free roam ---------- */
+body.islands #scoreBar, body.islands #goal, body.islands #streaks, body.islands #killfeed, body.islands #board { display: none !important; }
+#isPanel { position: fixed; right: calc(24px + env(safe-area-inset-right)); bottom: 132px; z-index: 6; pointer-events: none; text-align: right;
+  font: 700 15px Rajdhani, sans-serif; letter-spacing: 1.5px; color: #f2f4ee; text-shadow: 0 1px 3px #000; display: none; }
+body.islands #isPanel { display: block; }
+#isPanel .place { font-size: 13px; color: #cfe0b8; }
+#isPanel .speed { font-size: 34px; line-height: 1; }
+#isPanel .speed small { font-size: 13px; margin-left: 4px; color: #cfd6c8; }
+#isPanel .radio { font-size: 13px; color: #ffd98a; }
+#isPanel .bar { width: 160px; height: 5px; margin: 4px 0 0 auto; background: rgba(255,255,255,.15); }
+#isPanel .bar i { display: block; height: 100%; background: #9fd356; }
+#isSub { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 6; pointer-events: none; max-width: 80vw; text-align: center;
+  font: 600 18px 'Noto Sans Bengali', Rajdhani, sans-serif; color: #fff; text-shadow: 0 1px 4px #000; display: none; }
+body.islands #isSub.on { display: block; }
+#isSub b { color: #ffd98a; margin-right: 8px; }
+#isSub small { display: block; font: 500 14px Rajdhani, sans-serif; color: #d8dccf; }

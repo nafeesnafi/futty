@@ -128,7 +128,7 @@
     ['w1', 'Assault rifle', 'Digit1'], ['w2', 'SMG', 'Digit2'], ['w3', 'Sniper rifle', 'Digit3'],
     ['uav', 'UAV', 'Digit4'], ['air', 'Airstrike', 'Digit5'], ['board', 'Scoreboard (hold)', 'Tab'], ['fps', 'FPS counter', 'Backquote', 'KeyF'],
     ['talk', 'Push to talk (online)', 'KeyV'],
-    ['light', 'Flashlight (campaign)', 'KeyL'], ['nv', 'Night vision (campaign)', 'KeyN'], ['use', 'Examine (campaign)', 'KeyF', 'KeyE'],
+    ['light', 'Flashlight (campaign)', 'KeyL'], ['nv', 'Night vision (campaign) · next radio station (islands)', 'KeyN'], ['use', 'Examine (campaign)', 'KeyF', 'KeyE'],
   ];
   const DEF = {}, CANON = {}; for (const [a, , c, k] of ACTIONS) { DEF[a] = c; CANON[a] = k || c; }
   const DEFAULT_CODES = new Set(Object.values(DEF).concat(Object.values(CANON)));
@@ -299,6 +299,9 @@
       }
       endT = h.t; bestA = null;
       if (near(x, z)) { FX.impact(x, y, z, h.n[0], h.n[1], h.n[2], h.mat); if (Math.random() < 0.4) A.impact(h.mat, x, z); }
+      // optional modules react to bullets (Islands: props, vehicles, water splashes)
+      if (h.box && h.box.onHit) VG.safe('onHit', () => h.box.onHit(x, y, z, dir, def, shooter, h));
+      if (G.onBulletHit) VG.safe('onBulletHit', () => G.onBulletHit(x, y, z, dir, def, shooter, h));
       break;
     }
     if (bestA) {
@@ -450,8 +453,13 @@
       HUD.setDeath(false); G.deathCam = null; VG.Campaign.onRespawn();
       return;
     }
+    if (sx === undefined && G.mode === 'islands' && VG.Islands && VG.Islands.respawn) { // nearest safe spot / safehouse
+      p.reset(); VG.Islands.respawn(p); p.pitch = 0;
+      HUD.setDeath(false); G.deathCam = null;
+      return;
+    }
     const [x, z, yaw] = sx === undefined ? pickSpawn(p) : [sx, sz, syaw];
-    p.reset(); p.pos.set(x, 0, z); p.yaw = yaw; p.pitch = 0;
+    p.reset(); p.pos.set(x, P.groundY ? P.groundY(x, z) : 0, z); p.yaw = yaw; p.pitch = 0;
     HUD.setDeath(false); G.deathCam = null;
   };
   // host: a player left mid-match, a bot takes over their soldier (same id, so everyone keeps their puppet)
@@ -491,7 +499,7 @@
   }
 
   function checkWin() {
-    if (G.ended || G.mode === 'campaign') return;
+    if (G.ended || G.mode === 'campaign' || G.mode === 'islands') return;
     if (G.mode === 'tdm') {
       if (G.teamKills[0] >= G.killGoal || G.teamKills[1] >= G.killGoal) endMatch();
     } else if (G.actors.some(a => a.kills >= G.killGoal)) endMatch();
@@ -671,13 +679,15 @@
   G.quitToMenu = (fromNet) => quitToMenu(fromNet);
   // undo everything the campaign changes on the shared engine
   G.resetModeState = function () {
-    G.keepBodies = false; G.speedMul = 1; G.recoilMul = 1; G.cinematic = false; G.freezeAI = false; G.camHook = null;
+    if (VG.Islands && VG.Islands.active) VG.safe('islands', () => VG.Islands.stop());
+    G.keepBodies = false; G.speedMul = 1; G.recoilMul = 1; G.cinematic = false; G.freezeAI = false; G.camHook = null; G.driveHook = null;
     document.body.classList.remove('campaign');
     if (VG.Trauma) VG.Trauma.reset();
     if (G.player) G.player.tremor = 0;
   };
   function quitToMenu(fromNet) {
     if (G.mode === 'campaign' && VG.Campaign) VG.Campaign.stop();
+    if (VG.Islands && VG.Islands.active) VG.safe('islands', () => VG.Islands.stop());
     if (!fromNet && VG.Net && VG.Net.role) VG.Net.leave();
     G.net = null; G.online = null;
     G.running = false; G.paused = false;
@@ -696,7 +706,7 @@
     if (!G.running || !renderer) { input.pressed = {}; return; }
     if (!G.paused || G.net) {
       if (G.ended) { G.endT += real; G.timeScale = G.endT < 2.4 ? 0.25 : 1; if (G.endT > 3.2) { showEnd(); return; } }
-      if (G.mode === 'campaign') G.timeLeft = 1e9;
+      if (G.mode === 'campaign' || G.mode === 'islands') G.timeLeft = 1e9;
       const dt = real * G.timeScale;
       G.now += dt;
       if (!G.ended) G.timeLeft -= dt;
@@ -723,7 +733,9 @@
     const p = G.player, now = G.now;
     if (input.pressed.Digit4) useUav();
     if (input.pressed.Digit5) useAirstrike();
-    if (p.alive) p.update(dt, G.ended || G.paused || G.cinematic ? { down: {}, pressed: {}, mouse: [false, false, false], wheel: 0 } : input, now);
+    const pin = G.ended || G.paused || G.cinematic ? { down: {}, pressed: {}, mouse: [false, false, false], wheel: 0 } : input;
+    // a module that takes over the body (driving a vehicle) returns true and moves the player itself
+    if (p.alive) { if (!(G.driveHook && VG.safe('drive', () => G.driveHook(dt, pin, now)))) p.update(dt, pin, now); }
     else deathCam(dt);
     for (const b of G.bots) { if (G.freezeAI && b.alive) b.animate(0, now); else b.update(dt, now); }
     for (const r of G.remotes) r.update(dt, now);
