@@ -707,7 +707,8 @@
     ensureDom();
     S.open = true; document.body.classList.add('mapopen');
     if (!S.view) S.view = { cx: 0, cz: -300, s: Math.min(innerWidth, innerHeight) / 4600 };
-    const p = posOf(G); if (!S.view.moved) { S.view.cx = p[0] * 0.5; S.view.cz = p[1] * 0.5; }
+    const p = posOf(G); // first time: the whole archipelago leaning toward you; later: centred on you, same zoom
+    if (!S.view.moved) { S.view.cx = p[0] * 0.5; S.view.cz = p[1] * 0.5; } else { S.view.cx = p[0]; S.view.cz = p[1]; }
     if (document.pointerLockElement) document.exitPointerLock(); // pointerlockchange pauses the game
     if (!G.paused) G.setPaused(true);
     draw();
