@@ -1163,6 +1163,7 @@
     return { cab, doors };
   }
   function useFn(b, u, p) {
+    if (I.Econ && I.Econ.intercept && VG.safe('econ', () => I.Econ.intercept(b, u, p))) return; // prices: hospital fee, arms counter, garage rent
     const G = VG.Game, H = VG.HUD;
     const say = (a, s) => { if (H && H.banner) H.banner(a, s); if (VG.Audio && VG.Audio.ui) VG.Audio.ui(); };
     if (u.fn === 'hospital') { p.health = 100; say('TREATED · সুস্থ', b.name || 'Hospital'); }
