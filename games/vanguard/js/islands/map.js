@@ -486,6 +486,15 @@
     c.strokeStyle = '#8a6a44'; c.lineWidth = Math.max(4, 2.5 / k);
     for (const p of M.piers) { c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[2], p[3]); c.stroke(); }
   }
+  function drawBuildings(c, cx, cz, reach) {
+    const L = VG.Buildings && VG.Buildings.list; if (!L || !L.length) return;
+    c.fillStyle = 'rgba(66,70,78,.9)';
+    for (const b of L) {
+      const r = b.rect; if (!r) continue;
+      if (reach && (Math.abs(r.x0 - cx) > reach * 1.5 || Math.abs(r.z0 - cz) > reach * 1.5)) continue;
+      c.fillRect(r.x0, r.z0, r.x1 - r.x0, r.z1 - r.z0);
+    }
+  }
   function drawRoute(c, k, from) {
     const r = S.route; if (!r) return;
     const P = r.pts, i0 = Math.max(0, from || 0);
@@ -532,6 +541,7 @@
     const sx = clamp((cx - rr - B.x0) / mpp, 0, sz - 1), sy = clamp((cz - rr - B.z0) / mpp, 0, sz - 1);
     const sw = clamp(rr * 2 / mpp, 1, sz - sx), sh = clamp(rr * 2 / mpp, 1, sz - sy);
     c.drawImage(S.base, sx, sy, sw, sh, B.x0 + sx * mpp, B.z0 + sy * mpp, sw * mpp, sh * mpp);
+    drawBuildings(c, cx, cz, S.range);
     drawRoads(c, k, cx, cz, S.range);
     drawRoute(c, k, S.idx);
     for (const f of I.radarExtra || []) VG.safe('radar', () => f(c, G, k));
@@ -639,6 +649,7 @@
     c.translate(W / 2, H / 2); c.scale(k, k); c.translate(-v.cx, -v.cz);
     c.imageSmoothingEnabled = true;
     if (S.base) c.drawImage(S.base, B.x0, B.z0, B.x1 - B.x0, B.z1 - B.z0);
+    if (k > 0.2) drawBuildings(c, 0, 0, 0);
     drawRoads(c, k, 0, 0, 0);
     c.drawImage(fogCanvas(), B.x0, B.z0, B.x1 - B.x0, B.z1 - B.z0);
     drawRoute(c, k, 0);
@@ -654,6 +665,7 @@
     c.textAlign = 'center'; c.textBaseline = 'middle';
     for (const isl of I.ISLANDS) {
       const [x, y] = worldToScreen(isl.x, isl.z - isl.R * 0.62);
+      if (y < 64 || y > H - 30 || x < -200 || x > W + 200) continue;
       c.font = '700 ' + clamp(Math.round(k * 60), 14, 30) + 'px ' + FONT; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.65)'; c.fillStyle = '#fff';
       c.strokeText(isl.bn, x, y); c.fillText(isl.bn, x, y);
       c.font = '600 ' + clamp(Math.round(k * 40), 11, 20) + 'px ' + FONT; c.fillStyle = '#d6e4ea';
@@ -790,7 +802,7 @@
     if (!gpsEl) { gpsEl = document.createElement('div'); gpsEl.id = 'isGps'; ($('hud') || document.body).appendChild(gpsEl); }
     if (!turn) { gpsEl.classList.remove('on'); S.hint = ''; return; }
     const tx = M.TURN_TEXT[turn.dir] || ['', ''];
-    const html = '<span class="a">' + (ARROW[turn.dir] || '↑') + '</span><div class="d">' + fmtDist(turn.dist) + '</div><div>' + tx[0] + ' · ' + tx[1] + '</div><div class="s">' + fmtDist(left) + ' to waypoint</div>';
+    const html = '<span class="a">' + (ARROW[turn.dir] || '↑') + '</span><div class="d">' + fmtDist(turn.dist) + '</div><div>' + tx[0] + '</div><div>' + tx[1] + '</div><div class="s">' + fmtDist(left) + ' to waypoint</div>';
     if (html !== S.hint) { gpsEl.innerHTML = html; S.hint = html; }
     gpsEl.classList.add('on');
   }
@@ -866,7 +878,9 @@
       if (!r) { gpsPanel(null); return; }
       const tr = M.track(r, x, z, S.idx);
       S.idx = tr.idx;
-      if (tr.off > M.REROUTE_M) { S.offT += real; if (M.shouldReroute(tr.off, S.offT)) { reroute(); return; } } else S.offT = 0;
+      if (tr.off > M.REROUTE_M) S.offT += real || dt || 0.016; else S.offT = 0;
+      S.dbg = [Math.round(tr.off), +S.offT.toFixed(2), tr.idx];
+      if (M.shouldReroute(tr.off, S.offT)) { reroute(); S.rerouted = (S.rerouted || 0) + 1; return; }
       if (Math.hypot(S.wp[0] - x, S.wp[1] - z) < 22) {
         toast('পৌঁছেছেন · ARRIVED', 'গন্তব্যে পৌঁছেছেন', 'You reached the waypoint'); M.clearWaypoint(); return;
       }
