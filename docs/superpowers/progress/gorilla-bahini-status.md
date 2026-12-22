@@ -36,21 +36,22 @@ islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
 | 3 | Buildings: high-rises with lifts, hospital, armory, garage, safehouse, terminal, tower, hangars, AERD interiors | ✅ First version: 126 city buildings, 12 enterable towers (stairs, lifts, roofs), all functional buildings, port/airport/army/village/beach/AERD (AERD interiors simple) |
 | 4 | Audio: Bangla music, radio, place sounds, Chittagonian dialogue | ✅ First version: 4 procedural radio stations (N switches), place ambience, 25 Chittagonian lines with subtitles (need a native speaker check) |
 | 5 | Physics: ragdolls, props, explosions, splashes, wind | ✅ First version: verlet ragdolls + firing range at the army base, exploding barrels/LPG, vehicle fires, splashes, tree sway |
-| 6 | Air: plane, helicopter, AERD rockets, parachute | ⏳ After vehicles |
-| 7 | AI: NPCs, pedestrians, traffic, police/army response, world simulation | ⏳ After world |
+| 6 | Air: plane, helicopter, AERD rockets, parachute | ✅ First version: 3 planes (runway take-off/landing), 3 helicopters (airport, army, tower roof), Tara-1 rocket launch, parachute + fall damage |
+| 7 | AI: NPCs, pedestrians, traffic, police/army response, world simulation | ✅ First version: left-hand traffic, pedestrians who flee and talk, trouble level 0-5 with police, army squads and an attack helicopter |
 | 8 | Economy & interactive world: taka, shops, restaurants, property, activities | ⏳ After buildings |
 | 9 | Map & navigation: map screen, GPS routes, minimap, landmarks | ⏳ After world |
 | 10 | Gameplay: missions, XP, progression, collectibles | ⏳ Last |
 | 11 | Online sync for vehicles; integration and budgets | ⏳ Last |
 
 ## Known issues
+- Islands AI: no traffic lights or overtaking; police can snag on building corners; the attack helicopter flies a fixed orbit; aircraft in flight can't be shot.
 - Islands: driven vehicles can't be shot yet; rickshaw can't climb steep hills; bullets don't pass windows; lift from a middle floor only goes down; speech is standard Bangla.
 - Voices speak standard Bangla (no Chittagonian accent available); record lines into `assets/voice/` to replace them.
 - Cars and CNGs are fairly blocky; rain doubles drawing cost (reflections).
 - Mission 2 is heavy to draw; Mission 4 looks washed out toward the sun.
 
 ## How to continue
-Say "continue the Gorilla Bahini plan". Next: air (6), life/AI (7), economy (8), map (9), gameplay (10), online sync (11).
+Say "continue the Gorilla Bahini plan". Next: economy (8), map (9), gameplay (10), online sync (11).
 
 ## How to test Islands
-Menu → ISLANDS · FREE ROAM. F near a vehicle or door to use it, W/S/A/D drive, Space handbrake, R horn, N next radio station. Hospital heals, armory refills ammo, garage spawns a vehicle, safehouse saves your spot. Firing range with dummies at the army base (south island).
+Menu → ISLANDS · FREE ROAM. F near a vehicle or door to use it, W/S/A/D drive, Space handbrake, R horn, N next radio station. Hospital heals, armory refills ammo, garage spawns a vehicle, safehouse saves your spot. Firing range with dummies at the army base (south island). Planes at the airport (Shift/C throttle, W/S pitch, A/D bank), helicopters (Space/Shift up, C down), the rocket at the AERD pad on the jungle island; F or Space opens the parachute.
