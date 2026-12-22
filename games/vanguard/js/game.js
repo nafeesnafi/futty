@@ -299,6 +299,9 @@
       }
       endT = h.t; bestA = null;
       if (near(x, z)) { FX.impact(x, y, z, h.n[0], h.n[1], h.n[2], h.mat); if (Math.random() < 0.4) A.impact(h.mat, x, z); }
+      // optional modules react to bullets (Islands: props, vehicles, water splashes)
+      if (h.box && h.box.onHit) VG.safe('onHit', () => h.box.onHit(x, y, z, dir, def, shooter, h));
+      if (G.onBulletHit) VG.safe('onBulletHit', () => G.onBulletHit(x, y, z, dir, def, shooter, h));
       break;
     }
     if (bestA) {
