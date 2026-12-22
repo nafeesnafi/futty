@@ -200,6 +200,7 @@
     const c = radarCtx, g = game, p = g.player, R = 100, scale = 2.4 / PXM;
     const b = VG.Map.BOUNDS;
     c.clearRect(0, 0, 200, 200);
+    if (g.mode === 'islands' && VG.Islands && VG.Islands.drawRadar) { VG.safe('radar', () => VG.Islands.drawRadar(c, g, R)); return; }
     c.save();
     c.beginPath(); c.arc(R, R, R - 1, 0, Math.PI * 2); c.clip();
     c.fillStyle = 'rgba(12,16,13,.85)'; c.fillRect(0, 0, 200, 200);

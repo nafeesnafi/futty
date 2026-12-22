@@ -10,7 +10,41 @@
   P.GRAVITY = 17;
 
   P.remove = function (b) { b.dead = true; };
-  P.reset = function () { P.boxes = []; P.ladders = []; grid = new Map(); };
+  // Terrain hooks (Islands mode). null = the flat ground at y = 0 every other mode uses.
+  //   P.groundAt(x, z, y)  -> walkable ground height under a body whose feet are at y (bridges, swimming floor)
+  //   P.surfaceAt(x, z, y) -> first solid or water surface for rays (bullets, line of sight)
+  //   P.surfaceMat(x, z)   -> impact material of that surface ('asphalt' when missing)
+  P.groundAt = null; P.surfaceAt = null; P.surfaceMat = null;
+  P.reset = function () { P.boxes = []; P.ladders = []; grid = new Map(); P.groundAt = P.surfaceAt = P.surfaceMat = null; };
+  const groundY = (x, z, y) => (P.groundAt ? P.groundAt(x, z, y) : 0);
+  P.groundY = groundY;
+  // where a ray meets the ground: t in [0, maxT) or -1. Flat ground: exact; terrain: march + bisection.
+  function rayGround(ox, oy, oz, dx, dy, dz, maxT) {
+    if (!P.surfaceAt) {
+      if (dy < -1e-6) { const tg = -oy / dy; if (tg >= 0 && tg < maxT) return tg; }
+      return -1;
+    }
+    const S = P.surfaceAt;
+    let t0 = 0, f0 = oy - S(ox, oz, oy);
+    if (f0 <= 0) return 0;
+    while (t0 < maxT) {
+      const step = t0 < 30 ? 1.5 : 4;
+      const t1 = Math.min(maxT, t0 + step);
+      const y1 = oy + dy * t1, f1 = y1 - S(ox + dx * t1, oz + dz * t1, y1);
+      if (f1 <= 0) {
+        let a = t0, b = t1;
+        for (let i = 0; i < 7; i++) { const m = (a + b) * 0.5, ym = oy + dy * m; if (ym - S(ox + dx * m, oz + dz * m, ym) > 0) a = m; else b = m; }
+        return b < maxT ? b : -1;
+      }
+      // climbing above anything the terrain can reach: no hit possible further on
+      if (dy > 0 && y1 > (P.surfaceTop || 1e9)) return -1;
+      t0 = t1; f0 = f1;
+      if (t1 >= maxT) break;
+    }
+    return -1;
+  }
+  P.rayGround = rayGround;
+  const groundMat = (x, z) => (P.surfaceMat ? P.surfaceMat(x, z) || 'asphalt' : 'asphalt');
 
   // b = { x0,y0,z0,x1,y1,z1, mat, pen (bullets pass), walk (bots walk on top) }
   P.add = function (b) {
@@ -88,9 +122,9 @@
       if (t >= 0 && t < best) { best = t; bb = list[i]; ax = P.nAxis; sg = P.nSign; }
     }
     let ground = false;
-    if (dy < -1e-6) { const tg = -oy / dy; if (tg >= 0 && tg < best) { best = tg; ground = true; } }
+    { const tg = rayGround(ox, oy, oz, dx, dy, dz, best); if (tg >= 0 && tg < best) { best = tg; ground = true; } }
     if (!ground && !bb) return null;
-    hit.t = best; hit.box = ground ? null : bb; hit.mat = ground ? 'asphalt' : bb.mat;
+    hit.t = best; hit.box = ground ? null : bb; hit.mat = ground ? groundMat(ox + dx * best, oz + dz * best) : bb.mat;
     hit.nx = hit.ny = hit.nz = 0;
     if (ground || ax === -1) hit.ny = 1; else if (ax === 0) hit.nx = sg; else if (ax === 1) hit.ny = sg; else hit.nz = sg;
     return hit;
@@ -109,7 +143,7 @@
         res.push({ t, tExit: P.tExit, box: list[i], mat: list[i].mat, n });
       }
     }
-    if (dy < -1e-6) { const tg = -oy / dy; if (tg >= 0 && tg < maxDist) res.push({ t: tg, tExit: tg, box: null, mat: 'asphalt', n: [0, 1, 0] }); }
+    { const tg = rayGround(ox, oy, oz, dx, dy, dz, maxDist); if (tg >= 0) res.push({ t: tg, tExit: tg, box: null, mat: groundMat(ox + dx * tg, oz + dz * tg), n: [0, 1, 0] }); }
     res.sort((a, b) => a.t - b.t);
     return res;
   };
@@ -168,15 +202,16 @@
       if (e.vel.y > 0 && p.y + e.height - b.y0 < 0.6) { p.y = b.y0 - e.height - 1e-3; e.vel.y = 0; }
       else { p.y = b.y1; if (e.vel.y < 0) e.vel.y = 0; e.onGround = true; }
     }
-    if (p.y <= 0) { p.y = 0; if (e.vel.y < 0) e.vel.y = 0; e.onGround = true; }
-    // ground snap: stick to stairs/ledges when walking down instead of floating off
+    const gy = groundY(p.x, p.z, p.y);
+    if (p.y <= gy) { p.y = gy; if (e.vel.y < 0) e.vel.y = 0; e.onGround = true; }
+    // ground snap: stick to stairs/ledges (and slopes) when walking down instead of floating off
     if (!e.onGround && wasGround && e.vel.y <= 0 && !e.climbing) {
-      let top = p.y <= 0.45 ? 0 : -1;
+      let top = p.y <= gy + 0.45 ? gy : -1e9;
       for (let i = 0; i < list.length; i++) {
         const b = list[i];
         if (p.x + r > b.x0 && p.x - r < b.x1 && p.z + r > b.z0 && p.z - r < b.z1 && b.y1 <= p.y + 0.01 && b.y1 >= p.y - 0.45 && b.y1 > top) top = b.y1;
       }
-      if (top >= 0) { e.stepUp -= (p.y - top); p.y = top; e.vel.y = 0; e.onGround = true; }
+      if (top > -1e8) { e.stepUp -= (p.y - top); p.y = top; e.vel.y = 0; e.onGround = true; }
     }
     // ceiling stays the job of the caller (crouch checks P.fits before standing up)
   };

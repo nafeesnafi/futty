@@ -1,6 +1,6 @@
 # Gorilla Bahini: live status
 
-Kept up to date after every merge. Last update: 2026-12-21 (paused) · Branch `claude/relaxed-wozniak-ka3nip` (pushed)
+Kept up to date after every merge. Last update: 2026-12-22 (continued in Claude Duet) · Branch `claude/relaxed-wozniak-ka3nip` (pushed)
 
 Plans: realism `docs/superpowers/plans/2026-12-14-gorilla-bahini-realism.md` ·
 islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
@@ -31,7 +31,7 @@ islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
 ## Islands mode
 | # | System | Status |
 |---|---|---|
-| 1 | World: 7 islands, sea, roads, bridges, full airport, AERD space center | ⏸ Paused (unfinished work saved on this machine) |
+| 1 | World: 7 islands, sea, roads, bridges, full airport, AERD space center | ✅ First version: terrain streaming, sea, 3 bridges, roads, runway, trees, radar, mode start/stop |
 | 2 | Vehicles: every car, jeep, CNG, rickshaw, microbus, pickup, boat drivable | ⏸ Paused (unfinished work saved on this machine) |
 | 3 | Buildings: high-rises with lifts, hospital, armory, garage, safehouse, terminal, tower, hangars, AERD interiors | ⏸ Paused (unfinished work saved on this machine) |
 | 4 | Audio: Bangla music, radio, place sounds, Chittagonian dialogue | ⏸ Paused (unfinished work saved on this machine) |
