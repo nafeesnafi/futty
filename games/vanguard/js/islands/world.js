@@ -938,7 +938,7 @@
     updateTerrain({ x: SPAWN.x, z: SPAWN.z }, 999); // everything in view at the start
     if (VG.Render && VG.Render.setGround) VG.Render.setGround(null);
     G.spawns = [[SPAWN.x, SPAWN.z]];
-    G.camera.far = 2600; G.camera.updateProjectionMatrix();
+    G.camera.far = 2600; G.camera.near = 0.25; G.camera.updateProjectionMatrix(); // keeps depth precise enough for the AO pass
     document.body.classList.add('islands');
     G.built = 'islands';
     // other modules (vehicles, buildings, audio, physics, air, life...)
@@ -974,7 +974,7 @@
     W = null; I.active = false; I.world = null;
     if (G) {
       G.driving = null; G.driveHook = null; G.speedMul = 1;
-      if (G.camera) { G.camera.far = 900; G.camera.updateProjectionMatrix(); }
+      if (G.camera) { G.camera.far = 900; G.camera.near = 0.1; G.camera.updateProjectionMatrix(); }
       if (G.built === 'islands') G.built = null;
       if (G.vmRoot) G.vmRoot.visible = true;
     }

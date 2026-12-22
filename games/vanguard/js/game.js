@@ -128,7 +128,7 @@
     ['w1', 'Assault rifle', 'Digit1'], ['w2', 'SMG', 'Digit2'], ['w3', 'Sniper rifle', 'Digit3'],
     ['uav', 'UAV', 'Digit4'], ['air', 'Airstrike', 'Digit5'], ['board', 'Scoreboard (hold)', 'Tab'], ['fps', 'FPS counter', 'Backquote', 'KeyF'],
     ['talk', 'Push to talk (online)', 'KeyV'],
-    ['light', 'Flashlight (campaign)', 'KeyL'], ['nv', 'Night vision (campaign)', 'KeyN'], ['use', 'Examine (campaign)', 'KeyF', 'KeyE'],
+    ['light', 'Flashlight (campaign)', 'KeyL'], ['nv', 'Night vision (campaign) · next radio station (islands)', 'KeyN'], ['use', 'Examine (campaign)', 'KeyF', 'KeyE'],
   ];
   const DEF = {}, CANON = {}; for (const [a, , c, k] of ACTIONS) { DEF[a] = c; CANON[a] = k || c; }
   const DEFAULT_CODES = new Set(Object.values(DEF).concat(Object.values(CANON)));
