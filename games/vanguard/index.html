@@ -105,7 +105,7 @@
     <button id="campBtn" class="btn camp">CAMPAIGN · LAST SIGNAL</button>
     <button id="islandsBtn" class="btn camp">ISLANDS · FREE ROAM</button>
     <button id="playBtn" class="btn">DEPLOY VS BOTS</button>
-    <button id="onlineBtn" class="btn ghost">PLAY ONLINE · 1V1 / 2V2 / 4V4</button>
+    <button id="onlineBtn" class="btn ghost">PLAY ONLINE · 1V1 / 2V2 / 4V4 · ISLANDS</button>
     <button id="keysBtn" class="btn ghost">CONTROLS</button>
     <div id="record"></div>
     <details class="controls">
@@ -165,9 +165,12 @@
 <div id="online" class="screen hidden">
   <div class="menuBox glass">
     <div class="logo small">PLAY ONLINE</div>
-    <div class="tagline">Team deathmatch with friends · bots fill empty slots</div>
+    <div class="tagline">Team deathmatch with friends · bots fill empty slots · or roam the Islands together</div>
     <div id="onHome">
       <label class="field">Your callsign <input id="onName" maxlength="12" placeholder="Player" autocomplete="off"></label>
+      <div class="onRow">
+        <select id="onMode" aria-label="Game mode"><option value="tdm" selected>Team deathmatch</option><option value="islands">Islands free roam (2–4 players)</option></select>
+      </div>
       <div class="onRow">
         <select id="onSize" aria-label="Format"><option value="1">1v1</option><option value="2" selected>2v2</option><option value="4">4v4</option></select>
         <button id="onCreate" class="btn">CREATE LOBBY</button>
@@ -182,11 +185,13 @@
       <div class="codeBox"><span>LOBBY CODE</span><b id="onCodeShow"></b><button id="onCopy" class="btn ghost">COPY INVITE LINK</button></div>
       <div id="onFormat" class="tagline"></div>
       <div class="teams">
-        <div><h4 class="ta">TEAM A</h4><ul id="onTeam0"></ul></div>
-        <div><h4 class="tb2">TEAM B</h4><ul id="onTeam1"></ul></div>
+        <div><h4 class="ta" id="onTeamAHead">TEAM A</h4><ul id="onTeam0"></ul></div>
+        <div id="onTeamB"><h4 class="tb2">TEAM B</h4><ul id="onTeam1"></ul></div>
       </div>
       <div class="onRow" id="onSizeRow">
+        <select id="onMode2" aria-label="Game mode"><option value="tdm">Team deathmatch</option><option value="islands">Islands free roam</option></select>
         <select id="onSize2" aria-label="Format"><option value="1">1v1</option><option value="2">2v2</option><option value="4">4v4</option></select>
+        <select id="onPvp" aria-label="Friendly fire" class="hidden"><option value="on">Friendly fire on</option><option value="off">Friendly fire off</option></select>
       </div>
       <button id="onSwitch" class="btn ghost">SWITCH TEAM</button>
       <div class="onRow voiceRow">

@@ -2,6 +2,9 @@
 // runs the match (bots, health, kills, spawns) and relays everything. Each player moves their own soldier
 // and reports their own hits (favour-the-shooter), so shooting feels instant even with some latency.
 // Empty slots are filled with bots; a bot takes over if a player leaves mid-match.
+// Islands free roam (mode 'islands', up to 4 players, join mid-session) uses the same lobby and links; its game
+// messages are handled by js/islands/online.js (VG.IslandsOnline). ?netloop=1 swaps PeerJS for an in-browser
+// loopback (BroadcastChannel between tabs of one browser) for local two-tab testing.
 (function () {
   const VG = window.VG, G = VG.Game;
   const $ = (id) => document.getElementById(id);
@@ -16,8 +19,12 @@
 
   const N = VG.Net = {
     role: null, peer: null, code: '', size: 2, players: [], me: null, conns: new Map(), host: null,
-    inMatch: false, sendT: 0, error: '',
+    inMatch: false, sendT: 0, error: '', mode: 'tdm', pvp: true,
   };
+  const ISLANDS_MAX = 4;
+  const IO = () => VG.IslandsOnline;
+  const islands = () => N.mode === 'islands' && !!IO();
+  const maxPlayers = () => (islands() ? ISLANDS_MAX : N.size * 2);
 
   const r2 = (v) => Math.round(v * 100) / 100;
   const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d || 0);
@@ -50,6 +57,49 @@
     return 'Something went wrong with the connection. Please try again.';
   }
 
+  // ---------- loopback transport (?netloop=1): tabs of one browser, no servers; mimics a PeerJS DataConnection ----------
+  const LOOP = new URLSearchParams(location.search).get('netloop') === '1' && typeof BroadcastChannel !== 'undefined';
+  const Loop = {
+    conn(bc, me, other) {
+      const h = {}, c = {
+        relay: false, loop: true, open: false, peer: other, closedFlag: false,
+        on(ev, fn) { (h[ev] = h[ev] || []).push(fn); return c; },
+        emit(ev, x) { for (const fn of h[ev] || []) { try { fn(x); } catch (e) { console.error(e); } } },
+        send(d) { if (c.open) bc.postMessage({ k: 'd', from: me, to: other, d }); },
+        close() { if (c.closedFlag) return; bc.postMessage({ k: 'bye', from: me, to: other }); c.gone(); },
+        gone() { if (c.closedFlag) return; c.closedFlag = true; c.open = false; c.emit('close'); },
+      };
+      return c;
+    },
+    listen(code, onConn) {
+      const bc = new BroadcastChannel('vgloop-' + code), conns = new Map();
+      bc.onmessage = (e) => {
+        const m = e.data || {};
+        if (m.k === 'hi' && !conns.has(m.from)) {
+          const c = Loop.conn(bc, 'host', m.from); conns.set(m.from, c);
+          onConn(c); bc.postMessage({ k: 'ok', from: 'host', to: m.from });
+          setTimeout(() => { if (!c.closedFlag) { c.open = true; c.emit('open'); } }, 0);
+        } else if (m.to === 'host' && conns.has(m.from)) {
+          const c = conns.get(m.from);
+          if (m.k === 'd' && c.open) c.emit('data', m.d); else if (m.k === 'bye') { conns.delete(m.from); c.gone(); }
+        }
+      };
+      return { ready: true, close() { for (const c of conns.values()) c.close(); bc.close(); } };
+    },
+    dial(code) {
+      const bc = new BroadcastChannel('vgloop-' + code), me = 'g' + Math.random().toString(36).slice(2, 9), c = Loop.conn(bc, me, 'host');
+      bc.onmessage = (e) => {
+        const m = e.data || {};
+        if (m.to !== me) return;
+        if (m.k === 'ok' && !c.open && !c.closedFlag) { c.open = true; c.emit('open'); } else if (m.k === 'd' && c.open) c.emit('data', m.d); else if (m.k === 'bye') c.gone();
+      };
+      const hi = setInterval(() => { if (c.open || c.closedFlag) { clearInterval(hi); return; } bc.postMessage({ k: 'hi', from: me }); }, 300);
+      bc.postMessage({ k: 'hi', from: me });
+      const close0 = c.close; c.close = () => { close0(); setTimeout(() => bc.close(), 50); };
+      return c;
+    },
+  };
+
   // ---------- sending ----------
   function sendConn(c, m) { if (c && c.open) { try { c.send(m); } catch (_) { /* dropped */ } } }
   function toHost(m) { sendConn(N.host, m); }
@@ -63,6 +113,7 @@
     try { if (N.host) N.host.close(); } catch (_) { /* ignore */ }
     try { if (N.peer) N.peer.destroy(); } catch (_) { /* ignore */ }
     try { if (N.relay) N.relay.close(); } catch (_) { /* ignore */ }
+    if (N.inMatch && N.mode === 'islands' && IO()) VG.safe('islands-online', () => IO().end());
     N.peer = null; N.host = null; N.relay = null; N.conns = new Map(); N.inMatch = false; N.players = [];
     G.net = null;
   }
@@ -70,15 +121,21 @@
   // ---------- lobby: host ----------
   function create() {
     destroy();
+    if (LOOP) { createNow(null); return; }
     if (!window.Peer && !window.FSRelay) return fail('Online play needs the PeerJS library, which didn\'t load.');
     status('Creating lobby…'); withIce(createNow);
   }
   function createNow(ice) {
     destroy();
     N.role = 'host'; N.code = makeCode(); N.size = +$('onSize').value; N.me = 'h'; N.error = '';
+    N.mode = $('onMode') && $('onMode').value === 'islands' ? 'islands' : 'tdm';
     N.players = [{ id: 'h', name: myName(), team: 0, pid: PREFIX + N.code }];
     N.nextId = 1;
     status('Creating lobby…'); render();
+    if (LOOP) { // local testing: no servers at all
+      N.relay = Loop.listen(N.code, acceptGuest); N.peer = { open: true, destroy() {} };
+      status(''); render(); return;
+    }
     // guests reach us directly (WebRTC) or, when their network blocks that, through the internet relay
     if (window.FSRelay) {
       const relay = N.relay = FSRelay.listen('vanguard', N.code, acceptGuest);
@@ -99,8 +156,8 @@
   }
   function acceptGuest(conn) {
     conn.on('open', () => {
-      if (N.players.length >= N.size * 2) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return; }
-      if (N.inMatch) { conn.send({ t: 'busy' }); setTimeout(() => conn.close(), 300); return; }
+      if (N.players.length >= maxPlayers()) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 300); return; }
+      if (N.inMatch && !islands()) { conn.send({ t: 'busy' }); setTimeout(() => conn.close(), 300); return; }
       const id = 'p' + N.nextId++;
       conn.vgId = id; N.conns.set(id, conn);
       conn.on('data', (m) => onHostData(id, m));
@@ -111,12 +168,13 @@
 
   function teamCount(t) { return N.players.filter(p => p.team === t).length; }
   function sendLobby() {
-    const base = { t: 'lobby', size: N.size, code: N.code, players: N.players.map(p => ({ id: p.id, name: p.name, team: p.team, pid: p.pid })) };
+    const base = { t: 'lobby', size: N.size, code: N.code, mode: N.mode, pvp: N.pvp ? 1 : 0, players: N.players.map(p => ({ id: p.id, name: p.name, team: p.team, pid: p.pid })) };
     for (const id of N.conns.keys()) sendTo(id, Object.assign({ you: id }, base));
     render();
     if (VG.Voice) VG.Voice.sync();
   }
   function rebalance() {
+    if (N.mode === 'islands') return; // free roam: no teams
     // keep every team within the format's size
     for (const p of N.players) if (teamCount(p.team) > N.size) p.team = 1 - p.team;
   }
@@ -131,13 +189,18 @@
         if (m.v !== PROTOCOL) { sendTo(id, { t: 'reject' }); return; }
         if (pl) return;
         const team = teamCount(0) <= teamCount(1) ? 0 : 1;
-        N.players.push({ id, name: str(m.name) || 'Player', team, pid: c && !c.relay ? c.peer : null, relay: !!(c && c.relay) });
+        N.players.push({ id, name: str(m.name) || 'Player', team, pid: c && !c.relay && !c.loop ? c.peer : null, relay: !!(c && c.relay) });
+        if (N.inMatch && islands()) { // free roam: join the running session
+          VG.safe('islands-online', () => IO().joined(id, N.players.find(p => p.id === id).name));
+          sendTo(id, islandsStartMsg(id)); sendLobby(); return; // the lobby list keeps voice chat in step
+        }
         sendLobby(); return;
       }
       case 'team':
         if (pl && !N.inMatch && teamCount(1 - pl.team) < N.size) { pl.team = 1 - pl.team; sendLobby(); }
         return;
     }
+    if (N.inMatch && islands()) { if (pl) VG.safe('islands-online', () => IO().onData(id, m)); return; }
     if (!N.inMatch || !G.running) return;
     const a = G.byId && G.byId.get(id);
     if (!a) return;
@@ -174,6 +237,7 @@
     N.conns.delete(id);
     const name = i >= 0 ? N.players[i].name : 'A player';
     if (i >= 0) N.players.splice(i, 1);
+    if (N.inMatch && islands()) { VG.safe('islands-online', () => IO().left(id, name)); sendLobby(); return; }
     if (N.inMatch && G.running && G.byId && G.byId.has(id)) {
       G.replaceWithBot(id);
       broadcast({ t: 'left', name });
@@ -186,6 +250,7 @@
     code = cleanCode(code);
     if (code.length !== 6) { N.error = 'Lobby codes are 6 characters, like K7QX2M.'; render(); return; }
     destroy();
+    if (LOOP) { N.role = 'guest'; N.code = code; N.error = ''; status('Connecting…'); render(); const c = N.host = Loop.dial(code); wireHost(c); return; }
     if (!window.Peer && !window.FSRelay) return fail('Online play needs the PeerJS library, which didn\'t load.');
     status('Connecting…'); withIce(ice => joinNow(code, ice));
   }
@@ -247,9 +312,12 @@
       case 'full': return fail('That lobby is full.');
       case 'busy': return fail('That lobby is already in a match. Try again when it ends.');
       case 'reject': return fail('The host is on a different version of the game. Both of you should reload the page.');
-      case 'lobby': N.players = m.players || []; N.size = m.size; N.me = m.you; if (!N.inMatch) render(); if (VG.Voice) VG.Voice.sync(); return;
-      case 'start': return startMatch(m.roster, m.you, m.size, m.diff, m.wx);
+      case 'lobby': N.players = m.players || []; N.size = m.size; N.me = m.you; N.mode = m.mode === 'islands' ? 'islands' : 'tdm'; N.pvp = m.pvp !== 0; if (!N.inMatch) render(); if (VG.Voice) VG.Voice.sync(); return;
+      case 'start':
+        if (m.mode === 'islands') return startIslands(m);
+        return startMatch(m.roster, m.you, m.size, m.diff, m.wx);
     }
+    if (N.inMatch && islands()) { VG.safe('islands-online', () => IO().onData('h', m)); return; }
     if (!N.inMatch || !G.running) return;
     switch (m.t) {
       case 's': applySnap(m); break;
@@ -273,8 +341,31 @@
   function botNames(n, taken) {
     return VG.CALLSIGNS.filter(c => !taken.includes(c)).sort(() => Math.random() - 0.5).slice(0, n);
   }
+  // ---------- islands free roam ----------
+  function islandsStartMsg(you) {
+    return { t: 'start', mode: 'islands', you, pvp: N.pvp ? 1 : 0, wx: N.wx, roster: N.players.map(p => ({ id: p.id, name: p.name })),
+      own: IO() && IO().owners ? IO().owners() : {} };
+  }
+  function startIslands(m) {
+    if (!IO()) return fail('This build has no online Islands mode.');
+    N.inMatch = true; N.mode = 'islands'; N.pvp = m.pvp !== 0; N.lastHost = performance.now();
+    for (const c of N.conns.values()) c.vgSeen = performance.now();
+    $('online').classList.add('hidden');
+    IO().begin({ role: N.role, me: m.you, roster: m.roster || [], pvp: N.pvp, wx: G.WX.indexOf(m.wx) >= 0 ? m.wx : null, own: m.own || {} });
+  }
+  // transport for online.js: guest -> host; host -> every guest (except one); to one player (guests go via the host)
+  N.isend = function (m, except) { if (N.role === 'host') broadcast(m, except); else toHost(m); };
+  N.isendTo = function (id, m) { if (N.role === 'host') sendTo(id, m); else toHost(Object.assign({ to: id }, m)); };
+  N.ipeers = function () { return [...N.conns.keys()]; };
+
   function hostStart() {
     if (N.role !== 'host') return;
+    if (N.mode === 'islands') {
+      N.wx = G.resolveWx(G.settings.wx);
+      for (const id of N.conns.keys()) sendTo(id, islandsStartMsg(id));
+      startIslands(islandsStartMsg('h'));
+      return;
+    }
     rebalance();
     const roster = [];
     const names = botNames(N.size * 2, N.players.map(p => p.name));
@@ -306,13 +397,10 @@
     const now = performance.now();
     if (N.role === 'guest') {
       if (p.alive && !(slow && N.host && N.host.relay)) toHost({ t: 'me', s: [r2(p.pos.x), r2(p.pos.y), r2(p.pos.z), r2(p.yaw), r2(p.pitch), r2(p.height), VG.WEAPON_ORDER.indexOf(p.cur), p.score, r2(p.lean || 0)] });
-      if (now - (N.lastHost || now) > 15000) hostGone();
+      housekeep(now);
       return;
     }
-    // drop players who went silent (closed tab, lost connection) so a bot can take over
-    for (const [id, c] of N.conns) {
-      if (c.vgSeen && now - c.vgSeen > 15000) { try { c.close(); } catch (_) { /* ignore */ } guestLeft(id); }
-    }
+    housekeep(now);
     // host snapshot: every actor's state, team scores, clock
     const a = [];
     for (const e of G.actors) {
@@ -323,6 +411,16 @@
     const snap = { t: 's', a, tk: G.teamKills, tl: Math.round(G.timeLeft) };
     for (const c of N.conns.values()) if (!(slow && c.relay)) sendConn(c, snap);
   };
+
+  // drop players who went silent (closed tab, lost connection) so a bot can take over; guests notice a silent host
+  function housekeep(now) {
+    const quiet = islands() ? 45000 : 15000; // free roam: a slow machine may still be building the islands
+    if (N.role === 'guest') { if (now - (N.lastHost || now) > quiet) hostGone(); return; }
+    for (const [id, c] of N.conns) {
+      if (c.vgSeen && now - c.vgSeen > quiet) { try { c.close(); } catch (_) { /* ignore */ } guestLeft(id); }
+    }
+  }
+  N.housekeep = () => housekeep(performance.now());
 
   function applySnap(m) {
     if (Array.isArray(m.tk)) G.teamKills = m.tk;
@@ -387,7 +485,10 @@
     $('online').classList.remove('hidden');
     if (N.role === 'host') sendLobby(); else render();
   };
-  N.leave = function () { destroy(); N.role = null; render(); };
+  N.leave = function () {
+    if (N.holdLeave) { N.holdLeave = false; return; } // the Islands world build starting our own online session
+    destroy(); N.role = null; render();
+  };
 
   // ---------- UI ----------
   function status(s) { $('onStatus').textContent = s; }
@@ -406,14 +507,24 @@
     $('onError').textContent = N.error || '';
     if (!inLobby) return;
     $('onCodeShow').textContent = N.code;
-    $('onFormat').textContent = `${N.size}V${N.size} TEAM DEATHMATCH · FIRST TO ${GOALS[N.size]}`;
-    for (const t of [0, 1]) {
+    const isl = N.mode === 'islands', host = N.role === 'host', show = (id, on) => { const e = $(id); if (e) e.classList.toggle('hidden', !on); };
+    $('onFormat').textContent = isl ? `ISLANDS FREE ROAM · UP TO ${ISLANDS_MAX} PLAYERS · ${N.pvp ? 'FRIENDLY FIRE ON' : 'FRIENDLY FIRE OFF'}`
+      : `${N.size}V${N.size} TEAM DEATHMATCH · FIRST TO ${GOALS[N.size]}`;
+    show('onTeamB', !isl); show('onSwitch', !isl); show('onSize2', !isl); show('onPvp', isl && host);
+    if ($('onTeamAHead')) $('onTeamAHead').textContent = isl ? 'PLAYERS' : 'TEAM A';
+    if ($('onMode2')) $('onMode2').value = N.mode;
+    if ($('onPvp')) $('onPvp').value = N.pvp ? 'on' : 'off';
+    $('onStart').textContent = isl ? 'START FREE ROAM' : 'START MATCH';
+    $('onWait').textContent = isl ? 'Waiting for the host to start the free roam…' : 'Waiting for the host to start the match…';
+    if (isl) {
+      $('onTeam0').innerHTML = N.players.map(p => `<li class="${p.id === N.me ? 'me' : ''}">${p.name}${p.id === 'h' ? ' <i>HOST</i>' : ''}</li>`).join('')
+        + '<li class="bot">Open slot</li>'.repeat(Math.max(0, ISLANDS_MAX - N.players.length));
+    } else for (const t of [0, 1]) {
       const ul = $('onTeam' + t), list = N.players.filter(p => p.team === t);
       let html = list.map(p => `<li class="${p.id === N.me ? 'me' : ''}">${p.name}${p.id === 'h' ? ' <i>HOST</i>' : ''}</li>`).join('');
       for (let k = list.length; k < N.size; k++) html += '<li class="bot">Bot</li>';
       ul.innerHTML = html;
     }
-    const host = N.role === 'host';
     $('onStart').classList.toggle('hidden', !host);
     $('onSizeRow').classList.toggle('hidden', !host);
     $('onWait').classList.toggle('hidden', host);
@@ -428,6 +539,7 @@
     VG.Audio.init(); VG.Audio.ui();
     $('menu').classList.add('hidden'); $('online').classList.remove('hidden'); render();
   });
+  if ($('onMode')) $('onMode').addEventListener('change', () => $('onSize').classList.toggle('hidden', $('onMode').value === 'islands'));
   $('onCreate').addEventListener('click', () => { VG.Audio.ui(); store.set('fsg.vanguard.name', myName()); create(); });
   $('onJoin').addEventListener('click', () => { VG.Audio.ui(); store.set('fsg.vanguard.name', myName()); join($('onCode').value); });
   $('onCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('onJoin').click(); });
@@ -442,6 +554,14 @@
     N.size = s; rebalance(); sendLobby(); status('');
   });
   $('onStart').addEventListener('click', () => { VG.Audio.ui(); hostStart(); });
+  // game mode (host, in the lobby): team deathmatch or Islands free roam with optional friendly fire
+  if ($('onMode2')) $('onMode2').addEventListener('change', () => {
+    const md = $('onMode2').value === 'islands' ? 'islands' : 'tdm';
+    if (md === 'islands' && N.players.length > ISLANDS_MAX) { $('onMode2').value = N.mode; status(`Free roam takes up to ${ISLANDS_MAX} players.`); return; }
+    if (md === 'tdm' && N.players.length > N.size * 2) { $('onMode2').value = N.mode; status(`Too many players for ${N.size}v${N.size}.`); return; }
+    N.mode = md; rebalance(); sendLobby(); status('');
+  });
+  if ($('onPvp')) $('onPvp').addEventListener('change', () => { N.pvp = $('onPvp').value !== 'off'; sendLobby(); });
   $('onCopy').addEventListener('click', () => {
     const u = new URL(location.href.split(/[?#]/)[0]), q = new URLSearchParams(location.search);
     u.searchParams.set('join', N.code);
