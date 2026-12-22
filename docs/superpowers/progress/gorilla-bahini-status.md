@@ -38,10 +38,10 @@ islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
 | 5 | Physics: ragdolls, props, explosions, splashes, wind | ✅ First version: verlet ragdolls + firing range at the army base, exploding barrels/LPG, vehicle fires, splashes, tree sway |
 | 6 | Air: plane, helicopter, AERD rockets, parachute | ✅ First version: 3 planes, 3 helicopters, Tara-1 rocket, parachute + fall damage |
 | 7 | AI: NPCs, pedestrians, traffic, police/army response, world simulation | ✅ First version: left-hand traffic, pedestrians, trouble level 0-5 (police, army, attack helicopter) |
-| 8 | Economy & interactive world: taka, shops, restaurants, property, activities | 🔨 In progress (Claude Duet) |
+| 8 | Economy & interactive world: taka, shops, restaurants, property, activities | ✅ First version: wallet, 23 shops, ATMs, 5 properties with income, boat race, street cricket (no carrom yet) |
 | 9 | Map & navigation: map screen, GPS routes, minimap, landmarks | ✅ Full map (M), A* GPS with reroute, minimap, fog and discovery |
-| 10 | Gameplay: missions, XP, progression, collectibles | 🔨 In progress (Claude Duet) |
-| 11 | Online sync for vehicles; integration and budgets | 🔨 In progress (Claude Duet) |
+| 10 | Gameplay: missions, XP, progression, collectibles | ✅ First version: 11 missions, levels 1–20 with unlocks, 50 Shapla badges |
+| 11 | Online sync for vehicles; integration and budgets | ✅ First version: online Islands free roam for 2–4 players, driver-owned vehicle sync; traffic, people and money stay per player |
 
 ## Known issues
 - Islands: driven vehicles can't be shot yet; rickshaw can't climb steep hills; bullets don't pass windows; lift from a middle floor only goes down; speech is standard Bangla.
@@ -50,7 +50,7 @@ islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
 - Mission 2 is heavy to draw; Mission 4 looks washed out toward the sun.
 
 ## How to continue
-Say "continue the Gorilla Bahini plan". Next: economy (8), gameplay (10), online sync (11) — being built in Claude Duet, pushed part by part.
+Say "continue the Gorilla Bahini plan". Every Islands system has a first version. Next: polish and playtesting (carrom, shared traffic online, native-speaker check of the Chittagonian lines).
 
 ## How to test Islands
 Menu → ISLANDS · FREE ROAM. F near a vehicle or door to use it, W/S/A/D drive, Space handbrake, R horn, N next radio station. Hospital heals, armory refills ammo, garage spawns a vehicle, safehouse saves your spot. Firing range with dummies at the army base (south island).

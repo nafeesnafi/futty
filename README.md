@@ -269,6 +269,16 @@ Bots patrol, react to gunfire, strafe in fights and retreat to cover when they a
 (Recruit / Regular / Veteran) changes their reaction time, accuracy and damage.
 Code: `games/vanguard/js/` (map, physics, nav, player, bots, weapons, fx, post, textures, hud, audio, game).
 
+### Islands · Free roam
+Menu → **ISLANDS · FREE ROAM**: seven invented islands off Chattogram (the Nil Sagar islands) to explore and fight in.
+- **Get around:** F near a car, jeep, pickup, microbus, CNG, rickshaw, boat, plane or helicopter to use it. Driving: W/S/A/D, Space handbrake, R horn, N next radio station. Plane: Shift/C throttle, W/S pitch, A/D bank. Helicopter: Space/Shift up, C down. F or Space opens the parachute. M opens the map; click to set a GPS route.
+- **The city:** 12 towers to enter (stairs, lifts, rooftop helipads). The hospital heals, the arms counter sells ammo, garages give vehicles and the safehouse saves your spot.
+- **Living world:** traffic on the left, people on the streets, and a 0–5 trouble level that brings police, army jeeps and an attack helicopter.
+- **Money (৳):** shops, restaurants, ATMs, property that earns income, a boat race and street cricket.
+- **Missions:** 11 missions from givers on the map, levels 1–20, 50 hidden Shapla badges.
+- **Online:** PLAY ONLINE → mode "Islands free roam" for 2–4 players.
+Code: `games/vanguard/js/islands/` (world, map, vehicles, buildings, air, life, sound, props, economy, missions, online).
+
 ## 🥋 Sepia Duel (2D fighting, vs bot, 2 players or online)
 
 A side-view one-on-one fighting game on a sunset dojo stage. Rook (rust gi) and Ash (slate gi) fight
