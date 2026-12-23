@@ -38,6 +38,14 @@ const path = require('path'); const label = process.argv[2] || 'isl', gfx = +(pr
     return true;
   });
   if (ok) { await p.waitForTimeout(9000); await p.screenshot({ path: out + label + '-4-street.png', timeout: 120000 }); }
+  // the Mustafa Group of Industries HQ from up the avenue
+  const hq = await p.evaluate(() => {
+    const l = (VG.Buildings.landmarks || [])[0]; if (!l) return false;
+    const pl = VG.Game.player, n = [Math.sin(l.front), Math.cos(l.front)], x = l.x + n[0] * 95, z = l.z + n[1] * 95;
+    pl.pos.x = x; pl.pos.z = z; pl.pos.y = VG.Islands.heightAt(x, z) + 0.1; pl.yaw = l.front; if ('pitch' in pl) pl.pitch = 0.42;
+    return true;
+  });
+  if (hq) { await p.waitForTimeout(9000); await p.screenshot({ path: out + label + '-5-hq.png', timeout: 120000 }); }
   console.log('errors:', errs.slice(0, 3));
   await b.close(); srv.removeAllListeners('exit'); srv.kill();
 })();

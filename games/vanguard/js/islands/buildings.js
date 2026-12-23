@@ -658,6 +658,8 @@
       }
     }
 
+    const landmarks = brandCity(out);
+
     // ---------------- the other islands ----------------
     port(X); airport(X); army(X); village(X); beach(X); aerd(X);
 
@@ -669,7 +671,39 @@
       g.top = Math.max(g.top, b.top || 0);
     }
     for (const g of Object.values(groups)) { g.x = (g.x0 + g.x1) / 2; g.z = (g.z0 + g.z1) / 2; g.r = Math.hypot(g.x1 - g.x0, g.z1 - g.z0) / 2; }
-    return { buildings: out, helipads, groups, decals, rejected };
+    B.landmarks = landmarks;
+    return { buildings: out, helipads, groups, decals, rejected, landmarks };
+  }
+
+  // the Mustafa group: HQ (the tallest shell downtown, glass, a crown and rooftop signs), the corporate house next to
+  // it, the family foundation (a dignified mid-rise with a portico and planters) and Mustafa Trades (a showroom)
+  const BRANDS = [
+    { key: 'hq', en: 'Mustafa Group of Industries', bn: 'মুস্তাফা গ্রুপ অব ইন্ডাস্ট্রিজ' },
+    { key: 'corp', en: 'Mustafa Corporate House', bn: 'মুস্তাফা কর্পোরেট হাউস' },
+    { key: 'found', en: 'Mustafa Family Foundation', bn: 'মুস্তাফা ফ্যামিলি ফাউন্ডেশন' },
+    { key: 'trades', en: 'Mustafa Trades', bn: 'মুস্তাফা ট্রেডস' },
+  ];
+  const BRAND_C = [0.03, 0.24, 0.15], GOLD = [0.62, 0.45, 0.12];
+  function brandCity(list) {
+    const city = list.filter(b => b.kind === 'shell' && String(b.group).indexOf('city') === 0 && b.tiers);
+    const d = (b) => Math.hypot(b.cx, b.cz), used = new Set();
+    const pick = (f, score) => { const c = city.filter(b => !used.has(b) && f(b)).sort((a, c2) => score(a) - score(c2))[0]; if (c) used.add(c); return c; };
+    const hq = pick(b => d(b) < 260 && !b.helipad, b => -b.N * 100 + d(b));
+    const corp = hq ? pick(b => b.N >= 10 && !b.helipad, b => Math.hypot(b.cx - hq.cx, b.cz - hq.cz) - b.N * 3) : null;
+    const found = pick(b => b.N >= 5 && b.N <= 12 && d(b) < 320, d);
+    const trades = pick(b => b.shops && d(b) < 320, d);
+    const marks = [];
+    [hq, corp, found, trades].forEach((b, i) => {
+      if (!b) return;
+      const M = BRANDS[i];
+      b.brand = M.key; b.name = M.en; b.bn = M.bn;
+      b.signs = b.signs.filter(s => s.style !== 'lit'); // the brand boards replace the generic name sign
+      if (M.key === 'found') b.st = Object.assign({}, b.st, { wall: [0.45, 0.41, 0.33] });
+      if (M.key === 'trades') b.st = Object.assign({}, b.st, { wall: [0.31, 0.33, 0.32] });
+      const tr = b.tiers[b.tiers.length - 1];
+      marks.push({ id: b.id, key: M.key, name: M.en, bn: M.bn, x: b.cx, z: b.cz, top: b.top + (M.key === 'hq' ? 2 * FH + PAR + 24 : PAR), front: YAW[b.q], tier: tr });
+    });
+    return marks;
   }
 
   // a functional building in its city block
@@ -1009,12 +1043,16 @@
     const R = rng(((b.seed || hashStr(String(b.id || b.kind))) ^ 0x5bd1e995) >>> 0);
     const shellish = !!b.tiers && !b.enter;
     const curtain = shellish && b.kind === 'shell' && b.N >= 12 && R() < 0.5;
-    return (b._look = {
+    return (b._look = Object.assign({
       seed: (R() * 1e9) | 0, curtain, wall: R() < 0.3 ? 'q' : 's', fam: Math.floor(R() * 6),
       glass: CURTAIN[Math.floor(R() * CURTAIN.length)], light: R() < 0.5, rebar: shellish && !curtain && R() < 0.35,
       tanks: 1 + Math.floor(R() * 3), lit: 0.22 + R() * 0.2, fam2: Math.floor(R() * 6),
       shopSides: { f: 1, l: R() < 0.6, r: R() < 0.6, b: R() < 0.25 },
-    });
+    }, b.brand ? {
+      curtain: b.brand === 'hq' || b.brand === 'corp', wall: 's', light: true, rebar: false, tanks: 0,
+      glass: b.brand === 'hq' ? [0.3, 0.55, 0.5] : [0.36, 0.48, 0.56], fam: b.brand === 'found' ? 5 : 0, fam2: 0, lit: 0.45,
+      shopSides: { f: b.brand === 'trades' ? 'show' : 0, l: 0, r: 0, b: 0 },
+    } : {}));
   }
   // a side of a tier rect (local, outer faces): origin, right-hand tangent and outward normal in world space
   function frame(b, r, side) {
@@ -1090,6 +1128,58 @@
       fq(D.n, F, u0, yb - 0.05, u0 + w, yb + h + 0.05, 0.25, W1, signUV(Math.floor(R() * 64)));
     }
   }
+  function showroom(D, F, y, a0, a1) { // Mustafa Trades: a full glass showroom, emerald frame, gold band
+    fq(D.c, F, a0 + 0.3, y, a1 - 0.3, y + 3.0, 0.05, [0.45, 0.5, 0.48], [0, 0.05, (a1 - a0) / 6, 0.2]);
+    fq(D.w, F, a0 + 0.3, y, a1 - 0.3, y + 2.75, 0.02, W1, cellUV(WA.SHOP + 1));
+    for (let u = a0; u <= a1 + 0.01; u += (a1 - a0) / Math.max(1, Math.round((a1 - a0) / 4))) fbox(D.s, F, u - 0.15, u + 0.15, y - SL, y + 3.05, 0, 0.2, BRAND_C, 1 | 8);
+    fbox(D.s, F, a0 - 0.2, a1 + 0.2, y + 3.0, y + 3.3, 0, 0.35, BRAND_C, 15);
+    fbox(D.s, F, a0 - 0.2, a1 + 0.2, y + 3.3, y + 3.38, 0, 0.36, GOLD, 1 | 2 | 8);
+  }
+  // crown, mast, portico, planters, flagpole (all visual)
+  function brandDress(b, D, tr, topY, trim) {
+    const F = frame(b, tr, 'f'), m = (F.u0 + F.u1) / 2, y0 = b.tiers[0].y0;
+    if (b.brand === 'hq') { // a glass crown two storeys high, gold bands and a mast
+      const ins = { x0: tr.x0 + 1.5, z0: tr.z0 + 1.5, x1: tr.x1 - 1.5, z1: tr.z1 - 1.5 }, yb = topY + PAR, yt = yb + 2 * FH;
+      for (const sd of ['f', 'b', 'l', 'r']) {
+        const G = frame(b, ins, sd);
+        fq(D.c, G, G.u0, yb, G.u1, yt, 0, [0.3, 0.55, 0.5], [G.u0 / 6, 0, G.u1 / 6, 2 / 4]);
+        fbox(D.s, G, G.u0 - 0.1, G.u1 + 0.1, yt, yt + 0.5, -0.1, 0.25, GOLD, 1 | 2 | 4 | 8);
+        fbox(D.s, G, G.u0 - 0.1, G.u1 + 0.1, yb - 0.1, yb + 0.25, -0.1, 0.2, GOLD, 1 | 2 | 4 | 8);
+      }
+      const [cx, cz] = xf(b, (ins.x0 + ins.x1) / 2, (ins.z0 + ins.z1) / 2);
+      wbox(D.s, Math.min(...[xf(b, ins.x0, ins.z0)[0], xf(b, ins.x1, ins.z1)[0]]), yt, Math.min(xf(b, ins.x0, ins.z0)[1], xf(b, ins.x1, ins.z1)[1]),
+        Math.max(xf(b, ins.x0, ins.z0)[0], xf(b, ins.x1, ins.z1)[0]), yt + 0.1, Math.max(xf(b, ins.x0, ins.z0)[1], xf(b, ins.x1, ins.z1)[1]), [0.2, 0.2, 0.2], 8);
+      wbox(D.s, cx - 0.35, yt, cz - 0.35, cx + 0.35, yt + 18, cz + 0.35, [0.55, 0.56, 0.58], 8);
+      wbox(D.s, cx - 0.12, yt + 18, cz - 0.12, cx + 0.12, yt + 24, cz + 0.12, GOLD, 8);
+    }
+    if (b.brand === 'found') { // a portico of columns, a pediment slab, planters with shrubs, a flagpole
+      fbox(D.s, F, m - 6, m + 6, y0 + 3.6, y0 + 4.1, 0, 3.4, [0.55, 0.53, 0.48], 15);
+      fbox(D.s, F, m - 6.05, m + 6.05, y0 + 4.1, y0 + 4.2, 0, 3.45, GOLD, 1 | 2 | 8);
+      for (let i = 0; i < 4; i++) { const u = m - 5.2 + i * 3.47; fbox(D.s, F, u - 0.25, u + 0.25, y0 - SL, y0 + 3.6, 2.7, 3.2, [0.58, 0.56, 0.52], 1 | 8 | 16); }
+      for (const u of [m - 8.5, m + 7.5]) { fbox(D.x, F, u, u + 1, y0 - SL, y0 + 0.6, 0.6, 2.6, [0.4, 0.38, 0.34], 1 | 2 | 8); fbox(D.x, F, u + 0.1, u + 0.9, y0 + 0.6, y0 + 1.3, 0.7, 2.5, [0.1, 0.3, 0.08], 1 | 2 | 8); }
+      fbox(D.x, F, F.u1 - 3, F.u1 - 2.9, y0 - SL, y0 + 10, 4, 4.1, [0.7, 0.7, 0.7], 1 | 8 | 16);
+      fq(D.x, F, F.u1 - 2.9, y0 + 8.3, F.u1 - 1.1, y0 + 9.5, 4.05, BRAND_C, [0, 0, 1, 1]);
+      quad(D.x, Pt(F, F.u1 - 1.1, y0 + 8.3, 4.05), Pt(F, F.u1 - 2.9, y0 + 8.3, 4.05), Pt(F, F.u1 - 2.9, y0 + 9.5, 4.05), Pt(F, F.u1 - 1.1, y0 + 9.5, 4.05), BRAND_C, [0, 0, 1, 1]);
+    }
+    if (b.brand === 'corp') fbox(D.s, F, F.u0, F.u1, topY + PAR, topY + PAR + 0.6, -0.1, 0.3, GOLD, 1 | 2 | 8); // gold crown band
+  }
+  // brand boards (runtime meshes): rooftop signs, entrance sign, plaque; world placement, pure
+  function brandBoards(b) {
+    const out = [], tr = b.tiers[b.tiers.length - 1], topY = tr.y0 + tr.N * FH, y0 = b.tiers[0].y0;
+    const place = (G, u, y, d, w, h, kind) => { const p = Pt(G, u, y, d); out.push({ x: p[0], y, z: p[2], yaw: Math.atan2(G.nx, G.nz), w, h, kind }); };
+    if (b.brand === 'hq') {
+      const ins = { x0: tr.x0 + 1.5, z0: tr.z0 + 1.5, x1: tr.x1 - 1.5, z1: tr.z1 - 1.5 };
+      for (const sd of ['f', 'b', 'l', 'r']) { const G = frame(b, ins, sd), w = G.L * 0.86; place(G, (G.u0 + G.u1) / 2, topY + PAR + FH, 0.06, w, Math.min(2 * FH - 0.8, w / 4), 'roof'); }
+    } else {
+      const G = frame(b, tr, 'f'), w = Math.min(G.L * 0.7, 26);
+      place(G, (G.u0 + G.u1) / 2, topY + PAR + w / 8 + 0.4, 0.2, w, w / 4, 'roof');
+    }
+    const F0 = frame(b, b.tiers[0], 'f'), m = (F0.u0 + F0.u1) / 2;
+    const ent = b.brand === 'found' ? [y0 + 4.75, 3.5, 10] : b.brand === 'trades' ? [y0 + 3.95, 0.4, Math.min(16, F0.L * 0.6)] : [y0 + 3.95, 0.3, 9];
+    place(F0, m, ent[0], ent[1], ent[2], ent[2] / 4 * (b.brand === 'found' ? 0.9 : 1), 'door');
+    place(F0, m + (b.brand === 'found' ? 6.6 : 5.6), y0 + 1.55, 0.1, 0.8, 0.6, 'plaque');
+    return out;
+  }
   function dress(b, D) {
     if (!b.st || !(b.tiers || b.enter) || !b.N) return;
     const Lk = look(b), R = rng(Lk.seed), st = b.st, wall = st.wall, shell = !b.enter;
@@ -1121,7 +1211,7 @@
             if (shopSide) shops(D, F, R, tr.y0, a0, a1, wall, trim);
             else {
               fq(D.c, F, F.u0 + 0.6, tr.y0, F.u1 - 0.6, tr.y0 + FH - SL - 0.15, 0.03, Lk.glass.map(v => v * 0.7), [0, 0.05, F.L / 6, 0.2]);
-              if (side === 'f') { const m = (a0 + a1) / 2; fbox(D.s, F, m - 5, m + 5, tr.y0 + 3.0, tr.y0 + 3.25, 0, 2.6, trim, 15); }
+              if (side === 'f') { const m = (a0 + a1) / 2; fbox(D.s, F, m - 5, m + 5, tr.y0 + 3.0, tr.y0 + 3.25, 0, 2.6, b.brand ? BRAND_C : trim, 15); if (b.brand) fbox(D.s, F, m - 5.02, m + 5.02, tr.y0 + 3.25, tr.y0 + 3.33, 0, 2.62, GOLD, 15); }
             }
           }
           if (ti === 0) fbox(D.s, F, F.u0, F.u1, yb - 0.25, yb, 0, 0.2, trim, 1 | 2 | 4 | 8);
@@ -1133,6 +1223,7 @@
           const yk = tr.y0 + k * FH;
           if (k > 0) fbox(D.s, F, F.u0 - 0.06, F.u1 + 0.06, yk - SL - 0.1, yk - SL + 0.08, 0, 0.15, trim, 1 | 2 | 4 | 8); // floor ledge
           if (k > 0 && R() < 0.18) fq(D.k, F, F.u0, yk - SL - 2.5 - R() * 3, F.u1, yk - SL - 0.1, 0.02, W1, [ua + 0.5, 0.5, ub + 0.5, 0.85]);
+          if (ti === 0 && k === 0 && shopSide === 'show') { showroom(D, F, tr.y0, a0, a1); continue; }
           if (ti === 0 && k === 0 && shopSide) { shops(D, F, R, tr.y0, a0, a1, wall, trim); continue; }
           for (let w = 0; w < nWin; w++) {
             const e = start + w * mod + (mod - win) / 2;
@@ -1168,6 +1259,7 @@
           }
         }
       }
+      if (last && b.brand) brandDress(b, D, tr, topY, trim);
       if (!last || b.helipad) return;
       // roof: black water tanks on stands, an antenna, rebar left for the next floor
       const ry = topY, at = (lx, lz) => xf(b, lx, lz);
@@ -1414,6 +1506,36 @@
       } catch (e) { x.fillStyle = '#a33'; x.fillRect(cx, cy, 512, 128); }
     }
   }
+  // Mustafa group boards: emerald field, gold rule and M logo (two peaks in a ring), Bangla over English; bronze plaque
+  function drawLogo(x, cx, cy, r, gold) {
+    x.strokeStyle = gold; x.lineWidth = r * 0.12; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+    x.fillStyle = gold; x.beginPath();
+    const w = r * 0.62, h = r * 0.55;
+    x.moveTo(cx - w, cy + h); x.lineTo(cx - w, cy - h); x.lineTo(cx, cy + h * 0.15); x.lineTo(cx + w, cy - h); x.lineTo(cx + w, cy + h);
+    x.lineTo(cx + w * 0.62, cy + h); x.lineTo(cx + w * 0.62, cy - h * 0.2); x.lineTo(cx, cy + h * 0.75); x.lineTo(cx - w * 0.62, cy - h * 0.2); x.lineTo(cx - w * 0.62, cy + h); x.closePath(); x.fill();
+  }
+  function drawBrand(c, o) {
+    const x = c.getContext('2d'), W = c.width, H = c.height, BN = '"Noto Sans Bengali", sans-serif', EN = '"Arial Narrow", Arial, sans-serif';
+    const fit = (txt, font, max, size) => { let s2 = size; do { x.font = font.replace('#', s2 | 0); s2 *= 0.94; } while (x.measureText(txt).width > max && s2 > 8); };
+    if (o.kind === 'plaque') {
+      const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#8a6a32'); g.addColorStop(0.5, '#c9a45a'); g.addColorStop(1, '#6e5226');
+      x.fillStyle = g; x.fillRect(0, 0, W, H); x.strokeStyle = '#4a3618'; x.lineWidth = 10; x.strokeRect(12, 12, W - 24, H - 24);
+      drawLogo(x, W / 2, H * 0.24, H * 0.12, '#3e2c12');
+      x.fillStyle = '#2e2010'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      fit(o.bn, '700 #px ' + BN, W * 0.86, H * 0.13); x.fillText(o.bn, W / 2, H * 0.5);
+      fit(o.en.toUpperCase(), '700 #px ' + EN, W * 0.86, H * 0.09); x.fillText(o.en.toUpperCase(), W / 2, H * 0.66);
+      fit('A MEMBER OF MUSTAFA GROUP OF INDUSTRIES', '400 #px ' + EN, W * 0.8, H * 0.05); x.fillText('A MEMBER OF MUSTAFA GROUP OF INDUSTRIES', W / 2, H * 0.8);
+      return;
+    }
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0c5a3a'); g.addColorStop(1, '#063522');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#d4a63a'; x.fillRect(0, 0, W, H * 0.05); x.fillRect(0, H * 0.95, W, H * 0.05);
+    drawLogo(x, H * 0.55, H / 2, H * 0.34, '#e8bf4c');
+    x.fillStyle = '#ffffff'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    const tx = H * 1.08, max = W - tx - H * 0.2;
+    fit(o.bn, '700 #px ' + BN, max, H * 0.36); x.fillText(o.bn, tx, H * 0.36);
+    x.fillStyle = '#e8bf4c'; fit(o.en.toUpperCase(), '700 #px ' + EN, max, H * 0.22); x.fillText(o.en.toUpperCase(), tx, H * 0.72);
+  }
   // PBR sets normalised by their mean so the vertex colour is the albedo
   const PBR = { s: ['painted_plaster_wall', [0.406, 0.365, 0.351]], q: ['dirty_concrete', [0.253, 0.23, 0.19]] };
   function mats(gfx) {
@@ -1451,7 +1573,10 @@
     for (const k of Object.keys(M)) M[k].name = 'shared'; // its textures are disposed once, in stop()
     return M;
   }
-  function setNight(M, on) { for (const k of ['w', 'c', 'f', 'fc']) M[k].emissive.setScalar(on ? 1.3 : 0); M.n.emissive.setScalar(on ? 0.7 : 0); }
+  function setNight(M, on) {
+    for (const k of ['w', 'c', 'f', 'fc']) M[k].emissive.setScalar(on ? 1.3 : 0); M.n.emissive.setScalar(on ? 0.7 : 0);
+    if (S && S.brandMats) for (const m of S.brandMats) m.emissive.setScalar(on ? 1.1 : 0.12);
+  }
   function isNight() { const G = VG.Game; return /night|dusk/i.test((G && G.wx) || '');
   }
 
@@ -1493,6 +1618,19 @@
       }
       S.groups.push(G);
     }
+    // the Mustafa group's boards (always drawn: the HQ's crown signs read across the city)
+    S.brandMats = [];
+    if (root.document) for (const b of pl.buildings) if (b.brand) VG.safe('brand', () => {
+      for (const s of brandBoards(b)) {
+        const plq = s.kind === 'plaque', c = cv2(plq ? 512 : 1024, plq ? 384 : 256), o = { kind: s.kind, en: b.name, bn: b.bn };
+        drawBrand(c, o);
+        const t = ctex(c, true); if (VG.Signs && VG.Signs.ready && VG.Signs.ready.then) VG.Signs.ready.then(() => { drawBrand(c, o); t.needsUpdate = true; }, () => 0);
+        const mat = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(0.12, 0.12, 0.12), roughness: plq ? 0.35 : 0.5, metalness: plq ? 0.6 : 0, side: THREE.DoubleSide });
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.h), mat);
+        m.position.set(s.x, s.y, s.z); m.rotation.y = s.yaw; m.name = 'isBldBrand-' + b.brand; m.updateMatrix(); m.matrixAutoUpdate = false;
+        grp.add(m); if (!plq) S.brandMats.push(mat);
+      }
+    });
     S.night = isNight(); setNight(M, S.night);
     if (pl.decals.length) {
       const o = buf(); for (const b of pl.decals) for (const p of b.parts) writeBox(o, p);
@@ -1662,9 +1800,9 @@
   }
 
   Object.assign(B, {
-    plan, build, Lift, stop, list: [], helipads: [],
+    plan, build, Lift, stop, list: [], helipads: [], landmarks: [],
     FH, SL, RISE, NST, TREAD, LAND, RUN, FLW, DIV, WELL_W, SH, DOOR, CORE_W,
-    _test: { roadClear, bridgeClear, keepOut, groundRange, xf, groupStats },
+    _test: { roadClear, bridgeClear, keepOut, groundRange, xf, groupStats, brandBoards },
     state: () => S,
   });
   I.hooks.push({ name: 'buildings', start(world) { build(world.scene, world.gfx); }, stop, tick });

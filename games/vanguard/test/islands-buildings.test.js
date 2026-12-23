@@ -235,3 +235,17 @@ test('draw calls and triangles stay inside the per-preset budget', () => {
     assert.ok(calls < LIM[gfx][0] && tris < LIM[gfx][1], `gfx ${gfx} at ${cx},${cz}: ${calls} calls, ${tris} triangles`);
   }
 });
+
+test('the Mustafa group buildings are downtown, named exactly, and the HQ is the tallest', () => {
+  const L = PLAN.landmarks, names = L.map(l => l.name);
+  assert.deepStrictEqual(names, ['Mustafa Group of Industries', 'Mustafa Corporate House', 'Mustafa Family Foundation', 'Mustafa Trades']);
+  const hq = L[0], others = PLAN.buildings.filter(b => b.id !== hq.id).map(b => b.top || 0);
+  assert.ok(hq.top > Math.max(...others), 'HQ crown and mast top the skyline');
+  for (const l of L) {
+    assert.ok(Math.hypot(l.x, l.z) < 330, l.name + ' downtown');
+    const b = PLAN.buildings.find(q => q.id === l.id);
+    assert.strictEqual(b.name, l.name);
+    const boards = T.brandBoards(b);
+    assert.ok(boards.some(s => s.kind === 'roof') && boards.some(s => s.kind === 'door') && boards.some(s => s.kind === 'plaque'));
+  }
+});
