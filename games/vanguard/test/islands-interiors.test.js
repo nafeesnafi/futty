@@ -150,3 +150,35 @@ test('visual floors: rooms, pictures, lamps and prompts for every kind; the atla
   const bank = typed.find(b => b.itype === 'bank'), s = IN.floor(bank, 0, 'vis');
   assert.ok(s.vault && s.bankInfo.guards.length >= 2 && s.bankInfo.tellers.length >= 3);
 });
+
+test('every prompt inside is reachable: flood fill from the stairs (or the door) on a 0.2 m grid', () => {
+  const bad = [];
+  for (const b of typed) {
+    const floors = b.kind === 'tower' ? [0, 1, Math.min(2, b.N - 1)] : [0];
+    for (const k of new Set(floors)) {
+      const y = b.y0 + k * B.FH, r = b.rect, G = 0.1, nx = Math.ceil((r.x1 - r.x0) / G), nz = Math.ceil((r.z1 - r.z0) / G);
+      const cols = b.cols.filter(c => !c.dead && c.y0 < y + 1.7 && c.y1 > y + 0.55);
+      const blocked = new Uint8Array(nx * nz);
+      for (const c of cols) {
+        for (let i = Math.max(0, Math.floor((c.x0 - 0.3 - r.x0) / G)); i <= Math.min(nx - 1, Math.floor((c.x1 + 0.3 - r.x0) / G)); i++)
+          for (let j = Math.max(0, Math.floor((c.z0 - 0.3 - r.z0) / G)); j <= Math.min(nz - 1, Math.floor((c.z1 + 0.3 - r.z0) / G)); j++) blocked[i * nz + j] = 1;
+      }
+      const start = b.kind === 'tower' ? W(b, B.FLW / 2, B.LAND + B.RUN + 0.8) : W(b, b.W / 2, b.D - 0.5);
+      const seen = new Uint8Array(nx * nz), q = [];
+      const push = (i, j) => { if (i < 0 || j < 0 || i >= nx || j >= nz) return; const id = i * nz + j; if (seen[id] || blocked[id]) return; seen[id] = 1; q.push(id); };
+      push(Math.floor((start[0] - r.x0) / G), Math.floor((start[1] - r.z0) / G));
+      assert.ok(q.length, `${b.id} floor ${k}: start blocked`);
+      while (q.length) { const id = q.pop(), i = Math.floor(id / nz), j = id % nz; push(i + 1, j); push(i - 1, j); push(i, j + 1); push(i, j - 1); }
+      for (const u of IN.floor(b, k, 'vis').uses) {
+        let ok = false;
+        for (let i = Math.max(0, Math.floor((u.x - u.r - r.x0) / G)); i <= Math.min(nx - 1, Math.floor((u.x + u.r - r.x0) / G)) && !ok; i++)
+          for (let j = Math.max(0, Math.floor((u.z - u.r - r.z0) / G)); j <= Math.min(nz - 1, Math.floor((u.z + u.r - r.z0) / G)); j++)
+            if (seen[i * nz + j] && Math.hypot(r.x0 + (i + 0.5) * G - u.x, r.z0 + (j + 0.5) * G - u.z) < u.r) { ok = true; break; }
+        if (!ok) bad.push(`${b.id} (${b.itype}) floor ${k}: "${u.label}" at ${u.x.toFixed(1)},${u.z.toFixed(1)}`);
+      }
+      const cA = IN.floor(b, k, 'cols').cols.length, cV = IN.floor(b, k, 'vis').cols.length;
+      assert.strictEqual(cA, cV, b.id + ' cols and vis disagree');
+    }
+  }
+  assert.deepStrictEqual(bad, []);
+});

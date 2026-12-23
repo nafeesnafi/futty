@@ -363,7 +363,7 @@
     F.table(f, 1.8, 1.9, 2.7, 2.7, 0.42, C.teak);
     f.box(w - 0.5, 1.3, w - 0.05, 3.3, 0, 0.55, C.teak, true); // TV unit
     const tv = F.tv(f, 'right', 2.3, 1.15, living, w > 8);
-    if (tv && (home || R() < 0.25)) tv.on = true;
+    const tvR = R(); if (tv && (home || tvR < 0.25)) tv.on = true;
     if (w > 7.5) { f.box(w - 0.5, 3.6, w - 0.05, Math.min(dl - 0.3, 5.0), 0, 1.9, C.teak, true); F.shelfWithThings(f, w - 0.45, 3.65, w - 0.1, Math.min(dl - 0.35, 4.95), 1.2, R, 'plates'); }
     f.decal('left', Math.min(dl - 0.4, 3.6) / 2 + 0.6, 1.75, 0.6, 0.85, 'cal' + (1 + Math.floor(R() * 2)));
     f.decal('door', w * 0.6, 1.8, 0.7, 0.5, home ? 'photo' : R() < 0.5 ? 'photo' : 'calli');
@@ -690,7 +690,7 @@
       F.sofa(lf, 0.1, 0.9, 0.95, Math.min(lf.d - 0.3, 2.9), SOFAS[b.iseed % SOFAS.length], 'u0');
       F.rug(lf, 1.2, 0.8, W * 0.55, lf.d - 0.4, RUGS[b.iseed % RUGS.length]);
       lf.box(W - 0.5, 1.0, W - 0.05, 2.4, 0, 0.55, C.teak, true);
-      const tv = F.tv(lf, 'right', 1.7, 1.15, lr, false); if (tv && R() < 0.5) tv.on = true;
+      const tv = F.tv(lf, 'right', 1.7, 1.15, lr, false); const tvR = R(); if (tv && tvR < 0.5) tv.on = true;
       lf.use(W - 1.2, 1.7, 1, tvUse(lr, tv));
       lf.decal('left', lf.d - 0.8, 1.7, 0.6, 0.85, 'cal2'); lf.decal('far', W * 0.35, 1.8, 0.7, 0.5, 'photo');
       lf.fan(W / 2, lf.d / 2, lr); lf.lamp(W / 2, lf.d / 2 + 0.8, lr, true); lf.use(0.6, 0.5, 1, lightUse(lr));
@@ -760,7 +760,7 @@
     if (b.func === 'safehouse') return 'apartments';
     if (b.func) return null;
     if (OFFICE.has(b.name)) return null;
-    return i === 1 ? 'bank' : 'apartments';
+    return i === 0 ? 'bank' : 'apartments';
   }
   function furnishAll(b) {
     for (let k = 0; k < (b.N || 1); k++) {
@@ -775,7 +775,7 @@
     let plain = 0, napt = 0;
     const bankInfo = {};
     for (const b of towers) {
-      const t = typeTower(b, b.func ? -1 : plain++);
+      const t = typeTower(b, b.func ? -1 : (!OFFICE.has(b.name) && b.W >= 30 && b.D >= 30 && b.N >= 8 ? plain++ : -1));
       if (!t) continue;
       b.itype = t; b.iseed = (b.seed || 7) * 7 + Math.round(b.W * 13 + b.D * 7 + b.N);
       if (t === 'bank') { b.name = NAMES.bank[0]; b.bn = NAMES.bank[1]; for (const sg of b.signs) { sg.en = b.name; sg.bn = b.bn; } }
