@@ -1,0 +1,1 @@
+Synthesized with espeak-ng (GPL-3.0 program; its output audio is not covered by the GPL). Replace any file with a recording of the same line to use a real voice.

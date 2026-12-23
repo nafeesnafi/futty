@@ -260,7 +260,7 @@
   let S = null; // the running session
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[(Math.random() * arr.length) | 0];
-  const say = (x) => { if (VG.IslandSound && VG.IslandSound.say) VG.safe('life-say', () => VG.IslandSound.say(x)); };
+  const say = (x, pos) => { if (VG.IslandSound && VG.IslandSound.say) VG.safe('life-say', () => VG.IslandSound.say(x, pos)); };
   const groundY = (x, z, y) => (VG.Phys && VG.Phys.groundAt ? VG.Phys.groundAt(x, z, y) : I.groundAt(x, z, y));
 
   const SCARED = [
@@ -535,7 +535,7 @@
     if (law) { troubleAdd('carjack'); return; }
     const p = S.G.player, rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw), side = v.spec.wid / 2 + 0.8;
     const pd = spawnPed(v.pos.x - rx * side, v.pos.z - rz * side, null, true);
-    if (pd) { fleePed(pd, p.pos.x, p.pos.z, 9); say(SCARED[2]); }
+    if (pd) { fleePed(pd, p.pos.x, p.pos.z, 9); say(SCARED[2], pd.pos); }
     troubleAdd('carjack');
   }
 
@@ -790,10 +790,12 @@
       pedTick(pd, step);
       if (d < 70) pedVsCars(pd);
       // a word when the player walks up
-      if (d < 4 && !S.G.driving && pd.mode !== 'flee' && S.t > S.chatT && S.trouble.heat < 0.5) {
+      // F (use) next to someone starts a chat at once; otherwise they speak up now and then
+      const talkKey = d < 3 && S.G.input && S.G.input.pressed && S.G.input.pressed.KeyF && !(VG.Vehicles && VG.Vehicles.nearest && VG.Vehicles.nearest(S.at.x, S.at.z, 3));
+      if (d < 4 && !S.G.driving && pd.mode !== 'flee' && (talkKey || S.t > S.chatT) && S.trouble.heat < 0.5) {
         S.chatT = S.t + rnd(14, 25);
         const C = VG.IslandSound && VG.IslandSound.CHATTER;
-        if (C && C.length) say(pick(C));
+        if (C && C.length) say(pick(C), pd.pos);
         pd.mode = 'idle'; pd.t = 3; pd.yaw = Math.atan2(-(S.at.x - pd.pos.x), -(S.at.z - pd.pos.z));
       }
     }
