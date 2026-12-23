@@ -1085,7 +1085,7 @@
     }
     for (let k = 1; k <= 2; k++) for (let i = 0; i < n; i++) { // stacked boards on the floors above (Chattogram style)
       if (R() > (k === 1 ? 0.6 : 0.3)) continue;
-      const w = bw * (0.6 + R() * 0.4), u0 = a0 + i * bw + (bw - w) * R(), yb = y + k * FH + 0.25 + R() * 0.8, h = Math.min(1.5, w / 4);
+      const w = bw * (0.6 + R() * 0.4), u0 = a0 + i * bw + (bw - w) * R(), yb = y + k * FH + 0.75 + R() * 0.6, h = Math.min(1.4, w / 4);
       fbox(D.x, F, u0, u0 + w, yb - 0.05, yb + h + 0.05, 0, 0.24, [0.1, 0.1, 0.1], 2 | 4 | 8);
       fq(D.n, F, u0, yb - 0.05, u0 + w, yb + h + 0.05, 0.25, W1, signUV(Math.floor(R() * 64)));
     }
@@ -1136,7 +1136,11 @@
           if (ti === 0 && k === 0 && shopSide) { shops(D, F, R, tr.y0, a0, a1, wall, trim); continue; }
           for (let w = 0; w < nWin; w++) {
             const e = start + w * mod + (mod - win) / 2;
-            if (!shell) { // towers have real windows: AC units under some sills
+            if (!shell) { // towers have real windows: sills, sunshades, AC units under some sills
+              if (k > 0) {
+                fbox(D.x, F, e - 0.08, e + win + 0.08, yk + 0.8, yk + 0.9, 0, 0.12, trim, 1 | 2);
+                fbox(D.x, F, e - 0.22, e + win + 0.22, yk + 2.92, yk + 3.0, 0, 0.5, trim, 1 | 2 | 4 | 8);
+              }
               if (k > 0 && R() < 0.1) { fbox(D.x, F, e + 0.15, e + 1.0, yk + 0.15, yk + 0.7, 0, 0.32, [0.62, 0.62, 0.6], 2 | 4 | 8); fq(D.w, F, e + 0.15, yk + 0.15, e + 1.0, yk + 0.7, 0.32, W1, cellUV(WA.AC)); }
               continue;
             }
@@ -1434,16 +1438,17 @@
       s: pbrMat('s'), q: pbrMat('q'),
       d: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.55 }),
       g: new THREE.MeshStandardMaterial({ color: 0x55707e, roughness: 0.05, metalness: 0.4, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }),
-      w: new THREE.MeshStandardMaterial({ vertexColors: true, map: T.win || null, emissiveMap: T.winLit || null, emissive: new THREE.Color(0, 0, 0), roughness: 0.4, metalness: 0.1, alphaTest: 0.5, side: THREE.DoubleSide }),
+      w: new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, vertexColors: true, map: T.win || null, emissiveMap: T.winLit || null, emissive: new THREE.Color(0, 0, 0), roughness: 0.4, metalness: 0.1, alphaTest: 0.5, side: THREE.DoubleSide }),
       x: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05, side: THREE.DoubleSide }),
       n: new THREE.MeshStandardMaterial({ vertexColors: true, map: T.sign || null, emissiveMap: T.sign || null, emissive: new THREE.Color(0, 0, 0), roughness: 0.6 }),
       k: new THREE.MeshBasicMaterial({ map: T.streak || null, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, opacity: T.streak ? 0.85 : 0 }),
-      c: new THREE.MeshStandardMaterial({ vertexColors: true, map: T.cw || null, emissiveMap: T.cwLit || null, emissive: new THREE.Color(0, 0, 0), roughness: 0.05, metalness: 0.85, envMapIntensity: 1.5 }),
-      h: new THREE.MeshStandardMaterial({ vertexColors: true, map: sh ? sh.map : null, normalMap: sh && gfx >= 1 ? sh.normalMap : null, roughnessMap: sh && gfx >= 1 ? sh.roughnessMap : null, color: new THREE.Color(sh ? 5 : 1, sh ? 5 : 1, sh ? 5 : 1), roughness: 1, metalness: 0.25 }),
+      c: new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, vertexColors: true, map: T.cw || null, emissiveMap: T.cwLit || null, emissive: new THREE.Color(0, 0, 0), roughness: 0.05, metalness: 0.85, envMapIntensity: 1.5 }),
+      h: new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, vertexColors: true, map: sh ? sh.map : null, normalMap: sh && gfx >= 1 ? sh.normalMap : null, roughnessMap: sh && gfx >= 1 ? sh.roughnessMap : null, color: new THREE.Color(sh ? 5 : 1, sh ? 5 : 1, sh ? 5 : 1), roughness: 1, metalness: 0.25 }),
       f: new THREE.MeshStandardMaterial({ vertexColors: true, map: T.far || null, emissiveMap: T.farLit || null, emissive: new THREE.Color(0, 0, 0), color: new THREE.Color(T.far ? 1.3 : 1, T.far ? 1.3 : 1, T.far ? 1.3 : 1), roughness: 0.9, metalness: 0.02 }),
       fc: new THREE.MeshStandardMaterial({ vertexColors: true, map: T.cw || null, emissiveMap: T.cwLit || null, emissive: new THREE.Color(0, 0, 0), roughness: 0.08, metalness: 0.8, envMapIntensity: 1.3 }),
     };
     M.k.userData.noFX = true;
+    for (const k of Object.keys(M)) M[k].name = 'shared'; // its textures are disposed once, in stop()
     return M;
   }
   function setNight(M, on) { for (const k of ['w', 'c', 'f', 'fc']) M[k].emissive.setScalar(on ? 1.3 : 0); M.n.emissive.setScalar(on ? 0.7 : 0); }
@@ -1648,11 +1653,11 @@
     if (S.root) {
       S.root.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
-        if (o.material) for (const m of [].concat(o.material)) { if (m.map) m.map.dispose(); m.dispose(); }
+        if (o.material) for (const m of [].concat(o.material)) { if (m.map && m.name !== 'shared') m.map.dispose(); m.dispose(); }
       });
       if (S.root.parent) S.root.parent.remove(S.root);
     }
-    for (const k of Object.keys(S.M || {})) S.M[k].dispose();
+    for (const k of Object.keys(S.M || {})) { for (const t of ['map', 'emissiveMap']) if (S.M[k][t] && S.M[k][t].isCanvasTexture) S.M[k][t].dispose(); S.M[k].dispose(); }
     S = null; B.list = []; B.helipads = [];
   }
 

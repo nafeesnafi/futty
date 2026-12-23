@@ -6,6 +6,8 @@ const path = require('path'); const label = process.argv[2] || 'isl', gfx = +(pr
   const PORT = 8900 + Math.floor(Math.random() * 90);
   const srv = spawn('python3', ['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory',root], {stdio:'ignore'});
   await new Promise(r=>setTimeout(r,800));
+  if (srv.exitCode !== null) { console.error('http server on port ' + PORT + ' failed (port in use?)'); process.exit(1); }
+  srv.on('exit', () => { console.error('http server exited: shots may show another tree'); process.exit(1); });
   const b = await chromium.launch({ args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -37,5 +39,5 @@ const path = require('path'); const label = process.argv[2] || 'isl', gfx = +(pr
   });
   if (ok) { await p.waitForTimeout(9000); await p.screenshot({ path: out + label + '-4-street.png', timeout: 120000 }); }
   console.log('errors:', errs.slice(0, 3));
-  await b.close(); srv.kill();
+  await b.close(); srv.removeAllListeners('exit'); srv.kill();
 })();
