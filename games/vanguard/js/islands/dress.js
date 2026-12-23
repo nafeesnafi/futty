@@ -191,7 +191,7 @@
   function plan(opts) {
     opts = opts || {};
     // the army perimeter wall is one 'building' spanning the whole base: big footprints are not obstacles
-    const rects = (opts.rects || []).filter(r => r && (r.x1 - r.x0) * (r.z1 - r.z0) < 40000);
+    const rects = (opts.rects || []).filter(r => r && (r.x1 - r.x0) * (r.z1 - r.z0) < 40000).concat(siteRects());
     const cols = [], zones = {};
     zones.port = portPlan(rects, cols);
     zones.airport = airportPlan(rects);
@@ -199,7 +199,8 @@
     zones.village = villagePlan(rects);
     zones.army = armyPlan(rects, cols);
     zones.aerd = aerdPlan(rects, cols);
-    return { zones, cols };
+    Object.assign(zones, mustafaPlan(cols));
+    return { zones, cols, landmarks };
   }
 
   // ---------------- port ----------------
@@ -419,7 +420,7 @@
   // builders: item -> geometry. Buffers per material: s (standard), m (metal), b (containers, atlas), g (glow),
   // c (cloth, double sided), k (markings), sand (vertex alpha blanket)
   // ======================================================================================================
-  function newBufs() { return { s: buf(), m: buf(), b: buf(), g: buf(), c: buf(), k: buf(), sand: buf() }; }
+  function newBufs() { return { s: buf(), m: buf(), b: buf(), g: buf(), c: buf(), k: buf(), sand: buf(), sg: buf(), gl: buf() }; }
   const BUILD = {};
 
   // ---------- port ----------
@@ -993,6 +994,625 @@
   }
 
   // ======================================================================================================
+  // Mustafa Group of Industries: cement mill and ship yard (Port island), garments (City edge), agro farm with
+  // a herd (Sabuj Pahar west lowland). One brand: navy panels, gold stylised M, English + Bangla signs.
+  // ======================================================================================================
+  const BRAND = { navy: [0.02, 0.07, 0.20], gold: [0.80, 0.55, 0.08], white: [0.85, 0.85, 0.82] };
+  // sign atlas rows (one per name, used verbatim)
+  const SIGNS = [
+    ['Mustafa Group of Industries', 'মোস্তফা গ্রুপ অব ইন্ডাস্ট্রিজ'],
+    ['Mustafa Cement Mill', 'মোস্তফা সিমেন্ট মিল'],
+    ['Mustafa Ship Yard', 'মোস্তফা শিপ ইয়ার্ড'],
+    ['Mustafa Garments', 'মোস্তফা গার্মেন্টস'],
+    ['Mustafa Agro Farm', 'মোস্তফা এগ্রো ফার্ম'],
+  ];
+  const SROWS = 8; // atlas rows (5 used, 3 logo tiles)
+  const signUV = (row) => [0, 1 - (row + 1) / SROWS, 1, 1 - row / SROWS];
+  const LOGO_UV = [0, 1 - (5 + 1) / SROWS, 0.25, 1 - 5 / SROWS];
+  const SITES = {
+    cement: { id: 'mustafa-cement', name: SIGNS[1][0], bn: SIGNS[1][1], island: 'port', row: 1, x0: 1175, z0: -372, x1: 1395, z1: -296, y: 4.3, gate: { x: 1285, z: -296, yaw: 0 } },
+    shipyard: { id: 'mustafa-shipyard', name: SIGNS[2][0], bn: SIGNS[2][1], island: 'port', row: 2, x0: 1120, z0: 296, x1: 1420, z1: 372, y: 4.3, gate: { x: 1232, z: 296, yaw: 0 } },
+    garments: { id: 'mustafa-garments', name: SIGNS[3][0], bn: SIGNS[3][1], island: 'city', row: 3, x0: -244, z0: 506, x1: -131, z1: 619, y: 6.0, gate: { x: -131, z: 545, yaw: -PI / 2 } },
+    farm: { id: 'mustafa-farm', name: SIGNS[4][0], bn: SIGNS[4][1], island: 'jungle', row: 4, x0: 600, z0: -1825, x1: 700, z1: -1440, y: null, gate: { x: 700, z: -1640, yaw: -PI / 2 } },
+  };
+  const PASTURE = { x0: 622, z0: -1588, x1: 694, z1: -1452 };
+  const landmarks = Object.values(SITES).map(s => ({ id: s.id, kind: 'industry', brand: 'mustafa', x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2, r: Math.max(s.x1 - s.x0, s.z1 - s.z0) / 2, name: s.name, bn: s.bn, island: s.island, gate: s.gate }));
+  const siteRects = () => Object.values(SITES).map(s => ({ x0: s.x0, z0: s.z0, x1: s.x1, z1: s.z1 }));
+
+  // ---------- pure plan: items per site ----------
+  function mustafaPlan(cols) {
+    const out = {};
+    const C0 = SITES.cement, SY = SITES.shipyard, GA = SITES.garments, FA = SITES.farm;
+    const wallCols = (s, gapAxis, gapAt, gapW, open) => { // perimeter colliders with a gate gap
+      const y0 = s.y === null ? 0 : s.y - 1, y1 = (s.y === null ? 12 : s.y) + 2.6;
+      const sides = { n: [s.x0, s.z0, s.x1, s.z0 + 0.4], s: [s.x0, s.z1 - 0.4, s.x1, s.z1], w: [s.x0, s.z0, s.x0 + 0.4, s.z1], e: [s.x1 - 0.4, s.z0, s.x1, s.z1] };
+      for (const k in sides) {
+        if (open && open.indexOf(k) >= 0) continue;
+        const [a, b, c, d] = sides[k];
+        if (k === gapAxis) {
+          if (k === 'n' || k === 's') { cols.push({ x0: a, z0: b, x1: gapAt - gapW / 2, z1: d, y0, y1, mat: 'concrete' }); cols.push({ x0: gapAt + gapW / 2, z0: b, x1: c, z1: d, y0, y1, mat: 'concrete' }); }
+          else { cols.push({ x0: a, z0: b, x1: c, z1: gapAt - gapW / 2, y0, y1, mat: 'concrete' }); cols.push({ x0: a, z0: gapAt + gapW / 2, x1: c, z1: d, y0, y1, mat: 'concrete' }); }
+        } else cols.push({ x0: a, z0: b, x1: c, z1: d, y0, y1, mat: 'concrete' });
+      }
+    };
+    const box = (x0, z0, x1, z1, y0, y1, mat) => cols.push({ x0, z0, x1, z1, y0, y1, mat: mat || 'metal' });
+    // cement mill
+    out.cement = [{ t: 'cement', x: (C0.x0 + C0.x1) / 2, z: (C0.z0 + C0.z1) / 2, y: C0.y, yaw: 0 }];
+    box(C0.x0, C0.z0, C0.x1, C0.z1, -3, C0.y, 'concrete');
+    wallCols(C0, 's', C0.gate.x, 20, ['n']);
+    for (let i = 0; i < 4; i++) box(1194 + i * 14 - 6, -346, 1194 + i * 14 + 6, -334, C0.y, C0.y + 34);
+    box(1268, -352, 1282, -338, C0.y, C0.y + 62); box(1258, -362, 1266, -354, C0.y, C0.y + 75);
+    box(1364, -350, 1392, -318, C0.y, C0.y + 14); box(1305, -322, 1335, -308, C0.y, C0.y + 9);
+    box(1326, -445, 1340, -372, -4, 3.3, 'concrete');
+    // ship yard
+    out.shipyard = [{ t: 'shipyard', x: (SY.x0 + SY.x1) / 2, z: (SY.z0 + SY.z1) / 2, y: SY.y, yaw: 0 }];
+    box(SY.x0, SY.z0, 1255, SY.z1, -3, SY.y, 'concrete'); box(1285, SY.z0, SY.x1, SY.z1, -3, SY.y, 'concrete');
+    wallCols(SY, 'n', SY.gate.x, 18, ['s']);
+    box(1261, 312, 1279, 404, -2, 12, 'metal');                     // the hull on the slipway (rough)
+    for (const x of [1244, 1296]) box(x - 1.5, 343, x + 1.5, 357, SY.y, SY.y + 48);
+    box(1150, 305, 1210, 345, SY.y, SY.y + 0.6 + 18); box(1392, 302, 1414, 318, SY.y, SY.y + 8);
+    // garments
+    out.garments = [{ t: 'garments', x: (GA.x0 + GA.x1) / 2, z: (GA.z0 + GA.z1) / 2, y: GA.y, yaw: 0 }];
+    box(GA.x0, GA.z0, GA.x1, GA.z1, 0, GA.y, 'concrete');
+    wallCols(GA, 'e', GA.gate.z, 12);
+    box(-233, 577, -167, 603, GA.y, GA.y + 21, 'concrete');
+    box(-135.5, 551.5, -132.5, 554.5, GA.y, GA.y + 2.8, 'concrete');
+    // farm: buildings, fences (the herd stays inside the pasture)
+    out.farm = [{ t: 'farm', x: (FA.x0 + FA.x1) / 2, z: (FA.z0 + FA.z1) / 2, y: 0, yaw: 0 }];
+    const fy = (x, z) => I.heightAt(x, z);
+    const by = Math.max(fy(630, -1655), fy(670, -1655)) + 0.3;
+    box(616, -1664, 648, -1646, by - 2, by + 9); box(662, -1690, 688, -1674, by - 2, by + 6);
+    const P = PASTURE;
+    for (const [x0, z0, x1, z1] of [[P.x0, P.z0, P.x1, P.z0 + 0.2], [P.x0, P.z1 - 0.2, P.x1, P.z1], [P.x0, P.z0, P.x0 + 0.2, P.z1], [P.x1 - 0.2, P.z0, P.x1, P.z1]]) box(x0, z0, x1, z1, Math.min(fy(x0, z0), fy(x1, z1)) - 1, Math.max(fy(x0, z0), fy(x1, z1)) + 1.3, 'wood');
+    return out;
+  }
+
+  // ---------- builders ----------
+  // a sign board: navy board with the atlas row on its front (+z) face (and back)
+  function signBoard(Z, F, w, h, row, d) {
+    const uv = signUV(row);
+    box(Z.sg, F, w, h, d || 0.25, [1, 1, 1], { pz: uv, nz: uv });
+  }
+  function logoPanel(Z, F, s) { box(Z.sg, F, s, s, 0.12, [1, 1, 1], { pz: LOGO_UV, nz: LOGO_UV }); }
+  // gate: two pillars, an overhead board, a boom barrier and a guard booth
+  function gateArch(Z, F, w, row) {
+    for (const s of [-1, 1]) { bx(Z.s, F, s * w / 2, 0, 0, 1.4, 8.4, 1.4, BRAND.navy); bx(Z.m, F, s * w / 2, 8.4, 0, 1.6, 0.3, 1.6, BRAND.gold); }
+    signBoard(Z, sub(F, 0, 6.2, 0), w + 1.4, 2.6, row, 0.5);
+    bx(Z.m, F, 0, 6.05, 0, w + 1.6, 0.15, 0.6, BRAND.gold);
+    bx(Z.s, F, -w / 2 + 2, 0, 0.9, 0.5, 1.0, 0.5, C.dsteel);
+    for (let k = 0; k < 6; k++) bx(Z.k, F, -w / 2 + 2.3 + k * (w - 4) / 6 + (w - 4) / 12, 1.0, 0.9, (w - 4) / 6, 0.14, 0.12, k % 2 ? C.white : C.red);
+    const B = sub(F, w / 2 + 3, 0, 2.5);
+    bx(Z.s, B, 0, 0, 0, 2.6, 2.6, 2.4, [0.82, 0.82, 0.78]); bx(Z.s, B, 0, 2.6, 0, 3.0, 0.2, 2.8, BRAND.navy);
+    for (const z of [-1.21, 1.21]) bx(Z.k, B, 0, 1.1, z, 1.8, 1.0, 0.04, C.glass);
+    bx(Z.k, B, -1.31, 1.1, 0, 0.04, 1.0, 1.4, C.glass); bx(Z.g, B, 0, 2.45, 1.25, 0.4, 0.1, 0.1, C.lampW);
+  }
+  // perimeter wall with a gate gap; sides that are listed in open are left out
+  function perimeter(Z, s, y, gapSide, gapAt, gapW, open, col) {
+    const seg = (ax, az, bx2, bz) => { const L = Math.hypot(bx2 - ax, bz - az), F = frame((ax + bx2) / 2, y, (az + bz) / 2, Math.atan2(-(bz - az), bx2 - ax)); box(Z.s, F, L, 2.4, 0.3, col || [0.62, 0.60, 0.55]); box(Z.k, sub(F, 0, 2.4, 0), L, 0.15, 0.36, BRAND.navy); for (let x = -L / 2; x < L / 2; x += 3.2) bx(Z.s, F, x, 0, 0, 0.45, 2.7, 0.45, sc(col || [0.62, 0.60, 0.55], 0.85)); };
+    const sides = { n: [[s.x0, s.z0], [s.x1, s.z0]], s: [[s.x0, s.z1], [s.x1, s.z1]], w: [[s.x0, s.z0], [s.x0, s.z1]], e: [[s.x1, s.z0], [s.x1, s.z1]] };
+    for (const k in sides) {
+      if (open && open.indexOf(k) >= 0) continue;
+      const [[ax, az], [bx2, bz]] = sides[k];
+      if (k !== gapSide) { seg(ax, az, bx2, bz); continue; }
+      if (k === 'n' || k === 's') { seg(ax, az, gapAt - gapW / 2, bz); seg(gapAt + gapW / 2, az, bx2, bz); }
+      else { seg(ax, az, bx2, gapAt - gapW / 2); seg(ax, gapAt + gapW / 2, bx2, bz); }
+    }
+  }
+  function plinthSlab(Z, s, y, col) { // levelled site: slab down to the terrain, a dusty top
+    const F = frame((s.x0 + s.x1) / 2, 0, (s.z0 + s.z1) / 2);
+    let lo = y; for (let x = s.x0; x <= s.x1; x += 10) for (let z = s.z0; z <= s.z1; z += 10) lo = Math.min(lo, I.heightAt(x, z));
+    box(Z.s, sub(F, 0, lo - 2, 0), s.x1 - s.x0, y - lo + 2, s.z1 - s.z0, col);
+  }
+  function bags(Z, F, n) { // a pallet of 50 kg cement bags, Mustafa print
+    bx(Z.s, F, 0, 0, 0, 1.2, 0.14, 1.0, C.wood);
+    for (let l = 0; l < n; l++) for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const G = sub(F, (i - 0.5) * 0.6, 0.14 + l * 0.16, (j - 0.5) * 0.48, l % 2 ? PI / 2 * 0 : 0);
+      bx(Z.s, G, 0, 0, 0, 0.58, 0.15, 0.46, [0.78, 0.76, 0.70]); bx(Z.k, G, 0, 0.04, 0.235, 0.4, 0.07, 0.01, BRAND.navy);
+    }
+  }
+  function lorry(Z, F, k, load) { // a Bangladeshi truck: painted cab and wooden cargo body
+    const cab = [[0.75, 0.15, 0.08], [0.10, 0.45, 0.20], [0.85, 0.60, 0.05], [0.10, 0.30, 0.65]][k % 4];
+    wheels(Z, F, [[2.4, 1.0], [-1.4, 1.0], [-2.5, 1.0]], 0.48, 0.32, 0.95);
+    bx(Z.m, F, 0, 0.55, 0, 6.8, 0.3, 1.8, C.dsteel);
+    bx(Z.m, F, 2.6, 0.85, 0, 1.6, 1.9, 2.2, cab); bx(Z.k, F, 3.41, 1.85, 0, 0.04, 0.75, 1.9, C.glass);
+    bx(Z.m, F, 3.2, 2.75, 0, 0.6, 0.35, 2.2, mix(cab, C.yellow, 0.5));
+    bx(Z.s, F, -1.0, 0.85, 0, 4.4, 0.2, 2.3, C.wood);
+    for (const s of [-1, 1]) { bx(Z.s, F, -1.0, 1.05, s * 1.12, 4.4, 1.1, 0.06, mix(cab, C.yellow, 0.35)); for (let x = -3; x < 1.2; x += 0.9) bx(Z.k, F, x + 0.4, 1.3, s * 1.16, 0.5, 0.5, 0.02, PAINT[(k + Math.round(x * 3)) & 7]); }
+    bx(Z.s, F, -3.17, 1.05, 0, 0.06, 1.1, 2.3, mix(cab, C.yellow, 0.35));
+    if (load) for (let i = 0; i < 3; i++) bags(Z, sub(F, -2.4 + i * 1.3, 1.05, 0), 4);
+  }
+  function bulker(Z, F) { // cement bulk tanker (V-belly tank)
+    wheels(Z, F, [[3.0, 1.0], [-1.6, 1.0], [-2.9, 1.0]], 0.5, 0.34, 1.0);
+    bx(Z.m, F, 0, 0.55, 0, 8.2, 0.3, 1.8, C.dsteel);
+    bx(Z.m, F, 3.2, 0.85, 0, 1.7, 2.0, 2.3, BRAND.white); bx(Z.k, F, 4.06, 1.85, 0, 0.04, 0.8, 2.0, C.glass);
+    hcyl(Z.m, F, -0.8, 2.3, 0, 1.15, 5.6, 14, [0.78, 0.78, 0.76], 0);
+    for (const x of [-2.4, -0.8, 0.8]) cyl(Z.m, sub(F, x, 0.8, 0), 0.25, 1.0, 8, [0.6, 0.6, 0.6], 1.0);
+    logoPanel(Z, sub(F, -0.8, 1.7, 1.16), 1.2);
+  }
+
+  BUILD.cement = (Z, it) => {
+    const s = SITES.cement, y = s.y, F = frame(0, 0, 0), dust = [0.56, 0.55, 0.52];
+    plinthSlab(Z, s, y, dust);
+    for (let i = 0; i < 40; i++) { const R = rng(i + 900); flat(Z.k, F, s.x0 + 10 + R() * (s.x1 - s.x0 - 20), s.z0 + 8 + R() * (s.z1 - s.z0 - 16), 6 + R() * 14, 4 + R() * 10, sc(dust, 1.08 + R() * 0.12), R() * PI, y + 0.02); }
+    perimeter(Z, s, y, 's', s.gate.x, 20, ['n']);
+    gateArch(Z, frame(s.gate.x, y, s.gate.z + 0.5, PI), 18, 1);
+    // silos with a catwalk and the logo
+    for (let i = 0; i < 4; i++) {
+      const G = frame(1194 + i * 14, y, -340);
+      cyl(Z.s, G, 6, 30, 20, [0.74, 0.73, 0.70]); cyl(Z.s, sub(G, 0, 30, 0), 6, 3.5, 20, [0.66, 0.65, 0.62], 0.8);
+      for (let h = 4; h < 30; h += 6.5) cyl(Z.m, sub(G, 0, h, 0), 6.08, 0.25, 20, sc([0.74, 0.73, 0.70], 0.8), 6.08, false);
+      logoPanel(Z, sub(G, 0, 18, 6.1), 6.5);
+      bx(Z.s, G, 0, 0, 6.2, 3, 3, 1.5, [0.6, 0.6, 0.58]); // discharge
+      beam(Z.m, G, [6.1, 0, 0], [6.1, 30, 0], 0.5, C.dsteel);
+    }
+    bx(Z.m, frame(1215, y + 33.5, -340), 0, 0, 0, 46, 2.2, 2.2, [0.66, 0.66, 0.62]);
+    signBoard(Z, frame(1215, y + 35.7, -340 + 1.15), 30, 3.2, 1, 0.3);
+    // preheater tower: lattice with stacked cyclones
+    const T = frame(1275, y, -345);
+    for (const [x, z] of [[-7, -7], [7, -7], [7, 7], [-7, 7]]) beam(Z.m, T, [x, 0, z], [x, 62, z], 0.8, [0.55, 0.42, 0.30]);
+    for (let h = 10; h <= 60; h += 10) { bx(Z.m, T, 0, h, 0, 15, 0.6, 15, [0.45, 0.40, 0.35]); for (const s2 of [-1, 1]) { beam(Z.m, T, [-7, h - 10, s2 * 7], [7, h, s2 * 7], 0.3, [0.5, 0.4, 0.3]); beam(Z.m, T, [s2 * 7, h - 10, -7], [s2 * 7, h, 7], 0.3, [0.5, 0.4, 0.3]); } }
+    for (let k = 0; k < 5; k++) { const G = sub(T, (k % 2 ? 3 : -3), 12 + k * 10, 0); cyl(Z.m, G, 2.6, 5, 12, [0.62, 0.58, 0.52]); cyl(Z.m, sub(G, 0, -4, 0), 0.6, 4, 12, [0.6, 0.56, 0.5], 2.6); }
+    cyl(Z.m, sub(T, 0, 62, 0), 1.6, 6, 10, C.dsteel);
+    // rotary kiln on piers, hot end glow
+    const K = frame(1290, y, -345, 0);
+    for (const x of [6, 22, 40, 58]) { bx(Z.s, K, x, 0, 0, 3, 10.5 - x * 0.05, 5, C.concrete); cyl(Z.m, sub(K, x, 12.5 - x * 0.05, 0, 0, PI / 2), 2.8, 0.8, 16, C.dsteel, 2.8, 2); }
+    const KA = sub(K, 0, 12.6, 0, 0, 0, -0.05);
+    hcyl(Z.m, KA, 32, 0, 0, 2.3, 64, 18, [0.42, 0.28, 0.18], 0);
+    bx(Z.g, K, 0.6, 11.4, 0, 0.3, 2.4, 2.4, C.lampY);
+    bx(Z.s, K, -2, 0, 0, 7, 14, 8, [0.6, 0.58, 0.54]);
+    // chimney with bands
+    const H = frame(1262, y, -358);
+    cyl(Z.s, H, 2.6, 75, 14, [0.72, 0.70, 0.66], 1.8);
+    for (let h = 55; h < 75; h += 7) cyl(Z.k, sub(H, 0, h, 0), 2.6 - h * 0.0107 + 0.06, 3.5, 14, C.red, 2.6 - (h + 3.5) * 0.0107 + 0.06, false);
+    bx(Z.g, H, 0, 75, 0, 0.5, 0.4, 0.5, C.lampR);
+    // clinker store and bag packing hall
+    const shed = (cx, cz, w, d, h, wall, roof, open) => {
+      const G = frame(cx, y, cz);
+      for (const sx of [-1, 1]) bx(Z.s, G, sx * w / 2, 0, 0, 0.4, h, d, wall);
+      bx(Z.s, G, 0, 0, -d / 2, w, h, 0.4, wall); if (!open) bx(Z.s, G, 0, h * 0.6, d / 2, w, h * 0.4, 0.4, wall);
+      for (const s2 of [-1, 1]) bx(Z.s, sub(G, 0, h, s2 * d / 4, 0, s2 * 0.2), 0, 0, 0, w + 1, 0.2, d / 2 / Math.cos(0.2) + 0.6, roof);
+      return G;
+    };
+    shed(1378, -334, 28, 32, 12, [0.62, 0.62, 0.60], C.tin, true);
+    for (let k = 0; k < 4; k++) cyl(Z.s, frame(1370 + (k % 2) * 12, y, -342 + (k >> 1) * 12), 6, 5, 10, [0.30, 0.29, 0.28], 0.5); // clinker heaps
+    const PH = shed(1320, -315, 30, 14, 9, [0.80, 0.80, 0.76], BRAND.navy, false);
+    signBoard(Z, sub(PH, 0, 9.5, 7.3), 16, 2.0, 1, 0.2);
+    for (let k = 0; k < 4; k++) bx(Z.s, PH, -11 + k * 7, 0, 7.1, 4, 4.5, 0.2, [0.25, 0.25, 0.27]);
+    // conveyor galleries: packing hall -> jetty -> ship loader; silos -> tower
+    const gal = (a, b) => { beam(Z.m, F, a, b, 2.4, [0.70, 0.70, 0.66]); };
+    gal([1335, y + 9, -322], [1335, y + 14, -372]); gal([1335, y + 14, -372], [1335, y + 14, -436]);
+    gal([1236, y + 32, -340], [1268, y + 40, -345]);
+    for (const [x, z, h] of [[1335, -350, 12], [1335, -390, 11], [1335, -415, 11], [1335, -436, 11]]) beam(Z.m, F, [x, (z < -372 ? 3.2 : y), z], [x, y + h, z], 0.8, C.dsteel);
+    // jetty with piles, the ship loader and a moored barge
+    const J = frame(1333, 3.2, -408);
+    bx(Z.s, J, 0, -0.8, 0, 14, 0.8, 72, C.concrete);
+    for (let z = -34; z <= 34; z += 8) for (const x of [-6, 6]) cyl(Z.s, sub(J, x, -7, z), 0.5, 6.2, 8, C.conc2);
+    for (let z = -30; z <= 34; z += 10) cyl(Z.m, sub(J, 6.6, 0, z), 0.25, 0.5, 8, C.dsteel);
+    beam(Z.m, J, [0, 0, 34], [0, 16, 34], 1.4, BRAND.navy); beam(Z.m, J, [0, 16, 30], [16, 12, 38], 1.4, BRAND.gold); bx(Z.m, sub(J, 16, 6, 38), 0, 0, 0, 1.2, 6, 1.2, C.dsteel);
+    const BG = frame(1352, 0, -418, PI / 2);
+    prism(Z.m, BG, [[-26, -6], [20, -6], [26, 0], [20, 6], [-26, 6]], -2, 3.4, [0.12, 0.14, 0.12]);
+    bx(Z.m, BG, -2, 3.4, 0, 36, 1.2, 10, [0.35, 0.20, 0.10]); bx(Z.s, BG, -22, 3.4, 0, 6, 5, 10, BRAND.white);
+    // bag pallets, trucks (painted lorries and bulkers)
+    for (let i = 0; i < 18; i++) bags(Z, frame(1292 + (i % 6) * 1.6, y, -303.5 - Math.floor(i / 6) * 1.4, 0), 4 + (i % 3) * 2);
+    for (let i = 0; i < 4; i++) lorry(Z, frame(1196 + i * 8, y, -312, PI / 2), i, i % 2 === 0);
+    for (let i = 0; i < 3; i++) bulker(Z, frame(1235 + i * 7, y, -312, PI / 2));
+    for (const [x, z] of [[1180, -300], [1390, -300], [1250, -366], [1380, -366]]) BUILD.mast(Z, { x, y, z, yaw: Math.atan2(x - 1285, z + 335), h: 24 });
+  };
+
+  BUILD.shipyard = (Z, it) => {
+    const s = SITES.shipyard, y = s.y, F = frame(0, 0, 0);
+    plinthSlab(Z, { x0: s.x0, z0: s.z0, x1: 1255, z1: s.z1 }, y, [0.46, 0.45, 0.42]);
+    plinthSlab(Z, { x0: 1285, z0: s.z0, x1: s.x1, z1: s.z1 }, y, [0.46, 0.45, 0.42]);
+    perimeter(Z, s, y, 'n', s.gate.x, 18, ['s']);
+    gateArch(Z, frame(s.gate.x, y, s.gate.z - 0.5, 0), 16, 2);
+    // slipway: concrete ramp into the sea, rails, keel blocks
+    const z0 = 300, z1 = 446, y1 = -4, ang = Math.atan2(y - y1, z1 - z0);
+    const SW = frame(1270, y, z0, 0);
+    const RP = sub(SW, 0, 0, 0, 0, ang);
+    bx(Z.s, RP, 0, -1.2, (z1 - z0) / 2 / Math.cos(ang), 30, 1.2, (z1 - z0) / Math.cos(ang), [0.40, 0.39, 0.36]);
+    for (const x of [-6, 6]) bx(Z.m, RP, x, 0, (z1 - z0) / 2 / Math.cos(ang), 0.4, 0.2, (z1 - z0) / Math.cos(ang), C.dsteel);
+    for (let k = 0; k < 14; k++) bx(Z.s, RP, 0, 0, 14 + k * 6, 2.4, 1.4, 1.2, C.wood);
+    // hull under construction: red primer below, grey blocks above with gaps, exposed frames at the bow
+    const HL = sub(RP, 0, 1.4, 58, 0, 0, 0), L = 92, B2 = 9;
+    const H = sub(HL, 0, 0, 0, -PI / 2);
+    const out = [[-L / 2, -B2], [L / 2 - 16, -B2], [L / 2, 0], [L / 2 - 16, B2], [-L / 2, B2], [-L / 2 - 1.5, B2 * 0.7], [-L / 2 - 1.5, -B2 * 0.7]];
+    prism(Z.m, H, out, 0, 4.5, [0.48, 0.10, 0.05]);
+    prism(Z.m, H, out.map(p => [Math.min(p[0], L / 2 - 26), p[1]]).map(p => [p[0], p[1]]), 4.5, 9, [0.38, 0.40, 0.42]);
+    const R = rng(4321);
+    for (let x = -L / 2 + 4; x < L / 2 - 28; x += 12) if (R() < 0.5) bx(Z.m, H, x, 9, 0, 10, 2.6, B2 * 2, [0.36 + R() * 0.06, 0.38, 0.40]);
+    for (let x = L / 2 - 26; x < L / 2 - 2; x += 1.6) { const w = x < L / 2 - 16 ? B2 : B2 * (L / 2 - x) / 16; for (const s2 of [-1, 1]) beam(Z.m, H, [x, 4.5, s2 * w], [x, 11, s2 * w], 0.25, [0.42, 0.20, 0.10]); beam(Z.m, H, [x, 11, -w], [x, 11, w], 0.2, [0.42, 0.20, 0.10]); }
+    bx(Z.s, H, -L / 2 + 8, 9, 0, 12, 7, B2 * 1.6, [0.60, 0.60, 0.58]); // deckhouse block
+    // scaffolding along both sides
+    for (const s2 of [-1, 1]) for (let x = -L / 2 + 2; x < L / 2 - 4; x += 3) {
+      beam(Z.m, H, [x, -1, s2 * (B2 + 1.4)], [x, 12, s2 * (B2 + 1.4)], 0.08, [0.55, 0.55, 0.55]);
+      if (x + 3 < L / 2 - 4) for (const h of [2, 5, 8, 11]) { beam(Z.m, H, [x, h, s2 * (B2 + 1.4)], [x + 3, h, s2 * (B2 + 1.4)], 0.06, [0.55, 0.55, 0.55]); bx(Z.s, H, x + 1.5, h, s2 * (B2 + 0.9), 3, 0.06, 1.0, C.wood); }
+    }
+    // goliath crane straddling the slipway (on land), Mustafa girder sign
+    const GC = frame(1270, y, 350, 0), col = [0.82, 0.55, 0.05];
+    for (const x of [-26, 26]) {
+      for (const z of [-6, 6]) { bx(Z.m, GC, x, 0, z, 3, 1.4, 4, C.dsteel); beam(Z.m, GC, [x, 1.4, z], [x, 46, z * 0.4], 1.4, col); }
+      beam(Z.m, GC, [x, 20, -5], [x, 20, 5], 0.8, col);
+      bx(Z.m, frame(1270 + x, y, 336), 0, 0, 0, 0.5, 0.2, 72, C.dsteel);
+    }
+    bx(Z.m, GC, 0, 46, 0, 60, 4.2, 4.6, col); bx(Z.m, GC, 0, 50.2, 0, 60, 0.4, 4.8, sc(col, 0.8));
+    signBoard(Z, sub(GC, 0, 46.6, 2.36), 34, 3.0, 2, 0.12); signBoard(Z, sub(GC, 0, 46.6, -2.36, PI), 34, 3.0, 2, 0.12);
+    bx(Z.m, GC, 8, 42.5, 0, 6, 3.5, 5.4, [0.85, 0.85, 0.82]); bx(Z.k, GC, 8, 43.5, 2.72, 4, 1.4, 0.04, C.glass);
+    for (const x of [6, 10]) beam(Z.m, GC, [x, 42.5, 0], [x, 22, 0], 0.08, C.dsteel);
+    bx(Z.m, GC, 8, 20.5, 0, 5, 1.2, 2, C.yellow);
+    bx(Z.m, sub(GC, 8, 16, 0), 0, 0, 0, 7, 0.4, 3.5, [0.38, 0.40, 0.42]); // a hull block on the hook
+    // second slipway with a tug hull
+    const T2 = frame(1350, y, 345, PI / 2);
+    bx(Z.s, T2, 0, -0.3, 0, 36, 0.3, 14, [0.40, 0.39, 0.36]);
+    for (let k = -2; k <= 2; k++) bx(Z.s, T2, k * 5, 0, 0, 1.2, 1.2, 2.0, C.wood);
+    prism(Z.m, sub(T2, 0, 1.2, 0), [[-14, -4.5], [8, -4.5], [15, 0], [8, 4.5], [-14, 4.5]], 0, 3.5, [0.48, 0.10, 0.05]);
+    prism(Z.m, sub(T2, 0, 1.2, 0), [[-14, -4.5], [8, -4.5], [15, 0], [8, 4.5], [-14, 4.5]], 3.5, 5, [0.06, 0.18, 0.40]);
+    bx(Z.s, T2, -2, 6.2, 0, 8, 3.2, 6, BRAND.white); bx(Z.k, T2, -2, 7.8, 3.02, 6, 0.8, 0.04, C.glass);
+    // fabrication shed, plate and pipe stacks, office
+    const SH = frame(1180, y, 325);
+    for (const x of [-30, -15, 0, 15, 30]) for (const z of [-20, 20]) bx(Z.m, SH, x, 0, z, 0.8, 18, 0.8, [0.30, 0.36, 0.40]);
+    for (const z of [-20, 20]) bx(Z.m, SH, 0, 17, z, 61, 1.2, 0.8, [0.30, 0.36, 0.40]);
+    bx(Z.s, SH, 0, 0, -20, 60, 14, 0.3, [0.55, 0.60, 0.62]);
+    for (const s2 of [-1, 1]) bx(Z.s, sub(SH, 0, 18, s2 * 10, 0, s2 * 0.16), 0, 0, 0, 62, 0.25, 21.5, [0.42, 0.46, 0.50]);
+    signBoard(Z, sub(SH, 0, 14.5, -20.4, PI), 22, 2.6, 2, 0.2);
+    bx(Z.m, SH, 0, 14, 0, 58, 1, 1.2, C.yellow);
+    for (let i = 0; i < 10; i++) { const P = frame(1306 + (i % 2) * 9, y, 306 + Math.floor(i / 2) * 12, 0); for (let l = 0; l < 3 + (i % 4); l++) bx(Z.m, P, 0, l * 0.12, 0, 7.5 - (l % 2) * 0.2, 0.1, 2.4, sc([0.36, 0.30, 0.26], 0.9 + (l % 3) * 0.06)); bx(Z.s, P, 0, -0.1, 0, 7, 0.1, 0.4, C.wood); }
+    for (let i = 0; i < 3; i++) { const P = frame(1405, y, 330 + i * 12, 0); for (let l = 0; l < 4; l++) for (let k = 0; k < 6 - l; k++) hcyl(Z.m, P, 0, 0.35 + l * 0.6, (k - (5 - l) / 2) * 0.62, 0.3, 9, 10, [0.30, 0.25, 0.20], PI / 2); }
+    const OF = frame(1403, y, 310);
+    bx(Z.s, OF, 0, 0, 0, 20, 7.6, 12, [0.80, 0.80, 0.76]);
+    for (const h of [1.2, 4.6]) bx(Z.k, OF, 0, h, -6.02, 18, 1.4, 0.04, C.glass);
+    signBoard(Z, sub(OF, 0, 7.8, -5.6, PI), 14, 1.8, 0, 0.2);
+    for (const [x, z] of [[1130, 300], [1410, 300], [1240, 366], [1300, 366]]) BUILD.mast(Z, { x, y, z, yaw: Math.atan2(x - 1270, z - 330), h: 28 });
+    lorry(Z, frame(1150, y, 360, 0), 2, false); lorry(Z, frame(1330, y, 302, 0), 0, false);
+  };
+
+  BUILD.garments = (Z, it) => {
+    const s = SITES.garments, y = s.y;
+    plinthSlab(Z, s, y, [0.44, 0.43, 0.40]);
+    perimeter(Z, s, y, 'e', s.gate.z, 12, null, [0.78, 0.76, 0.70]);
+    gateArch(Z, frame(s.gate.x - 0.5, y, s.gate.z, -PI / 2), 10, 3);
+    // factory: five floors, deep glass bands, a lit work floor visible inside
+    const W = 66, Dd = 26, FH = 4.2, N = 5, cx = -200, cz = 590, F = frame(cx, y, cz, 0);
+    for (let f = 0; f < N; f++) {
+      const fy = f * FH;
+      bx(Z.s, F, 0, fy, 0, W, 0.4, Dd, [0.70, 0.69, 0.66]);              // slab
+      bx(Z.s, F, 0, fy + FH - 0.25, 0, W - 1, 0.05, Dd - 1, [0.86, 0.86, 0.84]); // ceiling
+      for (let x = -W / 2 + 4; x < W / 2 - 3; x += 6) bx(Z.g, F, x, fy + FH - 0.3, 0, 0.3, 0.05, Dd - 6, [2.2, 2.2, 2.0]); // tube lights
+      for (let r = 0; r < 5; r++) for (let x = -W / 2 + 3; x < W / 2 - 3; x += 1.5) {
+        const z = -Dd / 2 + 4 + r * 4.4;
+        bx(Z.s, F, x, fy + 0.4, z, 1.3, 0.75, 0.7, [0.55, 0.52, 0.48]);   // sewing table
+        bx(Z.s, F, x - 0.2, fy + 1.15, z - 0.1, 0.45, 0.28, 0.2, [0.10, 0.10, 0.12]); bx(Z.s, F, x - 0.35, fy + 1.43, z - 0.1, 0.12, 0.12, 0.2, [0.10, 0.10, 0.12]); // machine
+        bx(Z.c, F, x, fy + 0.4, z + 0.65, 0.42, 0.95, 0.3, [0.35 + (x * 7 & 3) * 0.1, 0.12, 0.25]); // operator torso
+        bx(Z.c, F, x, fy + 1.35, z + 0.62, 0.22, 0.24, 0.22, [0.22, 0.14, 0.10]); // head
+        if (((x * 13 + r) | 0) % 5 === 0) bx(Z.c, F, x + 0.4, fy + 1.15, z - 0.1, 0.4, 0.25, 0.4, PAINT[(r + f) % 8]); // fabric pile
+      }
+      for (let x = -W / 2; x <= W / 2; x += 6) for (const z of [-Dd / 2, Dd / 2]) bx(Z.s, F, x, fy, z, 0.6, FH, 0.6, [0.78, 0.77, 0.74]);
+      for (const x of [-W / 2, W / 2]) bx(Z.s, F, x, fy, 0, 0.6, FH, Dd, [0.78, 0.77, 0.74]);
+      for (const z of [-Dd / 2, Dd / 2]) { bx(Z.s, F, 0, fy, z, W, 0.9, 0.5, [0.78, 0.77, 0.74]); bx(Z.gl, F, 0, fy + 0.9, z, W - 0.4, FH - 1.3, 0.06, [0.30, 0.42, 0.48]); }
+    }
+    bx(Z.s, F, 0, N * FH, 0, W + 0.6, 0.5, Dd + 0.6, [0.62, 0.61, 0.58]);
+    bx(Z.s, F, -W / 2 + 6, N * FH, 3, 8, 6, 7, [0.80, 0.80, 0.78]);   // stair / lift core
+    for (const x of [8, 14]) cyl(Z.s, sub(F, x, N * FH + 0.5, 6), 1.3, 2.4, 10, [0.15, 0.30, 0.55]); // water tanks
+    for (const x of [-12, 12]) beam(Z.m, F, [x, N * FH + 0.5, -Dd / 2 + 2], [x, N * FH + 6, -Dd / 2 + 2], 0.25, C.dsteel);
+    signBoard(Z, sub(F, 0, N * FH + 5.5, -Dd / 2 + 2, PI), 34, 4.2, 3, 0.3);
+    logoPanel(Z, sub(F, W / 2 + 0.35, N * FH - 6, 0, PI / 2), 5);
+    // entrance canopy facing the gate side
+    bx(Z.s, F, W / 2 + 3, 3.2, 0, 6, 0.3, 8, BRAND.navy);
+    for (const z of [-3.6, 3.6]) bx(Z.m, F, W / 2 + 5.6, 0, z, 0.3, 3.2, 0.3, C.steel);
+    // workers' buses, Mustafa livery
+    for (let i = 0; i < 4; i++) bus(Z, frame(-150, y, 515 + i * 4.2, PI), i);
+    // bicycles and a tea stall by the wall for the shift change
+    BUILD.stall(Z, { x: -230, y, z: 514, yaw: PI, k: 3 });
+  };
+  function bus(Z, F, k) { // workers' bus (length along local x)
+    wheels(Z, F, [[3.6, 1.05], [-3.4, 1.05]], 0.5, 0.35, 1.05);
+    bx(Z.m, F, 0, 0.5, 0, 11, 2.7, 2.45, BRAND.white);
+    bx(Z.m, F, 0, 3.2, 0, 10.6, 0.15, 2.3, [0.75, 0.75, 0.72]);
+    for (const s of [-1, 1]) {
+      bx(Z.k, F, -0.4, 1.95, s * 1.235, 9.4, 0.85, 0.02, C.glass);
+      bx(Z.k, F, 0, 1.0, s * 1.235, 11, 0.45, 0.02, BRAND.navy); bx(Z.k, F, 0, 1.47, s * 1.235, 11, 0.12, 0.02, BRAND.gold);
+      logoPanel(Z, sub(F, -3.2, 0.95, s * 1.27, s > 0 ? 0 : PI), 0.55);
+    }
+    bx(Z.k, F, 5.51, 1.4, 0, 0.02, 1.4, 2.2, C.glass); bx(Z.g, F, 5.52, 0.75, 0.85, 0.02, 0.2, 0.3, C.lampW); bx(Z.g, F, 5.52, 0.75, -0.85, 0.02, 0.2, 0.3, C.lampW);
+    void k;
+  }
+
+  // conformal strip (crop rows, paths): from a to b, width w, lifted above the terrain
+  function strip(Z, ax, az, bx2, bz, w, col, lift) {
+    const L = Math.hypot(bx2 - ax, bz - az), n = Math.max(1, Math.ceil(L / 4)), nx = -(bz - az) / L * w / 2, nz = (bx2 - ax) / L * w / 2;
+    for (let i = 0; i < n; i++) {
+      const t0 = i / n, t1 = (i + 1) / n, x0 = ax + (bx2 - ax) * t0, z0 = az + (bz - az) * t0, x1 = ax + (bx2 - ax) * t1, z1 = az + (bz - az) * t1;
+      const P = (x, z) => [x, I.heightAt(x, z) + (lift || 0.05), z];
+      quadUp(Z.k, P(x0 - nx, z0 - nz), P(x0 + nx, z0 + nz), P(x1 + nx, z1 + nz), P(x1 - nx, z1 - nz), col);
+    }
+  }
+  const IDF = frame(0, 0, 0);
+  function quadUp(B, a, b, c, d, col) { // an upward-facing quad whatever the order of its corners
+    const cy = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+    if (cy >= 0) quad(B, IDF, a, b, c, d, [0, 1, 0], col); else quad(B, IDF, a, d, c, b, [0, 1, 0], col);
+  }
+  BUILD.farm = (Z, it) => {
+    const s = SITES.farm, R = rng(777);
+    const gy = (x, z) => I.heightAt(x, z);
+    // fields: mustard (yellow), paddy (green) and fallow rows, north of the yard
+    const fields = [[602, -1822, 650, -1712, [0.78, 0.62, 0.05]], [652, -1822, 698, -1766, [0.18, 0.42, 0.08]], [652, -1762, 698, -1712, [0.30, 0.48, 0.10]]];
+    for (const [x0, z0, x1, z1, c] of fields) {
+      strip(Z, (x0 + x1) / 2, z0, (x0 + x1) / 2, z1, x1 - x0, [0.24, 0.17, 0.10], 0.04);
+      for (let x = x0 + 1; x < x1 - 0.5; x += 1.6) strip(Z, x, z0 + 1, x, z1 - 1, 0.9, sc(c, 0.85 + R() * 0.25), 0.18 + (c[0] > 0.5 ? 0.25 : 0.1));
+      for (const z of [z0, z1]) strip(Z, x0, z, x1, z, 0.6, [0.30, 0.24, 0.14], 0.3); // bunds
+    }
+    strip(Z, 700, -1640, 612, -1640, 3.2, [0.40, 0.32, 0.20], 0.06);      // farm track from the gate
+    strip(Z, 655, -1640, 655, -1590, 3.0, [0.40, 0.32, 0.20], 0.06);
+    // dairy barn (open front with stalls), red with white trim and the logo
+    const by = Math.max(gy(630, -1655), gy(670, -1655)) + 0.3;
+    const B = frame(632, by, -1655, 0), red = [0.45, 0.08, 0.05];
+    box(Z.s, sub(B, 0, -3, 0), 34, 3, 20, [0.50, 0.48, 0.44]);
+    for (const x of [-16, 16]) bx(Z.s, B, x, 0, 0, 0.4, 5, 18, red);
+    bx(Z.s, B, 0, 0, -9, 32, 5, 0.4, red); bx(Z.s, B, 0, 3.6, 9, 32, 1.4, 0.4, red);
+    for (let x = -14; x <= 14; x += 4) { bx(Z.s, B, x, 0, 9, 0.4, 3.6, 0.4, C.white); bx(Z.s, B, x, 0, 4, 0.12, 1.2, 9, C.white); }
+    bx(Z.s, B, 0, 0, -6, 30, 0.9, 1.2, [0.42, 0.40, 0.36]); // feed trough
+    for (const sx of [-1, 1]) bx(Z.s, sub(B, 0, 5, sx * 5, 0, sx * 0.45), 0, 0, 0, 34, 0.2, 11.6, [0.32, 0.33, 0.35]);
+    for (const x of [-16.1, 16.1]) { const G = sub(B, x, 5, 0, PI / 2); tri(Z.s, G, [-9.2, 0, 0], [9.2, 0, 0], [0, 4.4, 0], [0, 0, 1], red); tri(Z.s, G, [9.2, 0, 0], [-9.2, 0, 0], [0, 4.4, 0], [0, 0, -1], red); }
+    signBoard(Z, sub(B, 0, 5.2, 9.3), 16, 1.9, 4, 0.2);
+    logoPanel(Z, sub(B, 16.4, 6.2, 0, PI / 2), 2.4);
+    cyl(Z.m, sub(B, 20, 0, -6), 2.4, 13, 14, [0.72, 0.72, 0.70]); cyl(Z.m, sub(B, 20, 13, -6), 2.45, 1.6, 14, [0.6, 0.6, 0.6], 0.3); // feed silo
+    // open hay shed and tin implement shed
+    const HS = frame(675, Math.max(gy(662, -1682), gy(688, -1682)) + 0.2, -1682, 0);
+    for (const x of [-12, -4, 4, 12]) for (const z of [-7, 7]) bx(Z.m, HS, x, -1, z, 0.3, 7, 0.3, C.dsteel);
+    bx(Z.s, sub(HS, 0, 6, 0, 0, 0.1), 0, 0, 0, 26, 0.12, 16, C.rust);
+    for (let i = 0; i < 18; i++) bx(Z.s, HS, -10 + (i % 6) * 3.6, -0.2 + Math.floor(i / 6) * 1.2, -2 + (i % 2) * 2.4, 3.2, 1.2, 2.2, sc(C.hay, 0.9 + (i % 3) * 0.06));
+    // haystacks, pond with reeds, a tube well, cow dung cakes drying on a wall (a Bengal touch)
+    for (const [x, z] of [[612, -1700], [620, -1694], [692, -1700]]) BUILD.hay(Z, { x, z, y: gy(x, z) });
+    const PX = 612, PZ = -1612, pr = 8;
+    let pmin = 1e9; for (let a = 0; a < 16; a++) pmin = Math.min(pmin, gy(PX + Math.cos(a / 16 * 2 * PI) * pr, PZ + Math.sin(a / 16 * 2 * PI) * pr));
+    const wy = pmin - 0.25;
+    for (let a = 0; a < 20; a++) {
+      const a0 = a / 20 * 2 * PI, a1 = (a + 1) / 20 * 2 * PI, P0 = [PX + Math.cos(a0) * pr, 0, PZ + Math.sin(a0) * pr], P1 = [PX + Math.cos(a1) * pr, 0, PZ + Math.sin(a1) * pr];
+      tri(Z.gl, IDF, [PX, wy, PZ], [P1[0], wy, P1[2]], [P0[0], wy, P0[2]], [0, 1, 0], [0.05, 0.12, 0.10]);
+      const t0 = [P0[0], gy(P0[0], P0[2]) + 0.05, P0[2]], t1 = [P1[0], gy(P1[0], P1[2]) + 0.05, P1[2]];
+      quad(Z.s, IDF, [P1[0], wy - 0.6, P1[2]], [P0[0], wy - 0.6, P0[2]], t0, t1, [-(P0[0] + P1[0]) / 2 + PX, 0, -(P0[2] + P1[2]) / 2 + PZ], [0.25, 0.18, 0.10]);
+      const o0 = [PX + Math.cos(a0) * (pr + 1.5), 0, PZ + Math.sin(a0) * (pr + 1.5)], o1 = [PX + Math.cos(a1) * (pr + 1.5), 0, PZ + Math.sin(a1) * (pr + 1.5)];
+      quadUp(Z.k, t1, t0, [o0[0], gy(o0[0], o0[2]) + 0.06, o0[2]], [o1[0], gy(o1[0], o1[2]) + 0.06, o1[2]], [0.28, 0.21, 0.12]);
+      if (a % 2) for (let k = 0; k < 4; k++) { const rr = pr - 0.3 - R() * 0.8, aa = a0 + R() * 0.3; cyl(Z.c, frame(PX + Math.cos(aa) * rr, wy - 0.1, PZ + Math.sin(aa) * rr), 0.03, 1.2 + R(), 3, [0.25, 0.40, 0.10], 0.0); }
+    }
+    for (const [x, z] of [[606, -1626], [618, -1598]]) BUILD.palm(Z, { x, z, yaw: 0, k: x, h: 9 });
+    const TW = frame(640, gy(640, -1625), -1625); cyl(Z.m, TW, 0.06, 1.1, 6, [0.15, 0.30, 0.20]); bx(Z.m, TW, 0.25, 0.9, 0, 0.6, 0.08, 0.08, [0.15, 0.30, 0.20]); bx(Z.s, TW, 0, -0.1, 0, 1.6, 0.12, 1.6, C.concrete);
+    // fences: pasture (posts and three rails, gate gap toward the yard) and the farm boundary
+    const fence = (ax, az, bx2, bz, gapAt) => {
+      const L = Math.hypot(bx2 - ax, bz - az), n = Math.ceil(L / 2.5);
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, x = ax + (bx2 - ax) * t, z = az + (bz - az) * t;
+        if (gapAt && Math.hypot(x - gapAt[0], z - gapAt[1]) < 2.5) continue;
+        cyl(Z.s, frame(x, gy(x, z) - 0.2, z), 0.08, 1.6, 5, [0.30, 0.20, 0.12]);
+        if (i < n) {
+          const x2 = ax + (bx2 - ax) * (i + 1) / n, z2 = az + (bz - az) * (i + 1) / n;
+          if (gapAt && Math.hypot((x + x2) / 2 - gapAt[0], (z + z2) / 2 - gapAt[1]) < 2.5) continue;
+          for (const h of [0.45, 0.85, 1.25]) beam(Z.s, IDF, [x, gy(x, z) + h, z], [x2, gy(x2, z2) + h, z2], 0.06, [0.40, 0.28, 0.16]);
+        }
+      }
+    };
+    const P = PASTURE;
+    fence(P.x0, P.z0, P.x1, P.z0, [655, P.z0]); fence(P.x1, P.z0, P.x1, P.z1); fence(P.x1, P.z1, P.x0, P.z1); fence(P.x0, P.z1, P.x0, P.z0);
+    fence(s.x0, s.z0, s.x1, s.z0); fence(s.x0, s.z1, s.x1, s.z1); fence(s.x1, s.z0, s.x1, s.z1, [s.gate.x, s.gate.z]);
+    // water trough, salt lick and a shade tree in the pasture
+    const WT = frame(690, gy(690, -1520), -1520); bx(Z.s, WT, 0, 0, 0, 1.0, 0.6, 4, C.concrete); bx(Z.gl, WT, 0, 0.5, 0, 0.8, 0.02, 3.8, [0.08, 0.16, 0.18]);
+    gateArch(Z, frame(s.gate.x + 0.5, gy(s.gate.x, s.gate.z), s.gate.z, -PI / 2), 8, 4);
+  };
+
+  // ---------- the herd (pure logic, also used by tests) ----------
+  // cow: {x, z, yaw, st: 'idle'|'graze'|'walk', t, tx, tz, phase, head (0 up .. 1 down), coat, bull, moo}
+  function Herd(n, pen, seed) {
+    const R = rng(seed || 99), H = { cows: [], pen, inset: 2.5 };
+    const COATS = ['brown', 'white', 'bw', 'red', 'brown', 'bw', 'black', 'red'];
+    const ok = (x, z) => x > pen.x0 + H.inset && x < pen.x1 - H.inset && z > pen.z0 + H.inset && z < pen.z1 - H.inset;
+    const pick = () => [pen.x0 + H.inset + 1 + R() * (pen.x1 - pen.x0 - 2 * H.inset - 2), pen.z0 + H.inset + 1 + R() * (pen.z1 - pen.z0 - 2 * H.inset - 2)];
+    for (let i = 0; i < n; i++) {
+      let p = pick();
+      for (let k = 0; k < 20 && H.cows.some(c => Math.hypot(c.x - p[0], c.z - p[1]) < 3.5); k++) p = pick();
+      H.cows.push({ x: p[0], z: p[1], yaw: R() * PI * 2, st: 'graze', t: R() * 6, tx: p[0], tz: p[1], phase: R() * 6, head: 1, coat: COATS[i % COATS.length], bull: i % 6 === 2, calf: i % 7 === 5, moo: 8 + R() * 40, speed: 0, tail: R() * 6 });
+    }
+    H.ok = ok;
+    H.step = function (dt, onMoo) {
+      for (const c of H.cows) {
+        c.t -= dt; c.tail += dt * (1.5 + (c.st === 'walk' ? 1 : 0));
+        if (c.t <= 0) { // next behaviour
+          const r = R();
+          if (r < 0.35) { c.st = 'walk'; [c.tx, c.tz] = pick(); c.t = 20; }
+          else if (r < 0.8) { c.st = 'graze'; c.t = 5 + R() * 12; }
+          else { c.st = 'idle'; c.t = 3 + R() * 6; }
+        }
+        let want = 0;
+        if (c.st === 'walk') {
+          const dx = c.tx - c.x, dz = c.tz - c.z, d = Math.hypot(dx, dz);
+          if (d < 1) { c.st = 'graze'; c.t = 4 + R() * 8; }
+          else {
+            const ty = Math.atan2(-dz, dx); let da = ty - c.yaw; da = Math.atan2(Math.sin(da), Math.cos(da));
+            c.yaw += Math.max(-0.8 * dt, Math.min(0.8 * dt, da));
+            want = Math.abs(da) < 1 ? (c.calf ? 0.9 : 0.7) : 0.15;
+          }
+        }
+        c.speed += (want - c.speed) * Math.min(1, dt * 1.5);
+        const nx = c.x + Math.cos(c.yaw) * c.speed * dt, nz = c.z - Math.sin(c.yaw) * c.speed * dt;
+        let blocked = !ok(nx, nz);
+        for (const o of H.cows) if (o !== c && Math.hypot(o.x - nx, o.z - nz) < 2.2 && Math.hypot(o.x - c.x, o.z - c.z) > Math.hypot(o.x - nx, o.z - nz)) blocked = true;
+        if (blocked) { if (c.st === 'walk') { c.st = 'idle'; c.t = 1 + R() * 3; } c.speed = 0; } else { c.x = nx; c.z = nz; }
+        c.phase += c.speed * dt * 2.6;
+        const hw = c.st === 'graze' ? 1 : 0; c.head += (hw - c.head) * Math.min(1, dt * 1.2);
+        c.moo -= dt; if (c.moo <= 0) { c.moo = 25 + R() * 50; if (onMoo) onMoo(c); }
+      }
+    };
+    return H;
+  }
+  const COAT = { brown: [0.30, 0.16, 0.07], white: [0.80, 0.78, 0.72], bw: [0.05, 0.05, 0.05], red: [0.42, 0.12, 0.05], black: [0.04, 0.04, 0.04] };
+
+  // runtime herd: one InstancedMesh of boxes for every body part, posed each frame
+  function herdRuntime(THREE, scene, gfx) {
+    const n = gfx >= 2 ? 22 : gfx >= 1 ? 14 : 8;
+    const H = Herd(n, PASTURE, 4242), PER = 18;
+    const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 });
+    const im = new THREE.InstancedMesh(geo, mat, n * PER); im.name = 'isDressHerd'; im.castShadow = gfx >= 1; im.receiveShadow = true;
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false;
+    const col = new THREE.Color();
+    const M = new THREE.Matrix4(), Root = new THREE.Matrix4(), J = new THREE.Matrix4(), L = new THREE.Matrix4(), T = new THREE.Matrix4();
+    const q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+    // part: [pivot x, y, z, size x, y, z, offset x, y, z (from the pivot, box bottom-centred), joint]
+    function partColors(c, i) {
+      const base = COAT[c.coat], white = COAT.white, pink = [0.70, 0.45, 0.40], horn = [0.75, 0.70, 0.55], dark = [0.05, 0.04, 0.03];
+      const muzzle = c.coat === 'white' ? [0.55, 0.45, 0.40] : [0.12, 0.10, 0.09];
+      const patch = c.coat === 'bw' ? white : c.coat === 'brown' && i % 2 ? white : sc(base, 0.8);
+      return [base, base, base, base, base, base, base, muzzle, horn, horn, base, base, dark, patch, patch, c.bull ? base : pink, base, base];
+    }
+    let k = 0;
+    H.cows.forEach((c, i) => { for (const cc of partColors(c, i)) im.setColorAt(k++, col.setRGB(cc[0], cc[1], cc[2])); });
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    scene.add(im);
+    const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+    function set(idx, base, px, py, pz, rx, ry, rz, ox, oy, oz, sx, sy, sz) {
+      J.compose(v.set(px, py, pz), q.setFromEuler(e.set(rx, ry, rz)), one);
+      L.compose(v.set(ox, oy, oz), q.identity(), s3.set(sx, sy, sz));
+      M.multiplyMatrices(base, J).multiply(L); im.setMatrixAt(idx, M);
+    }
+    function pose() {
+      H.cows.forEach((c, i) => {
+        const b = i * PER, sz = c.calf ? 0.6 : c.bull ? 1.12 : 1, gy = I.heightAt(c.x, c.z);
+        const bob = Math.sin(c.phase * 2) * 0.02 * (c.speed > 0.1 ? 1 : 0);
+        Root.compose(v.set(c.x, gy + bob, c.z), q.setFromEuler(e.set(0, c.yaw, 0)), s3.set(sz, sz, sz));
+        const sw = Math.sin(c.phase) * 0.45 * Math.min(1, c.speed * 2);
+        // body, chest, rump
+        set(b, Root, 0, 0.72, 0, 0, 0, 0, 0, 0, 0, 1.85, 0.78, 0.74);
+        set(b + 1, Root, 0.62, 0.78, 0, 0, 0, 0, 0, 0, 0, 0.55, 0.78, 0.78);
+        set(b + 2, Root, -0.7, 0.76, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.8, 0.72);
+        // legs: pivot at the hips/shoulders, swing about z
+        set(b + 3, Root, 0.68, 0.78, 0.22, 0, 0, sw, 0, -0.78, 0, 0.16, 0.78, 0.16);
+        set(b + 4, Root, 0.68, 0.78, -0.22, 0, 0, -sw, 0, -0.78, 0, 0.16, 0.78, 0.16);
+        set(b + 5, Root, -0.72, 0.78, 0.22, 0, 0, -sw, 0, -0.78, 0, 0.17, 0.78, 0.17);
+        set(b + 6, Root, -0.72, 0.78, -0.22, 0, 0, sw, 0, -0.78, 0, 0.17, 0.78, 0.17);
+        // neck + head: pivot at the withers, lowered when grazing
+        const nod = -0.15 - c.head * 0.95 + (c.st === 'idle' ? Math.sin(c.tail * 0.7) * 0.08 : 0) + (c.head > 0.6 ? Math.sin(c.tail * 3) * 0.05 : 0);
+        const headTurn = c.st === 'idle' ? Math.sin(c.tail * 0.4) * 0.35 : 0;
+        Root.multiply(T.compose(v.set(0.85, 1.3, 0), q.setFromEuler(e.set(0, headTurn, nod)), one));
+        set(b + 10, Root, 0, 0, 0, 0, 0, 0, 0.2, -0.22, 0, 0.55, 0.42, 0.34);       // neck
+        set(b + 11, Root, 0.55, -0.1, 0, 0, 0, -0.5, 0.05, -0.25, 0, 0.46, 0.36, 0.3); // head
+        set(b + 7, Root, 0.55, -0.1, 0, 0, 0, -0.5, 0.33, -0.22, 0, 0.16, 0.26, 0.26); // muzzle
+        const hl = c.bull ? 0.36 : c.calf ? 0.01 : 0.16;
+        set(b + 8, Root, 0.5, 0.12, 0.13, 0.9, 0, 0, 0, 0, 0, 0.06, hl, 0.06);       // horns
+        set(b + 9, Root, 0.5, 0.12, -0.13, -0.9, 0, 0, 0, 0, 0, 0.06, hl, 0.06);
+        set(b + 16, Root, 0.45, 0.05, 0.17, 1.3, 0, 0, 0, 0, 0, 0.05, 0.18, 0.12); // ears
+        set(b + 17, Root, 0.45, 0.05, -0.17, -1.3, 0, 0, 0, 0, 0, 0.05, 0.18, 0.12);
+        Root.compose(v.set(c.x, gy + bob, c.z), q.setFromEuler(e.set(0, c.yaw, 0)), s3.set(sz, sz, sz));
+        // tail swishing, patches, udder / dewlap
+        set(b + 12, Root, -0.96, 1.42, 0, Math.sin(c.tail * 2.2) * 0.35, 0, -0.12, 0, -0.85, 0, 0.06, 0.85, 0.06);
+        if (c.coat === 'bw' || c.coat === 'brown') { set(b + 13, Root, 0.1, 0.95, 0.375, 0, 0, 0, 0, 0, 0, 0.7, 0.42, 0.02); set(b + 14, Root, -0.45, 0.85, -0.375, 0, 0, 0, 0, 0, 0, 0.6, 0.5, 0.02); }
+        else { im.setMatrixAt(b + 13, zero); im.setMatrixAt(b + 14, zero); }
+        set(b + 15, Root, -0.5, 0.52, 0, 0, 0, 0, 0, 0, 0, 0.32, 0.22, 0.32);         // udder (or sheath, coat coloured on bulls)
+      });
+      im.instanceMatrix.needsUpdate = true;
+    }
+    pose();
+    return { H, im, geo, mat, pose };
+  }
+  // moo: a sawtooth through two formant filters, pitch falling, positioned by distance and pan
+  function moo(x, z, bull) {
+    const A = VG.Audio, ctx = A && A.ctx && A.ctx(), bus = A && A.bus && A.bus(), G = VG.Game;
+    if (!ctx || !bus || !G || !G.player) return;
+    const p = G.player.pos, d = Math.hypot(x - p.x, z - p.z);
+    if (d > 90) return;
+    const t = ctx.currentTime, dur = 1.1 + Math.random() * 0.8, f0 = (bull ? 85 : 120) * (0.9 + Math.random() * 0.2);
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f0 * 0.85, t); o.frequency.linearRampToValueAtTime(f0 * 1.1, t + 0.25); o.frequency.linearRampToValueAtTime(f0 * 0.75, t + dur);
+    const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = 5.5; vg.gain.value = 3; vib.connect(vg); vg.connect(o.frequency);
+    const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.setValueAtTime(400, t); f1.frequency.linearRampToValueAtTime(700, t + 0.3); f1.frequency.linearRampToValueAtTime(350, t + dur); f1.Q.value = 3;
+    const f2 = ctx.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = 1500;
+    const g = ctx.createGain(), vol = 0.5 / (1 + d * 0.08);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.12); g.gain.setValueAtTime(vol, t + dur - 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let out = g;
+    if (ctx.createStereoPanner) { const pn = ctx.createStereoPanner(), yaw = G.player.yaw || 0; pn.pan.value = d > 0.5 ? Math.max(-1, Math.min(1, ((x - p.x) * Math.cos(yaw) - (z - p.z) * Math.sin(yaw)) / d)) * 0.8 : 0; g.connect(pn); out = pn; }
+    o.connect(f1); f1.connect(f2); f2.connect(g); out.connect(bus);
+    o.start(t); vib.start(t); o.stop(t + dur + 0.05); vib.stop(t + dur + 0.05);
+  }
+  // welding sparks on the ship yard hull: additive points, brighter at night
+  function sparksRuntime(THREE, scene) {
+    const SPOTS = [[1262, 14, 360], [1279, 12, 392], [1270, 15, 334], [1263, 13, 378]], N = 40 * SPOTS.length;
+    const pos = new Float32Array(N * 3), vel = new Float32Array(N * 3), life = new Float32Array(N);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const m = new THREE.PointsMaterial({ color: 0xffd27a, size: 0.18, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const pts = new THREE.Points(g, m); pts.name = 'isDressSparks'; pts.frustumCulled = false; scene.add(pts);
+    const flashG = new THREE.BufferGeometry(), fp = new Float32Array(SPOTS.length * 3); flashG.setAttribute('position', new THREE.BufferAttribute(fp, 3));
+    const flashM = new THREE.PointsMaterial({ color: 0xbfe0ff, size: 1.6, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const flash = new THREE.Points(flashG, flashM); flash.name = 'isDressWeldFlash'; flash.frustumCulled = false; scene.add(flash);
+    SPOTS.forEach((s, i) => { fp[i * 3] = s[0]; fp[i * 3 + 1] = s[1]; fp[i * 3 + 2] = s[2]; });
+    const on = SPOTS.map(() => 1);
+    let t = 0;
+    function tick(dt) {
+      t += dt;
+      const night = VG.Sky && VG.Sky.state && VG.Sky.state.night;
+      for (let i = 0; i < N; i++) {
+        const sp = Math.floor(i / 40), j = i * 3;
+        life[i] -= dt;
+        if (life[i] <= 0) {
+          if (!on[sp]) { pos[j + 1] = -100; continue; }
+          const s = SPOTS[sp]; pos[j] = s[0]; pos[j + 1] = s[1]; pos[j + 2] = s[2];
+          vel[j] = (Math.random() - 0.5) * 4; vel[j + 1] = Math.random() * 3; vel[j + 2] = (Math.random() - 0.5) * 4; life[i] = 0.3 + Math.random() * 0.7;
+        }
+        vel[j + 1] -= 9.8 * dt; pos[j] += vel[j] * dt; pos[j + 1] += vel[j + 1] * dt; pos[j + 2] += vel[j + 2] * dt;
+      }
+      g.attributes.position.needsUpdate = true;
+      // each welder works in bursts
+      for (let i = 0; i < SPOTS.length; i++) on[i] = Math.sin(t * (0.6 + i * 0.17) + i * 2) > -0.2 ? 1 : 0;
+      flashM.opacity = (0.4 + Math.random() * 0.6) * (night ? 1 : 0.5);
+      for (let i = 0; i < SPOTS.length; i++) fp[i * 3 + 1] = on[i] ? SPOTS[i][1] : -100;
+      flashG.attributes.position.needsUpdate = true;
+      m.size = night ? 0.25 : 0.15;
+    }
+    return { tick, dispose() { g.dispose(); m.dispose(); flashG.dispose(); flashM.dispose(); scene.remove(pts); scene.remove(flash); } };
+  }
+  // sign atlas: one row per company name, plus the logo tile
+  function signAtlas(THREE) {
+    const W = 2048, H = 2048, cv = root.document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), rh = H / SROWS;
+    const logo = (cx, cy, r) => {
+      g.fillStyle = '#c9901a'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+      g.fillStyle = '#0a2350'; g.beginPath(); g.arc(cx, cy, r * 0.86, 0, 7); g.fill();
+      g.strokeStyle = '#e5b23a'; g.lineWidth = r * 0.16; g.lineJoin = 'miter'; g.lineCap = 'butt';
+      g.beginPath(); g.moveTo(cx - r * 0.5, cy + r * 0.45); g.lineTo(cx - r * 0.5, cy - r * 0.4); g.lineTo(cx, cy + r * 0.12); g.lineTo(cx + r * 0.5, cy - r * 0.4); g.lineTo(cx + r * 0.5, cy + r * 0.45); g.stroke();
+      g.fillStyle = '#e5b23a'; g.beginPath(); g.moveTo(cx - r * 0.62, cy + r * 0.58); g.lineTo(cx + r * 0.62, cy + r * 0.58); g.lineTo(cx, cy + r * 0.72); g.closePath(); g.fill();
+    };
+    function draw() {
+      for (let r = 0; r < SROWS; r++) {
+        const y0 = r * rh;
+        const gr = g.createLinearGradient(0, y0, 0, y0 + rh); gr.addColorStop(0, '#0f3470'); gr.addColorStop(1, '#071a3c');
+        g.fillStyle = gr; g.fillRect(0, y0, W, rh);
+        g.fillStyle = '#c9901a'; g.fillRect(0, y0, W, 10); g.fillRect(0, y0 + rh - 10, W, 10);
+        if (r < SIGNS.length) {
+          logo(rh * 0.55, y0 + rh / 2, rh * 0.38);
+          g.fillStyle = '#ffffff'; g.textBaseline = 'middle';
+          g.font = 'bold 92px Rajdhani, "Segoe UI", sans-serif'; g.fillText(SIGNS[r][0].toUpperCase(), rh * 1.05, y0 + rh * 0.33, W - rh * 1.2);
+          g.fillStyle = '#f0c85a'; g.font = '600 78px "Noto Sans Bengali", "Noto Sans", sans-serif'; g.fillText(SIGNS[r][1], rh * 1.05, y0 + rh * 0.71, W - rh * 1.2);
+        } else if (r === 5) { g.fillStyle = '#0a2350'; g.fillRect(0, y0, rh, rh); logo(rh / 2, y0 + rh / 2, rh * 0.46); }
+      }
+    }
+    draw();
+    const t = new THREE.CanvasTexture(cv);
+    if ('colorSpace' in t && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace; else if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 8;
+    if (root.document.fonts && root.document.fonts.load) Promise.all([root.document.fonts.load('600 78px "Noto Sans Bengali"', 'মোস্তফা'), root.document.fonts.load('bold 92px Rajdhani')]).then(() => { draw(); t.needsUpdate = true; }).catch(() => {});
+    return t;
+  }
+  // hide jungle/port trees standing inside the sites (instances scaled to zero, colliders off)
+  function clearTrees(scene, P) {
+    const rs = siteRects().concat([{ x0: 1240, z0: 372, x1: 1300, z1: 450 }]);
+    const inside = (x, z) => rs.some(r => x > r.x0 - 3 && x < r.x1 + 3 && z > r.z0 - 3 && z < r.z1 + 3);
+    const M = new root.THREE.Matrix4(), zero = new root.THREE.Matrix4().makeScale(0, 0, 0), p = new root.THREE.Vector3();
+    scene.traverse((o) => {
+      if (!o.isInstancedMesh || !o.name || o.name.indexOf('isTrees-') !== 0) return;
+      let hit = false;
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); p.setFromMatrixPosition(M); if (inside(p.x, p.z)) { o.setMatrixAt(i, zero); hit = true; } }
+      if (hit) o.instanceMatrix.needsUpdate = true;
+    });
+    if (P && P.query) for (const r of rs) for (const b of P.query(r.x0 - 3, r.z0 - 3, r.x1 + 3, r.z1 + 3)) if (b.tree && inside((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2)) b.dead = true;
+  }
+
+  // ======================================================================================================
   // runtime
   // ======================================================================================================
   let S = null;
@@ -1032,7 +1652,7 @@
     t.anisotropy = 4; t.needsUpdate = true;
     return t;
   }
-  function mats(THREE, tex) {
+  function mats(THREE, tex, sgTex) {
     return {
       s: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.02 }),
       m: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.45 }),
@@ -1040,6 +1660,8 @@
       g: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
       c: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }),
       k: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+      sg: new THREE.MeshStandardMaterial({ vertexColors: true, map: sgTex, roughness: 0.5, metalness: 0.1, emissive: 0xffffff, emissiveMap: sgTex, emissiveIntensity: 0.25 }),
+      gl: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.4, transparent: true, opacity: 0.42, depthWrite: false }),
       sand: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     };
   }
@@ -1049,10 +1671,10 @@
     g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, B.alpha ? 4 : 3));
-    if (key === 'b') g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
+    if (key === 'b' || key === 'sg') g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat); m.name = name;
-    m.castShadow = gfx >= 2 && (key === 's' || key === 'm' || key === 'b' || key === 'c');
+    m.castShadow = gfx >= 2 && (key === 's' || key === 'm' || key === 'b' || key === 'c' || key === 'sg');
     m.receiveShadow = key !== 'g';
     if (key === 'sand') m.renderOrder = -1;
     m.matrixAutoUpdate = false; m.updateMatrix();
@@ -1065,9 +1687,9 @@
     const pl = plan({ rects });
     if (gfx === undefined) gfx = 2;
     const geo = geometry(pl, gfx);
-    const tex = atlas(THREE), M = mats(THREE, tex);
+    const tex = atlas(THREE), sgTex = signAtlas(THREE), M = mats(THREE, tex, sgTex);
     const grp = new THREE.Group(); grp.name = 'isDress'; scene.add(grp);
-    S = { scene, grp, M, tex, cols: [], P, plan: pl, tris: 0, calls: 0 };
+    S = { scene, grp, M, tex, sgTex, cols: [], P, plan: pl, tris: 0, calls: 0 };
     for (const zid in geo) for (const key in geo[zid]) {
       const B = geo[zid][key];
       const m = toMesh(THREE, B, M[key], 'isDress-' + zid + '-' + key, gfx, key);
@@ -1083,6 +1705,11 @@
       const add = (id, mats) => { if (!mats.length) return; VG.Assets.instanced(id, mats, { castShadow: true, receiveShadow: true }).then((g) => { if (S === live && g) { g.name = 'isDressAsset-' + id; live.grp.add(g); } }).catch(() => {}); };
       add('lifebuoy', lifebuoys); add('covered_car', cars);
     }
+    // Mustafa sites: trees out of the way, the herd, welding sparks, map landmarks
+    VG.safe('dress-trees', () => clearTrees(scene, P));
+    S.herd = VG.safe('dress-herd', () => herdRuntime(THREE, scene, gfx));
+    S.sparks = VG.safe('dress-sparks', () => sparksRuntime(THREE, scene));
+    if (I.Map && I.Map.addLandmark) for (const l of landmarks) VG.safe('dress-landmark', () => I.Map.addLandmark(Object.assign({}, l)));
     D.stats = { tris: S.tris, calls: S.calls };
     return S;
   }
@@ -1092,12 +1719,23 @@
     S.grp.traverse((o) => { if (o.isMesh && o.name.indexOf('isDress-') === 0) o.geometry.dispose(); });
     if (S.grp.parent) S.grp.parent.remove(S.grp);
     for (const k in S.M) S.M[k].dispose();
-    S.tex.dispose();
+    S.tex.dispose(); S.sgTex.dispose();
+    if (S.herd) { S.scene.remove(S.herd.im); S.herd.geo.dispose(); S.herd.mat.dispose(); S.herd.im.dispose && S.herd.im.dispose(); }
+    if (S.sparks) S.sparks.dispose();
     S = null;
   }
 
-  Object.assign(D, { plan, geometry, build, stop, BUILD, QUAY, SHIP, _test: { frame, sub, ap, box, buf } });
+  function tick(dt) {
+    if (!S || !(dt > 0)) return;
+    dt = Math.min(dt, 0.1);
+    const p = VG.Game && VG.Game.player && VG.Game.player.pos;
+    const near = (x, z, r) => !p || Math.hypot(p.x - x, p.z - z) < r;
+    if (S.herd && near(658, -1520, 700)) { S.herd.H.step(dt, (c) => moo(c.x, c.z, c.bull)); S.herd.pose(); }
+    if (S.sparks && near(1270, 360, 900)) S.sparks.tick(dt);
+  }
+  Object.assign(D, { plan, geometry, build, stop, tick, BUILD, QUAY, SHIP, SITES, PASTURE, Herd, landmarks, _test: { frame, sub, ap, box, buf } });
+  VG.Dress = D;
   if (typeof root.THREE !== 'undefined' && root.document) {
-    I.hooks.push({ name: 'dress', start(world) { build(world.scene, world.gfx, world.P || VG.Phys); }, stop });
+    I.hooks.push({ name: 'dress', start(world) { build(world.scene, world.gfx, world.P || VG.Phys); }, stop, tick });
   }
 })(typeof window !== 'undefined' ? window : globalThis);
