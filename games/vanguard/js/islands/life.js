@@ -276,10 +276,10 @@
   };
   // traffic mix per island
   const MIX = {
-    city: [['car', 0.38], ['cng', 0.26], ['rickshaw', 0.14], ['microbus', 0.12], ['pickup', 0.1]],
+    city: [['car', 0.33], ['cng', 0.26], ['rickshaw', 0.14], ['microbus', 0.12], ['pickup', 0.1], ['luxsuv', 0.02], ['offroader', 0.015], ['hypercar', 0.008], ['racecar', 0.007]],
     port: [['pickup', 0.4], ['microbus', 0.2], ['car', 0.2], ['cng', 0.2]],
-    airport: [['car', 0.4], ['microbus', 0.3], ['cng', 0.3]],
-    beach: [['cng', 0.4], ['rickshaw', 0.35], ['car', 0.25]],
+    airport: [['car', 0.34], ['microbus', 0.3], ['cng', 0.3], ['luxsuv', 0.03], ['hypercar', 0.01], ['racecar', 0.01], ['offroader', 0.01]],
+    beach: [['cng', 0.4], ['rickshaw', 0.35], ['car', 0.21], ['offroader', 0.02], ['luxsuv', 0.01], ['hypercar', 0.005], ['racecar', 0.005]],
     jungle: [['jeep', 0.6], ['pickup', 0.4]],
     village: [['rickshaw', 0.5], ['cng', 0.5]],
     army: [['jeep', 0.7], ['pickup', 0.3]],

@@ -94,6 +94,10 @@
       { id: 'veh-pickup', name: 'Pickup', bn: 'পিকআপ', price: 14000, vehicle: 'pickup' },
       { id: 'veh-microbus', name: 'Microbus', bn: 'মাইক্রোবাস', price: 15000, vehicle: 'microbus' },
       { id: 'veh-jeep', name: 'Jeep', bn: 'জিপ', price: 18000, vehicle: 'jeep', lock: true },
+      { id: 'veh-luxsuv', name: 'Meghna Raja luxury SUV', bn: 'মেঘনা রাজা এসইউভি', price: 48000, vehicle: 'luxsuv' },
+      { id: 'veh-offroader', name: 'Sundarban Bagha 4x4', bn: 'সুন্দরবন বাঘা ৪x৪', price: 62000, vehicle: 'offroader' },
+      { id: 'veh-racecar', name: 'Karnaphuli Toofan RS racer', bn: 'কর্ণফুলী তুফান রেসার', price: 85000, vehicle: 'racecar' },
+      { id: 'veh-hypercar', name: 'Padma Vayu hypercar', bn: 'পদ্মা বায়ু হাইপারকার', price: 98000, vehicle: 'hypercar' },
     ] },
     boats: { name: 'Ghat Boat Traders', bn: 'ঘাট নৌকা বিপণি', kind: 'dealer', greet: ['ভালো নৌকা, মজবুত ইঞ্জিন!', 'Good boats, strong engines!'], items: [
       { id: 'veh-speedboat', name: 'Speedboat', bn: 'স্পিডবোট', price: 25000, vehicle: 'speedboat', lock: true },
