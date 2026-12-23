@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gorilla Bahini · Voice recorder</title>
+<style>
+  @font-face { font-family: 'NSB'; src: url('../games/vanguard/assets/fonts/noto-sans-bengali-bengali-700-normal.woff2') format('woff2'); font-weight: 700; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #14171c; color: #eee; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } .note { color: #9aa; font-size: 14px; }
+  .card { background: #1e232b; border-radius: 14px; padding: 28px; margin: 20px 0; text-align: center; }
+  .bn { font-family: 'NSB', 'Noto Sans Bengali', 'Nirmala UI', sans-serif; font-size: 40px; font-weight: 700; line-height: 1.4; }
+  .en { color: #cfc08a; margin-top: 10px; font-size: 18px; } .meta { color: #789; font-size: 13px; margin-top: 8px; }
+  button { font-size: 18px; padding: 12px 20px; border-radius: 10px; border: 0; margin: 6px; cursor: pointer; background: #2d6cdf; color: #fff; }
+  button.rec { background: #c0392b; } button.ghost { background: #333a44; } button:disabled { opacity: 0.4; cursor: default; }
+  .bar { height: 8px; background: #333a44; border-radius: 4px; overflow: hidden; } .bar i { display: block; height: 100%; background: #3fbf6f; width: 0; }
+  .done { color: #3fbf6f; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Gorilla Bahini · Voice recorder</h1>
+  <p class="note">Say each line in Chittagonian, the way the character would. Press <b>Record</b>, speak, press <b>Stop</b>, listen, then <b>Save</b>.
+    Each saved file is named for the game automatically. When done, send the files (or put them in
+    <code>games/vanguard/assets/voice/recorded/</code>) and they replace the computer voice. Keyboard: R record/stop, P play, S save, ←/→ move.</p>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="card">
+    <div class="meta" id="pos"></div>
+    <div class="bn" id="bn">…</div>
+    <div class="en" id="en"></div>
+    <div class="meta" id="where"></div>
+    <div style="margin-top:20px">
+      <button id="prev" class="ghost">◀</button>
+      <button id="rec" class="rec">● Record</button>
+      <button id="play" class="ghost" disabled>▶ Play</button>
+      <button id="save" disabled>⬇ Save</button>
+      <button id="next" class="ghost">▶</button>
+    </div>
+    <div class="meta" id="state"></div>
+  </div>
+</main>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const lines = await (await fetch('../games/vanguard/assets/voice/bn/lines.json')).json();
+  const done = new Set(JSON.parse(localStorage.getItem('fsg.voice.done') || '[]'));
+  let i = Math.max(0, lines.findIndex(l => !done.has(l.id))), rec = null, chunks = [], blob = null, stream = null;
+  const ext = () => (blob && /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob && blob.type) ? 'ogg' : 'webm');
+  function show() {
+    const l = lines[i]; blob = null;
+    $('bn').textContent = l.bn; $('en').textContent = l.en || ''; $('where').textContent = 'file ' + l.id + (l.file ? ' · ' + l.file.replace('.js', '') : '');
+    $('pos').textContent = (i + 1) + ' / ' + lines.length + (done.has(l.id) ? ' · saved ✓' : '');
+    $('play').disabled = $('save').disabled = true; $('state').textContent = '';
+    $('prog').style.width = (done.size / lines.length * 100) + '%';
+  }
+  async function toggle() {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    chunks = []; rec = new MediaRecorder(stream);
+    rec.ondataavailable = (e) => chunks.push(e.data);
+    rec.onstop = () => { blob = new Blob(chunks, { type: rec.mimeType }); $('rec').textContent = '● Record'; $('play').disabled = $('save').disabled = false; $('state').textContent = 'Recorded ' + (blob.size / 1024 | 0) + ' KB'; };
+    rec.start(); $('rec').textContent = '■ Stop'; $('state').textContent = 'Recording…';
+  }
+  function play() { if (blob) new Audio(URL.createObjectURL(blob)).play(); }
+  function save() {
+    if (!blob) return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = lines[i].id + '.' + ext(); a.click();
+    done.add(lines[i].id); localStorage.setItem('fsg.voice.done', JSON.stringify([...done]));
+    if (i < lines.length - 1) i++; show();
+  }
+  $('rec').onclick = toggle; $('play').onclick = play; $('save').onclick = save;
+  $('prev').onclick = () => { if (i > 0) { i--; show(); } }; $('next').onclick = () => { if (i < lines.length - 1) { i++; show(); } };
+  addEventListener('keydown', (e) => {
+    if (e.key === 'r' || e.key === 'R') toggle(); else if (e.key === 'p' || e.key === 'P') play();
+    else if (e.key === 's' || e.key === 'S') save(); else if (e.key === 'ArrowLeft') $('prev').click(); else if (e.key === 'ArrowRight') $('next').click();
+  });
+  show();
+})();
+</script>
+</body>
+</html>
