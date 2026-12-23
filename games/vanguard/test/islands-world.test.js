@@ -103,3 +103,16 @@ test('coastlines close around each island and sit at sea level', () => {
     for (const [x, z] of c) assert.ok(Math.abs(I._test.islandHeight(isl, x, z)) < 0.5, isl.id + ' coast at sea level');
   }
 });
+
+test('ground layers: city is paved or bare earth, the beach is sand, the jungle is lush, the sea has none', () => {
+  const L = (x, z) => I.groundLayers(x, z, I.heightAt(x, z));
+  const city = L(I.byId.city.x + 40, I.byId.city.z + 40);
+  assert.ok(city.pave + city.mud > 0.8, 'city ground ' + JSON.stringify(city));
+  let sand = 0, n = 0;
+  for (let i = 0; i < 40; i++) { const b = I.byId.beach, a = i / 40 * 6.283, p = L(b.x + Math.cos(a) * b.R * 0.4, b.z + Math.sin(a) * b.R * 0.4); sand += p.sand; n++; }
+  assert.ok(sand / n > 0.5, 'beach mostly sand ' + (sand / n).toFixed(2));
+  assert.strictEqual(L(I.byId.jungle.x, I.byId.jungle.z).lush, 1);
+  const sea = L(700, 900);
+  assert.ok(sea.pave === 0 && sea.sand === 0 && sea.mud === 0);
+  for (const k of ['pave', 'mud', 'sand', 'lush']) assert.ok(city[k] >= 0 && city[k] <= 1);
+});

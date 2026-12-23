@@ -340,7 +340,7 @@
   // Per vertex: aTint = macro grass colour (linear), aSplat = (pave, mud, dune sand, lush). Per pixel: the shore
   // sand band and wet line come from the height, rock from the slope; two tiling scales blended by distance.
   const tmpT = [0, 0, 0], tmpL = {};
-  const GR = { green: [0.36, 0.47, 0.2], dry: [0.6, 0.55, 0.32], deep: [0.22, 0.33, 0.13] };
+  const GR = { green: [0.36, 0.47, 0.2], dry: [0.54, 0.5, 0.3], deep: [0.22, 0.33, 0.13] };
   function tintAt(x, z, lush, out) {
     const n = fbm(x * 0.0045, z * 0.0045, 2, 5), n2 = vnoise(x * 0.035, z * 0.035, 21);
     const t = sstep(0.42, 0.72, n) * (lush ? 0.25 : 0.85);
@@ -396,7 +396,7 @@
     float fd = smoothstep( 20.0, 150.0, dist );
     vec4 nz = texture2D( tNz, p * 0.0031 ), nz2 = texture2D( tNz, p * 0.027 );
     float h = vTW.y, slope = 1.0 - clamp( normalize( vTN ).y, 0.0, 1.0 );
-    vec3 gC = tl2( tGrass, p, 0.42, fd ) * vTint * 5.2;
+    vec3 gC = tl2( tGrass, p, 0.42, fd ) * vTint * 4.3;
     vec3 sC = tl2( tSandD, p, 0.3, fd ) * vec3( 2.05, 1.95, 1.75 );
     vec3 mC = tl2( tMudD, p, 0.22, fd );
     vec3 rC = vec3( dot( tl2( tMudD, p, 0.07, fd ), vec3( 0.36 ) ) ) * vec3( 0.95, 0.93, 0.9 );
@@ -714,7 +714,7 @@
     float tr = ( exp( -pow( ( d1 - 0.85 ) / 0.32, 2.0 ) ) + exp( -pow( ( d1 + 0.85 ) / 0.32, 2.0 ) ) ) * ( 0.6 + 0.4 * mk );
     float oil = exp( -pow( d1 / 0.45, 2.0 ) ) * mk;
     rWear = tr;
-    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.333 ) ) ), 0.65 ) * 1.55;
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.333 ) ) ), 0.65 ) * 1.8;
     diffuseColor.rgb *= ( 1.0 - 0.16 * tr ) * ( 1.0 - 0.18 * oil );
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.36, 0.32, 0.26 ), smoothstep( hw - 1.3, hw, ax ) * 0.5 );
     float aa = 0.04;
@@ -788,7 +788,7 @@
     const R = rng(77);
     ROADS.forEach((r, ri) => {
       const city = r.island === 'city', hw = r.width / 2, jd = (x, z) => jdOf[r.island](ri, x, z);
-      const pts = densify(r.pts, 2);
+      const pts = densify(r.pts, 4);
       // runs of points outside other carriageways (sidewalks stop at junctions, kerbs ramp down at the corners)
       let run = [];
       const runs = [];
@@ -856,7 +856,7 @@
     const kerbMat = new THREE.MeshStandardMaterial({ map: conc.map, normalMap: conc.normalMap, roughness: 0.85, color: 0xcfcac0 });
     if (top.pos.length) {
       const m = new THREE.Mesh(geoOf(top.pos, top.idx, { uv: [top.uv, 2] }), topMat); m.receiveShadow = true; m.name = 'isSidewalks'; scene.add(m);
-      const k = new THREE.Mesh(geoOf(kerb.pos, kerb.idx, { uv: [kerb.uv, 2], normal: [kerb.nor, 3] }), kerbMat); k.receiveShadow = true; k.castShadow = gfx >= 2; k.name = 'isKerbs'; scene.add(k);
+      const k = new THREE.Mesh(geoOf(kerb.pos, kerb.idx, { uv: [kerb.uv, 2], normal: [kerb.nor, 3] }), kerbMat); k.receiveShadow = true; k.name = 'isKerbs'; scene.add(k);
     }
     buildLamps(scene, gfx, D.lamps);
     buildPoles(scene, gfx, D.poles);
@@ -865,9 +865,9 @@
   // street lamp: steel pole with an arm over the road (+z local) and a sodium head
   function lampGeos() {
     const parts = [];
-    const pole = new THREE.CylinderGeometry(0.07, 0.11, 8, 8, 1); pole.translate(0, 4, 0); parts.push([pole, [0.36, 0.37, 0.36]]);
-    const base = new THREE.CylinderGeometry(0.16, 0.18, 0.6, 8, 1); base.translate(0, 0.3, 0); parts.push([base, [0.3, 0.31, 0.3]]);
-    const arm = new THREE.CylinderGeometry(0.045, 0.05, 2.2, 6, 1); arm.rotateX(Math.PI / 2 - 0.18); arm.translate(0, 8.1, 1.05); parts.push([arm, [0.36, 0.37, 0.36]]);
+    const pole = new THREE.CylinderGeometry(0.07, 0.11, 8, 6, 1, true); pole.translate(0, 4, 0); parts.push([pole, [0.36, 0.37, 0.36]]);
+    const base = new THREE.CylinderGeometry(0.16, 0.18, 0.6, 6, 1, true); base.translate(0, 0.3, 0); parts.push([base, [0.3, 0.31, 0.3]]);
+    const arm = new THREE.CylinderGeometry(0.045, 0.05, 2.2, 4, 1, true); arm.rotateX(Math.PI / 2 - 0.18); arm.translate(0, 8.1, 1.05); parts.push([arm, [0.36, 0.37, 0.36]]);
     const hood = new THREE.BoxGeometry(0.34, 0.14, 0.75); hood.translate(0, 8.25, 2.15); parts.push([hood, [0.28, 0.29, 0.28]]);
     const head = new THREE.BoxGeometry(0.26, 0.05, 0.6); head.translate(0, 8.16, 2.15);
     return { body: mergeColored(parts), head };
@@ -905,7 +905,7 @@
     const parts = [];
     const pole = new THREE.CylinderGeometry(0.1, 0.17, 9.5, 4, 1); pole.rotateY(Math.PI / 4); pole.translate(0, 4.75, 0); parts.push([pole, [0.6, 0.58, 0.54]]);
     const arm = new THREE.BoxGeometry(2.4, 0.12, 0.12); arm.translate(0, 8.9, 0); parts.push([arm, [0.42, 0.4, 0.37]]);
-    for (const x of [-1.05, 0, 1.05]) { const ins = new THREE.CylinderGeometry(0.05, 0.07, 0.22, 6); ins.translate(x, 9.07, 0); parts.push([ins, [0.85, 0.85, 0.82]]); }
+    for (const x of [-1.05, 0, 1.05]) { const ins = new THREE.BoxGeometry(0.1, 0.22, 0.1); ins.translate(x, 9.07, 0); parts.push([ins, [0.85, 0.85, 0.82]]); }
     const box = new THREE.BoxGeometry(0.4, 0.55, 0.25); box.translate(0, 5.6, 0.2); parts.push([box, [0.32, 0.34, 0.3]]);
     const br = new THREE.BoxGeometry(0.9, 0.08, 0.08); br.translate(0, 7.1, 0); parts.push([br, [0.4, 0.38, 0.35]]);
     return mergeColored(parts);
@@ -928,13 +928,13 @@
         for (let i = 0; i < segs; i++) { const k = o + i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
       }
     };
-    const segs = gfx >= 2 ? 8 : 5;
+    const segs = gfx >= 2 ? 6 : 4;
     for (const p of poles) {
       const q = p.prev; if (!q) continue;
       if (Math.hypot(p.x - q.x, p.z - q.z) > 70) continue;
       const ca = Math.cos(p.yaw), sa = Math.sin(p.yaw), cb = Math.cos(q.yaw), sb = Math.sin(q.yaw);
       for (const x of [-1.05, 0, 1.05]) wire([q.x + cb * x, q.y + 9.15, q.z - sb * x], [p.x + ca * x, p.y + 9.15, p.z - sa * x], 0.5 + R() * 0.3, 0.018, segs);
-      const nb = p.city ? 2 + Math.floor(R() * (gfx >= 2 ? 5 : 2)) : 1;
+      const nb = p.city ? 1 + Math.floor(R() * (gfx >= 2 ? 4 : 2)) : 1;
       for (let i = 0; i < nb; i++) {
         const y = 6.6 + R() * 0.9, o = (R() - 0.5) * 0.5;
         wire([q.x + cb * o, q.y + y, q.z - sb * o], [p.x + ca * o, p.y + y, p.z - sa * o], 0.6 + R() * 1.2, 0.03 + R() * 0.03, segs);
@@ -943,7 +943,7 @@
     if (!pos.length) return;
     const g = geoOf(pos, idx, {}); g.computeVertexNormals();
     const cm = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.6, side: THREE.DoubleSide }));
-    cm.name = 'isCables'; cm.castShadow = gfx >= 2;
+    cm.name = 'isCables';
     scene.add(cm);
   }
   function buildRoads(scene) {
@@ -1264,10 +1264,13 @@
   }
   // instances are bucketed into 400 m cells so frustum culling and the shadow camera skip what is off screen
   function buildTrees(scene, gfx) {
-    const plan = treePlan([450, 1100, 1800, 2400][gfx] || 1100);
+    const plan = treePlan([400, 900, 1500, 2000][gfx] || 900);
     if (gfx >= 1) plan.push(...shrubPlan([250, 900, 1500, 2000][gfx]));
-    const V = 2, geos = { palm: [], broad: [], shrub: [] };
-    for (let v = 0; v < V; v++) { geos.palm.push(palmGeo(11 + v * 7, gfx)); geos.broad.push(broadGeo(5 + v * 13, gfx)); geos.shrub.push(shrubGeo(3 + v * 5)); }
+    const V = 2, geos = { palm: [], broad: [], shrub: [] }, lo = { palm: [], broad: [], shrub: [] };
+    for (let v = 0; v < V; v++) {
+      geos.palm.push(palmGeo(11 + v * 7, gfx)); geos.broad.push(broadGeo(5 + v * 13, gfx)); geos.shrub.push(shrubGeo(3 + v * 5));
+      lo.palm.push(gfx ? palmGeo(11 + v * 7, 0) : geos.palm[v]); lo.broad.push(gfx ? broadGeo(5 + v * 13, 0) : geos.broad[v]);
+    }
     const mat = vegMaterial('isVeg');
     const groups = [], cells = new Map();
     plan.forEach((t, i) => {
@@ -1282,7 +1285,7 @@
       im.computeBoundingSphere();
       scene.add(im);
       const cx = c.list.reduce((a, t) => a + t.x, 0) / c.list.length, cz = c.list.reduce((a, t) => a + t.z, 0) / c.list.length;
-      groups.push({ mesh: im, list: c.list, type: c.type, isl: { x: cx, z: cz, R: 330 } });
+      groups.push({ mesh: im, list: c.list, type: c.type, isl: { x: cx, z: cz, R: 330 }, hi: geos[c.type][c.v], lo: lo[c.type][c.v] });
       if (c.type !== 'shrub') for (const t of c.list) P.add({ x0: t.x - 0.3, x1: t.x + 0.3, z0: t.z - 0.3, z1: t.z + 0.3, y0: t.y - 1, y1: t.y + 5 * t.s, mat: 'wood', tree: true });
     }
     return groups;
@@ -1622,6 +1625,7 @@
         if (o.material) for (const m of [].concat(o.material)) if (!m.userData.isTerrain && !m.userData.keep) m.dispose();
       });
       for (const c of W.chunks) for (const m of c.lod) if (m) m.geometry.dispose();
+      for (const t of W.trees || []) { if (t.lo) t.lo.dispose(); if (t.hi) t.hi.dispose(); }
     }
     W = null; I.active = false; I.world = null;
     if (VG.Post && VG.Post.setGrade) VG.Post.setGrade(null);
@@ -1647,7 +1651,11 @@
     W.sea.update(dt, cam);
     surfU.uT.value = W.t;
     const view = VIEW[W.gfx] || 900;
-    for (const t of W.trees) t.mesh.visible = Math.hypot(t.isl.x - cam.x, t.isl.z - cam.z) < t.isl.R * 1.3 + view * 0.8;
+    for (const t of W.trees) { // far cells: low-detail palms and trees; shrubs only near
+      const d = Math.hypot(t.isl.x - cam.x, t.isl.z - cam.z);
+      t.mesh.visible = d < (t.type === 'shrub' ? 480 : t.isl.R * 1.3 + view * 0.8);
+      if (t.lo) { const g = d > 400 ? t.lo : t.hi; if (t.mesh.geometry !== g) t.mesh.geometry = g; }
+    }
     for (const r of W.roads) r.mesh.visible = Math.hypot(r.isl.x - cam.x, r.isl.z - cam.z) < r.isl.R * 1.1 + view;
     // Low/Medium: the sun's shadow box follows the camera (High/Ultra: render.js does it, texel-snapped)
     if (W.sky && W.sky.sun && W.sky.sun.castShadow && !(VG.Render && VG.Render.preset && VG.Render.preset(W.gfx).shadowFollow)) {
