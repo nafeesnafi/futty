@@ -56,8 +56,8 @@
     sand: [0.62, 0.52, 0.36], wood: [0.36, 0.24, 0.14], khaki: [0.33, 0.33, 0.22], olive: [0.20, 0.24, 0.13],
   };
   const WALLS = [
-    [0.46, 0.40, 0.30], [0.48, 0.31, 0.23], [0.30, 0.38, 0.27], [0.27, 0.35, 0.44], [0.50, 0.38, 0.17],
-    [0.33, 0.33, 0.31], [0.42, 0.23, 0.15], [0.48, 0.36, 0.34], [0.37, 0.33, 0.42], [0.44, 0.40, 0.33],
+    [0.40, 0.34, 0.25], [0.42, 0.26, 0.19], [0.26, 0.33, 0.23], [0.23, 0.30, 0.38], [0.44, 0.32, 0.14],
+    [0.29, 0.29, 0.27], [0.37, 0.20, 0.13], [0.41, 0.30, 0.28], [0.32, 0.28, 0.36], [0.38, 0.34, 0.28],
   ];
   const GLASS = [[0.05, 0.08, 0.11], [0.06, 0.10, 0.09], [0.09, 0.09, 0.10], [0.04, 0.06, 0.12], [0.10, 0.08, 0.06]];
   const BOX_COLORS = [[0.55, 0.12, 0.08], [0.10, 0.25, 0.45], [0.12, 0.35, 0.20], [0.60, 0.45, 0.08], [0.45, 0.45, 0.47], [0.50, 0.25, 0.10], [0.15, 0.40, 0.42]];
@@ -998,7 +998,7 @@
   function cellUV(i) { const c = i % 8, r = Math.floor(i / 8), e = 0.004; return [c / 8 + e, 1 - (r + 1) / 4 + e, (c + 1) / 8 - e, 1 - r / 4 - e]; }
   function signUV(i) { const c = i % 4, r = Math.floor(i / 4) % 16; return [c / 4 + 0.002, 1 - (r + 1) / 16 + 0.003, (c + 1) / 4 - 0.002, 1 - r / 16 - 0.003]; }
   const W1 = [1, 1, 1];
-  const CURTAIN = [[0.55, 0.75, 0.85], [0.5, 0.8, 0.72], [0.8, 0.68, 0.5], [0.72, 0.76, 0.8], [0.4, 0.55, 0.8]];
+  const CURTAIN = [[0.42, 0.56, 0.64], [0.38, 0.6, 0.54], [0.6, 0.5, 0.38], [0.54, 0.57, 0.6], [0.3, 0.42, 0.6]];
   const SHUT = [[0.55, 0.55, 0.55], [0.3, 0.42, 0.6], [0.3, 0.5, 0.36], [0.62, 0.5, 0.36], [0.5, 0.46, 0.42]];
   const AWN = [[0.55, 0.08, 0.06], [0.08, 0.22, 0.5], [0.1, 0.38, 0.16], [0.7, 0.5, 0.06], [0.5, 0.2, 0.08], [0.12, 0.4, 0.42]];
   const ROT = [(x, z) => [x, z], (x, z) => [z, -x], (x, z) => [-x, -z], (x, z) => [-z, x]];
@@ -1012,7 +1012,8 @@
     return (b._look = {
       seed: (R() * 1e9) | 0, curtain, wall: R() < 0.3 ? 'q' : 's', fam: Math.floor(R() * 6),
       glass: CURTAIN[Math.floor(R() * CURTAIN.length)], light: R() < 0.5, rebar: shellish && !curtain && R() < 0.35,
-      tanks: 1 + Math.floor(R() * 3), lit: 0.22 + R() * 0.2,
+      tanks: 1 + Math.floor(R() * 3), lit: 0.22 + R() * 0.2, fam2: Math.floor(R() * 6),
+      shopSides: { f: 1, l: R() < 0.6, r: R() < 0.6, b: R() < 0.25 },
     });
   }
   // a side of a tier rect (local, outer faces): origin, right-hand tangent and outward normal in world space
@@ -1102,7 +1103,8 @@
         const F = frame(b, tr, side), lr = side === 'l' || side === 'r';
         const a0 = F.u0 + (lr ? T : 0), a1 = F.u1 - (lr ? T : 0), Lw = a1 - a0;         // the facade's window layout
         const nWin = Math.max(1, Math.floor((Lw - 1.2) / mod)), start = a0 + (Lw - nWin * mod) / 2;
-        const shopSide = shell && ti === 0 && side === 'f' && b.shops && Lw > 12;
+        const city = String(b.group || '').indexOf('city') === 0;
+        const shopSide = shell && ti === 0 && Lw > 12 && (city ? Lk.shopSides[side] : side === 'f' && b.shops);
         fbox(D.s, F, F.u0 - 0.1, F.u1 + 0.1, topY + PAR - 0.12, topY + PAR + 0.06, -0.05, 0.16, trim, 1 | 2 | 4 | 8); // coping
         // rain streaks under the parapet and some ledges, grime at the foot
         const ua = F.u0 / 5, ub = F.u1 / 5;
@@ -1138,7 +1140,7 @@
               if (k > 0 && R() < 0.1) { fbox(D.x, F, e + 0.15, e + 1.0, yk + 0.15, yk + 0.7, 0, 0.32, [0.62, 0.62, 0.6], 2 | 4 | 8); fq(D.w, F, e + 0.15, yk + 0.15, e + 1.0, yk + 0.7, 0.32, W1, cellUV(WA.AC)); }
               continue;
             }
-            const v = R(), cell = Lk.fam * 4 + (v < Lk.lit * 0.5 ? 0 : v < Lk.lit ? 1 : v < 0.75 ? 2 : 3);
+            const v = R(), cell = (R() < 0.2 ? Lk.fam2 : Lk.fam) * 4 + (v < Lk.lit * 0.5 ? 0 : v < Lk.lit ? 1 : v < 0.75 ? 2 : 3);
             if (ti === 0 && k === 0 && side === 'f' && w === Math.floor(nWin / 2)) { // entrance
               fq(D.w, F, e, yk, e + win, yk + 2.5, 0.03, W1, cellUV(WA.DOOR));
               fbox(D.s, F, e - 0.6, e + win + 0.6, yk + 2.55, yk + 2.75, 0, 1.4, trim, 15);
@@ -1191,7 +1193,7 @@
   function partBuf(b, p, bs, ib) {
     if (p.role === 'pane' || p.role === 'shop') return null;
     if (p.int) return ib;
-    if (p.role === 'wall' && look(b).wall === 'q') return bs.q;
+    if (p.role === 'wall') { p.us = 4; if (look(b).wall === 'q') return bs.q; }
     return bs[p.m] || bs.s;
   }
   // far LOD: one textured box per tier (the facade atlas, or curtain glass), the plinth; simple buildings' big parts
@@ -1294,7 +1296,7 @@
         x.fillStyle = 'rgba(255,255,255,0.12)'; x.beginPath(); x.moveTo(px, py + h * 0.6); x.lineTo(px + w * 0.7, py); x.lineTo(px + w, py); x.lineTo(px, py + h * 0.95); x.fill();
       }
       if (v < 3 && !f.tint) { // curtains
-        x.fillStyle = CURT[(i * 3 + v) % CURT.length]; x.globalAlpha = 0.8;
+        x.fillStyle = CURT[(i * 5 + v * 3) % CURT.length]; x.globalAlpha = 0.55;
         const cw = S * (0.2 + R() * 0.3); x.fillRect(v === 1 ? cx + m : cx + S - m - cw, cy + 18, cw, S - 36);
         x.globalAlpha = 1;
       }
@@ -1322,15 +1324,25 @@
     { const [cx, cy] = at(WA.AC); // AC front
       x.fillStyle = lit ? '#000' : '#d2cfc6'; x.fillRect(cx, cy, S, S);
       if (!lit) { x.fillStyle = '#3c3c3c'; x.beginPath(); x.arc(cx + S * 0.38, cy + S / 2, S * 0.34, 0, 7); x.fill(); x.strokeStyle = '#a8a59c'; x.lineWidth = 3; for (let r = 8; r < S * 0.34; r += 8) { x.beginPath(); x.arc(cx + S * 0.38, cy + S / 2, r, 0, 7); x.stroke(); } x.fillStyle = 'rgba(90,60,30,0.35)'; x.fillRect(cx, cy + S - 18, S, 18); } }
-    for (let j = 0; j < 3; j++) { // shop interiors: shelves of goods, a strip light
+    for (let j = 0; j < 3; j++) { // shop interiors: a dim room, shelves of goods, hanging packets, a counter, a tube light
       const [cx, cy] = at(WA.SHOP + j);
-      x.fillStyle = lit ? '#3a2a18' : '#2a241e'; x.fillRect(cx, cy, S, S);
-      for (let r = 0; r < 4; r++) for (let k = 0; k < 10; k++) {
-        x.fillStyle = CURT[(r * 7 + k * 3 + j) % CURT.length]; x.globalAlpha = lit ? 0.6 : 0.65;
-        x.fillRect(cx + 4 + k * 12, cy + 20 + r * 26, 9, 14 + ((k + j) % 3) * 3);
+      const g = x.createLinearGradient(0, cy, 0, cy + S); g.addColorStop(0, lit ? '#6a5030' : '#2c2620'); g.addColorStop(1, lit ? '#3a2a18' : '#15120f');
+      x.fillStyle = g; x.fillRect(cx, cy, S, S);
+      for (let r = 0; r < 4; r++) {
+        const sy = cy + 22 + r * 22;
+        x.fillStyle = lit ? '#2a1e12' : '#3a3028'; x.fillRect(cx + 4, sy + 16, S - 8, 3);
+        for (let gx = cx + 6; gx < cx + S - 8;) {
+          const w = 3 + R() * 8, h = 6 + R() * 10;
+          x.fillStyle = CURT[Math.floor(R() * CURT.length)]; x.globalAlpha = lit ? 0.75 : 0.45 + R() * 0.25;
+          x.fillRect(gx, sy + 16 - h, w, h); gx += w + 1 + R() * 2;
+        }
+        x.globalAlpha = 1;
       }
-      x.globalAlpha = 1; x.fillStyle = lit ? '#fff4dc' : '#cfcac0'; x.fillRect(cx + 10, cy + 6, S - 20, 5);
-      x.fillStyle = lit ? 'rgba(0,0,0,0)' : 'rgba(10,8,6,0.35)'; x.fillRect(cx, cy, S, S);
+      if (j !== 1) for (let k = 0; k < 9; k++) { x.fillStyle = CURT[(k * 3 + j) % CURT.length]; x.globalAlpha = lit ? 0.8 : 0.6; x.fillRect(cx + 8 + k * 13, cy + 10, 8, 12 + (k % 3) * 4); }
+      x.globalAlpha = 1;
+      x.fillStyle = lit ? '#4a3320' : '#4f3a26'; x.fillRect(cx + (j === 2 ? 50 : 8), cy + S - 34, 70, 34);   // counter
+      x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(cx + (j === 2 ? 50 : 8), cy + S - 34, 70, 4);
+      x.fillStyle = lit ? '#fffbea' : '#d8d4ca'; x.fillRect(cx + 20, cy + 3, S - 40, 4);
     }
     { const [cx, cy] = at(WA.LOUVRE); x.fillStyle = lit ? '#000' : '#8e8a80'; x.fillRect(cx, cy, S, S); if (!lit) { x.fillStyle = 'rgba(0,0,0,0.45)'; for (let y = 6; y < S; y += 12) x.fillRect(cx + 6, cy + y, S - 12, 5); } }
     { const [cx, cy] = at(WA.DOOR); // lobby door: steel frame, glass, a lit hall behind at night
