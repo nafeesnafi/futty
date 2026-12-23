@@ -374,7 +374,9 @@
     for (let k = 0; k <= b.N; k++) slab(b, k, lift);
     INT = true;
     core(b, lift);
+    b.fur = [b.parts.length, b.cols.length]; // [interiors hook] office furniture range, replaced by interiors.js
     for (let k = 1; k < b.N; k++) furnish(b, k, R);
+    b.fur.push(b.parts.length, b.cols.length);
     // lobby: reception desk, sofa, lamps
     const dx0 = Math.max(CORE_W + 1.5, W / 2 - 2.5), dz0 = D / 2 - 0.5;
     solid(b, dx0, y, dz0, dx0 + 4, y + 1.05, dz0 + 0.8, o.deskC || C.desk, 'wood', true);
@@ -657,6 +659,8 @@
 
     // ---------------- the other islands ----------------
     port(X); airport(X); army(X); village(X); beach(X); aerd(X);
+    // [interiors hook] js/islands/interiors.js types and furnishes buildings, may add school and homes (own rng)
+    if (VG.Interiors && VG.Interiors.onPlan) VG.Interiors.onPlan(Object.assign(X, { out, tower, hut, style, finish }));
 
     const groups = {};
     for (const b of out) {
