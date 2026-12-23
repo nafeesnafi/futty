@@ -60,18 +60,6 @@
   "file": "missions.js"
  },
  {
-  "id": "a46dd44e",
-  "bn": "অস্ত্রাগারে ১০% ছাড়",
-  "en": "Pilot licence",
-  "file": "missions.js"
- },
- {
-  "id": "e32303eb",
-  "bn": "আকাশের রিং পার হন",
-  "en": "Land on Runway 09 and stop",
-  "file": "missions.js"
- },
- {
   "id": "fffe2895",
   "bn": "আমার চ্যানেলের জন্য তিনটা সুন্দর ছবি লাগব। ভাই, একটু ঘুরি আস না!",
   "en": "My channel needs three pretty shots. Go on, take a little tour for me!",
@@ -84,75 +72,9 @@
   "file": "missions.js"
  },
  {
-  "id": "dc0b18c1",
-  "bn": "উৎক্ষেপণ মঞ্চে তারা-১-এর কাছে যান",
-  "en": "Board the rocket and lift off",
-  "file": "missions.js"
- },
- {
-  "id": "9866b820",
-  "bn": "এআরডি উৎক্ষেপণ পাস",
-  "en": "Army jeep at the garage",
-  "file": "missions.js"
- },
- {
-  "id": "aa1875c2",
-  "bn": "এআরডি-তে তারা-১ রকেটের ছবি তুলুন",
-  "en": "Captain Tania",
-  "file": "missions.js"
- },
- {
   "id": "2d0271b2",
   "bn": "এক ফোঁটাও পড়ে নাই! তুমি আসল পাইলট।",
   "en": "Not a drop spilled! A real pilot.",
-  "file": "missions.js"
- },
- {
-  "id": "2f455877",
-  "bn": "এয়ারপোর্টে শালিক বিমানে উঠুন",
-  "en": "Fly through the sky rings",
-  "file": "missions.js"
- },
- {
-  "id": "6ea7501c",
-  "bn": "এয়ারপোর্টের হেলিকপ্টার নিন",
-  "en": "Land on the downtown tower helipad",
-  "file": "missions.js"
- },
- {
-  "id": "2de36a94",
-  "bn": "গাড়ি, সিএনজি বা যেকোনো যান নিন",
-  "en": "Race through the checkpoints",
-  "file": "missions.js"
- },
- {
-  "id": "c0edc217",
-  "bn": "গ্যারেজে আর্মি জিপ",
-  "en": "15% off property",
-  "file": "missions.js"
- },
- {
-  "id": "81d0bd37",
-  "bn": "গ্যারেজে শাপলা সবুজ রং",
-  "en": "Speedboat licence",
-  "file": "missions.js"
- },
- {
-  "id": "37008e27",
-  "bn": "গ্রামের ঘাট থেকে নৌকা নিন",
-  "en": "Sail to the Bandar Char fish market jetty",
-  "file": "missions.js"
- },
- {
-  "id": "60759faf",
-  "bn": "গ্রামের ঘাটে যান",
-  "en": "Hold the ghat",
-  "file": "missions.js"
- },
- {
-  "id": "9572c569",
-  "bn": "ঘাট ধরে রাখুন",
-  "en": "Rafi the vlogger",
   "file": "missions.js"
  },
  {
@@ -168,12 +90,6 @@
   "file": "missions.js"
  },
  {
-  "id": "81a6e16a",
-  "bn": "চেকপয়েন্ট পার হন",
-  "en": "Kalu Mama",
-  "file": "missions.js"
- },
- {
   "id": "07818ff3",
   "bn": "জাল শুকাইছে, তুমিও বাঁচি গেছ। চা খাই যাও।",
   "en": "The nets are dry and you are still standing. Stay for tea.",
@@ -183,18 +99,6 @@
   "id": "864a4cb9",
   "bn": "টাওয়ারর মাথায় মিটিং চলে, চা ঠান্ডা অই যাইব! হেলিকপ্টারে উড়াই নিয়া যাও।",
   "en": "A meeting on top of the tower and the tea is going cold! Fly it up there.",
-  "file": "missions.js"
- },
- {
-  "id": "79937f9d",
-  "bn": "টাওয়ারের ছাদের হেলিপ্যাডে নামুন",
-  "en": "Shefali Apa",
-  "file": "missions.js"
- },
- {
-  "id": "ddd274a8",
-  "bn": "ঠান্ডা বাক্স নিন",
-  "en": "Collect the cold box",
   "file": "missions.js"
  },
  {
@@ -222,12 +126,6 @@
   "file": "missions.js"
  },
  {
-  "id": "013d71c9",
-  "bn": "নিজের মাছ ধরার ট্রলার",
-  "en": "Title: Legend of Nil Sagar",
-  "file": "missions.js"
- },
- {
   "id": "4b764089",
   "bn": "নিশানা দেখাও! নব্বই সেকেন্ডে ছয়টা টার্গেট ফেলবা।",
   "en": "Show me your aim! Six targets down in ninety seconds.",
@@ -246,51 +144,15 @@
   "file": "missions.js"
  },
  {
-  "id": "d24edbf9",
-  "bn": "পুলিশকে ফাঁকি দিন (তারা শূন্য)",
-  "en": "Havildar Rokon",
-  "file": "missions.js"
- },
- {
   "id": "797a03fe",
   "bn": "ফটাফট! বন্দর এখন পরিষ্কার।",
   "en": "Boom boom! The port is clean again.",
   "file": "missions.js"
  },
  {
-  "id": "f7a113de",
-  "bn": "ফায়ারিং রেঞ্জে যান",
-  "en": "Knock down the targets",
-  "file": "missions.js"
- },
- {
-  "id": "7c09ec53",
-  "bn": "ফুটো ড্রাম আর ট্যাংক ফাটান",
-  "en": "Babul",
-  "file": "missions.js"
- },
- {
-  "id": "284cebcf",
-  "bn": "বন্দর চর মাছ বাজারের জেটিতে যান",
-  "en": "Hand the catch to the trader",
-  "file": "missions.js"
- },
- {
-  "id": "0093a399",
-  "bn": "বন্দরের ক্রেনের ছবি তুলুন",
-  "en": "Photograph the Tara-1 rocket at AERD",
-  "file": "missions.js"
- },
- {
   "id": "973c7146",
   "bn": "বাপরে! তুমি তো বাতাসের লাখান চালাও।",
   "en": "Wow! You drive like the wind.",
-  "file": "missions.js"
- },
- {
-  "id": "4a010040",
-  "bn": "বেপারীকে মাছ দিন",
-  "en": "Dr. Nasrin",
   "file": "missions.js"
  },
  {
@@ -312,57 +174,9 @@
   "file": "missions.js"
  },
  {
-  "id": "92442310",
-  "bn": "মেঘ বন্দর ডিউটি ফ্রি-তে যান",
-  "en": "Collect the cold box",
-  "file": "missions.js"
- },
- {
-  "id": "3d0a5961",
-  "bn": "রকেটে চড়ে উড়ে যান",
-  "en": "Eject, open the parachute and land safely",
-  "file": "missions.js"
- },
- {
-  "id": "1b0d99cf",
-  "bn": "রানওয়ে ০৯-এ নেমে থামুন",
-  "en": "Engineer Farzana",
-  "file": "missions.js"
- },
- {
   "id": "b00ae390",
   "bn": "শাবাশ! এই মাছ দিয়া আজ সবার পেট ভরব।",
   "en": "Well done! This catch feeds the whole lane tonight.",
-  "file": "missions.js"
- },
- {
-  "id": "761c88f6",
-  "bn": "সম্পত্তিতে ১৫% ছাড়",
-  "en": "Gold Chil helicopter",
-  "file": "missions.js"
- },
- {
-  "id": "551a4c49",
-  "bn": "সৈকত কুটির নিরাপদ ঘর",
-  "en": "AERD launch pass",
-  "file": "missions.js"
- },
- {
-  "id": "8ccd5984",
-  "bn": "সৈকত থেকে উত্তর সেতুর ছবি তুলুন",
-  "en": "Photograph the port cranes",
-  "file": "missions.js"
- },
- {
-  "id": "22a4d270",
-  "bn": "সোনালি চিল হেলিকপ্টার",
-  "en": "Your own fishing trawler",
-  "file": "missions.js"
- },
- {
-  "id": "55521189",
-  "bn": "হাসপাতালে ফিরে যান",
-  "en": "Mintu",
   "file": "missions.js"
  },
  {
