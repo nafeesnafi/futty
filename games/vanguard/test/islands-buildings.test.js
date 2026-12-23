@@ -219,14 +219,17 @@ test('lift waits while someone stands in its doorway', () => {
 });
 
 test('draw calls and triangles stay inside the per-preset budget', () => {
-  const st = T.groupStats(PLAN);
-  const NEAR = [120, 220, 320, 420], VIEW = [700, 950, 1300, 1700], LIM = { 0: [200, 250000], 2: [400, 900000] };
+  // gfx 2: the old frame (about 140 calls, 0.4M triangles) plus at most 500 calls and 1.5M triangles of facade dressing
+  const NEAR = [120, 220, 320, 420], VIEW = [700, 950, 1300, 1700], DECO = [0, 120, 180, 240], LIM = { 0: [200, 250000], 2: [640, 1900000] };
+  const ST = { 0: T.groupStats(PLAN, 0), 2: T.groupStats(PLAN, 2) };
   for (const [cx, cz] of [[0, 0], [I.spawn.x, I.spawn.z], [200, -170], [-60, 150], [1300, 0], [-1450, 50]]) for (const gfx of [0, 2]) {
     let calls = 0, tris = 0;
-    for (const g of st) {
+    for (const g of ST[gfx]) {
       const d = Math.max(0, Math.hypot(g.x - cx, g.z - cz) - g.r), near = g.city ? d < NEAR[gfx] : d < VIEW[gfx];
-      if (near) for (const k of ['s', 'd', 'g']) { if (!g.near[k]) continue; const pass = k === 's' && gfx >= 1 ? 2 : 1; calls += pass; tris += g.near[k] * pass; }
-      else if (g.far && d < VIEW[gfx]) { calls++; tris += g.far; }
+      if (near) for (const k of Object.keys(g.near)) {
+        if (!g.near[k] || (g.deco[k] && d >= DECO[gfx])) continue;
+        const pass = (k === 's' || k === 'q') && gfx >= 1 ? 2 : 1; calls += pass; tris += g.near[k] * pass;
+      } else if (g.far && d < VIEW[gfx]) { calls += g.farN; tris += g.far; }
       if (near && d < 60) { calls += 2; tris += g.inside; } // an interior or two close by
     }
     assert.ok(calls < LIM[gfx][0] && tris < LIM[gfx][1], `gfx ${gfx} at ${cx},${cz}: ${calls} calls, ${tris} triangles`);
