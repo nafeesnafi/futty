@@ -276,12 +276,12 @@
   };
   // traffic mix per island
   const MIX = {
-    city: [['car', 0.38], ['cng', 0.26], ['rickshaw', 0.14], ['microbus', 0.12], ['pickup', 0.1]],
-    port: [['pickup', 0.4], ['microbus', 0.2], ['car', 0.2], ['cng', 0.2]],
-    airport: [['car', 0.4], ['microbus', 0.3], ['cng', 0.3]],
-    beach: [['cng', 0.4], ['rickshaw', 0.35], ['car', 0.25]],
+    city: [['car', 0.25], ['cng', 0.28], ['rickshaw', 0.17], ['van', 0.03], ['bicycle', 0.02], ['microbus', 0.1], ['pickup', 0.1], ['luxsuv', 0.02], ['offroader', 0.015], ['hypercar', 0.008], ['racecar', 0.007]],
+    port: [['pickup', 0.35], ['microbus', 0.15], ['car', 0.15], ['cng', 0.2], ['rickshaw', 0.07], ['van', 0.08]],
+    airport: [['car', 0.34], ['microbus', 0.3], ['cng', 0.3], ['luxsuv', 0.03], ['hypercar', 0.01], ['racecar', 0.01], ['offroader', 0.01]],
+    beach: [['cng', 0.4], ['rickshaw', 0.35], ['car', 0.21], ['offroader', 0.02], ['luxsuv', 0.01], ['hypercar', 0.005], ['racecar', 0.005]],
     jungle: [['jeep', 0.6], ['pickup', 0.4]],
-    village: [['rickshaw', 0.5], ['cng', 0.5]],
+    village: [['rickshaw', 0.4], ['cng', 0.42], ['van', 0.12], ['bicycle', 0.06]],
     army: [['jeep', 0.7], ['pickup', 0.3]],
   };
   const ROAD_SPEED = { avenue: 15, street: 12, ring: 17, spoke: 12, bridge: 17, road: 12 };
@@ -381,7 +381,8 @@
   }
   function cruiseOf(v, lane) {
     const lim = ROAD_SPEED[lane.kind] || 12;
-    if (v.kind === 'rickshaw') return 4.2;
+    if (v.kind === 'rickshaw' || v.kind === 'van') return 4.2;
+    if (v.kind === 'bicycle') return 6;
     if (v.kind === 'cng') return Math.min(10.5, lim);
     return Math.min(v.spec.max * 0.7, lim);
   }
@@ -403,7 +404,7 @@
     const at = ringPoint(initial ? (S.fillR ? 12 : 45) : 120, initial ? (S.fillR || 240) : 250, (ln) => ln.len > 40, initial);
     if (!at) return;
     let kind = pickKind(at.lane.island || 'city');
-    if (at.lane.kind === 'bridge' && kind === 'rickshaw') kind = 'cng';
+    if (at.lane.kind === 'bridge' && (kind === 'rickshaw' || kind === 'van' || kind === 'bicycle')) kind = 'cng';
     const ai = spawnVehicle(kind, at, Math.random() < 0.5 ? 1 : -1, { traffic: true });
     if (ai) S.traffic.push(ai);
   }
@@ -1385,7 +1386,7 @@
       const at = ringPoint(5, maxR || 150, (ln) => (!laneKind || ln.kind === laneKind) && ln.len > 40, true);
       if (!at) continue;
       let kind = pickKind(at.lane.island || 'city');
-      if (at.lane.kind === 'bridge' && kind === 'rickshaw') kind = 'car';
+      if (at.lane.kind === 'bridge' && (kind === 'rickshaw' || kind === 'van' || kind === 'bicycle')) kind = 'car';
       const ai = spawnVehicle(kind, at, Math.random() < 0.5 ? 1 : -1, { traffic: true });
       if (ai) { S.traffic.push(ai); made++; }
     }
