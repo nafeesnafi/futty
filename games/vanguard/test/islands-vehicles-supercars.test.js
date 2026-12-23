@@ -48,3 +48,15 @@ test('the 4x4s are heavy and tough; brakes stop the hypercar from top speed', ()
   let t = 0; while (v.speed > 0.5 && t < 10) { V.step(v, { throttle: -1 }, DT, flat); t += DT; }
   assert.ok(t < 6, 'stops in ' + t.toFixed(1) + ' s');
 });
+
+test('street craft: van rickshaw and road bicycle are pedal-powered, the bicycle is quicker than the rickshaw', () => {
+  for (const k of ['van', 'bicycle', 'rickshaw', 'cng']) assert.ok(V.KINDS[k].craft, k + ' uses the detailed model');
+  for (const k of ['van', 'bicycle']) {
+    const s = V.KINDS[k];
+    for (const f of ['max', 'acc', 'brake', 'turn', 'grip', 'len', 'wid', 'hgt', 'wb', 'track', 'cam', 'mass', 'hp', 'wheelR']) assert.ok(s[f] > 0, k + '.' + f);
+    assert.ok(s.pedal && s.name && s.bn, k);
+    const v = drive(k, 40); assert.ok(v.speed > s.max * 0.85 && v.speed <= s.max + 1e-6, k + ' ' + v.speed.toFixed(1));
+  }
+  assert.ok(V.KINDS.van.push && V.KINDS.bicycle.sandSlow);
+  assert.ok(V.KINDS.bicycle.max > V.KINDS.rickshaw.max * 1.5 && V.KINDS.van.max < V.KINDS.rickshaw.max);
+});
