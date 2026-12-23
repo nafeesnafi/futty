@@ -327,7 +327,7 @@
   // landmarks (zones, island names, invented markets) and piers
   // =====================================================================
   const ICON = {
-    airport: ['#9ad1ff', '✈'], aerd: ['#ff9b4d', '◆'], launchpad: ['#ff9b4d', '▲'], port: ['#5fd0c6', '⚓'],
+    airport: ['#9ad1ff', '✈'], aerd: ['#ff9b4d', '◆'], launchpad: ['#ff9b4d', '▲'], port: ['#5fd0c6', '⚓'], industry: ['#d4a017', 'M'],
     hospital: ['#ff5a5a', '+'], armory: ['#ffcc4d', 'A'], garage: ['#6fc3ff', 'G'], safehouse: ['#9fd356', 'S'],
     shop: ['#f78fd0', '$'], helipad: ['#e0e0e0', 'H'], army: ['#b5c46a', '★'], village: ['#e8c48a', '⌂'],
     beach: ['#ffe08a', '☀'], runway: ['#cfd6dc', '='], pier: ['#7fd0ff', '⚓'],
