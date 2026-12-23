@@ -79,7 +79,7 @@
     s.box = (x0, y0, z0, x1, y1, z1, c, col) => {
       if (x1 - x0 < 1e-3 || z1 - z0 < 1e-3 || y1 - y0 < 1e-3) return;
       if (col) { const k2 = wbox(x0, y0, z0, x1, y1, z1); k2.mat = col === true ? 'wood' : col; k2.inner = true; k2.ifur = true; s.cols.push(k2); }
-      if (vis) { const w = wbox(x0, y0, z0, x1, y1, z1); w.c = c; s.boxes.push(w); }
+      if (vis && c) { const w = wbox(x0, y0, z0, x1, y1, z1); w.c = c; s.boxes.push(w); }
     };
     s.softBox = (x0, y0, z0, x1, y1, z1, c, a) => { if (vis) { const w = wbox(x0, y0, z0, x1, y1, z1); w.c = c; w.a = a; s.soft.push(w); } };
     s.glowBox = (x0, y0, z0, x1, y1, z1, room) => { if (vis) { const w = wbox(x0, y0, z0, x1, y1, z1); w.room = room; s.glow.push(w); if (room) room.lamps.push(w); } };
@@ -598,7 +598,7 @@
     const tellers = [];
     let n = 1;
     for (let x = tx0 + 1.2; x < tx1 - 2.5; x += 2.6) {
-      s.decal(x, 2.62, tz + 0.82, 0, 1, 1.1, 0.25, 'teller' + Math.min(4, n++));
+      s.decal(x, 2.62, tz + 0.82, 0, 1, 1.1, 0.25, 'teller' + (1 + (n++ - 1) % 4));
       s.box(x - 0.3, 1.15, tz + 0.15, x + 0.3, 1.5, tz + 0.3, C.dark); // monitor
       F.chair(frame(s, { x0: x - 1, z0: tz - 1.2, x1: x + 1, z1: tz }, 'z1'), 1, 0.4, C.blue, 'v-');
       s.box(x - 0.6, 0, tz - 2.8, x + 0.6, 0.76, tz - 2.1, C.woodL, true); // back-office desk
