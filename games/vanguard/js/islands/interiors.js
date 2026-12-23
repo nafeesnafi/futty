@@ -562,8 +562,11 @@
     s.decal(0.02, 1.8, z + 4.0, 1, 0, 0.8, 1.1, 'hposter2');
   }
   function benchSteel(s, x0, z, x1) { // a row of linked steel chairs
-    s.box(x0, 0.42, z, x1, 0.46, z + 0.45, C.steel, 'metal');
-    s.box(x0, 0.46, z + 0.4, x1, 0.85, z + 0.45, C.steel);
+    for (let x = x0; x + 0.48 <= x1 + 0.01; x += 0.6) { // moulded plastic seats on a steel beam
+      s.box(x + 0.02, 0.42, z, x + 0.5, 0.47, z + 0.42, C.blue);
+      s.box(x + 0.02, 0.5, z + 0.38, x + 0.5, 0.88, z + 0.44, C.blue);
+    }
+    s.box(x0, 0.36, z + 0.15, x1, 0.42, z + 0.25, C.steel);
     s.box(x0 + 0.1, 0, z + 0.1, x0 + 0.15, 0.42, z + 0.35, C.steelD); s.box(x1 - 0.15, 0, z + 0.1, x1 - 0.1, 0.42, z + 0.35, C.steelD);
     s.box(x0, 0, z, x1, 0.42, z + 0.45, null, 'metal');
   }
