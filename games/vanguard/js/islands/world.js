@@ -301,13 +301,13 @@
       if (isl.kind === 'village' || isl.kind === 'army') mud = Math.max(mud, sstep(0.42, 0.62, n2 * 0.6 + n3 * 0.4) * 0.9);
       if (isl.kind === 'beach') {
         const s = 1 - Math.hypot(x - isl.x, z - isl.z) / shapeR(isl, Math.atan2(z - isl.z, x - isl.x));
-        sand = 1 - sstep(0.6, 0.72, n2 * 0.6 + n3 * 0.2 + s * 0.35);
+        sand = 1 - sstep(0.66, 0.78, n2 * 0.6 + n3 * 0.2 + s * 0.3);
       }
       for (const pd of isl.pads) {
         if (!pd.paint) continue;
         const w = padWeight(pd, x, z); if (w <= 0) continue;
         const k = sstep(0.2, 0.9, w);
-        if (pd.paint === 'city') { pave = Math.max(pave, k * sstep(0.42, 0.55, n3 * 0.6 + n2 * 0.4) * 0.92); mud = Math.max(mud, k * 0.72); }
+        if (pd.paint === 'city') { pave = Math.max(pave, k * sstep(0.42, 0.55, n3 * 0.6 + n2 * 0.4) * 0.92); mud = Math.max(mud, k * 0.88); }
         else pave = Math.max(pave, k);
       }
     }
@@ -412,7 +412,7 @@
     // wet shore line: darker, glossy sand just above the water; then the sea floor turns green-grey
     float wet = ( 1.0 - smoothstep( 0.2, 1.05, h + ( nz2.g - 0.5 ) * 0.45 ) ) * ( 1.0 - paveW );
     col *= mix( 1.0, 0.56, wet ); tRough = mix( tRough, 0.28, wet );
-    col *= mix( vec3( 1.0 ), vec3( 0.5, 0.66, 0.62 ), smoothstep( 0.0, -4.0, h ) );
+    col *= mix( vec3( 1.0 ), vec3( 0.5, 0.66, 0.62 ), 1.0 - smoothstep( -4.0, 0.0, h ) );
     diffuseColor.rgb *= col;
     #ifndef TER_LITE
     vec3 nG = texture2D( tMudN, p * 0.9 ).xyz * 2.0 - 1.0;
@@ -714,6 +714,7 @@
     float tr = ( exp( -pow( ( d1 - 0.85 ) / 0.32, 2.0 ) ) + exp( -pow( ( d1 + 0.85 ) / 0.32, 2.0 ) ) ) * ( 0.6 + 0.4 * mk );
     float oil = exp( -pow( d1 / 0.45, 2.0 ) ) * mk;
     rWear = tr;
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.333 ) ) ), 0.65 ) * 1.55;
     diffuseColor.rgb *= ( 1.0 - 0.16 * tr ) * ( 1.0 - 0.18 * oil );
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.36, 0.32, 0.26 ), smoothstep( hw - 1.3, hw, ax ) * 0.5 );
     float aa = 0.04;
@@ -736,7 +737,7 @@
   }`;
   function roadMaterial() {
     const t = pbrSet('worn_asphalt');
-    const m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: t.roughnessMap, roughness: 1, color: 0xb4b0aa,
+    const m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: t.roughnessMap, roughness: 1, color: 0xffffff,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
     m.normalScale.set(0.8, 0.8);
     m.onBeforeCompile = (sh) => {
@@ -850,6 +851,8 @@
     });
     const paveT = pbrSet('worn_patterned_pavers'), conc = pbrSet('dirty_concrete');
     const topMat = new THREE.MeshStandardMaterial({ map: paveT.map, normalMap: paveT.normalMap, roughnessMap: paveT.roughnessMap, roughness: 1, color: 0xd8d2c8 });
+    topMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.333 ) ) ), 0.5 ) * 1.1;'); };
+    topMat.customProgramCacheKey = () => 'isPave1';
     const kerbMat = new THREE.MeshStandardMaterial({ map: conc.map, normalMap: conc.normalMap, roughness: 0.85, color: 0xcfcac0 });
     if (top.pos.length) {
       const m = new THREE.Mesh(geoOf(top.pos, top.idx, { uv: [top.uv, 2] }), topMat); m.receiveShadow = true; m.name = 'isSidewalks'; scene.add(m);
@@ -1122,7 +1125,7 @@
     const lean = 0.08 + R() * 0.1;
     for (let i = 0; i <= segs; i++) { const t = i / segs; pts.push([lean * H * t * t * 1.4, H * t, 0]); rads.push(0.21 - 0.07 * t + (i === 0 ? 0.08 : 0)); }
     vegTube(B, pts, rads, gfx >= 1 ? 6 : 4, [0.95, 0.92, 0.88]);
-    const top = pts[segs], nf = gfx >= 2 ? 15 : gfx >= 1 ? 12 : 8, fs = gfx >= 1 ? 6 : 4;
+    const top = pts[segs], nf = gfx >= 2 ? 13 : gfx >= 1 ? 11 : 8, fs = gfx >= 1 ? 5 : 3;
     for (let f = 0; f < nf; f++) {
       const yaw = f / nf * Math.PI * 2 + R() * 0.3, up = f % 3 === 0 ? 0.55 : -0.05 + R() * 0.35, L = 3.6 + R() * 1.3, wd = 1.5;
       const dx = Math.cos(yaw), dz = Math.sin(yaw), base = B.pos.length / 3, tint = 0.85 + R() * 0.3;
@@ -1264,7 +1267,7 @@
   }
   // instances are bucketed into 400 m cells so frustum culling and the shadow camera skip what is off screen
   function buildTrees(scene, gfx) {
-    const plan = treePlan([500, 1300, 2300, 3000][gfx] || 1300);
+    const plan = treePlan([450, 1100, 1800, 2400][gfx] || 1100);
     if (gfx >= 1) plan.push(...shrubPlan([250, 900, 1500, 2000][gfx]));
     const V = 2, geos = { palm: [], broad: [], shrub: [] };
     for (let v = 0; v < V; v++) { geos.palm.push(palmGeo(11 + v * 7, gfx)); geos.broad.push(broadGeo(5 + v * 13, gfx)); geos.shrub.push(shrubGeo(3 + v * 5)); }
@@ -1516,7 +1519,7 @@
     rain: { temperature: -0.04, saturation: 0.98, contrast: 1.1, lift: [-0.004, -0.002, 0.002], gain: [0.98, 1, 1.02] },
     night: { temperature: -0.03, saturation: 1.05, contrast: 1.12, lift: [-0.004, -0.004, 0], gain: [1, 1, 1] },
   };
-  const FOG_K = { golden: 0.62, morning: 0.6, noon: 0.75, overcast: 0.85, rain: 0.9, night: 0.8 };
+  const FOG_K = { golden: 0.5, morning: 0.55, noon: 0.75, overcast: 0.85, rain: 0.9, night: 0.8 };
   function islandLight(sky, wx, gfx) {
     const ctx = sky.ctx, scene = W.scene;
     if (!ctx) return;
@@ -1524,7 +1527,7 @@
     if (scene.fog && scene.fog.isFogExp2) scene.fog.density *= k;
     if (ctx.fogLin) ctx.fogLin.multiply(new THREE.Color(0.9, 0.94, 1.0)); // less milky, a touch cooler toward the horizon
     const u = ctx.dome && ctx.dome.material.uniforms;
-    if (u && u.haze) { u.haze.value *= 0.7; if (u.hazeCol && ctx.fogLin) u.hazeCol.value.copy(ctx.fogLin); }
+    if (u && u.haze) { u.haze.value *= 0.55; if (u.hazeCol && ctx.fogLin) u.hazeCol.value.copy(ctx.fogLin); }
     if (!(VG.Sky.state && VG.Sky.state.night)) {
       if (ctx.sunBase) ctx.sunBase *= 1.15;
       if (ctx.hemiBase) ctx.hemiBase *= 0.75;
