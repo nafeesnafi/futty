@@ -22,7 +22,7 @@ const path = require('path'); const label = process.argv[2] || 'isl', gfx = +(pr
   const z = await p.evaluate(() => (VG.Islands.zones || []).map(z => ({ k: z.kind, i: z.island, x: z.x, z: z.z })));
   const pick = (k) => z.find(q => q.k === k);
   const views = [['1-beach', pick('beach')], ['2-port', pick('port')], ['3-airport', pick('runway') || pick('airport')]];
-  for (const [n, q] of views) {
+  for (const [n, q] of (process.env.ONLY_HQ ? [] : views)) {
     if (!q) continue;
     await p.evaluate(q => { const pl = VG.Game.player; pl.pos.x = q.x; pl.pos.z = q.z; pl.pos.y = VG.Islands.heightAt(q.x, q.z) + 0.1; }, q);
     await p.waitForTimeout(9000);
@@ -41,8 +41,8 @@ const path = require('path'); const label = process.argv[2] || 'isl', gfx = +(pr
   // the Mustafa Group of Industries HQ from up the avenue
   const hq = await p.evaluate(() => {
     const l = (VG.Buildings.landmarks || [])[0]; if (!l) return false;
-    const pl = VG.Game.player, n = [Math.sin(l.front), Math.cos(l.front)], x = l.x + n[0] * 95, z = l.z + n[1] * 95;
-    pl.pos.x = x; pl.pos.z = z; pl.pos.y = VG.Islands.heightAt(x, z) + 0.1; pl.yaw = l.front; if ('pitch' in pl) pl.pitch = 0.42;
+    const pl = VG.Game.player, x = 2, z = 8; // the central crossing, looking up at the tower
+    pl.pos.x = x; pl.pos.z = z; pl.pos.y = VG.Islands.heightAt(x, z) + 0.1; pl.yaw = Math.atan2(x - l.x, z - l.z); if ("pitch" in pl) pl.pitch = 0.6;
     return true;
   });
   if (hq) { await p.waitForTimeout(9000); await p.screenshot({ path: out + label + '-5-hq.png', timeout: 120000 }); }
