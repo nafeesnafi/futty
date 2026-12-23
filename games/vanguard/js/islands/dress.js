@@ -220,7 +220,7 @@
     for (let z = Q.z0 + 12; z < Q.z1 - 4; z += 14) S.put('fender', Q.x1 + 0.4, z, 0, 0, { y: Q.y });
     // container blocks between the warehouses / crane line and the quay
     let n = 0;
-    for (let bz = -190; bz < 210; bz += 26) for (let bxx = 1452; bxx < 1600; bxx += 30) {
+    for (let bz = -190; bz < 210; bz += 26) for (let bxx = 1122; bxx < 1600; bxx += 30) {
       const cxk = bxx + 12.5, czk = bz + 10.5;
       if (!S.ok(cxk, czk, 13, { minH: 3.5 })) continue;
       const hmax = 1 + Math.floor(R() * 4), cells = [];
@@ -240,12 +240,12 @@
     }
     // handling machines, trucks, floodlights, cabins in the lanes
     const kinds = ['stacker', 'stacker', 'forklift', 'truck', 'truck', 'forklift', 'cabin', 'stacker'];
-    for (let i = 0, tries = 0; i < 26 && tries < 900; tries++) {
-      const x = 1440 + R() * 230, z = -195 + R() * 400, t = kinds[i % kinds.length];
+    for (let i = 0, tries = 0; i < 44 && tries < 1500; tries++) {
+      const x = 1120 + R() * 550, z = -195 + R() * 410, t = kinds[i % kinds.length];
       if (S.try(t, x, z, Math.floor(R() * 4) * PI / 2 + (R() - 0.5) * 0.3, t === 'cabin' ? 4 : 6, { minH: 3.5, road: t === 'truck' }, { k: Math.floor(R() * 1000) })) i++;
     }
-    for (let i = 0, tries = 0; i < 9 && tries < 400; tries++) {
-      const x = 1450 + R() * 230, z = -190 + R() * 390;
+    for (let i = 0, tries = 0; i < 14 && tries < 600; tries++) {
+      const x = 1130 + R() * 540, z = -190 + R() * 400;
       if (S.try('mast', x, z, R() * PI * 2, 2, { minH: 3.5 }, { h: 30 })) i++;
     }
     void n;
@@ -273,12 +273,15 @@
     }
     S.put('apronline', A.x - 30, 10, 0, 0, { y, len: 460 });
     const vk = ['tug', 'fuel', 'tug', 'catering', 'gpu', 'tug', 'fuel', 'stairs', 'gpu', 'tug'];
-    for (let i = 0, tries = 0; i < 18 && tries < 900; tries++) {
+    for (let i = 0, tries = 0; i < 30 && tries < 1500; tries++) {
       const x = A.x - 250 + R() * 440, z = A.z - 18 + R() * 74, t = vk[i % vk.length];
       if (S.try(t, x, z, Math.floor(R() * 4) * PI / 2 + (R() - 0.5) * 0.4, t === 'fuel' || t === 'catering' ? 7 : 5, { minH: 3, road: true }, { k: Math.floor(R() * 1000) })) i++;
     }
     // ground near stands: cones and chocks
     for (const sx of [-1545, -1500, -1455]) for (let k = 0; k < 4; k++) S.put('cone', sx - 14 + k * 9, 14 + (k % 2) * 30, 0, 0, { y });
+    // apron floodlight masts along the terminal side, ULD containers and dollies in rows
+    for (let x = A.x - 240; x <= A.x + 180; x += 70) S.try('mast', x, A.z + 58, PI, 2, { minH: 3, road: true }, { h: 26 });
+    for (let k = 0; k < 4; k++) { const x = A.x + 60 + k * 9; S.try('uld', x, A.z + 30, 0, 3, { minH: 3, road: true }, { k: k + 3 }); }
     S.put('windsock', A.x + 150, RW.z0 - 34, 0, 0, {});
     S.put('windsock', A.x - 330, RW.z1 + 30, 0, 0, {});
     // runway distance signs
@@ -313,8 +316,8 @@
       if (R() < 0.45) { const dp = 30 + R() * 50; S.try('palm', px + nx * dp, pz + nz * dp, R() * PI * 2, 1.2, { minH: 0.8 }, { k: Math.floor(R() * 1000), h: 7 + R() * 6 }); }
     });
     // around the dunes / promenade near the zone centre: a few stalls, palms and benches visible from the hill
-    for (let i = 0, tries = 0; i < 46 && tries < 800; tries++) {
-      const a = R() * PI * 2, r = 25 + R() * 260, x = Z.x + Math.cos(a) * r, z = Z.z + Math.sin(a) * r;
+    for (let i = 0, tries = 0; i < 110 && tries < 2000; tries++) {
+      const a = PI * 0.15 + R() * PI * 0.7, r = 20 + R() * 330, x = Z.x + Math.cos(a) * r, z = Z.z + Math.sin(a) * r;
       const t = i % 5 === 0 ? 'stall' : i % 5 === 1 ? 'umbrella' : 'palm';
       if (S.try(t, x, z, R() * PI * 2, t === 'stall' ? 4 : 1.5, { minH: 0.8 }, { k: Math.floor(R() * 1000), h: 7 + R() * 6 })) i++;
     }
@@ -685,6 +688,14 @@
     for (let k = 0; k < 12; k++) bx(Z.m, F, -2.4 + k * 0.33, 0.9 + k * 0.28, 0, 0.35, 0.08, 1.4, C.dsteel);
     for (const s of [-1, 1]) beam(Z.m, F, [-2.6, 1.8, s * 0.75], [1.4, 5.0, s * 0.75], 0.06, C.yellow);
   };
+  BUILD.uld = (Z, it) => { // a dolly train of four ULD cargo containers
+    const F = frame(it.x, it.y, it.z, it.yaw);
+    for (let k = 0; k < 4; k++) {
+      const x = (k - 1.5) * 2.4, G = sub(F, 0, 0, x);
+      bx(Z.m, G, 0, 0.3, 0, 2.0, 0.15, 2.1, C.dsteel); wheels(Z, G, [[0.7, 0.5], [-0.7, 0.5]], 0.15, 0.1, 0.9);
+      if ((k + it.k) % 3) { bx(Z.m, G, 0, 0.45, 0, 1.55, 1.6, 2.0, [0.72, 0.73, 0.74]); prism(Z.m, G, [[0.78, -1.0], [0.78, 1.0], [1.15, 1.0], [1.15, -1.0]].map(p => [p[0] - 0.4, p[1]]), 0.45, 1.0, [0.72, 0.73, 0.74]); bx(Z.k, G, -0.1, 0.6, 1.01, 1.2, 1.2, 0.02, [0.10, 0.25, 0.55]); }
+    }
+  };
   BUILD.cone = (Z, it) => { const F = frame(it.x, it.y, it.z); bx(Z.s, F, 0, 0, 0, 0.4, 0.04, 0.4, C.orange); cyl(Z.s, F, 0.15, 0.7, 6, C.orange, 0.03); };
   BUILD.windsock = (Z, it) => {
     const y = I.heightAt(it.x, it.z), F = frame(it.x, y, it.z, 0.9);
@@ -701,7 +712,7 @@
   // ---------- beach / village ----------
   BUILD.sand = (Z, it) => { // terrain-hugging sand blanket along the shore, vertex alpha fades it inland
     const isl = I.byId[it.id], R = isl.R * 1.2, st = 5, B = Z.sand, N = Math.ceil(2 * R / st), x0 = isl.x - R, z0 = isl.z - R;
-    const full = it.id === 'beach' ? 75 : 26, fade = it.id === 'beach' ? 45 : 20;
+    const full = it.id === 'beach' ? 110 : 26, fade = it.id === 'beach' ? 60 : 20;
     const cst = I.coast(it.id, 240), H = new Float32Array((N + 1) * (N + 1)), Al = new Float32Array((N + 1) * (N + 1));
     for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
       const x = x0 + i * st, z = z0 + j * st, h = I.heightAt(x, z), k = j * (N + 1) + i;
