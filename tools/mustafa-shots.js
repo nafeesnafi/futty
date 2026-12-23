@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'); const { spawn } = require('child_process');
 const path = require('path'); const label = process.argv[2] || 'mus', gfx = +(process.argv[3] || 2), root = path.resolve(process.argv[4] || path.join(__dirname, '..')), out = path.join(__dirname, 'shots') + '/';
 const VIEWS = [
-  ['cement', [1300, -262], [1262, -345], 0.18], ['shipyard', [1226, 318], [1272, 380], 0.16], ['garments', [-128, 548], [-195, 590], 0.2],
+  ['cement', [1300, -262], [1262, -345], 0.18], ['shipyard', [1226, 318], [1272, 380], 0.16], ['garments', [-118, 612], [-200, 588], 0.22],
   ['farm', [672, -1505], [650, -1540], -0.12], ['barn', [700, -1735], [640, -1688], 0.02],
 ];
 (async () => {
@@ -25,7 +25,7 @@ const VIEWS = [
   }, [v[1], v[2], v[3]]);
   for (const v of VIEWS) { await go(v); await p.waitForTimeout(7000); await p.screenshot({ path: out + label + '-' + v[0] + '.png', timeout: 120000 }); }
   await p.evaluate(() => { const G = VG.Game; if (VG.Sky && VG.Sky.applyWeather) VG.Sky.applyWeather(G.scene, G, 'night'); });
-  await go(VIEWS[1]); await p.waitForTimeout(6000); await p.screenshot({ path: out + label + '-shipyard-night.png', timeout: 120000 });
+  await go(['x', [1240, 345], [1262, 362], 0.3]); await p.waitForTimeout(6000); await p.screenshot({ path: out + label + '-shipyard-night.png', timeout: 120000 });
   console.log('errors:', errs.slice(0, 3), await p.evaluate(() => JSON.stringify(VG.Dress && VG.Dress.stats)));
   await b.close(); srv.kill();
 })();
