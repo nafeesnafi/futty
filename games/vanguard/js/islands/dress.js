@@ -1071,7 +1071,7 @@
   // a sign board: navy board with the atlas row on its front (+z) face (and back)
   function signBoard(Z, F, w, h, row, d) {
     const uv = signUV(row);
-    box(Z.sg, F, w, h, d || 0.25, [1, 1, 1], { pz: uv, nz: [uv[2], uv[1], uv[0], uv[3]] });
+    box(Z.sg, F, w, h, d || 0.25, [1, 1, 1], { pz: uv, nz: uv });
   }
   function logoPanel(Z, F, s) { box(Z.sg, F, s, s, 0.12, [1, 1, 1], { pz: LOGO_UV, nz: LOGO_UV }); }
   // gate: two pillars, an overhead board, a boom barrier and a guard booth
