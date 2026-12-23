@@ -286,6 +286,13 @@
     S.put('windsock', A.x - 330, RW.z1 + 30, 0, 0, {});
     // runway distance signs
     for (let x = RW.x0 + 150; x < RW.x1; x += 150) S.put('sign', x, RW.z1 + 14, 0, 0, { y, k: Math.round((RW.x1 - x) / 300) });
+    // parallel taxiway between the runway and the apron: centre line, blue edge lights, signs, PAPI, ILS
+    const pz = RW.z1 + 38;
+    S.put('ptaxi', (RW.x0 + RW.x1) / 2, pz, 0, 0, { y, len: RW.x1 - RW.x0 - 80 });
+    for (let x = RW.x0 + 40; x < RW.x1 - 40; x += 25) for (const dz of [-11, 11]) S.put('light', x, pz + dz, 0, 0, { y, c: 'B' });
+    for (let x = RW.x0 + 90; x < RW.x1 - 60; x += 110) S.put('tsign', x, pz - 15, 0, 0, { y, k: Math.round(x) });
+    S.put('papi', RW.x0 + 300, RW.z1 + 14, 0, 0, { y }); S.put('papi', RW.x1 - 300, RW.z0 - 14, PI, 0, { y });
+    S.put('ils', RW.x1 + 50, rz, 0, 0, {}); S.put('glide', RW.x0 + 280, RW.z0 - 40, 0, 0, { y });
     for (const it of S.items) if (it.y === undefined || it.y === null) it.y = o3(it.x, it.z);
     return S.items;
   }
@@ -434,7 +441,7 @@
     const uv = rowUV(row), L = len || 12.2, u = uv.side, d = uv.door;
     const sideUV = L < 7 ? [u[0], u[1], u[0] + (u[2] - u[0]) * 0.5, u[3]] : u;
     const col = mix([tint, tint, tint], [tint * 0.75, tint * 0.55, tint * 0.4], rust * 0.35);
-    box(Z.b, F, L, 2.59, 2.44, col, { pz: sideUV, nz: [sideUV[2], sideUV[1], sideUV[0], sideUV[3]], px: d, nx: [u[0] + 0.02, u[1], u[0] + 0.1, u[3]], py: uv.top }, true);
+    box(Z.b, F, L, 2.59, 2.44, col, { pz: sideUV, nz: sideUV, px: d, nx: [u[0] + 0.02, u[1], u[0] + 0.1, u[3]], py: uv.top }, true);
     // corner castings and bottom rails
     if (l === 0 || dirt > 0.7) for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(Z.m, F, sx * (L / 2 - 0.09), 0, sz * 1.13, 0.2, 0.2, 0.2, C.dsteel);
   }
@@ -696,6 +703,35 @@
       if ((k + it.k) % 3) { bx(Z.m, G, 0, 0.45, 0, 1.55, 1.6, 2.0, [0.72, 0.73, 0.74]); prism(Z.m, G, [[0.78, -1.0], [0.78, 1.0], [1.15, 1.0], [1.15, -1.0]].map(p => [p[0] - 0.4, p[1]]), 0.45, 1.0, [0.72, 0.73, 0.74]); bx(Z.k, G, -0.1, 0.6, 1.01, 1.2, 1.2, 0.02, [0.10, 0.25, 0.55]); }
     }
   };
+  BUILD.ptaxi = (Z, it) => {
+    const F = frame(it.x, it.y, it.z);
+    flat(Z.k, F, 0, 0, it.len, 0.3, C.yellow, 0, 0.03);
+    for (const s of [-1, 1]) flat(Z.k, F, 0, s * 11, it.len, 0.15, C.yellow, 0, 0.03);
+    for (let x = -it.len / 2; x < it.len / 2; x += 9) flat(Z.k, F, x, 0, 4.5, 0.15, C.white, 0, 0.032); // worn rubber / joints
+  };
+  BUILD.tsign = (Z, it) => { // taxiway guidance sign: black/yellow panels on a frangible stand
+    const F = frame(it.x, it.y, it.z), n = 2 + it.k % 2;
+    for (const x of [-n * 0.6, n * 0.6]) bx(Z.m, F, x, 0, 0, 0.1, 0.5, 0.1, C.dsteel);
+    bx(Z.s, F, 0, 0.5, 0, n * 1.6, 1.0, 0.4, C.black);
+    for (let k = 0; k < n; k++) for (const s of [-1, 1]) bx(Z.k, F, -n * 0.8 + 0.8 + k * 1.6, 0.6, s * 0.21, 1.4, 0.8, 0.02, k % 2 ? C.black : C.yellow);
+    for (let k = 0; k < n; k++) for (const s of [-1, 1]) bx(Z.k, F, -n * 0.8 + 0.8 + k * 1.6, 0.8, s * 0.225, 0.5, 0.4, 0.02, k % 2 ? C.yellow : C.black);
+  };
+  BUILD.papi = (Z, it) => {
+    const F = frame(it.x, it.y, it.z, it.yaw);
+    for (let k = 0; k < 4; k++) { const G = sub(F, -6 + k * 4, 0, 0); bx(Z.m, G, 0, 0, 0, 1.4, 0.7, 1.0, [0.8, 0.8, 0.78]); bx(Z.g, G, -0.71, 0.3, 0, 0.03, 0.25, 0.6, k < 2 ? C.lampW : C.lampR); }
+  };
+  BUILD.ils = (Z, it) => { // localizer antenna array beyond the runway end
+    const y = I.heightAt(it.x, it.z), F = frame(it.x, Math.max(y, 0), it.z, PI / 2);
+    bx(Z.s, F, 0, 0, 0, 34, 0.3, 4, C.concrete);
+    for (let x = -16; x <= 16; x += 2) { bx(Z.m, F, x, 0.3, 0, 0.12, 2.6, 0.12, C.white); bx(Z.m, F, x, 2.6, 0, 0.6, 0.2, 1.6, C.red); }
+    bx(Z.s, F, 0, 0.3, -6, 3, 2.6, 2.5, [0.8, 0.8, 0.78]);
+  };
+  BUILD.glide = (Z, it) => { // glide slope mast with a shelter
+    const F = frame(it.x, it.y, it.z);
+    bx(Z.s, F, 3, 0, 0, 3, 2.6, 2.5, [0.8, 0.8, 0.78]);
+    for (let k = 0; k < 5; k++) bx(Z.m, F, 0, k * 3, 0, 0.5, 3, 0.5, k % 2 ? C.white : C.orange);
+    for (const y of [5, 9, 13]) bx(Z.m, F, 0, y, -0.5, 1.6, 0.6, 0.3, C.white);
+  };
   BUILD.cone = (Z, it) => { const F = frame(it.x, it.y, it.z); bx(Z.s, F, 0, 0, 0, 0.4, 0.04, 0.4, C.orange); cyl(Z.s, F, 0.15, 0.7, 6, C.orange, 0.03); };
   BUILD.windsock = (Z, it) => {
     const y = I.heightAt(it.x, it.z), F = frame(it.x, y, it.z, 0.9);
@@ -942,7 +978,7 @@
   // ======================================================================================================
   // geometry for a whole plan
   // ======================================================================================================
-  const DETAIL = { light: 1, approach: 1, cone: 1, sign: 1, fender: 1, bollard: 1, net: 1, clothes: 1, hesco: 1, sand: 1, gpu: 1 };
+  const DETAIL = { tsign: 1, papi: 1, light: 1, approach: 1, cone: 1, sign: 1, fender: 1, bollard: 1, net: 1, clothes: 1, hesco: 1, sand: 1, gpu: 1 };
   function geometry(pl, gfx) {
     const out = {};
     for (const zid in pl.zones) {
