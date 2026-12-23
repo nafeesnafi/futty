@@ -397,7 +397,7 @@
     vec4 nz = texture2D( tNz, p * 0.0031 ), nz2 = texture2D( tNz, p * 0.027 );
     float h = vTW.y, slope = 1.0 - clamp( normalize( vTN ).y, 0.0, 1.0 );
     vec3 gC = tl2( tGrass, p, 0.42, fd ) * vTint * 5.2;
-    vec3 sC = tl2( tSandD, p, 0.3, fd ) * vec3( 1.08, 1.0, 0.86 );
+    vec3 sC = tl2( tSandD, p, 0.3, fd ) * vec3( 2.05, 1.95, 1.75 );
     vec3 mC = tl2( tMudD, p, 0.22, fd );
     vec3 rC = vec3( dot( tl2( tMudD, p, 0.07, fd ), vec3( 0.36 ) ) ) * vec3( 0.95, 0.93, 0.9 );
     vec3 pC = tl2( tPaveD, p, 0.2, fd );
@@ -410,8 +410,8 @@
     col = mix( col, sC, sandW ); col = mix( col, rC, rockW ); col = mix( col, pC, paveW );
     tRough = mix( mix( mix( mix( 0.97, 0.92, mudW ), 0.88, sandW ), 0.82, rockW ), 0.86, paveW );
     // wet shore line: darker, glossy sand just above the water; then the sea floor turns green-grey
-    float wet = ( 1.0 - smoothstep( 0.2, 1.05, h + ( nz2.g - 0.5 ) * 0.45 ) ) * ( 1.0 - paveW );
-    col *= mix( 1.0, 0.56, wet ); tRough = mix( tRough, 0.28, wet );
+    float wet = ( 1.0 - smoothstep( 0.18, 0.62, h + ( nz2.g - 0.5 ) * 0.3 ) ) * ( 1.0 - paveW );
+    col *= mix( 1.0, 0.62, wet ); tRough = mix( tRough, 0.28, wet );
     col *= mix( vec3( 1.0 ), vec3( 0.5, 0.66, 0.62 ), 1.0 - smoothstep( -4.0, 0.0, h ) );
     diffuseColor.rgb *= col;
     #ifndef TER_LITE
@@ -1180,23 +1180,20 @@
     cardCrown(B, 0, 0.55, 0, 0.9, 0.6, 7, 0.75, R, [0.95, 1, 0.85]);
     return B.geo();
   }
-  const windU = { uWindT: { value: 0 }, uWind: { value: 1 } };
+  const windU = { uVegT: { value: 0 }, uVegW: { value: 1 } };
   function vegMaterial(name) {
     const m = new THREE.MeshStandardMaterial({ map: getVegTex(), vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.78 });
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, windU);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWindT, uWind;')
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uVegT, uVegW;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-        {
+        { // leaf flutter (props.js adds the whole-tree sway to the materials in world.trees)
           vec3 ip = vec3( 0.0 );
           #ifdef USE_INSTANCING
           ip = instanceMatrix[3].xyz;
           #endif
-          float hgt = max( position.y - 0.6, 0.0 ), ph = uWindT * 1.3 + ip.x * 0.071 + ip.z * 0.053;
-          float sway = hgt * hgt * 0.0042 * uWind;
-          transformed.x += ( sin( ph ) + 0.4 * sin( ph * 2.3 ) ) * sway;
-          transformed.z += cos( ph * 0.83 ) * sway * 0.6;
-          float leaf = step( 0.001, 0.76 - uv.x ) * hgt * 0.012 * uWind;
+          float hgt = max( position.y - 0.6, 0.0 ), ph = uVegT * 1.3 + ip.x * 0.071 + ip.z * 0.053;
+          float leaf = step( 0.001, 0.76 - uv.x ) * min( hgt, 6.0 ) * 0.01 * uVegW;
           transformed += vec3( sin( ph * 4.1 + position.z * 2.0 ), sin( ph * 3.3 + position.x * 2.0 ) * 0.6, cos( ph * 3.7 + position.y ) ) * leaf;
         }`);
     };
@@ -1309,8 +1306,8 @@
   function tuftGeo() {
     const B = new VegB();
     for (let k = 0; k < 3; k++) {
-      const a = k / 3 * Math.PI, dx = Math.cos(a) * 0.45, dz = Math.sin(a) * 0.45, base = B.pos.length / 3, n = [0, 1, 0], c = [1, 1, 1];
-      B.v([-dx, 0, -dz], n, [0, 0], c); B.v([dx, 0, dz], n, [1, 0], c); B.v([dx, 0.55, dz], n, [1, 1], c); B.v([-dx, 0.55, -dz], n, [0, 1], c);
+      const a = k / 3 * Math.PI, dx = Math.cos(a) * 0.3, dz = Math.sin(a) * 0.3, base = B.pos.length / 3, n = [0, 1, 0], c = [1, 1, 1];
+      B.v([-dx, 0, -dz], n, [0, 0], c); B.v([dx, 0, dz], n, [1, 0], c); B.v([dx, 0.42, dz], n, [1, 1], c); B.v([-dx, 0.42, -dz], n, [0, 1], c);
       B.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
     }
     return B.geo();
@@ -1319,14 +1316,14 @@
     const m = new THREE.MeshStandardMaterial({ map: getTuftTex(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 });
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, windU);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWindT, uWind;')
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uVegT, uVegW;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
         { vec3 ip = vec3( 0.0 );
           #ifdef USE_INSTANCING
           ip = instanceMatrix[3].xyz;
           #endif
-          float ph = uWindT * 2.1 + ip.x * 0.31 + ip.z * 0.23;
-          transformed.xz += vec2( sin( ph ), cos( ph * 0.7 ) ) * position.y * 0.16 * uWind; }`);
+          float ph = uVegT * 2.1 + ip.x * 0.31 + ip.z * 0.23;
+          transformed.xz += vec2( sin( ph ), cos( ph * 0.7 ) ) * position.y * 0.16 * uVegW; }`);
     };
     m.customProgramCacheKey = () => 'isTuft1';
     return m;
@@ -1512,9 +1509,9 @@
 
   // ---------- islands look: clearer air, firmer sun, a filmic grade per time of day ----------
   const GRADE = {
-    golden: { temperature: 0.05, tint: -0.02, saturation: 1.12, contrast: 1.14, lift: [-0.012, -0.01, -0.004], gain: [1.03, 1.0, 0.95] },
-    morning: { temperature: 0.02, saturation: 1.1, contrast: 1.12, lift: [-0.01, -0.008, -0.002], gain: [1.02, 1.0, 0.97] },
-    noon: { temperature: 0.0, saturation: 1.1, contrast: 1.12, lift: [-0.01, -0.008, -0.004], gain: [1.0, 1.0, 0.98] },
+    golden: { temperature: -0.02, tint: 0, saturation: 1.05, contrast: 1.1, lift: [0.0, 0.002, 0.008], gain: [1.0, 1.0, 1.0] },
+    morning: { temperature: 0.0, saturation: 1.06, contrast: 1.1, lift: [0, 0.002, 0.006], gain: [1, 1, 1] },
+    noon: { temperature: 0.02, saturation: 1.08, contrast: 1.1, lift: [0, 0.002, 0.006], gain: [1, 1, 0.99] },
     overcast: { temperature: -0.02, saturation: 1.05, contrast: 1.1, lift: [-0.006, -0.004, 0], gain: [1, 1, 1] },
     rain: { temperature: -0.04, saturation: 0.98, contrast: 1.1, lift: [-0.004, -0.002, 0.002], gain: [0.98, 1, 1.02] },
     night: { temperature: -0.03, saturation: 1.05, contrast: 1.12, lift: [-0.004, -0.004, 0], gain: [1, 1, 1] },
@@ -1530,7 +1527,7 @@
     if (u && u.haze) { u.haze.value *= 0.55; if (u.hazeCol && ctx.fogLin) u.hazeCol.value.copy(ctx.fogLin); }
     if (!(VG.Sky.state && VG.Sky.state.night)) {
       if (ctx.sunBase) ctx.sunBase *= 1.15;
-      if (ctx.hemiBase) ctx.hemiBase *= 0.75;
+      if (ctx.hemiBase) ctx.hemiBase *= 0.9;
     }
     if (sky.sun && sky.sun.shadow && gfx >= 1) { sky.sun.shadow.bias = -0.0004; sky.sun.shadow.normalBias = 0.03; }
   }
@@ -1657,7 +1654,7 @@
       const s = W.sky.sun, d = W.sky.ctx && W.sky.ctx.sunDir;
       if (d) { s.target.position.set(cam.x, 0, cam.z); s.position.set(cam.x + d.x * 150, d.y * 150, cam.z + d.z * 150); s.target.updateMatrixWorld(); }
     }
-    windU.uWindT.value = W.t;
+    windU.uVegT.value = W.t;
     updateGrass(W.grass, cam);
     const night = !!(VG.Sky && VG.Sky.state && VG.Sky.state.night);
     if (W.lampHead && W.night !== night) { W.night = night; W.lampHead.emissiveIntensity = night ? 7 : 0; W.lampHead.color.setHex(night ? 0xfff0d0 : 0x2a2620); W.lampPools.visible = night; }
