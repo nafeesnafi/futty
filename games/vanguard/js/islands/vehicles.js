@@ -634,7 +634,7 @@
     const DARK = [0.06, 0.06, 0.07], DISC = [0.45, 0.45, 0.46];
     scCyl(B, ri, ri, wd * 0.86, 0, 0, 0, style.deep ? RIM : DARK, 'x', seg, 0, true); // barrel
     if (style.deep) scCyl(B, ri, ri * 0.8, wd * 0.6, 0, 0, 0, RIM, 'x', seg, 0, true);
-    scCyl(B, ri * 0.8, ri * 0.8, 0.025, -h * 0.25, 0, 0, DISC, 'x', seg); // brake disc
+    if (!(style.thick < 0.01)) scCyl(B, ri * 0.8, ri * 0.8, 0.025, -h * 0.25, 0, 0, DISC, 'x', seg); // brake disc (not on spoked wheels)
     scCyl(B, ri * 0.98, ri * 0.98, 0.03, h * 0.62, 0, 0, RIM, 'x', seg, 0, true); // lip
     scCyl(B, ri * 0.22, ri * 0.26, 0.08, h * 0.55, 0, 0, RIM, 'x', gfx >= 1 ? 12 : 6); // hub
     scCyl(B, ri * 0.12, ri * 0.12, 0.02, h * 0.6 + 0.04, 0, 0, style.cap || [0.1, 0.1, 0.1], 'x', 10); // centre cap
@@ -1503,7 +1503,7 @@
         v.group.visible = near < (v.spec.boat ? 900 : 600);
         const wv = near < 160 || v === G.driving; // wheels are separate meshes: only close up
         if (v.wheelsShown !== wv) { v.wheelsShown = wv; for (const w of v.wheels) w.pivot.visible = wv; }
-        if (v.fx) { v.fx.tyre.visible = v.fx.rim.visible = wv; if (v.fx.morph && v !== G.driving && (v.doorT || v.doorWant || v.wingT)) scAnim(v); }
+        if (v.fx) { v.fx.tyre.visible = v.fx.rim.visible = wv; if (v !== G.driving && ((v.fx.morph && (v.doorT || v.doorWant || v.wingT)) || (v.fx.rider && v.fx.rider.visible !== !!(v.driver || v.lifeAI)))) scAnim(v); }
         if (v === G.driving) continue;
         if (v.spec.push && !v.driver && !v.lifeAI && G.player && !G.driving) { // walk into a van rickshaw to push it
           const pl = G.player, dx = v.pos.x - pl.pos.x, dz = v.pos.z - pl.pos.z, d = Math.hypot(dx, dz), ps = Math.hypot(pl.vel.x, pl.vel.z);

@@ -44,7 +44,7 @@ const path = require('path'); const label = process.argv[2] || 'sc', gfx = +(pro
     pl.pos.x = cx; pl.pos.z = cz; pl.pos.y = I.groundAt(cx, cz, v.pos.y + 2) + 0.05;
     pl.yaw = Math.atan2(cx - v.pos.x, cz - v.pos.z); pl.pitch = h;
     if (v.fx && v.fx.rider) { v.lifeAI = v.lifeAI || { show: true }; v.spin = 0.4; VG.Vehicles.setDoors(v, false); }
-    window.__v = v; G.vmRoot.visible = false; const hud = document.getElementById('hud'); if (hud) hud.style.opacity = 0;
+    window.__v = v; G.vmRoot.scale.set(1e-4, 1e-4, 1e-4); const hud = document.getElementById('hud'); if (hud) hud.style.opacity = 0;
     return kind + ': ' + calls + ' draw calls, ' + Math.round(tris) + ' tris';
   }, [kind, ang, dist, h]);
   for (const k of kinds) {
