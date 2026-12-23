@@ -1507,7 +1507,9 @@
     // swimming: deep water slows you down and hides the gun
     const swim = heightAt(p.pos.x, p.pos.z) < -1.2 && p.pos.y < -0.9 && deckAt(p.pos.x, p.pos.z) === null;
     if (swim !== W.swim) { W.swim = swim; G.speedMul = swim ? 0.5 : 1; if (I.onSwim) VG.safe('swim', () => I.onSwim(swim)); }
-    if (swim) G.vmRoot.visible = false; else if (!G.vmRoot.visible) G.vmRoot.visible = true;
+    // hide the gun while swimming; the player's own view-model code shows it again (and keeps it hidden while scoped)
+    if (swim) G.vmRoot.visible = false; else if (W.swamLast && G.player && !G.player.scopedNow) G.vmRoot.visible = true;
+    W.swamLast = swim;
   }
 
   // ---------- islands look: clearer air, firmer sun, a filmic grade per time of day ----------
