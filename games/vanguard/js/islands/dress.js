@@ -441,7 +441,7 @@
     const uv = rowUV(row), L = len || 12.2, u = uv.side, d = uv.door;
     const sideUV = L < 7 ? [u[0], u[1], u[0] + (u[2] - u[0]) * 0.5, u[3]] : u;
     const col = mix([tint, tint, tint], [tint * 0.75, tint * 0.55, tint * 0.4], rust * 0.35);
-    box(Z.b, F, L, 2.59, 2.44, col, { pz: sideUV, nz: sideUV, px: d, nx: [u[0] + 0.02, u[1], u[0] + 0.1, u[3]], py: uv.top }, true);
+    box(Z.b, F, L, 2.59, 2.44, col, { pz: sideUV, nz: sideUV, px: d, nx: d, py: uv.top }, true);
     // corner castings and bottom rails
     if (l === 0 || dirt > 0.7) for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(Z.m, F, sx * (L / 2 - 0.09), 0, sz * 1.13, 0.2, 0.2, 0.2, C.dsteel);
   }
