@@ -1,4 +1,5 @@
-// Air (task 4): the Shalik propeller plane, the Chil helicopter, the AERD Tara-1 rocket and the parachute.
+// Air (task 4): the Shalik propeller plane, the Nil Sagar jetliner and Gangchil cargo plane (big planes: same controls,
+// heavier, need the runway, G gear), the Chil helicopter, the AERD Tara-1 rocket and the parachute.
 // Every aircraft is a VG.Vehicles kind (V.define) and sits in V.list, so the radar, bullets (V.damage), props.js
 // smoke / fire / burnt wrecks, car bumps and the parked collision boxes work as for cars. The flight physics are
 // arcade and pure (no THREE): they run in node for test/islands-air.test.js. Designs and names are original
