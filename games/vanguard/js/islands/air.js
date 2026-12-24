@@ -1077,7 +1077,9 @@
     const s = v.spec;
     v.removeUse = I.use(kind === 'rocket'
       ? { r: 7, h: 3, label: 'Board the Tara-1 rocket · তারা-১ রকেটে চড়ুন', at: () => [v.base.x, v.base.y + 1, v.base.z], ok: () => v.phase === 'idle' && !v.driver && !v.removed && v.health > 0, fn: (p) => enterAir(v, p) }
-      : { r: SPECS[kind].big ? SPECS[kind].wid / 2 + 4.5 : SPECS[kind].air === 'plane' ? 5 : 4.6, h: SPECS[kind].big ? 4 : 2.6, label: `Fly ${s.name} · ${s.bn}`, at: () => [v.pos.x, v.pos.y + 1, v.pos.z], ok: () => !v.driver && !v.removed && v.health > 0 && v.onGround && Math.abs(v.speed) < 3, fn: (p) => enterAir(v, p) });
+      : { r: s.big ? 7 : s.air === 'plane' ? 5 : 4.6, h: s.big ? 4 : 2.6, label: `Fly ${s.name} · ${s.bn}`,
+        // big planes: at the forward door on the left side
+        at: () => (s.big ? [v.pos.x - Math.sin(v.yaw) * (s.len / 2 - 5) - Math.cos(v.yaw) * s.wid / 2, v.pos.y + 1, v.pos.z - Math.cos(v.yaw) * (s.len / 2 - 5) + Math.sin(v.yaw) * s.wid / 2] : [v.pos.x, v.pos.y + 1, v.pos.z]), ok: () => !v.driver && !v.removed && v.health > 0 && v.onGround && Math.abs(v.speed) < 3, fn: (p) => enterAir(v, p) });
     parkAir(v);
     AIR.list.push(v);
     if (Veh() && Veh().list) Veh().list.push(v);
@@ -1129,6 +1131,7 @@
     for (let x = ap.x - 230; x < ap.x + 180 && n < 2; x += 6) {
       const z = ap.z - 62, y = I.groundAt(x, z);
       if (!clear(x, z, y, 12, 10) || !roomFor(SPECS.plane, x, z)) continue;
+      if (AIR.list.some(o => o.spec.big && z < o.pos.z && Math.abs(x - o.pos.x) < o.spec.span / 2 + 8)) continue; // not in a big plane's way out
       spawn('plane', x, y, z, 0, { seed: ++n }); x += 16;
     }
     // helicopters: airport and army helipads, the downtown tower roof
