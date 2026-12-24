@@ -819,7 +819,7 @@
         body.push(box(0.9, 0.5, 1.2, x, 4.75, -3.0, GD), cyl(0.12, 0.12, 0.6, x + sd * 0.4, 5.1, -1.2, 0x3a3a3a, 'z', 6)); // oil cooler, exhaust
         props.push([x, 5.25, -6.48]);
       }
-      body.push(ell(0.8, 0.85, 3.1, sd * 2.05, 1.35, 0.4, G, T ? 16 : 8)); // gear sponsons
+      body.push(ell(0.62, 0.62, 3.0, sd * 1.98, 1.72, 0.45, G, T ? 16 : 8)); // gear sponsons
       body.push(wingHalf([[0.7, 11.2], [7.4, 12.8], [7.4, 14.2], [0.7, 14.3]], 0.26, 5.35, 0, sd, G));
     }
     const fin = painted(plate([[9.2, 5.0], [14.9, 5.2], [15.6, 11.2], [12.6, 11.2]], 0.4, 'x'), [0, 0.5, 0, 0.5], [9, 16, 4.8, 11.4]);
@@ -842,7 +842,7 @@
     const flash = [lamp(0, 11.3, 13.9, 0xff3020, 0.26), lamp(0, 1.12, -4, 0xff3020, 0.24), lamp(-19.12, WY, -1.4, 0xffffff, 0.2), lamp(19.12, WY, -1.4, 0xffffff, 0.2)];
     return { body, gear, gearY: 1.9, fan: prop, fanAt: props, steady, flash };
   }
-  const PG = {};
+  const PG = {}, navGeos = []; // nav-light geometries (their flash is set once per frame)
   const PARTS = { plane: shalikParts, airliner: jetParts, cargo: cargoParts };
   function planeGeos(kind, seed) {
     const T = tier(), key = kind + ':' + seed + ':' + T;
@@ -1118,7 +1118,8 @@
         spawn(kind, x, y, z, 0, { seed: seeds[n++] });
       }
     };
-    big('airliner', [ap.x - 125, ap.x - 45, ap.x + 35, ap.x - 205, ap.x + 115], [ap.z + 38, ap.z + 30], [0, 1]);
+    // (the stands are at x -1545 / -1500 / -1455, z 34, jet bridges reach out to z ~45: parked nose-out the tail stays clear)
+    big('airliner', [ap.x - 125, ap.x - 35, ap.x - 80, ap.x + 60], [ap.z + 26, ap.z + 22], [0, 1]);
     big('cargo', [ap.x - 228, ap.x - 215, ap.x - 190], [ap.z - 22, ap.z - 10, ap.z - 35], [0]);
     // small planes: one lined up at the west end of the runway, two on the apron facing it
     const rw = I.RUNWAY, rz = (rw.z0 + rw.z1) / 2;
