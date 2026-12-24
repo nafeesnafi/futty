@@ -1354,8 +1354,12 @@
       // GTA-style on the ground: W accelerates (and the plane lifts off by itself at rotation speed), S brakes.
       // In the air W/S pitch the nose as before; SHIFT/C still set the throttle, which stays where it is.
       let thr = touch ? (k.space ? -1 : 1) : (k.shift ? 1 : 0) - (k.down ? 1 : 0), pitch = -k.y, brake = k.space || (k.down && v.thr === 0);
+      // W held through the take-off keeps meaning "go" (a gentle climb-out) until it is let go; only a fresh
+      // press of W in the air pitches the nose down, so holding W never flies the plane into the ground
+      if (!touch && v.wHold && k.y > 0 && !v.onGround) { thr = 1; pitch = v.pitch < 0.18 ? 0.45 : 0; }
+      else if (k.y <= 0 || touch) v.wHold = false;
       if (v.onGround && !touch) {
-        if (k.y > 0) { thr = 1; pitch = v.speed > v.spec.vRot ? 0.8 : 0; }
+        if (k.y > 0) { v.wHold = true; thr = 1; pitch = v.speed > v.spec.vRot ? 0.8 : 0; }
         else if (k.y < 0) { pitch = v.speed > v.spec.vRot ? 1 : 0; if (v.speed <= v.spec.vRot) { thr = -1; brake = true; } }
       }
       if (v.spec.big) { // G: gear up / down; it also comes up after the climb-out and goes down low on the approach
