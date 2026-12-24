@@ -145,13 +145,15 @@
 
   // ---------- water caustics on nearby surfaces (VG.Water instances report every frame) ----------
   let waterT = -1, waterY = 0;
-  R.waterSeen = function (y) { waterT = performance.now(); waterY = y; };
+  const waterShore = new THREE.Vector3(0, 0, 1e4);
+  // shore: (nx, nz, c) with dot(xz, n) + c = distance from the shore line (> 0 over water); shift moves it
+  R.waterSeen = function (y, shore, shift) { waterT = performance.now(); waterY = y; if (shore) waterShore.set(shore.x, shore.y, shore.z + (shift || 0)); else waterShore.set(0, 0, 1e4); };
   function updateCaustics() {
     const U = VG.MatFX && VG.MatFX.U;
     if (!U) return;
     const on = P.caustics && waterT > 0 && performance.now() - waterT < 600;
     const st = VG.Sky && VG.Sky.state, day = st && st.night ? 0.25 : 1, sunUp = st && st.sunDir ? Math.max(0, Math.min(1, st.sunDir.y * 4)) : 1;
-    U.fxCaustK.value = on ? 0.9 * day * sunUp : 0; U.fxWaterY.value = waterY;
+    U.fxCaustK.value = on ? 0.9 * day * sunUp : 0; U.fxWaterY.value = waterY; U.fxShore.value.copy(waterShore);
   }
 
   // ---------- characters: sky-tinted fresnel rim (bots.js shares RIM_COL with every soldier material) ----------
@@ -159,16 +161,18 @@
     const c = VG.SOLDIER_RIM_COL, st = VG.Sky && VG.Sky.state;
     if (!c || !st || !st.fogColor) return;
     const f = st.fogColor, l = Math.max(1e-3, 0.2126 * f.r + 0.7152 * f.g + 0.0722 * f.b);
-    const target = Math.max(0.12, Math.min(0.85, l * 2.6)) / l;
-    c.setRGB(f.r * target, f.g * target, f.b * target);
-    if (st.sunColor && !st.night) c.lerp(st.sunColor, 0.18);
+    // hue from the sky (blue noon, warm dusk, grey rain), brightness kept at the original rim level (RIM.value
+    // already dims it where a level wants), half way toward the neutral default so it never turns garish
+    const k = 0.79 / l;
+    c.setRGB(0.5 * 0.75 + 0.5 * f.r * k, 0.5 * 0.8 + 0.5 * f.g * k, 0.5 * 0.85 + 0.5 * f.b * k);
+    if (st.sunColor && !st.night) c.lerp(st.sunColor, 0.12);
   }
 
   // ---------- light cones: Islands street lamps (setLamps) + spot lights found in the scene ----------
   // R.cones: up to 8 { p: [x, y, z], d: [x, y, z] (unit, cone axis), cos (outer), i (intensity), c: THREE.Color }
-  let lampList = [], lampOn = null, conesT = 0, spotScene = null, spots = [];
+  let lampList = [], lampOn = null, lampScene = null, conesT = 0, spotScene = null, spots = [];
   R.cones = [];
-  R.setLamps = function (list, onFn) { lampList = list || []; lampOn = onFn || null; };
+  R.setLamps = function (list, onFn, scene) { lampList = list || []; lampOn = onFn || null; lampScene = scene || null; };
   const LAMP_COL = new THREE.Color(1.0, 0.72, 0.42);
   function updateCones(scene, camera) {
     if (!P.vol) { R.cones.length = 0; return; }
@@ -178,7 +182,7 @@
     if (scene !== spotScene) { spotScene = scene; spots = []; scene.traverse(o => { if (o.isSpotLight) spots.push(o); }); }
     camera.getWorldPosition(v3);
     const cand = [];
-    if (lampList.length && (!lampOn || lampOn())) {
+    if (lampList.length && (!lampScene || lampScene === scene) && (!lampOn || lampOn())) {
       for (const l of lampList) {
         const dx = l[0] - v3.x, dz = l[2] - v3.z, d2 = dx * dx + dz * dz;
         if (d2 < 90 * 90) cand.push({ d2, p: l, d: [0, -1, 0], cos: 0.5, i: 1, c: LAMP_COL });

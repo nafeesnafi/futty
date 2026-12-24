@@ -25,7 +25,7 @@
     fxCloud: { value: 0 }, fxCloudScale: { value: 0.011 }, fxWind: { value: new THREE.Vector2(2.2, 0.9) },
     fxSun: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, fxDirt: { value: 1 }, fxVar: { value: 1 },
     fxNoiseTex: { value: null },
-    fxWaterY: { value: 0 }, fxCaustK: { value: 0 }, fxSSS: { value: 0 }, fxDetail: { value: 0 },
+    fxShore: { value: new THREE.Vector3(0, 0, 1e4) }, fxWaterY: { value: 0 }, fxCaustK: { value: 0 }, fxSSS: { value: 0 }, fxDetail: { value: 0 },
   };
   // shared tiling noise texture (cheap on phones and software renderers: one tap instead of ALU noise)
   function noiseTexture(n) {
@@ -69,7 +69,7 @@
   const FRAG_PARS = `#include <common>
   uniform float fxTime, fxWet, fxRain, fxCloud, fxCloudScale, fxDirt, fxVar;
   uniform vec2 fxWind; uniform vec3 fxSun; uniform sampler2D fxNoiseTex;
-  uniform float fxWaterY, fxCaustK, fxSSS, fxDetail;
+  uniform float fxWaterY, fxCaustK, fxSSS, fxDetail; uniform vec3 fxShore;
   varying vec3 vFxW; varying vec3 vFxN;
   float fxHash( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
   // one tap = four tiling value-noise octaves (r: 4, g: 8, b: 16, a: 32 cells per tile)
@@ -170,6 +170,7 @@
     float fxDp = fxWaterY - vFxW.y; // > 0 under water
     float fxBand = smoothstep( -0.45, 0.05, fxDp ) * ( 1.0 - smoothstep( 2.0, 9.0, fxDp ) ) * smoothstep( 0.3, 0.6, vFxN.y + 0.4 );
     fxBand *= 1.0 - smoothstep( 45.0, 110.0, length( vFxW - cameraPosition ) );
+    fxBand *= smoothstep( -5.0, 0.5, dot( vFxW.xz, fxShore.xy ) + fxShore.z ); // only near / beyond the shore line
     if ( fxBand > 0.001 ) {
       vec2 cp = vFxW.xz - fxSun.xz / max( fxSun.y, 0.3 ) * max( fxDp, 0.0 );
       float c = fxCaustic( cp * 4.0, fxTime * 4.0 );

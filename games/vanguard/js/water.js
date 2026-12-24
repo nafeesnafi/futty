@@ -296,8 +296,11 @@
       mesh, uniforms: U, kind, amp,
       update(dt) {
         U.wTime.value += dt || 0;
+        // follows the live graphics level (auto-quality can drop to Low without rebuilding the water)
+        const gNow = VG.Game && VG.Game.settings ? +VG.Game.settings.gfx : gfx;
+        U.wCaust.value = caust && gNow >= 1 ? 1 : 0;
         // caustics on nearby surfaces: VG.Render zeroes this when no water has reported for a while
-        if (caust && VG.Render && VG.Render.waterSeen) VG.Render.waterSeen(mesh.position.y);
+        if (U.wCaust.value && VG.Render && VG.Render.waterSeen) VG.Render.waterSeen(mesh.position.y, U.wShore.value, U.wShift.value);
       },
       time: () => U.wTime.value,
       // the water's surface height at a world point (boats, splashes)

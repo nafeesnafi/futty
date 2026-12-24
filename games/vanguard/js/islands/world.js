@@ -628,6 +628,7 @@
     g.setAttribute('aSurf', new THREE.Float32BufferAttribute(sv, 2));
     g.setIndex(idx);
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, color: 0xf4f6f2 });
+    W.surfMat = mat; // [render] unlit: dimmed at night below, or the foam glows white in the dark
     surfU.tNz.value = VG.MatFX && VG.MatFX.U ? VG.MatFX.U.fxNoiseTex.value : getGrassTex();
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, surfU);
@@ -901,7 +902,7 @@
     scene.add(body, head, pools);
     W.lampHead = headMat; W.lampPools = pools;
     // [render] lamp heads for the volumetric light cones at night (VG.Render picks the nearest few)
-    if (VG.Render && VG.Render.setLamps) VG.Render.setLamps(lamps.map(t => [t.x + Math.sin(t.yaw || 0) * 2.15, t.y + 8.1, t.z + Math.cos(t.yaw || 0) * 2.15]), () => headMat.emissiveIntensity > 0.05);
+    if (VG.Render && VG.Render.setLamps) VG.Render.setLamps(lamps.map(t => [t.x + Math.sin(t.yaw || 0) * 2.15, t.y + 8.1, t.z + Math.cos(t.yaw || 0) * 2.15]), () => headMat.emissiveIntensity > 0.05, scene);
   }
   // concrete power pole (tapered, crossarm, insulators) with sagging wires and fat telecom bundles to the previous pole
   function poleGeo() {
@@ -1672,7 +1673,7 @@
     windU.uVegT.value = W.t;
     updateGrass(W.grass, cam);
     const night = !!(VG.Sky && VG.Sky.state && VG.Sky.state.night);
-    if (W.lampHead && W.night !== night) { W.night = night; W.lampHead.emissiveIntensity = night ? 7 : 0; W.lampHead.color.setHex(night ? 0xfff0d0 : 0x2a2620); W.lampPools.visible = night; }
+    if (W.lampHead && W.night !== night) { W.night = night; W.lampHead.emissiveIntensity = night ? 7 : 0; W.lampHead.color.setHex(night ? 0xfff0d0 : 0x2a2620); W.lampPools.visible = night; if (W.surfMat) W.surfMat.color.setHex(night ? 0x39424a : 0xf4f6f2); }
     guard(G);
     for (const h of I.hooks) if (h.tick) { try { h.tick(dt, real, G); } catch (e) { console.error('[' + (h.name || 'islands') + ']', e); } }
     updateUse(G);
