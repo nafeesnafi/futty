@@ -12,6 +12,10 @@
 //   - small ripples: two scrolling, procedurally generated normal maps (no texture downloads)
 //   - depth tint (shallow -> deep away from the shore), foam at the shore, round posts and on wave crests
 //   - a foam front and a moving shoreline for the M4 surge (setFoamFront / setShoreShift)
+//   - (gfx >= 1) shallows: the sea floor seen through clear water, with animated procedural caustics. Depth comes
+//     from o.floor = { at(x, z) -> ground height, rect: [x0, z0, x1, z1], res } (baked once into a small texture)
+//     or, without it, from the distance to shoreLine. Each update() also tells VG.MatFX where the water is, so
+//     sand and walls just above / below the waterline get caustics too (VG.Render switches that off on Low).
 // The material opts out of VG.MatFX weathering (userData.noFX): it is water, it is already wet.
 // Pure helpers (wave height, the mission look table, a seeded RNG) also run in node: test/campaign-*.test.js.
 (function (root) {
@@ -162,7 +166,7 @@
   const FRAG_PARS = `
     uniform float wTime, wAmp, wDetail, wScale1, wScale2, wDepthFade, wFoamW, wFront, wShift, wCrest, wPostN;
     uniform vec2 wFlow; uniform vec3 wShore, wDeep, wShallow, wFoamCol; uniform vec3 wPosts[8];
-    uniform sampler2D wNorm;
+    uniform sampler2D wNorm, wFloor; uniform vec4 wFloorRect; uniform float wFloorOn, wCaust; uniform vec3 wSand, wTurq;
     varying vec3 vWPos; varying vec3 vWN; varying float vWH;
     float wFoam = 0.0;
   `;
@@ -193,6 +197,23 @@
       water = mix(water, vec3(0.16, 0.14, 0.1), wFront * 0.6 * (1.0 - smoothstep(0.0, 40.0, sd))); // churned sand
       wFoam = clamp(f, 0.0, 1.0);
       diffuseColor.rgb = mix(water, wFoamCol, wFoam);
+      #ifdef W_CAUST
+      if (wCaust > 0.001) {
+        // shallows: the floor seen through the water, lit by caustics, absorbed toward the deep colour
+        float dep = wFloorOn > 0.5 ? texture2D(wFloor, (xz - wFloorRect.xy) * wFloorRect.zw).r * 12.0 : max(sd, 0.0) * 0.12 + 0.4;
+        float sh = 1.0 - smoothstep(0.2, 8.0, dep + (n - 0.5) * 1.2);
+        if (sh > 0.001) {
+          vec2 cw = (texture2D(wNorm, xz * 0.021 + wTime * 0.004).xy - 0.5) * 0.9;
+          float ca = texture2D(wNorm, xz * 0.16 + cw + vec2(wTime * 0.045, wTime * 0.016)).a;
+          float cb = texture2D(wNorm, xz * 0.21 - cw + vec2(-wTime * 0.024, wTime * 0.05) + 0.43).a;
+          float r = clamp(1.0 - abs(ca - cb) * 5.5, 0.0, 1.0);
+          float cst = r * r * r * (1.0 - smoothstep(0.5, 7.0, dep));
+          vec3 floorC = wSand * (0.72 + cst * 1.6);
+          vec3 seen = mix(floorC, wTurq, smoothstep(0.0, 5.5, dep));
+          diffuseColor.rgb = mix(diffuseColor.rgb, seen, sh * (1.0 - wFoam) * wCaust);
+        }
+      }
+      #endif
     }
   `;
   const FRAG_ROUGH = `
@@ -236,17 +257,34 @@
       wFront: { value: 0 }, wShift: { value: 0 }, wCrest: { value: amp > 0 ? K.crest : 0 },
       wPosts: { value: Array.from({ length: 8 }, (_, i) => new THREE.Vector3(...(posts[i] || [1e5, 1e5, 0]))) }, wPostN: { value: posts.length },
       wNorm: { value: rippleTexture() },
+      wFloor: { value: null }, wFloorRect: { value: new THREE.Vector4(0, 0, 1, 1) }, wFloorOn: { value: 0 },
+      wCaust: { value: gfx >= 1 && o.caustics !== false ? 1 : 0 }, wSand: { value: new THREE.Color(o.sand != null ? o.sand : 0xb8a27c) },
+      wTurq: { value: new THREE.Color(o.turquoise != null ? o.turquoise : (kind === 'sea' ? 0x1d6e6a : 0x3a5a48)) },
     };
+    const caust = U.wCaust.value > 0;
+    if (caust && o.floor && o.floor.at && o.floor.rect) {
+      // sea depth (0..12 m) baked once; land and deep water both clamp
+      const fr = o.floor.rect, res = o.floor.res || 512, data = new Uint8Array(res * res * 4), sy = o.y || 0;
+      for (let j = 0; j < res; j++) for (let i = 0; i < res; i++) {
+        const x = fr[0] + (i + 0.5) / res * (fr[2] - fr[0]), z = fr[1] + (j + 0.5) / res * (fr[3] - fr[1]);
+        const d = Math.max(0, Math.min(1, (sy - o.floor.at(x, z)) / 12));
+        data[(j * res + i) * 4] = Math.round(d * 255); data[(j * res + i) * 4 + 3] = 255;
+      }
+      const ft = new THREE.DataTexture(data, res, res, THREE.RGBAFormat);
+      ft.magFilter = ft.minFilter = THREE.LinearFilter; ft.needsUpdate = true;
+      U.wFloor.value = ft; U.wFloorOn.value = 1;
+      U.wFloorRect.value.set(fr[0], fr[1], 1 / (fr[2] - fr[0]), 1 / (fr[3] - fr[1]));
+    }
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_PARS)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERT_MAIN.replace('WAVES', waveGLSL()));
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_PARS)
+      sh.fragmentShader = (caust ? '#define W_CAUST\n' : '') + sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_PARS)
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + FRAG_ROUGH)
         .replace('#include <normal_fragment_maps>', FRAG_NORMAL);
     };
-    mat.customProgramCacheKey = () => 'vgWater2';
+    mat.customProgramCacheKey = () => 'vgWater3' + (caust ? 'c' : '');
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = 'vgWater-' + kind;
     const c = o.center || [0, 0];
@@ -256,7 +294,11 @@
     let shift = 0;
     return {
       mesh, uniforms: U, kind, amp,
-      update(dt) { U.wTime.value += dt || 0; },
+      update(dt) {
+        U.wTime.value += dt || 0;
+        // caustics on nearby surfaces: VG.Render zeroes this when no water has reported for a while
+        if (caust && VG.Render && VG.Render.waterSeen) VG.Render.waterSeen(mesh.position.y);
+      },
       time: () => U.wTime.value,
       // the water's surface height at a world point (boats, splashes)
       heightAt(x, z) { return mesh.position.y + waveHeight(x, z, U.wTime.value, amp); },

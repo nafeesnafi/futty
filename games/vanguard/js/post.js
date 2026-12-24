@@ -3,9 +3,13 @@
 //   world  -> rtScene (HDR, depth texture, MSAA)            [scene fog thinned: the rest is done here]
 //   gun    -> rtVM    (HDR, transparent, own depth) so world effects never see or smear it
 //   depth  -> rtAO    (half res, depth-plane SSAO)
-//   atmos  -> rtWorld (full res): AO, wet-street reflection (render.js mirror), height fog with sun inscatter
+//   vol    -> rtVol   (High 1/4, Ultra 1/2 res): raymarched fog lit by the sun through the shadow map, plus light
+//             cones of street lamps / spot lights; blue-noise jittered and blended with last frame (reprojected)
+//   atmos  -> rtWorld (full res): AO (depth-aware upsample on High+), wet-street reflection (render.js mirror),
+//             volumetric light, height fog with sun inscatter
 //   lum    -> 64² -> 16² -> 4² -> 1² log luminance, adapted over time (auto exposure, eye adaptation)
-//   bloom  -> bright pass + separable blur (quarter res; Ultra: half res + a wide 1/8 level)
+//   bloom  -> soft-knee bright pass, then Medium: separable blur (quarter res); High/Ultra: dual-filter mip chain
+//             (4-5 levels down to 1/64, tent upsample), Ultra: lens dirt lit by the widest level
 //   shafts -> sky mask around the sun -> two radial blurs (quarter res), only when the sun is near the screen
 //   final  -> camera motion blur (world only), sharpen, composite gun, bloom, shafts, ADS blur, exposure, ACES,
 //             white balance / grade (VG.Post.setGrade), campaign grade (PP.u.sat/sepia/...), vignette, CA, grain
@@ -13,7 +17,7 @@
 (function () {
   const VG = window.VG = window.VG || {};
   const PP = VG.Post = { active: false };
-  let renderer = null, rtScene, rtVM, rtAO, rtWorld, rtBright, rtBlurA, rtBlurB, rtWideA, rtWideB, rtShA, rtShB, rtL = [], rtAd = [],
+  let renderer = null, rtScene, rtVM, rtAO, rtWorld, rtBright, rtBlurA, rtBlurB, rtWideA, rtWideB, rtShA, rtShB, rtL = [], rtAd = [], rtMip = [], rtUp = [], rtVol = [], volPing = 0, volHist = false, frameN = 0, dirtTex = null,
     quad, cam, mats = {}, quality = -1, Q = null, adPing = 0, aeReset = true, lastT = 0, lastScene = null, errLogged = false;
   const size = new THREE.Vector2();
 
@@ -21,6 +25,7 @@
     { msaa: 4, aoSamples: 12, aoStr: 1.6, fog: true, shafts: true, shaftSamples: 28, ae: true, mb: 8, sharpen: 0.18 },
     { msaa: 4, aoSamples: 16, aoStr: 1.7, bloomHalf: true, fog: true, shafts: true, shaftSamples: 40, ae: true, mb: 12, sharpen: 0.26 }];
   function presetFor(q) { return (VG.Render && VG.Render.preset) ? VG.Render.preset(q) : FALLBACK[q]; }
+  PP.stats = { passes: 0, vol: false, mips: 0 };
 
   const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
   const COMMON = `
@@ -58,12 +63,23 @@
   // analytically along the view ray; inscatter = fog colour + sun colour shaped by a Henyey-Greenstein lobe,
   // so the haze glows warm toward the sun and is thickest near the ground.
   const ATMOS = COMMON + `
-    uniform sampler2D tScene, tDepth, tAO, tRefl; uniform vec2 aoTexel;
+    uniform sampler2D tScene, tDepth, tAO, tRefl, tVol; uniform vec2 aoTexel; uniform float useVol, cNear, cFar;
     uniform mat4 invVP, reflVP; uniform vec3 camPos, fogCol, sunDir, sunCol;
     uniform float useAO, fogA, fogF, fogSky, linNear, linFar, linGlow, sunGlow, useRefl, groundY, wet, time;
+    float linZ(float d) { return cNear * cFar / (cFar - d * (cFar - cNear)); }
     float aoAt(vec2 uv) {
       if (useAO < 0.5) return 1.0;
       vec2 t = aoTexel;
+      #ifdef AO_BI
+      // depth-aware: half-res AO taps across a depth edge (a wall in front of the street) are ignored
+      float zc = linZ(texture2D(tDepth, uv).x), s = 0.0, w = 0.0;
+      for (int i = 0; i < 5; i++) {
+        vec2 o = i == 0 ? vec2(0.0) : vec2(i == 1 || i == 3 ? t.x : -t.x, i < 3 ? t.y : -t.y);
+        float wi = exp(-abs(linZ(texture2D(tDepth, uv + o).x) - zc) / max(zc, 0.1) * 35.0) + 1e-4;
+        s += texture2D(tAO, uv + o).r * wi; w += wi;
+      }
+      return s / w;
+      #endif
       return 0.25 * (texture2D(tAO, uv + vec2(t.x, t.y)).r + texture2D(tAO, uv + vec2(-t.x, t.y)).r +
                      texture2D(tAO, uv + vec2(t.x, -t.y)).r + texture2D(tAO, uv + vec2(-t.x, -t.y)).r);
     }
@@ -80,6 +96,7 @@
       vec3 dir = V / max(dist, 1e-4);
       bool sky = d >= 0.99999;
       if (!sky) col *= aoAt(vUv);
+      if (useVol > 0.5) col += texture2D(tVol, vUv).rgb;
       // wet street: mirror image where the depth buffer says "ground plane"
       if (useRefl > 0.5 && !sky && abs(P.y - groundY) < 0.035 && dist < 160.0) {
         float puddle = smoothstep(0.38, 0.62, vnoise(P.xz * 0.21) * 0.7 + vnoise(P.xz * 0.9) * 0.3);
@@ -116,6 +133,83 @@
         col += sunCol * hg * linGlow * fl;
       }
       gl_FragColor = vec4(col, 1.0);
+    }`;
+
+  // Volumetric light: march from the camera through height fog (density * noise), in-scattering sunlight where the
+  // shadow map says it is lit (Henyey-Greenstein, forward lobe) and the light of up to 8 cones (lamps, spot lights).
+  // Step offsets follow interleaved gradient noise rotated per frame; the result is blended with last frame's,
+  // fetched where the ray's end point was on screen (reprojection), so 8 steps look like ~40.
+  const VOL = COMMON + `
+    #include <packing>
+    uniform sampler2D tDepth, tHist, tShadow, tNoise;
+    uniform mat4 invVP, prevVP, shadowM;
+    uniform vec3 camPos, sunDir, sunCol, ambCol;
+    uniform float useShadow, dens, far, frame, hist, time, coneN;
+    uniform vec4 coneP[8], coneD[8]; uniform vec3 coneC[8];
+    float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+    void main() {
+      float d = texture2D(tDepth, vUv).x;
+      vec4 wp = invVP * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+      vec3 P = wp.xyz / wp.w, V = P - camPos;
+      float dist = length(V);
+      vec3 dir = V / max(dist, 1e-4);
+      float tmax = d >= 0.99999 ? far : min(dist, far);
+      float j = fract(ign(gl_FragCoord.xy) + frame * 0.618034);
+      float dt = tmax / float(STEPS);
+      float cosT = dot(dir, sunDir);
+      float hg = 0.0557 / pow(1.3025 - 1.1 * cosT, 1.5); // HG g = 0.55, / 4 pi
+      vec3 sunL = sunCol * hg, acc = vec3(0.0);
+      float T = 1.0;
+      for (int i = 0; i < STEPS; i++) {
+        float t = (float(i) + j) * dt;
+        vec3 p = camPos + dir * t;
+        float n = texture2D(tNoise, p.xz * 0.031 + p.y * 0.021 + time * vec2(0.011, 0.005)).g;
+        float sig = dens * exp(-max(p.y, 0.0) * 0.05) * (0.35 + 1.3 * n);
+        float lit = 1.0;
+        if (useShadow > 0.5) {
+          vec4 sc = shadowM * vec4(p, 1.0); sc.xyz /= sc.w;
+          if (sc.x > 0.0 && sc.x < 1.0 && sc.y > 0.0 && sc.y < 1.0 && sc.z < 1.0)
+            lit = step(sc.z - 0.0015, unpackRGBAToDepth(texture2D(tShadow, sc.xy)));
+        }
+        vec3 Ls = sunL * lit + ambCol;
+        for (int k = 0; k < 8; k++) {
+          if (float(k) >= coneN) break;
+          vec3 q = p - coneP[k].xyz;
+          float l2 = dot(q, q) + 0.05;
+          float c = dot(q, coneD[k].xyz) * inversesqrt(l2);
+          float cone = smoothstep(coneP[k].w, mix(coneP[k].w, 1.0, 0.35), c);
+          Ls += coneC[k] * coneD[k].w * (cone * 9.0 + 0.5) / (1.0 + l2 * 0.3);
+        }
+        acc += T * Ls * sig * dt;
+        T *= exp(-sig * dt);
+      }
+      if (hist > 0.5) {
+        vec4 pc = prevVP * vec4(camPos + dir * tmax, 1.0);
+        vec2 puv = pc.xy / pc.w * 0.5 + 0.5;
+        if (pc.w > 0.0 && puv.x > 0.0 && puv.x < 1.0 && puv.y > 0.0 && puv.y < 1.0) {
+          vec3 h = texture2D(tHist, puv).rgb;
+          acc = mix(acc, min(h, acc * 3.0 + 0.02), 0.75); // clamp: history can't hold light that is gone
+        }
+      }
+      gl_FragColor = vec4(acc, 1.0);
+    }`;
+
+  // dual-filter (Kawase) bloom: 5-tap down, 8-tap tent up added to the level above
+  const KDOWN = COMMON + `
+    uniform sampler2D tIn; uniform vec2 hp;
+    void main() {
+      vec3 c = texture2D(tIn, vUv).rgb * 4.0;
+      c += texture2D(tIn, vUv - hp).rgb + texture2D(tIn, vUv + hp).rgb;
+      c += texture2D(tIn, vUv + vec2(hp.x, -hp.y)).rgb + texture2D(tIn, vUv - vec2(hp.x, -hp.y)).rgb;
+      gl_FragColor = vec4(c * 0.125, 1.0);
+    }`;
+  const KUP = COMMON + `
+    uniform sampler2D tIn, tCur; uniform vec2 hp; uniform float curW;
+    void main() {
+      vec3 c = texture2D(tIn, vUv + vec2(-hp.x * 2.0, 0.0)).rgb + texture2D(tIn, vUv + vec2(hp.x * 2.0, 0.0)).rgb;
+      c += texture2D(tIn, vUv + vec2(0.0, hp.y * 2.0)).rgb + texture2D(tIn, vUv + vec2(0.0, -hp.y * 2.0)).rgb;
+      c += (texture2D(tIn, vUv + hp).rgb + texture2D(tIn, vUv - hp).rgb + texture2D(tIn, vUv + vec2(hp.x, -hp.y)).rgb + texture2D(tIn, vUv - vec2(hp.x, -hp.y)).rgb) * 2.0;
+      gl_FragColor = vec4(c / 12.0 + texture2D(tCur, vUv).rgb * curW, 1.0);
     }`;
 
   // log-luminance of the world, centre weighted (an eye looks at the middle of the screen)
@@ -162,8 +256,10 @@
     void main() {
       vec4 v = texture2D(tVM, vUv);
       vec3 c = (texture2D(tScene, vUv).rgb * (1.0 - v.a) + v.rgb) * exposure * eye();
-      float l = max(c.r, max(c.g, c.b));
-      gl_FragColor = vec4(c * max(l - threshold, 0.0) / max(l, 1e-4), 1.0);
+      c = min(c, vec3(60.0)); // no single-pixel fireflies
+      float l = max(c.r, max(c.g, c.b)), knee = threshold * 0.5;
+      float rq = clamp(l - threshold + knee, 0.0, 2.0 * knee); rq = rq * rq / (4.0 * knee + 1e-4);
+      gl_FragColor = vec4(c * max(rq, l - threshold) / max(l, 1e-4), 1.0);
     }`;
 
   const BLUR = COMMON + `
@@ -195,7 +291,7 @@
     }`;
 
   const FINAL = COMMON + EYE + `
-    uniform sampler2D tScene, tVM, tBloom, tBloom2, tShaft, tDepth; uniform vec2 res;
+    uniform sampler2D tScene, tVM, tBloom, tBloom2, tShaft, tDepth, tDirt; uniform vec2 res; uniform float dirtStr;
     uniform float bloomStr, bloom2Str, exposure, time, ads, sat, sepia, contrast, bright, vig, ca, grain, aspect, debugAO;
     uniform float mbScale, mbMax, sharpen, shaftStr;
     uniform vec3 shaftCol, wb, lift, gain; uniform vec2 sunUV;
@@ -244,6 +340,7 @@
         col = mix(col, b / 5.0, smoothstep(0.22, 0.62, length(d * vec2(aspect, 1.0))) * ads * 0.7);
       }
       col += texture2D(tBloom, uv).rgb * bloomStr + texture2D(tBloom2, uv).rgb * bloom2Str;
+      if (dirtStr > 0.0) col += texture2D(tBloom2, uv).rgb * texture2D(tDirt, uv).rgb * dirtStr;
       if (shaftStr > 0.0) col += shaftCol * texture2D(tShaft, uv).r * shaftStr;
       col *= wb;
       col = aces(col * exposure * eye());
@@ -268,6 +365,25 @@
     return new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), Object.assign({ type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }, o || {}));
   }
   const U = (v) => ({ value: v });
+
+  // lens dirt (Ultra): soft smudges and a few bokeh rings, generated once (no download)
+  function makeDirt() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 288;
+    const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 512, 288);
+    let seed = 77; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 90; i++) {
+      const x = r() * 512, y = r() * 288, rad = 4 + r() * r() * 46, a = 0.03 + r() * 0.1, ring = r() < 0.25;
+      const gr = g.createRadialGradient(x, y, ring ? rad * 0.7 : 0, x, y, rad);
+      const tint = [210 + r() * 45 | 0, 205 + r() * 50 | 0, 190 + r() * 60 | 0].join(',');
+      gr.addColorStop(0, 'rgba(' + tint + ',' + (ring ? 0 : a) + ')'); gr.addColorStop(ring ? 0.85 : 0.6, 'rgba(' + tint + ',' + a * 0.8 + ')'); gr.addColorStop(1, 'rgba(' + tint + ',0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.2832); g.fill();
+    }
+    g.globalAlpha = 0.05; g.strokeStyle = '#fff';
+    for (let i = 0; i < 14; i++) { g.lineWidth = 1 + r() * 3; g.beginPath(); const x = r() * 512, y = r() * 288; g.moveTo(x, y); g.quadraticCurveTo(x + r() * 80 - 40, y + r() * 60, x + r() * 140 - 70, y + r() * 120 - 20); g.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+    return t;
+  }
 
   // ---------- grade hooks: VG.Post.setGrade({ temperature, tint, saturation, contrast, lift, gain }) ----------
   // temperature/tint -1..1 (warm/cool, magenta/green), lift/gain: number or [r, g, b]. Partial updates merge;
@@ -307,13 +423,30 @@
     const nearest = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
     rtL = [rt(64, 64), rt(16, 16, nearest), rt(4, 4, nearest), rt(1, 1, nearest)];
     rtAd = [rt(1, 1, nearest), rt(1, 1, nearest)];
-    aeReset = true;
+    if (Q.vol) rtVol = [rt(1, 1), rt(1, 1)];
+    for (let i = 0; i < (Q.bloomMips || 0); i++) { rtMip.push(rt(1, 1)); if (i < Q.bloomMips - 1) rtUp.push(rt(1, 1)); }
+    if (Q.lensDirt) dirtTex = makeDirt();
+    aeReset = true; volHist = false;
     mats.ssao = mat(SSAO, { tDepth: U(null), res: U(new THREE.Vector2()), projXY: U(new THREE.Vector2(1, 1)), cNear: U(0.05), cFar: U(900), focal: U(500), radius: U(0.7), strength: U(Q.aoStr || 1.3) }, { SAMPLES: Q.aoSamples || 7 });
     mats.atmos = mat(ATMOS, {
       tScene: U(null), tDepth: U(null), tAO: U(null), tRefl: U(null), aoTexel: U(new THREE.Vector2()), invVP: U(new THREE.Matrix4()), reflVP: U(new THREE.Matrix4()),
       camPos: U(new THREE.Vector3()), fogCol: U(new THREE.Color()), sunDir: U(new THREE.Vector3(0, 1, 0)), sunCol: U(new THREE.Color()),
+      tVol: U(null), useVol: U(0), cNear: U(0.1), cFar: U(900),
       useAO: U(1), fogA: U(0), fogF: U(0.055), fogSky: U(0.55), linNear: U(0), linFar: U(1), linGlow: U(0), sunGlow: U(0), useRefl: U(0), groundY: U(0), wet: U(0), time: U(0),
-    });
+    }, Q.aoBilateral ? { AO_BI: 1 } : null);
+    if (Q.vol) {
+      const v4 = () => Array.from({ length: 8 }, () => new THREE.Vector4());
+      mats.vol = mat(VOL, {
+        tDepth: U(null), tHist: U(null), tShadow: U(null), tNoise: U(null), invVP: U(new THREE.Matrix4()), prevVP: U(new THREE.Matrix4()), shadowM: U(new THREE.Matrix4()),
+        camPos: U(new THREE.Vector3()), sunDir: U(new THREE.Vector3(0, 1, 0)), sunCol: U(new THREE.Color()), ambCol: U(new THREE.Color()),
+        useShadow: U(0), dens: U(0.004), far: U(Q.volFar || 56), frame: U(0), hist: U(0), time: U(0), coneN: U(0),
+        coneP: U(v4()), coneD: U(v4()), coneC: U(Array.from({ length: 8 }, () => new THREE.Color())),
+      }, { STEPS: Q.volSteps || 8 });
+    }
+    if (Q.bloomMips) {
+      mats.kdown = mat(KDOWN, { tIn: U(null), hp: U(new THREE.Vector2()) });
+      mats.kup = mat(KUP, { tIn: U(null), tCur: U(null), hp: U(new THREE.Vector2()), curW: U(1) });
+    }
     mats.lum0 = mat(LUM0, { tIn: U(null), cell: U(new THREE.Vector2(1 / 64, 1 / 64)) });
     mats.down = mat(DOWN4, { tIn: U(null), texel: U(new THREE.Vector2()) });
     mats.adapt = mat(ADAPT, { tPrev: U(null), tCur: U(null), dt: U(0.016), reset: U(1) });
@@ -328,16 +461,17 @@
       sat: U(1.0), sepia: U(0), contrast: U(1.03), bright: U(1), vig: U(0.28), ca: U(0.003), grain: U(0.012),
       mbScale: U(0), mbMax: U(0.03), sharpen: U(Q.sharpen || 0), shaftStr: U(0), shaftCol: U(new THREE.Color()), sunUV: U(new THREE.Vector2()),
       wb: U(new THREE.Vector3(1, 1, 1)), lift: U(new THREE.Vector3()), gain: U(new THREE.Vector3(1, 1, 1)), gSat: U(1), gCon: U(1),
-      invVP: U(new THREE.Matrix4()), prevVP: U(new THREE.Matrix4()),
+      invVP: U(new THREE.Matrix4()), prevVP: U(new THREE.Matrix4()), tDirt: U(dirtTex), dirtStr: U(0),
     }), { MB_SAMPLES: Q.mb || 1 });
     PP.u = mats.final.uniforms;
     applyGrade();
     PP.resize();
   };
   PP.dispose = function () {
-    for (const t of [rtScene, rtVM, rtAO, rtWorld, rtBright, rtBlurA, rtBlurB, rtWideA, rtWideB, rtShA, rtShB].concat(rtL, rtAd)) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); }
+    for (const t of [rtScene, rtVM, rtAO, rtWorld, rtBright, rtBlurA, rtBlurB, rtWideA, rtWideB, rtShA, rtShB].concat(rtL, rtAd, rtVol, rtMip, rtUp)) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); }
     for (const k in mats) mats[k].dispose();
-    rtScene = rtVM = rtWideA = rtWideB = null; rtL = []; rtAd = []; mats = {}; PP.active = false; quality = -1;
+    if (dirtTex) { dirtTex.dispose(); dirtTex = null; }
+    rtScene = rtVM = rtWideA = rtWideB = null; rtL = []; rtAd = []; rtVol = []; rtMip = []; rtUp = []; mats = {}; PP.active = false; quality = -1;
   };
   PP.resize = function () {
     if (!PP.active) return;
@@ -347,6 +481,9 @@
     rtAO.setSize(w >> 1, h >> 1); rtBright.setSize(w >> 1, h >> 1); rtBlurA.setSize(bw, bh); rtBlurB.setSize(bw, bh);
     if (rtWideA) { rtWideA.setSize(w >> 3, h >> 3); rtWideB.setSize(w >> 3, h >> 3); }
     rtShA.setSize(w >> 2, h >> 2); rtShB.setSize(w >> 2, h >> 2);
+    if (rtVol.length) { const k = Q.volDiv || 4; for (const t of rtVol) t.setSize(Math.max(1, Math.round(w / k)), Math.max(1, Math.round(h / k))); volHist = false; }
+    rtMip.forEach((t, i) => t.setSize(Math.max(1, w >> (i + 2)), Math.max(1, h >> (i + 2))));
+    rtUp.forEach((t, i) => t.setSize(Math.max(1, w >> (i + 2)), Math.max(1, h >> (i + 2))));
     mats.ssao.uniforms.res.value.set(w, h);
     mats.final.uniforms.res.value.set(w, h);
     mats.atmos.uniforms.aoTexel.value.set(1 / (w >> 1), 1 / (h >> 1));
@@ -354,6 +491,7 @@
   };
 
   function pass(material, target) {
+    PP.stats.passes++;
     quad.material = material;
     renderer.setRenderTarget(target);
     renderer.render(quad, cam);
@@ -395,7 +533,8 @@
     renderer.getDrawingBufferSize(size);
     if (size.x !== rtScene.width || size.y !== rtScene.height) PP.resize();
     const now = performance.now() / 1000, dt = lastT ? Math.min(0.25, Math.max(0, now - lastT)) : 0.016; lastT = now;
-    if (scene !== lastScene) { lastScene = scene; aeReset = true; hasPrev = false; }
+    if (scene !== lastScene) { lastScene = scene; aeReset = true; hasPrev = false; volHist = false; }
+    PP.stats.passes = 0; frameN++;
     const u = mats.final.uniforms, a = mats.atmos.uniforms, G = VG.Game;
     readLight(scene);
     // thin the scene's exponential fog while the world renders (restored right after: other modules own it)
@@ -426,6 +565,9 @@
       s.projXY.value.set(camera.projectionMatrix.elements[0], camera.projectionMatrix.elements[5]);
       pass(mats.ssao, rtAO);
     }
+    PP.stats.vol = !!(Q.vol && mats.vol);
+    a.useVol.value = 0; a.cNear.value = camera.near; a.cFar.value = camera.far;
+    if (PP.stats.vol) volume(camera, G, L.night ? 0.12 : 1, now);
     // world: AO + reflections + aerial perspective
     const dayGlow = L.night ? 0.12 : 1;
     const sunScale = Math.min(1.6, L.sunI / 2.6) * dayGlow;
@@ -457,9 +599,24 @@
     mats.bright.uniforms.tScene.value = rtWorld.texture; mats.bright.uniforms.tVM.value = rtVM.texture;
     mats.bright.uniforms.exposure.value = expo;
     pass(mats.bright, rtBright);
-    blur2(rtBright, rtBlurA, rtBlurB, 1); blur2(rtBlurB, rtBlurA, rtBlurB, 2);
-    if (rtWideA) { blur2(rtBlurB, rtWideA, rtWideB, 1); blur2(rtWideB, rtWideA, rtWideB, 2); }
-    u.tBloom2.value = rtWideA ? rtWideB.texture : rtBlurB.texture; u.bloom2Str.value = rtWideA ? 0.35 : 0;
+    let bloomTex, bloomK = 1;
+    if (rtMip.length) {
+      // dual-filter mip bloom: down to 1/64, back up adding each level (wide glow around bright emitters)
+      let src = rtBright;
+      const kd = mats.kdown.uniforms, ku = mats.kup.uniforms, n = rtMip.length;
+      for (let i = 0; i < n; i++) { kd.tIn.value = src.texture; kd.hp.value.set(1 / src.width, 1 / src.height); pass(mats.kdown, rtMip[i]); src = rtMip[i]; }
+      let low = rtMip[n - 1];
+      for (let i = n - 2; i >= 0; i--) { ku.tIn.value = low.texture; ku.tCur.value = rtMip[i].texture; ku.hp.value.set(0.5 / low.width, 0.5 / low.height); pass(mats.kup, rtUp[i]); low = rtUp[i]; }
+      bloomTex = rtUp[0].texture; bloomK = 2.0 / n;
+      u.tBloom2.value = rtUp[Math.min(2, rtUp.length - 1)].texture; u.bloom2Str.value = 0;
+      u.dirtStr.value = dirtTex ? 1.1 / n : 0;
+    } else {
+      blur2(rtBright, rtBlurA, rtBlurB, 1); blur2(rtBlurB, rtBlurA, rtBlurB, 2);
+      if (rtWideA) { blur2(rtBlurB, rtWideA, rtWideB, 1); blur2(rtWideB, rtWideA, rtWideB, 2); }
+      u.tBloom2.value = rtWideA ? rtWideB.texture : rtBlurB.texture; u.bloom2Str.value = rtWideA ? 0.35 : 0;
+      bloomTex = rtBlurB.texture;
+    }
+    if (L.night) bloomK *= 1.3; // lamps, windows and signs carry the night
     // sun shafts, only while the sun is in front of the camera and near the screen
     u.shaftStr.value = 0;
     if (Q.shafts && sunScale > 0.15 && L.sunDir.y > 0.02) {
@@ -475,7 +632,7 @@
           sm.tDepth.value = rtScene.depthTexture; sm.tVM.value = rtVM.texture; pass(mats.shmask, rtShA);
           sb.tIn.value = rtShA.texture; sb.len.value = 0.85; pass(mats.shblur, rtShB);
           sb.tIn.value = rtShB.texture; sb.len.value = 0.3; pass(mats.shblur, rtShA);
-          u.tShaft.value = rtShA.texture; u.shaftStr.value = fade * sunScale * 0.55;
+          u.tShaft.value = rtShA.texture; u.shaftStr.value = fade * sunScale * (PP.stats.vol ? 0.3 : 0.55);
           u.shaftCol.value.copy(L.sunCol).lerp(L.fogCol, 0.25);
         }
       }
@@ -489,14 +646,50 @@
     u.invVP.value.copy(invVP); u.prevVP.value.copy(hasPrev ? prevVP : curVP); u.tDepth.value = rtScene.depthTexture;
     prevVP.copy(curVP); prevPos.copy(vd); hasPrev = true;
     // final
-    u.tScene.value = rtWorld.texture; u.tVM.value = rtVM.texture; u.tBloom.value = rtBlurB.texture;
+    u.tScene.value = rtWorld.texture; u.tVM.value = rtVM.texture; u.tBloom.value = bloomTex;
     if (!u.tShaft.value) u.tShaft.value = rtShA.texture;
     u.time.value = now;
     u.ads.value = opts.ads || 0;
-    const e0 = u.exposure.value; u.exposure.value = expo;
+    const e0 = u.exposure.value, b0 = u.bloomStr.value; u.exposure.value = expo; u.bloomStr.value = b0 * bloomK;
     pass(mats.final, null);
-    u.exposure.value = e0;
+    u.exposure.value = e0; u.bloomStr.value = b0;
   };
+
+  // volumetric light pass (High/Ultra), output composited by the atmos pass
+  const volPrevPos = new THREE.Vector3(), volPos = new THREE.Vector3();
+  function volume(camera, G, dayGlow, now) {
+    const v = mats.vol.uniforms, a = mats.atmos.uniforms, R = VG.Render;
+    camera.getWorldPosition(volPos);
+    const wet = R && R.wetness ? R.wetness() : 0;
+    // thicker in rain and at night, never zero (a little haze makes the sun's shadows visible in the air)
+    v.dens.value = Math.min(0.03, Math.max(0.0028, L.exp2 * 2.2)) * (1 + wet * 2.2) * (L.night ? 1.7 : 1);
+    v.sunDir.value.copy(L.sunDir);
+    v.sunCol.value.copy(L.sunCol).multiplyScalar(L.sunI * dayGlow * 0.9);
+    v.ambCol.value.copy(L.fogCol).multiplyScalar(L.night ? 0.25 : 0.04);
+    const sun = G && G.sun, sm = sun && sun.castShadow && renderer.shadowMap.enabled && sun.shadow && sun.shadow.map;
+    v.useShadow.value = sm && L.sunI > 0 ? 1 : 0;
+    if (v.useShadow.value) { v.tShadow.value = sun.shadow.map.texture; v.shadowM.value.copy(sun.shadow.matrix); }
+    else v.tShadow.value = rtAO.texture; // any texture: never sampled
+    v.tNoise.value = VG.MatFX && VG.MatFX.U ? VG.MatFX.U.fxNoiseTex.value : rtAO.texture;
+    const cones = (R && R.cones) || [];
+    let n = 0;
+    for (const c of cones) {
+      if (n >= 8) break;
+      const k = (L.night ? 1 : 0.2) * c.i;
+      if (k <= 0.01) continue;
+      v.coneP.value[n].set(c.p[0], c.p[1], c.p[2], c.cos); v.coneD.value[n].set(c.d[0], c.d[1], c.d[2], k); v.coneC.value[n].copy(c.c);
+      n++;
+    }
+    v.coneN.value = n;
+    v.invVP.value.copy(invVP); v.prevVP.value.copy(hasPrev ? prevVP : curVP); v.camPos.value.copy(volPos);
+    v.frame.value = frameN % 64; v.time.value = now % 1000;
+    v.hist.value = volHist && hasPrev && volPos.distanceTo(volPrevPos) < 3 ? 1 : 0;
+    const src = rtVol[volPing], dst = rtVol[volPing ^ 1];
+    v.tHist.value = src.texture; v.tDepth.value = rtScene.depthTexture;
+    pass(mats.vol, dst);
+    volPing ^= 1; volHist = true; volPrevPos.copy(volPos);
+    a.tVol.value = dst.texture; a.useVol.value = 1;
+  }
 
   // debug: current adapted luminance (reads back one pixel; never called by the game)
   PP.readLum = function () {

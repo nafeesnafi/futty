@@ -564,7 +564,8 @@
       return { update() {}, heightAt: () => 0 };
     }
     const size = gfx >= 1 ? 1200 : 14000;
-    const w = VG.Water.create({ width: size, depth: size, kind: 'sea', amp: gfx >= 1 ? 0.32 : 0, gfx, center: [0, 0], y: 0, deep: 0x0d2a30, shallow: 0x1f4a48 });
+    const w = VG.Water.create({ width: size, depth: size, kind: 'sea', amp: gfx >= 1 ? 0.32 : 0, gfx, center: [0, 0], y: 0, deep: 0x0d2a30, shallow: 0x1f4a48,
+      floor: { at: heightAt, rect: [I.BOUNDS.x0, I.BOUNDS.z0, I.BOUNDS.x1, I.BOUNDS.z1], res: 512 } }); // [render] shallows + caustics
     w.mesh.name = 'isSea';
     scene.add(w.mesh);
     const segX = w.mesh.geometry.parameters.widthSegments, cell = size / segX;
@@ -899,6 +900,8 @@
     pools.renderOrder = 3; pools.visible = false;
     scene.add(body, head, pools);
     W.lampHead = headMat; W.lampPools = pools;
+    // [render] lamp heads for the volumetric light cones at night (VG.Render picks the nearest few)
+    if (VG.Render && VG.Render.setLamps) VG.Render.setLamps(lamps.map(t => [t.x + Math.sin(t.yaw || 0) * 2.15, t.y + 8.1, t.z + Math.cos(t.yaw || 0) * 2.15]), () => headMat.emissiveIntensity > 0.05);
   }
   // concrete power pole (tapered, crossarm, insulators) with sagging wires and fat telecom bundles to the previous pole
   function poleGeo() {
@@ -1183,6 +1186,7 @@
   const windU = { uVegT: { value: 0 }, uVegW: { value: 1 } };
   function vegMaterial(name) {
     const m = new THREE.MeshStandardMaterial({ map: getVegTex(), vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.78 });
+    m.userData.sss = 'leaf'; // [render] VG.MatFX: light through the leaves
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, windU);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uVegT, uVegW;')
@@ -1317,6 +1321,7 @@
   }
   function tuftMaterial() {
     const m = new THREE.MeshStandardMaterial({ map: getTuftTex(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 });
+    m.userData.sss = 'leaf'; // [render] VG.MatFX: light through the grass
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, windU);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uVegT, uVegW;')

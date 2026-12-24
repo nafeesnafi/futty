@@ -145,7 +145,7 @@
   const TEAM_CAMO = [[0x5f6250, 0x666a55, 'wood'], [0x77705c, 0x7a725e, 'arid']];
   // soft rim light on soldiers so their silhouette reads against the level (lower in the campaign's dark levels)
   const RIM = VG.SOLDIER_RIM = { value: 0.38 };
-  const RIM_COL = new THREE.Color(0.75, 0.8, 0.85);
+  const RIM_COL = VG.SOLDIER_RIM_COL = new THREE.Color(0.75, 0.8, 0.85); // [render] VG.Render tints it with the sky
   const RIM_GLSL = '\n\t{ float rf = 1.0 - max(dot(normalize(vViewPosition), normal), 0.0); totalEmissiveRadiance += rimCol * rimStr * rf * rf * rf; }';
   function rim(m) {
     m.onBeforeCompile = (sh) => {
@@ -610,6 +610,7 @@
       const mPants = fabric(pants, 0.93), mVest = fabric(vest, 0.86);
       mPants.userData.shirt.value.setHex(pants).multiplyScalar(1.04);
       const mSkin = cloth(new THREE.MeshStandardMaterial({ color: [0x9c6b4c, 0x7a5038, 0xb07c5a, 0x8d5f43, 0x6b4630][idx % 5], roughness: 0.58 }));
+      mSkin.userData.sss = 'skin'; // [render] VG.MatFX subsurface scattering
       const teamCol = tdm ? (this.team === 0 ? 0x2f8fe0 : 0xd8352a) : 0x9a2a20;
       const mBand = new THREE.MeshStandardMaterial({ color: teamCol, roughness: 0.6, emissive: teamCol, emissiveIntensity: 0.45 });
       const G = soldierGeo(hi);

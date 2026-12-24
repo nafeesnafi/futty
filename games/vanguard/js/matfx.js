@@ -3,7 +3,13 @@
 //     raindrop ripples on High+),
 //   - moving cloud shadows: world-space noise projected along the sun dims direct light only,
 //   - grime: walls darken toward the ground with a ragged edge,
-//   - world-space colour variation that breaks visible texture tiling.
+//   - world-space colour variation that breaks visible texture tiling,
+//   - (Medium+) subsurface scattering: wrap light + reddish scatter for skin, back-lit transmission for leaves
+//     (material.userData.sss = 'skin' | 'leaf'; uses the shadowed sun from lights_fragment_begin),
+//   - (Medium+) animated procedural water caustics on surfaces just above / below the waterline (fxWaterY),
+//   - (High+) procedural detail normals at close range (screen-space bump from world-space noise).
+// Feature code is compiled out on Low (FX_Q 0); on Medium+ each feature also has a shared strength uniform so
+// render.js can switch it off at once when auto-quality drops the graphics level (materials are not recompiled).
 // One shader patch (onBeforeCompile) with SHARED uniform objects: VG.Sky drives VG.MatFX.U every frame and no
 // material needs touching again. Existing onBeforeCompile hooks (soldier rim light) and cache keys are chained.
 // VG.MatFX.patchScene(scene, {quality}) is idempotent and cheap to call again for newly added materials.
@@ -19,6 +25,7 @@
     fxCloud: { value: 0 }, fxCloudScale: { value: 0.011 }, fxWind: { value: new THREE.Vector2(2.2, 0.9) },
     fxSun: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, fxDirt: { value: 1 }, fxVar: { value: 1 },
     fxNoiseTex: { value: null },
+    fxWaterY: { value: 0 }, fxCaustK: { value: 0 }, fxSSS: { value: 0 }, fxDetail: { value: 0 },
   };
   // shared tiling noise texture (cheap on phones and software renderers: one tap instead of ALU noise)
   function noiseTexture(n) {
@@ -62,11 +69,22 @@
   const FRAG_PARS = `#include <common>
   uniform float fxTime, fxWet, fxRain, fxCloud, fxCloudScale, fxDirt, fxVar;
   uniform vec2 fxWind; uniform vec3 fxSun; uniform sampler2D fxNoiseTex;
+  uniform float fxWaterY, fxCaustK, fxSSS, fxDetail;
   varying vec3 vFxW; varying vec3 vFxN;
   float fxHash( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
   // one tap = four tiling value-noise octaves (r: 4, g: 8, b: 16, a: 32 cells per tile)
   vec4 fxN( vec2 p ) { return texture2D( fxNoiseTex, p ); }
   float fxFbm( vec2 p ) { return dot( fxN( p ).rgb, vec3( 0.5, 0.3, 0.2 ) ); }
+  #if FX_Q >= 1
+  // caustics: two drifting, domain-warped noise fields; where they cross, thin bright ridges (a light network)
+  float fxCaustic( vec2 p, float t ) {
+    vec2 w = ( fxN( p * 0.021 + vec2( t * 0.004, -t * 0.003 ) ).rg - 0.5 ) * 0.9;
+    float a = fxN( p * 0.047 + w + vec2( t * 0.011, t * 0.004 ) ).b;
+    float b = fxN( p * 0.061 - w + vec2( -t * 0.006, t * 0.012 ) + 0.43 ).b;
+    float r = 1.0 - abs( a - b ) * 5.5;
+    return clamp( r, 0.0, 1.0 ) * clamp( r, 0.0, 1.0 ) * clamp( r, 0.0, 1.0 );
+  }
+  #endif
   `;
 
   // after metalness: albedo / roughness changes
@@ -108,7 +126,21 @@
       normal = normalize( normal + ( viewMatrix * vec4( wn, 0.0 ) ).xyz * fxPud * fxRain );
     }
     #endif
-  }`;
+  }
+  #if FX_Q >= 2 && !defined( FX_SSS )
+  if ( fxDetail > 0.001 ) { // derivatives: no per-pixel branch around this block
+    float fxDd = length( vViewPosition );
+    float fxK = fxDetail * ( 1.0 - smoothstep( 6.0, 28.0, fxDd ) ) * ( 1.0 - fxPud );
+    vec3 fxA = abs( vFxN );
+    vec2 fxP = fxA.y > 0.7 ? vFxW.xz : ( fxA.x > fxA.z ? vFxW.zy : vFxW.xy );
+    float fxH = ( fxN( fxP * 0.9 ).a * 0.0025 + fxN( fxP * 0.23 + 0.31 ).a * 0.009 ) * fxK;
+    vec2 fxG = vec2( dFdx( fxH ), dFdy( fxH ) );
+    vec3 fxSx = dFdx( -vViewPosition ), fxSy = dFdy( -vViewPosition );
+    vec3 fxR1 = cross( fxSy, normal ), fxR2 = cross( normal, fxSx );
+    float fxDet = dot( fxSx, fxR1 );
+    if ( abs( fxDet ) > 1e-12 ) normal = normalize( abs( fxDet ) * normal - sign( fxDet ) * ( fxG.x * fxR1 + fxG.y * fxR2 ) );
+  }
+  #endif`;
 
   // after direct lights: cloud shadows only dim the sun (and other direct lights), not the sky light
   const FRAG_LIGHT = `#include <lights_fragment_begin>
@@ -117,13 +149,43 @@
     float cs = fxFbm( cp * fxCloudScale * 0.25 );
     float sh = 1.0 - fxCloud * smoothstep( 0.44, 0.64, cs );
     reflectedLight.directDiffuse *= sh; reflectedLight.directSpecular *= sh;
-  }`;
+  }
+  #if FX_Q >= 1 && defined( FX_SSS ) && NUM_DIR_LIGHTS > 0
+  if ( fxSSS > 0.001 ) { // directLight = the last directional light (the sun), already shadowed
+    float ndl = dot( geometryNormal, directLight.direction );
+    float back = pow( clamp( dot( geometryViewDir, -directLight.direction ), 0.0, 1.0 ), 4.0 );
+    #if FX_SSS == 1
+    // skin: light wraps past the terminator and comes back reddish; thin parts glow when back-lit
+    float wrap = clamp( ( ndl + 0.45 ) / 1.45, 0.0, 1.0 ) - clamp( ndl, 0.0, 1.0 );
+    reflectedLight.directDiffuse += directLight.color * material.diffuseColor * vec3( 1.0, 0.42, 0.26 ) * ( wrap * 0.75 + back * 0.18 ) * fxSSS;
+    #else
+    // leaves and grass: light through the blade, strongest looking toward the sun
+    float thru = back * 0.85 + clamp( -ndl, 0.0, 1.0 ) * 0.35;
+    reflectedLight.directDiffuse += directLight.color * material.diffuseColor * vec3( 0.95, 1.1, 0.55 ) * thru * fxSSS;
+    #endif
+  }
+  #endif
+  #if FX_Q >= 1
+  if ( fxCaustK > 0.001 ) {
+    float fxDp = fxWaterY - vFxW.y; // > 0 under water
+    float fxBand = smoothstep( -0.7, 0.05, fxDp ) * ( 1.0 - smoothstep( 2.0, 9.0, fxDp ) ) * smoothstep( 0.3, 0.6, vFxN.y + 0.4 );
+    fxBand *= 1.0 - smoothstep( 45.0, 110.0, length( vFxW - cameraPosition ) );
+    if ( fxBand > 0.001 ) {
+      vec2 cp = vFxW.xz - fxSun.xz / max( fxSun.y, 0.3 ) * max( fxDp, 0.0 );
+      float c = fxCaustic( cp * 4.0, fxTime * 4.0 );
+      float k = fxBand * fxCaustK * mix( 0.7, 1.0, smoothstep( 0.0, 1.5, fxDp ) );
+      reflectedLight.directDiffuse *= 1.0 + k * ( c * 3.2 - 0.25 ) * vec3( 0.9, 1.0, 1.05 );
+    }
+  }
+  #endif`;
 
-  function inject(sh, q) {
+  const SSS = { skin: 1, leaf: 2 };
+  function inject(sh, q, sss) {
     for (const k in U) sh.uniforms[k] = U[k];
     const oct = q <= 0 ? 2 : 3; // 3: raindrop ripples in puddles
+    const defs = '#define FX_OCT ' + oct + '\n' + (q > 0 ? '#define FX_Q ' + q + '\n' + (sss ? '#define FX_SSS ' + sss + '\n' : '') : '#define FX_Q 0\n');
     sh.vertexShader = sh.vertexShader.replace('#include <common>', VERT_PARS).replace('#include <fog_vertex>', VERT);
-    sh.fragmentShader = ('#define FX_OCT ' + oct + '\n') + sh.fragmentShader
+    sh.fragmentShader = defs + sh.fragmentShader
       .replace('#include <common>', FRAG_PARS)
       .replace('#include <metalnessmap_fragment>', FRAG_SURF)
       .replace('#include <normal_fragment_maps>', FRAG_NORMAL)
@@ -135,11 +197,11 @@
     if (!m || !m.isMeshStandardMaterial || (m.userData && (m.userData.vgfx || m.userData.noFX))) return false;
     if (m.transparent && m.opacity < 0.99) return false; // glass, decals: leave alone
     m.userData.vgfx = true;
-    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey, q = quality;
+    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey, q = quality, sss = SSS[m.userData.sss] || 0;
     const own = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') && prev !== noop;
-    m.onBeforeCompile = function (sh, r) { if (own) prev.call(this, sh, r); inject(sh, q); };
+    m.onBeforeCompile = function (sh, r) { if (own) prev.call(this, sh, r); inject(sh, q, sss); };
     const ownKey = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey');
-    m.customProgramCacheKey = function () { return (ownKey ? prevKey.call(this) : '') + '|vgfx1q' + q; };
+    m.customProgramCacheKey = function () { return (ownKey ? prevKey.call(this) : '') + '|vgfx2q' + q + 's' + sss; };
     m.needsUpdate = true;
     return true;
   }

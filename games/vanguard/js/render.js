@@ -8,15 +8,23 @@
 (function () {
   // ---------- pure helpers ----------
   // gfx: 0 Low (phones, no post), 1 Medium, 2 High, 3 Ultra
+  // Effects added by the render-quality pass (all off on Low, so Low costs exactly what it did):
+  //   sss / caustics (material ALU, Medium+), detail (close-range detail normals, High+), aoBilateral (depth-aware
+  //   AO upsample), vol / volSteps / volDiv / volFar (raymarched fog with shadowed sun light and lamp cones, at
+  //   1/volDiv resolution, blended over time), bloomMips (dual-filter mip bloom levels), lensDirt.
   const PRESETS = [
     { name: 'Low', pr: 1, post: false, shadowSize: 2048, shadowFollow: false, shadowExtent: 64, pcss: false, reflect: false,
-      msaa: 0, aoSamples: 0, aoStr: 0, bloomHalf: false, fog: false, shafts: false, shaftSamples: 0, ae: false, mb: 0, sharpen: 0 },
+      msaa: 0, aoSamples: 0, aoStr: 0, bloomHalf: false, fog: false, shafts: false, shaftSamples: 0, ae: false, mb: 0, sharpen: 0,
+      sss: false, caustics: false, detail: false, aoBilateral: false, vol: false, volSteps: 0, volDiv: 0, volFar: 0, bloomMips: 0, lensDirt: false },
     { name: 'Medium', pr: 1.25, post: true, shadowSize: 2048, shadowFollow: false, shadowExtent: 64, pcss: false, reflect: false,
-      msaa: 2, aoSamples: 7, aoStr: 1.3, bloomHalf: false, fog: true, shafts: true, shaftSamples: 20, ae: true, mb: 0, sharpen: 0 },
+      msaa: 2, aoSamples: 7, aoStr: 1.3, bloomHalf: false, fog: true, shafts: true, shaftSamples: 20, ae: true, mb: 0, sharpen: 0,
+      sss: true, caustics: true, detail: false, aoBilateral: false, vol: false, volSteps: 0, volDiv: 0, volFar: 0, bloomMips: 0, lensDirt: false },
     { name: 'High', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 56, pcss: false, reflect: true,
-      msaa: 4, aoSamples: 12, aoStr: 1.6, bloomHalf: false, fog: true, shafts: true, shaftSamples: 28, ae: true, mb: 8, sharpen: 0.18 },
+      msaa: 4, aoSamples: 12, aoStr: 1.6, bloomHalf: false, fog: true, shafts: true, shaftSamples: 28, ae: true, mb: 8, sharpen: 0.18,
+      sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 8, volDiv: 4, volFar: 56, bloomMips: 4, lensDirt: false },
     { name: 'Ultra', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 44, pcss: true, reflect: true,
-      msaa: 4, aoSamples: 16, aoStr: 1.7, bloomHalf: true, fog: true, shafts: true, shaftSamples: 40, ae: true, mb: 12, sharpen: 0.26 },
+      msaa: 4, aoSamples: 16, aoStr: 1.7, bloomHalf: true, fog: true, shafts: true, shaftSamples: 40, ae: true, mb: 12, sharpen: 0.26,
+      sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 16, volDiv: 2, volFar: 64, bloomMips: 5, lensDirt: true },
   ];
   function preset(gfx) { return PRESETS[Math.max(0, Math.min(3, Math.round(+gfx || 0)))]; }
 
@@ -121,6 +129,8 @@
     const range = dynResRange(gfx, window.devicePixelRatio || 1);
     dyn.min = range.min; dyn.max = range.max; dyn.ratio = range.max; dyn.fps = 60; dyn.sinceChange = 0; dyn.goodFor = 0;
     if (!P.reflect) freeRefl();
+    const U = VG.MatFX && VG.MatFX.U;
+    if (U) { U.fxSSS.value = P.sss ? 1 : 0; U.fxDetail.value = P.detail ? 1 : 0; if (!P.caustics) U.fxCaustK.value = 0; }
     if (!R._ticked && VG.ticks) { R._ticked = true; VG.ticks.push((dt, real, GG) => R.update(real, GG)); }
   };
 
@@ -132,6 +142,58 @@
     const before = dyn.ratio, r = dynResStep(dyn, real);
     if (r !== before || Math.abs(renderer.getPixelRatio() - r) > 1e-3) renderer.setPixelRatio(r);
   };
+
+  // ---------- water caustics on nearby surfaces (VG.Water instances report every frame) ----------
+  let waterT = -1, waterY = 0;
+  R.waterSeen = function (y) { waterT = performance.now(); waterY = y; };
+  function updateCaustics() {
+    const U = VG.MatFX && VG.MatFX.U;
+    if (!U) return;
+    const on = P.caustics && waterT > 0 && performance.now() - waterT < 600;
+    const st = VG.Sky && VG.Sky.state, day = st && st.night ? 0.25 : 1, sunUp = st && st.sunDir ? Math.max(0, Math.min(1, st.sunDir.y * 4)) : 1;
+    U.fxCaustK.value = on ? 0.9 * day * sunUp : 0; U.fxWaterY.value = waterY;
+  }
+
+  // ---------- characters: sky-tinted fresnel rim (bots.js shares RIM_COL with every soldier material) ----------
+  function updateRim() {
+    const c = VG.SOLDIER_RIM_COL, st = VG.Sky && VG.Sky.state;
+    if (!c || !st || !st.fogColor) return;
+    const f = st.fogColor, l = Math.max(1e-3, 0.2126 * f.r + 0.7152 * f.g + 0.0722 * f.b);
+    const target = Math.max(0.12, Math.min(0.85, l * 2.6)) / l;
+    c.setRGB(f.r * target, f.g * target, f.b * target);
+    if (st.sunColor && !st.night) c.lerp(st.sunColor, 0.18);
+  }
+
+  // ---------- light cones: Islands street lamps (setLamps) + spot lights found in the scene ----------
+  // R.cones: up to 8 { p: [x, y, z], d: [x, y, z] (unit, cone axis), cos (outer), i (intensity), c: THREE.Color }
+  let lampList = [], lampOn = null, conesT = 0, spotScene = null, spots = [];
+  R.cones = [];
+  R.setLamps = function (list, onFn) { lampList = list || []; lampOn = onFn || null; };
+  const LAMP_COL = new THREE.Color(1.0, 0.72, 0.42);
+  function updateCones(scene, camera) {
+    if (!P.vol) { R.cones.length = 0; return; }
+    const now = performance.now();
+    if (now - conesT < 250) return;
+    conesT = now;
+    if (scene !== spotScene) { spotScene = scene; spots = []; scene.traverse(o => { if (o.isSpotLight) spots.push(o); }); }
+    camera.getWorldPosition(v3);
+    const cand = [];
+    if (lampList.length && (!lampOn || lampOn())) {
+      for (const l of lampList) {
+        const dx = l[0] - v3.x, dz = l[2] - v3.z, d2 = dx * dx + dz * dz;
+        if (d2 < 90 * 90) cand.push({ d2, p: l, d: [0, -1, 0], cos: 0.5, i: 1, c: LAMP_COL });
+      }
+    }
+    for (const s of spots) {
+      if (!s.visible || !(s.intensity > 0) || !s.parent) continue;
+      const p = s.getWorldPosition(tgt), dx = p.x - v3.x, dz = p.z - v3.z, d2 = dx * dx + dz * dz;
+      if (d2 > 120 * 120) continue;
+      const t = s.target.getWorldPosition(up).sub(p).normalize();
+      cand.push({ d2: d2 * 0.5, p: [p.x, p.y, p.z], d: [t.x, t.y, t.z], cos: Math.cos(s.angle), i: Math.min(2, s.intensity / 40 + 0.4), c: s.color });
+    }
+    cand.sort((a, b) => a.d2 - b.d2);
+    R.cones = cand.slice(0, 8);
+  }
 
   // ---------- ground for reflections ----------
   R.setGround = function (mesh) { ground = mesh || null; };
@@ -159,11 +221,13 @@
     return sunDir.subVectors(s.position, s.target.position).normalize();
   };
   R.preRender = function (scene, camera) {
+    if (gfx === 0) return;
     try {
       const G = VG.Game;
       if (!G || !renderer) return;
       if (G.sun && G.sun.castShadow && P.shadowFollow && G.mode !== 'campaign') followShadow(G, camera);
       reflect(scene, camera, G);
+      updateCaustics(); updateRim(); updateCones(scene, camera);
     } catch (e) { if (!errLogged) { errLogged = true; console.error('[render]', e); } }
   };
 
