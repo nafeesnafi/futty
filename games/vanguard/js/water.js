@@ -201,16 +201,16 @@
       if (wCaust > 0.001) {
         // shallows: the floor seen through the water, lit by caustics, absorbed toward the deep colour
         float dep = wFloorOn > 0.5 ? texture2D(wFloor, (xz - wFloorRect.xy) * wFloorRect.zw).r * 12.0 : max(sd, 0.0) * 0.12 + 0.4;
-        float sh = 1.0 - smoothstep(0.2, 8.0, dep + (n - 0.5) * 1.2);
+        float sh = 1.0 - smoothstep(0.3, 4.5, dep + (n - 0.5) * 1.0);
         if (sh > 0.001) {
           vec2 cw = (texture2D(wNorm, xz * 0.021 + wTime * 0.004).xy - 0.5) * 0.9;
           float ca = texture2D(wNorm, xz * 0.16 + cw + vec2(wTime * 0.045, wTime * 0.016)).a;
           float cb = texture2D(wNorm, xz * 0.21 - cw + vec2(-wTime * 0.024, wTime * 0.05) + 0.43).a;
           float r = clamp(1.0 - abs(ca - cb) * 5.5, 0.0, 1.0);
           float cst = r * r * r * (1.0 - smoothstep(0.5, 7.0, dep));
-          vec3 floorC = wSand * (0.72 + cst * 1.6);
-          vec3 seen = mix(floorC, wTurq, smoothstep(0.0, 5.5, dep));
-          diffuseColor.rgb = mix(diffuseColor.rgb, seen, sh * (1.0 - wFoam) * wCaust);
+          vec3 floorC = wSand * (0.6 + cst * 1.5);
+          vec3 seen = mix(floorC, wTurq, smoothstep(0.0, 2.2, dep));
+          diffuseColor.rgb = mix(diffuseColor.rgb, seen, sh * (1.0 - wFoam) * wCaust * 0.9);
         }
       }
       #endif
@@ -258,8 +258,8 @@
       wPosts: { value: Array.from({ length: 8 }, (_, i) => new THREE.Vector3(...(posts[i] || [1e5, 1e5, 0]))) }, wPostN: { value: posts.length },
       wNorm: { value: rippleTexture() },
       wFloor: { value: null }, wFloorRect: { value: new THREE.Vector4(0, 0, 1, 1) }, wFloorOn: { value: 0 },
-      wCaust: { value: gfx >= 1 && o.caustics !== false ? 1 : 0 }, wSand: { value: new THREE.Color(o.sand != null ? o.sand : 0xb8a27c) },
-      wTurq: { value: new THREE.Color(o.turquoise != null ? o.turquoise : (kind === 'sea' ? 0x1d6e6a : 0x3a5a48)) },
+      wCaust: { value: gfx >= 1 && o.caustics !== false ? 1 : 0 }, wSand: { value: new THREE.Color(o.sand != null ? o.sand : 0x8c7b5a) },
+      wTurq: { value: new THREE.Color(o.turquoise != null ? o.turquoise : (kind === 'sea' ? 0x13605e : 0x3a5a48)) },
     };
     const caust = U.wCaust.value > 0;
     if (caust && o.floor && o.floor.at && o.floor.rect) {

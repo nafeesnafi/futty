@@ -257,7 +257,7 @@
       vec4 v = texture2D(tVM, vUv);
       vec3 c = (texture2D(tScene, vUv).rgb * (1.0 - v.a) + v.rgb) * exposure * eye();
       c = min(c, vec3(60.0)); // no single-pixel fireflies
-      float l = max(c.r, max(c.g, c.b)), knee = threshold * 0.5;
+      float l = max(c.r, max(c.g, c.b)), knee = threshold * 0.25;
       float rq = clamp(l - threshold + knee, 0.0, 2.0 * knee); rq = rq * rq / (4.0 * knee + 1e-4);
       gl_FragColor = vec4(c * max(rq, l - threshold) / max(l, 1e-4), 1.0);
     }`;
@@ -607,7 +607,7 @@
       for (let i = 0; i < n; i++) { kd.tIn.value = src.texture; kd.hp.value.set(1 / src.width, 1 / src.height); pass(mats.kdown, rtMip[i]); src = rtMip[i]; }
       let low = rtMip[n - 1];
       for (let i = n - 2; i >= 0; i--) { ku.tIn.value = low.texture; ku.tCur.value = rtMip[i].texture; ku.hp.value.set(0.5 / low.width, 0.5 / low.height); pass(mats.kup, rtUp[i]); low = rtUp[i]; }
-      bloomTex = rtUp[0].texture; bloomK = 2.0 / n;
+      bloomTex = rtUp[0].texture; bloomK = 2.0 / n; PP.stats.mips = n;
       u.tBloom2.value = rtUp[Math.min(2, rtUp.length - 1)].texture; u.bloom2Str.value = 0;
       u.dirtStr.value = dirtTex ? 1.1 / n : 0;
     } else {
@@ -616,7 +616,7 @@
       u.tBloom2.value = rtWideA ? rtWideB.texture : rtBlurB.texture; u.bloom2Str.value = rtWideA ? 0.35 : 0;
       bloomTex = rtBlurB.texture;
     }
-    if (L.night) bloomK *= 1.3; // lamps, windows and signs carry the night
+    if (L.night) bloomK *= 1.15; // lamps, windows and signs carry the night
     // sun shafts, only while the sun is in front of the camera and near the screen
     u.shaftStr.value = 0;
     if (Q.shafts && sunScale > 0.15 && L.sunDir.y > 0.02) {

@@ -168,7 +168,7 @@
   #if FX_Q >= 1
   if ( fxCaustK > 0.001 ) {
     float fxDp = fxWaterY - vFxW.y; // > 0 under water
-    float fxBand = smoothstep( -0.7, 0.05, fxDp ) * ( 1.0 - smoothstep( 2.0, 9.0, fxDp ) ) * smoothstep( 0.3, 0.6, vFxN.y + 0.4 );
+    float fxBand = smoothstep( -0.45, 0.05, fxDp ) * ( 1.0 - smoothstep( 2.0, 9.0, fxDp ) ) * smoothstep( 0.3, 0.6, vFxN.y + 0.4 );
     fxBand *= 1.0 - smoothstep( 45.0, 110.0, length( vFxW - cameraPosition ) );
     if ( fxBand > 0.001 ) {
       vec2 cp = vFxW.xz - fxSun.xz / max( fxSun.y, 0.3 ) * max( fxDp, 0.0 );
