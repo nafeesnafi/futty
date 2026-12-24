@@ -823,7 +823,7 @@
   function hint(v) {
     const G = VG.Game, t = G.touch;
     let h = '';
-    if (v.kind === 'plane') h = t ? '[{use}] EXIT · STICK PITCH/BANK · JUMP BRAKE' : '[{use}] EXIT · SHIFT/C THROTTLE · W/S PITCH · A/D BANK · SPACE BRAKE';
+    if (v.kind === 'plane') h = t ? '[{use}] EXIT · STICK PITCH/BANK · JUMP BRAKE' : '[{use}] EXIT · W GO / TAKE OFF · W/S PITCH IN AIR · A/D BANK · SHIFT/C THROTTLE · SPACE BRAKE';
     else if (v.kind === 'heli') h = t ? '[{use}] EXIT · STICK TILT/TURN · JUMP UP · PULL BACK DOWN' : '[{use}] EXIT · SPACE/SHIFT UP · C DOWN · W/S TILT · A/D TURN';
     else if (v.kind === 'rocket') {
       if (v.phase === 'count') h = `T-${Math.ceil(ROCKET.COUNT - v.t)} · [{use}] ABORT`;
@@ -907,7 +907,7 @@
       x: clamp((d.KeyD ? 1 : 0) - (d.KeyA ? 1 : 0) + (st ? st.x : 0), -1, 1),
       y: clamp((d.KeyW ? 1 : 0) - (d.KeyS ? 1 : 0) + (st ? -st.y : 0), -1, 1),
       space: !!d.Space, shift: !!(d.ShiftLeft || d.ShiftRight), down: !!d.KeyC,
-      use: !!inp.pressed.KeyE, jump: !!inp.pressed.Space, back: !!(st && st.y > 0.75),
+      use: !!(inp.pressed.KeyF || inp.pressed.KeyE), jump: !!inp.pressed.Space, back: !!(st && st.y > 0.75),
     };
   }
   function driveAir(dt, inp) {
@@ -915,12 +915,18 @@
     if (!v || v.removed || !AIR.list.includes(v)) { giveBody(); return false; }
     const k = readInput(inp), touch = !!G.touch;
     if (k.use || (v.kind === 'rocket' && k.jump && AIR.canEject(v))) {
-      inp.pressed.KeyE = false; inp.pressed.Space = false;
+      inp.pressed.KeyE = false; inp.pressed.KeyF = false; inp.pressed.Space = false;
       if (v.kind !== 'rocket' || v.phase === 'count' || AIR.canEject(v)) { exitAir(v); return true; }
     }
     if (v.kind === 'plane') {
-      const thr = touch ? (k.space ? -1 : 1) : (k.shift ? 1 : 0) - (k.down ? 1 : 0);
-      updateAir(v, dt, { pitch: -k.y, roll: k.x, thr, brake: k.space || (k.down && v.thr === 0) });
+      // GTA-style on the ground: W accelerates (and the plane lifts off by itself at rotation speed), S brakes.
+      // In the air W/S pitch the nose as before; SHIFT/C still set the throttle, which stays where it is.
+      let thr = touch ? (k.space ? -1 : 1) : (k.shift ? 1 : 0) - (k.down ? 1 : 0), pitch = -k.y, brake = k.space || (k.down && v.thr === 0);
+      if (v.onGround && !touch) {
+        if (k.y > 0) { thr = 1; pitch = v.speed > v.spec.vRot ? 0.8 : 0; }
+        else if (k.y < 0) { pitch = v.speed > v.spec.vRot ? 1 : 0; if (v.speed <= v.spec.vRot) { thr = -1; brake = true; } }
+      }
+      updateAir(v, dt, { pitch, roll: k.x, thr, brake });
     } else if (v.kind === 'heli') {
       const lift = (k.space || k.shift ? 1 : 0) - (k.down || (touch && k.back) ? 1 : 0);
       updateAir(v, dt, { crew: true, lift, fwd: touch && k.back ? 0 : k.y, yaw: k.x });
