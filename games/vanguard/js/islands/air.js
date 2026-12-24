@@ -35,11 +35,20 @@
   const SPECS = {
     plane: { name: 'Shalik plane', bn: 'শালিক বিমান', air: 'plane', max: 70, len: 8.4, wid: 1.4, hgt: 2.6, span: 10.6, mass: 1.6, hp: 120, cam: 15, seatY: 1.7,
       thrust: 11, vmax: 70, vLift: 33, vRot: 29, vStall: 23, pitchRate: 0.95, rollRate: 1.7, maxBank: 1.15, groundTurn: 0.9, brake: 7, ceiling: 900 },
+    // big planes (air 'plane', flown with the same controls): heavier, slower to roll and pitch, need the runway
+    airliner: { name: 'Nil Sagar jetliner', bn: 'নীল সাগর জেটলাইনার', air: 'plane', big: true, jet: true, max: 150, len: 36, wid: 3.9, hgt: 11.6, span: 34, mass: 40, hp: 600, cam: 50, seatY: 4.2,
+      thrust: 6.4, vmax: 150, vLift: 80, vRot: 70, vStall: 54, pitchRate: 0.42, rollRate: 0.62, maxBank: 0.8, groundTurn: 0.35, brake: 3.2, ceiling: 1500, pitchCap: 0.2, rough: 3.6,
+      probe: { nose: [2.0, 1.4, 5.6], wing: [1.2, 2.6, 4.4], tail: [1.6, 3.4, 11.4] } },
+    cargo: { name: 'Gangchil cargo plane', bn: 'গাংচিল কার্গো বিমান', air: 'plane', big: true, max: 110, len: 30, wid: 4.4, hgt: 11.2, span: 38, mass: 34, hp: 520, cam: 46, seatY: 4.4,
+      thrust: 5.6, vmax: 110, vLift: 63, vRot: 55, vStall: 43, pitchRate: 0.5, rollRate: 0.75, maxBank: 0.85, groundTurn: 0.4, brake: 3, ceiling: 1200, pitchCap: 0.22, rough: 3.4,
+      probe: { nose: [2.2, 1.0, 5.4], wing: [1.2, 5.4, 6.6], tail: [1.6, 3.0, 11.0] } },
     heli: { name: 'Chil helicopter', bn: 'চিল হেলিকপ্টার', air: 'heli', max: 50, len: 11.4, wid: 2.2, hgt: 3.5, rotor: 5.2, mass: 1.8, hp: 140, cam: 16, seatY: 1.7,
       climb: 9, tilt: 0.34, yawRate: 1.3, drag: 0.07, brakeDrag: 0.9, spool: 3, ceiling: 460 },
     rocket: { name: 'Tara-1 rocket', bn: 'তারা-১ রকেট', air: 'rocket', max: 400, len: 3.4, wid: 3.4, hgt: 31, mass: 40, hp: 400, cam: 46, seatY: 26 },
   };
   AIR.SPECS = SPECS;
+  const isPlane = (v) => !!v && !!v.spec && v.spec.air === 'plane';
+  AIR.isPlane = isPlane;
   // rocket: countdown, engines lit on the pad, climb (acceleration ramps ACC0 -> ACC1), eject and gone heights (m above the pad)
   const ROCKET = { COUNT: 10, HOLD: 2.5, ACC0: 8, ACC1: 30, RAMP: 18, EJECT_ALT: 650, GONE_ALT: 2600, EJECT_MIN: 2 };
   AIR.ROCKET = ROCKET;
@@ -60,7 +69,7 @@
     const spec = SPECS[kind];
     return { kind, spec, pos: { x, y, z }, yaw: yaw || 0, pitch: 0, roll: 0, bank: 0, vx: 0, vy: 0, vz: 0, speed: 0, sink: 0, thr: 0,
       steer: 0, tiltF: 0, tiltS: 0, spool: 0, onGround: true, afloat: false, sunk: false, stall: false, edge: false, health: spec.hp,
-      phase: 'idle', t: 0, h: 0, lean: 0, drift: 0, landed: 0, crashed: null, rotorA: 0, propA: 0 };
+      phase: 'idle', t: 0, h: 0, lean: 0, drift: 0, landed: 0, crashed: null, rotorA: 0, propA: 0, gear: 1, gearUp: false };
   }
   AIR.makeAir = makeAir;
 
@@ -131,13 +140,14 @@
     // thrust (thinner air up high), drag, gravity along the nose; wheels and brakes on the ground
     const altF = clamp(1 - (v.pos.y - 600) / 500, 0.15, 1);
     let a = s.thrust * v.thr * altF - s.thrust / (s.vmax * s.vmax) * v.speed * v.speed - G0 * Math.sin(v.pitch);
-    if (v.onGround) a -= 0.3 + (inp.brake ? s.brake : 0) + (v.thr < 0.02 && v.speed < 4 ? 1.5 : 0);
+    if (v.onGround) a -= 0.3 + (inp.brake ? s.brake : 0) + (v.thr < 0.02 && v.speed < 4 ? 1.5 : 0)
+      + (s.rough && env.paved && !env.paved(v.pos.x, v.pos.z) ? s.rough : 0); // big planes bog down off the paved runway / apron
     v.speed = Math.max(0, v.speed + a * dt);
     const auth = clamp(v.speed / s.vStall, 0.15, 1);
     if (v.onGround) {
       // nose-wheel steering (strongest slow); the nose comes up only past the rotation speed
       v.yaw -= rol * s.groundTurn * clamp(v.speed / 5, 0, 1) * (1 - 0.75 * clamp(v.speed / s.vRot, 0, 1)) * dt;
-      if (v.speed > s.vRot && pit > 0) v.pitch = clamp(v.pitch + pit * s.pitchRate * 0.6 * dt, 0, 0.3);
+      if (v.speed > s.vRot && pit > 0) v.pitch = clamp(v.pitch + pit * s.pitchRate * 0.6 * dt, 0, s.pitchCap || 0.3);
       else v.pitch += (0 - v.pitch) * Math.min(1, dt * 2.5);
       v.bank += (0 - v.bank) * Math.min(1, dt * 6);
       v.stall = false;
@@ -176,15 +186,16 @@
     finite(v);
     return crash;
   }
+  const PROBE = { nose: [0.9, 0.7, 2.0], wing: [0.7, 1.9, 2.5], tail: [0.8, 1.0, 3.0] }; // [radius, h0, h1] for the small plane
   function planeContact(v, env) {
     const s = v.spec, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw);
     if (v.pos.y < 200 && env.boxes) { // nose, wing tips, tail against walls
-      const hl = s.len / 2, hs = s.span / 2, bx = v.vx, bz = v.vz;
+      const hl = s.len / 2, hs = s.span / 2, bx = v.vx, bz = v.vz, P = s.probe || PROBE;
       const hit = wallHits(v, env, [
-        [v.pos.x + fx * hl, v.pos.z + fz * hl, 0.9, 0.7, 2.0],
-        [v.pos.x + rx * hs, v.pos.z + rz * hs, 0.7, 1.9, 2.5],
-        [v.pos.x - rx * hs, v.pos.z - rz * hs, 0.7, 1.9, 2.5],
-        [v.pos.x - fx * hl, v.pos.z - fz * hl, 0.8, 1.0, 3.0],
+        [v.pos.x + fx * hl, v.pos.z + fz * hl, P.nose[0], P.nose[1], P.nose[2]],
+        [v.pos.x + rx * hs, v.pos.z + rz * hs, P.wing[0], P.wing[1], P.wing[2]],
+        [v.pos.x - rx * hs, v.pos.z - rz * hs, P.wing[0], P.wing[1], P.wing[2]],
+        [v.pos.x - fx * hl, v.pos.z - fz * hl, P.tail[0], P.tail[1], P.tail[2]],
       ]);
       if (hit > 0) {
         if (v.speed > 9) { v.crashed = 'wall'; v.vx = bx * 0.3; v.vz = bz * 0.3; const sp = v.speed; v.speed *= 0.2; return sp; }
