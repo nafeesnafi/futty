@@ -634,14 +634,16 @@
   }
   // ---------- spoken voice files, positioned in 3D at the speaker ----------
   const VOICE_DIR = 'assets/voice/bn/';
-  let vman = null, vmanLoading = false, vSrc = null;
+  let vman = null, vmanLoading = false, vSrc = null, vrec = new Set(); // vrec: lines a person recorded (play at their own pitch)
   const vbuf = new Map();
   function voiceKey(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
   S.voiceKey = voiceKey;
+  S.isRecordedVoice = (bn) => vrec.has(voiceKey(bn));
   function loadManifest() {
     if (vman || vmanLoading || !root.fetch) return;
     vmanLoading = true;
     root.fetch(VOICE_DIR + 'manifest.json').then(r => r.ok ? r.json() : {}).then(m => { vman = m || {}; }).catch(() => { vman = {}; });
+    root.fetch(VOICE_DIR + 'recorded.json').then(r => r.ok ? r.json() : []).then(a => { vrec = new Set(Array.isArray(a) ? a : []); }).catch(() => {});
   }
   function playVoice(l, who) {
     loadManifest();
@@ -652,7 +654,7 @@
       if (cur !== l) return; // the line already ended
       if (vSrc) { try { vSrc.stop(); } catch (_) { /* done */ } }
       const src = ctx.createBufferSource(); src.buffer = buf;
-      src.playbackRate.value = Math.max(0.8, Math.min(1.25, who.pitch || 1)); // speakers sound different
+      src.playbackRate.value = vrec.has(k) ? 1 : Math.max(0.8, Math.min(1.25, who.pitch || 1)); // computer voice: speakers sound different; a real recording keeps its own voice
       const g = ctx.createGain(); g.gain.value = 1.6 * (S.voiceVolume == null ? 1 : S.voiceVolume);
       let tail = g;
       if (l.pos && ctx.createPanner) {
