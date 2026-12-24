@@ -12,7 +12,7 @@ const path = require('path'); const label = process.argv[2] || 'air', gfx = +(pr
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); });
   const shot = async (n) => { for (let i = 0; i < 3; i++) { try { await p.screenshot({ path: out + label + '-' + n + '.png', timeout: 120000 }); return; } catch (e) { console.log('shot ' + n + ' failed'); } } };
-  await p.addInitScript(g => localStorage.setItem('fsg.vanguard.settings', JSON.stringify({ gfx: g, wx: process.env.WX || 'golden', fov: 70, sens: 1 })), gfx);
+  await p.addInitScript(([g, wx]) => localStorage.setItem('fsg.vanguard.settings', JSON.stringify({ gfx: g, wx, fov: 70, sens: 1 })), [gfx, process.env.WX || 'golden']);
   await p.goto('http://127.0.0.1:' + PORT + '/games/vanguard/index.html'); await p.waitForTimeout(800);
   await p.evaluate(() => { VG.Game.noLock = true; });
   await p.click('#islandsBtn');
@@ -36,7 +36,7 @@ const path = require('path'); const label = process.argv[2] || 'air', gfx = +(pr
     G.player.pos.set(ex, VG.Islands.groundAt(ex, ez) + 0.1, ez);
     return [ex, v.pos.y + h, ez, v.pos.x, v.pos.y + aimY, v.pos.z];
   }, [k, i, ang, dist, h, aimY]);
-  const hideUi = (on) => p.evaluate((on) => { const c = VG.Game.renderer.domElement; for (const e of document.body.children) if (!e.contains(c)) e.style.visibility = on ? 'hidden' : ''; VG.Game.vmRoot.visible = !on; }, on);
+  const hideUi = (on) => p.evaluate((on) => { const c = VG.Game.renderer.domElement; for (const e of document.body.children) if (!e.contains(c)) e.style.visibility = on ? 'hidden' : ''; VG.Game.vmScene.visible = !on; }, on);
   const frame = async (cam, n) => {
     await p.waitForTimeout(5000);
     await hideUi(true);
@@ -56,6 +56,7 @@ const path = require('path'); const label = process.argv[2] || 'air', gfx = +(pr
     await frame(await look('cargo', 0, -0.7, 42, 7, 4), 'cargo');
   }
   if (process.env.FLY !== '0') {
+    await p.setViewportSize({ width: 800, height: 450 });
     for (const k of ['airliner', 'cargo']) {
       const start = await p.evaluate((k) => {
         const G = VG.Game, A = VG.Air, I = VG.Islands, rw = I.RUNWAY, v = A.list.find(q => q.kind === k);
@@ -63,13 +64,22 @@ const path = require('path'); const label = process.argv[2] || 'air', gfx = +(pr
         v.pos.x = rw.x0 + 70; v.pos.z = (rw.z0 + rw.z1) / 2; v.pos.y = A.groundTop(v.pos.x, v.pos.z, rw.y + 1, 1); v.yaw = -Math.PI / 2; v.speed = 0; v.thr = 0; v.pitch = 0;
         A.enter(v, G.player); G.input.down.KeyW = true;
         window.__air = { x0: v.pos.x, len: rw.x1 - rw.x0, end: rw.x1, lift: null };
-        const watch = () => { const d = G.driving; if (d === v && !d.onGround && !window.__air.lift) { window.__air.lift = { x: d.pos.x, v: d.speed }; G.input.down.KeyW = false; } if (!window.__air.lift && G.driving === v) requestAnimationFrame(watch); };
-        requestAnimationFrame(watch);
+        // SwiftShader draws ~1 frame a second: run the real drive hook SUB times per frame (same dt per step), and
+        // note the exact lift-off point (W is released there, as a player would)
+        const h = G.driveHook, SUB = 6;
+        G.driveHook = (dt, inp, now) => {
+          let r = false;
+          for (let i = 0; i < SUB && G.driving === v; i++) {
+            r = h(dt, inp, now);
+            if (!v.onGround && !window.__air.lift) { window.__air.lift = { x: v.pos.x, v: v.speed }; inp.down.KeyW = false; }
+          }
+          return r;
+        };
         return window.__air;
       }, k);
       const poll = async (done, n) => {
         for (let i = 0; i < n; i++) {
-          const st = await p.evaluate(() => { const G = VG.Game, v = G.driving; G.input.down.KeyW = !!(v && v.onGround); return v ? { k: v.kind, spd: +v.speed.toFixed(1), thr: +v.thr.toFixed(2), x: Math.round(v.pos.x), y: Math.round(v.pos.y), g: v.onGround, fps: Math.round(G.fps), dead: v.health <= 0 } : { none: true, alive: G.player.alive }; });
+          const st = await p.evaluate(() => { const G = VG.Game, v = G.driving; if (!window.__air.lift) G.input.down.KeyW = true; return v ? { k: v.kind, spd: +v.speed.toFixed(1), thr: +v.thr.toFixed(2), x: Math.round(v.pos.x), y: Math.round(v.pos.y), g: v.onGround, fps: Math.round(G.fps), dead: v.health <= 0 } : { none: true, alive: G.player.alive }; });
           if (i % 10 === 0) console.log('  ', JSON.stringify(st));
           if (done(st)) return st;
           await p.waitForTimeout(2000);
