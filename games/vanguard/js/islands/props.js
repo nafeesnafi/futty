@@ -799,10 +799,13 @@
   const SEGS = [[PI.pelvis, PI.chest, 0.15, 1.15, 1], [PI.chest, PI.neck, 0.17, 1.1, 1], [PI.head, PI.head, 0.12, 1, 2],
     [PI.shL, PI.elL, 0.06, 1, 1], [PI.elL, PI.haL, 0.05, 1, 2], [PI.shR, PI.elR, 0.06, 1, 1], [PI.elR, PI.haR, 0.05, 1, 2],
     [PI.hipL, PI.knL, 0.085, 1, 0], [PI.knL, PI.ftL, 0.065, 1, 0], [PI.hipR, PI.knR, 0.085, 1, 0], [PI.knR, PI.ftR, 0.065, 1, 0]];
+  // draw only up to the highest capsule slot in use (unused slots used to be drawn as zero-size capsules)
+  function capCount(C) { let m = -1; if (C.used) for (const s of C.used) if (s > m) m = s; C.mesh.count = (m + 1) * SEGS.length; }
   function capsuleVis(colors) {
     const C = W.caps;
     if (!C || !C.free.length) return null;
     const slot = C.free.pop(), base = slot * SEGS.length, col = new THREE.Color();
+    (C.used || (C.used = new Set())).add(slot); capCount(C);
     const cs = colors || [0x5f6250, 0x666a55, 0x9c6b4c];
     for (let i = 0; i < SEGS.length; i++) C.mesh.setColorAt(base + i, col.setHex(cs[SEGS[i][4]]));
     if (C.mesh.instanceColor) C.mesh.instanceColor.needsUpdate = true;
@@ -826,7 +829,7 @@
         C.mesh.instanceMatrix.needsUpdate = true; C.dirty = true;
       },
       visible(v) { if (!v) { for (let i = 0; i < SEGS.length; i++) C.mesh.setMatrixAt(base + i, ZERO); C.mesh.instanceMatrix.needsUpdate = true; } },
-      dispose() { this.visible(false); C.free.push(slot); },
+      dispose() { this.visible(false); C.free.push(slot); if (C.used) C.used.delete(slot); capCount(C); },
     };
   }
 
@@ -1428,6 +1431,7 @@
     capMesh.setColorAt(0, new THREE.Color(1, 1, 1));
     capMesh.frustumCulled = false; capMesh.castShadow = W.gfx >= 1; capMesh.name = 'phyCapsules';
     W.scene.add(capMesh); W.own.push(capGeo, capMat);
+    capMesh.count = 0;
     W.caps = { mesh: capMesh, free: [], dirty: false };
     for (let i = RAG_MAX + DUMMIES + 1; i >= 0; i--) W.caps.free.push(i);
     // the sim's callbacks

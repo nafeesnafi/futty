@@ -1,0 +1,196 @@
+// Performance guard: keeps the game smooth on PCs and light enough not to crash phones.
+// - Splits huge merged meshes (whole-map kerbs, poles, lamps, cables, port dressing...) into 250 m pieces
+//   so the camera only draws what is near and in view (Islands mode).
+// - View distance and fog per graphics level in Islands (Low 600 m ... Ultra 2.6 km).
+// - Phones: graphics capped at Medium, Low by default and on low-memory devices; new PC players start on Medium.
+// - Auto quality: if the frame rate stays low, the graphics level steps down by itself (with a short notice).
+(function () {
+  const VG = window.VG = window.VG || {};
+  const G = VG.Game;
+  const PF = VG.Perf = {};
+  // piece size: small pieces cull more (good for weak GPUs), big pieces mean fewer draw calls (better on High)
+  PF.cell = () => [300, 400, 800, 1000][Math.max(0, Math.min(3, +G.settings.gfx || 0))];
+  const FAR = [600, 1000, 1500, 2600]; // Islands view distance per gfx level
+  const GFX_NAMES = ['Low', 'Medium', 'High', 'Ultra'];
+
+  // ---------- first-run defaults and phone caps ----------
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('fsg.vanguard.settings') || 'null'); } catch (_) { saved = null; }
+  const lowMem = navigator.deviceMemory && navigator.deviceMemory <= 4;
+  if (G && G.settings) {
+    if (!saved || saved.gfx == null) G.settings.gfx = G.touch || lowMem ? 0 : 1;
+    if (G.touch) G.settings.gfx = Math.min(+G.settings.gfx, lowMem ? 0 : 1);
+    const sel = document.getElementById('optGfx'); if (sel) sel.value = String(G.settings.gfx);
+  }
+
+  // ---------- mesh splitting ----------
+  const SKIP = /sea|water|ocean|sky|dome|terrain|grass|tree|palm|veh|phy|bot|ped|soldier|cow|cattle|rain|cloud|isChairman/i;
+  function splitMesh(mesh) {
+    const g = mesh.geometry, pos = g && g.attributes.position;
+    if (!pos || pos.isInterleavedBufferAttribute || (g.groups && g.groups.length > 1) || Array.isArray(mesh.material)) return 0;
+    for (const k in g.attributes) if (g.attributes[k].isInterleavedBufferAttribute) return 0;
+    if (g.morphAttributes && Object.keys(g.morphAttributes).length) return 0;
+    const idx = g.index ? g.index.array : null, triN = idx ? idx.length / 3 : pos.count / 3, C = PF.cell();
+    const cells = new Map();
+    for (let t = 0; t < triN; t++) {
+      const a = idx ? idx[t * 3] : t * 3, b = idx ? idx[t * 3 + 1] : t * 3 + 1, c = idx ? idx[t * 3 + 2] : t * 3 + 2;
+      const cx = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3, cz = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
+      const key = Math.floor(cx / C) + ',' + Math.floor(cz / C);
+      let l = cells.get(key); if (!l) cells.set(key, l = []); l.push(a, b, c);
+    }
+    if (cells.size < 2) return 0;
+    const remap = new Int32Array(pos.count).fill(-1), geos = [];
+    for (const list of cells.values()) {
+      const used = [];
+      for (const v of list) if (remap[v] < 0) { remap[v] = used.length; used.push(v); }
+      const ng = new THREE.BufferGeometry();
+      for (const name in g.attributes) {
+        const at = g.attributes[name], is = at.itemSize, arr = new at.array.constructor(used.length * is);
+        for (let i = 0; i < used.length; i++) for (let k = 0; k < is; k++) arr[i * is + k] = at.array[used[i] * is + k];
+        ng.setAttribute(name, new THREE.BufferAttribute(arr, is, at.normalized));
+      }
+      const ix = used.length > 65535 ? new Uint32Array(list.length) : new Uint16Array(list.length);
+      for (let i = 0; i < list.length; i++) ix[i] = remap[list[i]];
+      ng.setIndex(new THREE.BufferAttribute(ix, 1));
+      ng.computeBoundingSphere(); ng.computeBoundingBox();
+      geos.push(ng);
+      for (const v of used) remap[v] = -1;
+    }
+    mesh.geometry = geos[0];
+    for (let i = 1; i < geos.length; i++) {
+      const m = new THREE.Mesh(geos[i], mesh.material);
+      m.castShadow = mesh.castShadow; m.receiveShadow = mesh.receiveShadow; m.renderOrder = mesh.renderOrder;
+      m.layers.mask = mesh.layers.mask; m.userData.gbChunk = true; m.name = mesh.name + '#' + i;
+      mesh.add(m);
+    }
+    g.dispose();
+    return geos.length;
+  }
+  function splitInstanced(mesh) {
+    const n = mesh.count, C = PF.cell(), m4 = new THREE.Matrix4(), p = new THREE.Vector3(), cells = new Map();
+    for (let i = 0; i < n; i++) {
+      mesh.getMatrixAt(i, m4); p.setFromMatrixPosition(m4);
+      const key = Math.floor(p.x / C) + ',' + Math.floor(p.z / C);
+      let l = cells.get(key); if (!l) cells.set(key, l = []); l.push(i);
+    }
+    if (cells.size < 2) return 0;
+    const lists = [...cells.values()], col = new THREE.Color();
+    const mats = lists.map(l => l.map(i => { const m = new THREE.Matrix4(); mesh.getMatrixAt(i, m); return m; }));
+    const cols = mesh.instanceColor ? lists.map(l => l.map(i => { const c = new THREE.Color(); mesh.getColorAt(i, c); return c; })) : null;
+    for (let c = 1; c < lists.length; c++) {
+      const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, lists[c].length);
+      lists[c].forEach((_, j) => { im.setMatrixAt(j, mats[c][j]); if (cols) im.setColorAt(j, cols[c][j]); });
+      im.castShadow = mesh.castShadow; im.receiveShadow = mesh.receiveShadow; im.userData.gbChunk = true; im.name = mesh.name + '#' + c;
+      if (im.computeBoundingSphere) im.computeBoundingSphere();
+      mesh.add(im);
+    }
+    lists[0].forEach((_, j) => { mesh.setMatrixAt(j, mats[0][j]); if (cols) mesh.setColorAt(j, cols[0][j] || col); });
+    mesh.count = lists[0].length; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.boundingSphere = null; if (mesh.computeBoundingSphere) mesh.computeBoundingSphere();
+    return lists.length;
+  }
+  const triCount = (g) => (g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3;
+  PF.splitScene = function (scene) {
+    let split = 0;
+    const cands = [];
+    scene.traverse(o => {
+      if (!o.isMesh || o.isSkinnedMesh || o.userData.gbSplit || o.userData.gbChunk || o.userData.noSplit || !o.frustumCulled) return;
+      if (SKIP.test(o.name || '') || (o.parent && SKIP.test(o.parent.name || ''))) return;
+      const g = o.geometry; if (!g || !g.attributes || !g.attributes.position) return;
+      if (o.isInstancedMesh) {
+        if (o.count < 24) return;
+        if (!o.boundingSphere && o.computeBoundingSphere) o.computeBoundingSphere();
+        if (o.boundingSphere && o.boundingSphere.radius > 300) cands.push(o);
+      } else {
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        if (g.boundingSphere && g.boundingSphere.radius > 300 && triCount(g) > 2000) cands.push(o);
+      }
+    });
+    for (const o of cands) {
+      o.userData.gbSplit = true;
+      try { split += o.isInstancedMesh ? splitInstanced(o) : splitMesh(o); } catch (e) { console.warn('[perf split]', o.name, e); }
+    }
+    return split;
+  };
+
+  // ---------- Low graphics: shrink big textures (phones run out of GPU memory) ----------
+  const shrunk = new WeakSet();
+  PF.shrinkTextures = function (scene, max) {
+    let n = 0; const seen = new Set();
+    scene.traverse(o => {
+      const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      for (const m of ms) for (const k in m) {
+        const t = m[k];
+        if (!t || !t.isTexture || t.isDataTexture || t.isRenderTargetTexture || seen.has(t) || shrunk.has(t)) continue;
+        seen.add(t);
+        const im = t.image;
+        if (!im || !(im.width > max || im.height > max) || !(im instanceof HTMLImageElement || im instanceof HTMLCanvasElement || (window.ImageBitmap && im instanceof ImageBitmap))) continue;
+        if (im instanceof HTMLImageElement && !im.complete) continue;
+        const s = max / Math.max(im.width, im.height), cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(im.width * s)); cv.height = Math.max(1, Math.round(im.height * s));
+        try { cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); } catch (_) { continue; }
+        // free the GPU copy first: an already-uploaded texture would otherwise only be partly overwritten (and keep its memory)
+        t.dispose(); t.image = cv; t.needsUpdate = true; shrunk.add(t); n++;
+      }
+    });
+    return n;
+  };
+
+  // ---------- Islands: split + view distance ----------
+  let iw = null, scans = [], prevFar = 900;
+  function islandsStart(world) {
+    iw = world; scans = [0.5, 4, 12, 30];
+    prevFar = 900;
+    applyFar();
+  }
+  function applyFar() {
+    if (!iw || !G.camera) return;
+    const gfx = Math.max(0, Math.min(3, +G.settings.gfx || 0));
+    G.camera.far = FAR[gfx]; G.camera.updateProjectionMatrix();
+  }
+  let scanT = 0;
+  function islandsTick(dt) {
+    if (!iw) return;
+    scanT += dt;
+    while (scans.length && scanT >= scans[0]) {
+      scans.shift(); const n = PF.splitScene(iw.scene); if (n) PF.lastSplit = (PF.lastSplit || 0) + n;
+      if (+G.settings.gfx === 0) PF.shrunk = (PF.shrunk || 0) + PF.shrinkTextures(iw.scene, 512);
+    }
+    // fog thick enough that the view-distance edge never shows
+    const f = iw.scene.fog, far = G.camera.far;
+    if (f && f.isFogExp2) { const need = 1.6 / far; if (f.density < need) f.density = need; }
+    else if (f && f.isFog && f.far > far * 0.95) { f.far = far * 0.95; f.near = Math.min(f.near, far * 0.3); }
+  }
+  function islandsStop() { iw = null; scans = []; scanT = 0; }
+  const I = VG.Islands = VG.Islands || {};
+  I.hooks = I.hooks || [];
+  I.hooks.push({ name: 'perf', start: islandsStart, stop: islandsStop, tick: islandsTick });
+
+  // ---------- auto quality ----------
+  let slowT = 0, coolT = 0, warmT = 0, toastEl = null;
+  function toast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(10,14,20,.82);color:#fff;padding:10px 18px;border-radius:10px;font:600 14px system-ui,sans-serif;z-index:60;pointer-events:none;transition:opacity .4s'; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.style.opacity = '1';
+    clearTimeout(toastEl.t); toastEl.t = setTimeout(() => { toastEl.style.opacity = '0'; }, 3500);
+  }
+  PF.lower = function () {
+    const g = +G.settings.gfx;
+    if (g <= 0) return false;
+    G.settings.gfx = g - 1;
+    try { const s = JSON.parse(localStorage.getItem('fsg.vanguard.settings') || '{}'); s.gfx = g - 1; localStorage.setItem('fsg.vanguard.settings', JSON.stringify(s)); } catch (_) { /* private mode */ }
+    const sel = document.getElementById('optGfx'); if (sel) sel.value = String(g - 1);
+    VG.safe('perf', () => G.setupRenderer());
+    applyFar();
+    toast('Graphics lowered to ' + GFX_NAMES[g - 1] + ' for smoother play · গ্রাফিক্স কমানো হলো');
+    return true;
+  };
+  PF.auto = !/[?&]noautoperf/.test(location.search) && !navigator.webdriver;
+  VG.ticks = VG.ticks || [];
+  VG.ticks.push(function (dt, real) {
+    if (!PF.auto || !G.running || G.paused || document.hidden) { slowT = 0; return; }
+    warmT += real; if (warmT < 6) return; // let loading hitches pass
+    coolT = Math.max(0, coolT - real);
+    if (G.fps < 26) slowT += real; else slowT = Math.max(0, slowT - real * 2);
+    if (slowT > 5 && coolT <= 0) { slowT = 0; coolT = 15; PF.lower(); }
+  });
+})();
