@@ -1,0 +1,338 @@
+[
+ {
+  "id": "67896751",
+  "bn": "অস্ত্র নামাও, হাত উপরে!",
+  "en": "Drop the weapon, hands up!",
+  "file": "life.js"
+ },
+ {
+  "id": "df366c10",
+  "bn": "আল্লাহ গো, বাঁচাও!",
+  "en": "Oh God, help!",
+  "file": "life.js"
+ },
+ {
+  "id": "b9e6de6a",
+  "bn": "ইবা পাগল অই গেইয়ে না কী!",
+  "en": "Has this one gone mad?",
+  "file": "life.js"
+ },
+ {
+  "id": "1b2f0e75",
+  "bn": "চারদিক ঘিরি ফেলো!",
+  "en": "Surround the area!",
+  "file": "life.js"
+ },
+ {
+  "id": "b78a4ba7",
+  "bn": "থামো! পুলিশ!",
+  "en": "Stop! Police!",
+  "file": "life.js"
+ },
+ {
+  "id": "0ff4947b",
+  "bn": "পালাও! গুলি গরের!",
+  "en": "Run! Someone's shooting!",
+  "file": "life.js"
+ },
+ {
+  "id": "c022429d",
+  "bn": "লক্ষ্য দেখা যার, গুলি চালাও!",
+  "en": "Target in sight, open fire!",
+  "file": "life.js"
+ },
+ {
+  "id": "2eb4c757",
+  "bn": "সর, সর! গাড়ি আইয়ের!",
+  "en": "Move, move! A car is coming!",
+  "file": "life.js"
+ },
+ {
+  "id": "d4a46e1a",
+  "bn": "হেলিকপ্টার আইয়ের, মাথা নিচু গরো!",
+  "en": "Helicopter inbound, keep your heads down!",
+  "file": "life.js"
+ },
+ {
+  "id": "003c77ce",
+  "bn": "অসাধারণ! লাইক বৃষ্টি হইব।",
+  "en": "Amazing! The likes are going to pour in.",
+  "file": "missions.js"
+ },
+ {
+  "id": "fffe2895",
+  "bn": "আমার চ্যানেলের জন্য তিনটা সুন্দর ছবি লাগব। ভাই, একটু ঘুরি আস না!",
+  "en": "My channel needs three pretty shots. Go on, take a little tour for me!",
+  "file": "missions.js"
+ },
+ {
+  "id": "7d29780d",
+  "bn": "আঁর রিকশা বেশি জোরে চলে না, তুমি যেকোনো গাড়ি লইয়া শহর চক্কর দাও দেখি!",
+  "en": "My rickshaw is too slow, so take anything with wheels and do a lap of the city!",
+  "file": "missions.js"
+ },
+ {
+  "id": "2d0271b2",
+  "bn": "এক ফোঁটাও পড়ে নাই! তুমি আসল পাইলট।",
+  "en": "Not a drop spilled! A real pilot.",
+  "file": "missions.js"
+ },
+ {
+  "id": "2053b922",
+  "bn": "চলবে। আরেকটু প্র্যাকটিস করলে ওস্তাদ।",
+  "en": "Not bad. A little more practice and you are a master.",
+  "file": "missions.js"
+ },
+ {
+  "id": "efaa15f7",
+  "bn": "চিঠির বস্তা আকাশ থেকে ফেলতে হবে। চারটা রিং দিয়ে উড়ে আবার রানওয়েতে নামো।",
+  "en": "The mail bags go out by air. Fly through the rings and land back on the runway.",
+  "file": "missions.js"
+ },
+ {
+  "id": "07818ff3",
+  "bn": "জাল শুকাইছে, তুমিও বাঁচি গেছ। চা খাই যাও।",
+  "en": "The nets are dry and you are still standing. Stay for tea.",
+  "file": "missions.js"
+ },
+ {
+  "id": "864a4cb9",
+  "bn": "টাওয়ারর মাথায় মিটিং চলে, চা ঠান্ডা অই যাইব! হেলিকপ্টারে উড়াই নিয়া যাও।",
+  "en": "A meeting on top of the tower and the tea is going cold! Fly it up there.",
+  "file": "missions.js"
+ },
+ {
+  "id": "377d3a80",
+  "bn": "ঠিক সময়ে আইছ। বাক্স এখনো ঠান্ডা!",
+  "en": "Right on time. The box is still cold!",
+  "file": "missions.js"
+ },
+ {
+  "id": "0c4b3761",
+  "bn": "তারা-১ লজ্জা পায়, কেউ না চড়লে ওড়ে না! তুমি চড়ো, তারপর প্যারাশুটে নামি আসো।",
+  "en": "Tara-1 is shy and will not fly without a rider! Ride it up, then come down by parachute.",
+  "file": "missions.js"
+ },
+ {
+  "id": "578b92c9",
+  "bn": "তুমি নীল সাগরের প্রথম রকেট যাত্রী!",
+  "en": "You are the first rocket rider of Nil Sagar!",
+  "file": "missions.js"
+ },
+ {
+  "id": "72ea5982",
+  "bn": "নরম ল্যান্ডিং! ডাক বিভাগ তোমার কাছে ঋণী।",
+  "en": "Butter landing! The post office owes you one.",
+  "file": "missions.js"
+ },
+ {
+  "id": "4b764089",
+  "bn": "নিশানা দেখাও! নব্বই সেকেন্ডে ছয়টা টার্গেট ফেলবা।",
+  "en": "Show me your aim! Six targets down in ninety seconds.",
+  "file": "missions.js"
+ },
+ {
+  "id": "79f6cb6a",
+  "bn": "পুরান ড্রামগুলা ফুটা, তেল পড়তেছে। দূর থাইকা ফাটাই দাও, কাছে যাইও না!",
+  "en": "The old drums are leaking. Pop them from a distance, do not stand close!",
+  "file": "missions.js"
+ },
+ {
+  "id": "4ea153e8",
+  "bn": "পুলিশ ভাবে সৈকতের সবচেয়ে জোরে হর্ন তুমি বাজাইছ! একটু লুকাই থাক।",
+  "en": "The patrol thinks you blew the loudest horn on the beach! Lie low for a bit.",
+  "file": "missions.js"
+ },
+ {
+  "id": "797a03fe",
+  "bn": "ফটাফট! বন্দর এখন পরিষ্কার।",
+  "en": "Boom boom! The port is clean again.",
+  "file": "missions.js"
+ },
+ {
+  "id": "973c7146",
+  "bn": "বাপরে! তুমি তো বাতাসের লাখান চালাও।",
+  "en": "Wow! You drive like the wind.",
+  "file": "missions.js"
+ },
+ {
+  "id": "631dc690",
+  "bn": "ভাইপো, মাছ গরম থাকতে বন্দরে পৌঁছাই দাও, দেরি অইলে বেপারী রাগ করব!",
+  "en": "Nephew, get the catch to the port while it is fresh, the trader gets cross if we are late!",
+  "file": "missions.js"
+ },
+ {
+  "id": "c6d8c7c6",
+  "bn": "ভুল খবর পাই পুলিশ ঘাটে আইতেছে। পঁয়তাল্লিশ সেকেন্ড ঘাট ছাড়িও না, জাল শুকাক!",
+  "en": "The patrol got a wrong tip and is coming to the ghat. Hold it for forty-five seconds, the nets must dry!",
+  "file": "missions.js"
+ },
+ {
+  "id": "a30a3144",
+  "bn": "ভ্যাকসিনর ঠান্ডা বাক্স এয়ারপোর্টে পইড়া আছে। গাড়ি লও, তাড়াতাড়ি!",
+  "en": "The vaccine cold box is sitting at the airport. Grab a car, quickly!",
+  "file": "missions.js"
+ },
+ {
+  "id": "b00ae390",
+  "bn": "শাবাশ! এই মাছ দিয়া আজ সবার পেট ভরব।",
+  "en": "Well done! This catch feeds the whole lane tonight.",
+  "file": "missions.js"
+ },
+ {
+  "id": "c951db36",
+  "bn": "হাহা, পুলিশ এখন অন্য হর্ন খুঁজতেছে।",
+  "en": "Ha, the patrol is chasing some other horn now.",
+  "file": "missions.js"
+ },
+ {
+  "id": "46b3042a",
+  "bn": "অনে কন্ডে থাকন?",
+  "en": "Where do you live?",
+  "file": "sound.js"
+ },
+ {
+  "id": "afa9219d",
+  "bn": "আজিয়া দইজ্জাত মাছ কম।",
+  "en": "Not many fish in the sea today.",
+  "file": "sound.js"
+ },
+ {
+  "id": "81430a10",
+  "bn": "আস্তে চালাইয়ো বদ্দা, রাস্তাত গাড্ডা আছে।",
+  "en": "Drive slowly, brother, the road has potholes.",
+  "file": "sound.js"
+ },
+ {
+  "id": "538363ff",
+  "bn": "ইঞ্জিন এক্কেরে গম, চালাই চঅন।",
+  "en": "The engine is in great shape, take it for a spin.",
+  "file": "sound.js"
+ },
+ {
+  "id": "22951b2f",
+  "bn": "কডে বিষ গরের?",
+  "en": "Where does it hurt?",
+  "file": "sound.js"
+ },
+ {
+  "id": "23505fa0",
+  "bn": "ক্যান আছন?",
+  "en": "How are you?",
+  "file": "sound.js"
+ },
+ {
+  "id": "01cde7a3",
+  "bn": "গম আছি, অনে ক্যান আছন?",
+  "en": "I'm well. And how are you?",
+  "file": "sound.js"
+ },
+ {
+  "id": "f763e5ed",
+  "bn": "চা খাইবান না? আইয়ো, বইয়ো।",
+  "en": "Won't you have some tea? Come, sit.",
+  "file": "sound.js"
+ },
+ {
+  "id": "9a44e565",
+  "bn": "জাল টানন লাগিবো, আইয়ো হাত লাগাও।",
+  "en": "The net needs hauling, come lend a hand.",
+  "file": "sound.js"
+ },
+ {
+  "id": "228aadb5",
+  "bn": "জাহাজ আইয়ের, সরি যাও!",
+  "en": "Ship coming in, move aside!",
+  "file": "sound.js"
+ },
+ {
+  "id": "e711043b",
+  "bn": "জ্যাম লাগি গেইয়ে, আজিয়া আর ন যাইত পারিবা।",
+  "en": "There's a jam, you won't get through today.",
+  "file": "sound.js"
+ },
+ {
+  "id": "cf2968b2",
+  "bn": "টেঁয়া আগে, মাল পরে।",
+  "en": "Money first, goods after.",
+  "file": "sound.js"
+ },
+ {
+  "id": "4399fdce",
+  "bn": "ডাব খাইবান? ঠান্ডা ডাব!",
+  "en": "Green coconut? Nice and cold!",
+  "file": "sound.js"
+ },
+ {
+  "id": "432b8395",
+  "bn": "থামো! এডে ঢুকন মানা।",
+  "en": "Halt! No entry here.",
+  "file": "sound.js"
+ },
+ {
+  "id": "bb3af339",
+  "bn": "দইজ্জাত তুয়ান আইয়ের, নৌকা ঘাটত বাঁধো।",
+  "en": "A storm is coming off the sea, tie the boat at the ghat.",
+  "file": "sound.js"
+ },
+ {
+  "id": "198f5c05",
+  "bn": "ন ডরাইয়ো, ডাক্তর আইয়ের।",
+  "en": "Don't be afraid, the doctor is coming.",
+  "file": "sound.js"
+ },
+ {
+  "id": "65b200c8",
+  "bn": "নৌকাত উডন, বন্দর চর যাইবান না?",
+  "en": "Climb aboard, going to Bandar Char?",
+  "file": "sound.js"
+ },
+ {
+  "id": "5b394912",
+  "bn": "পাহাড়ত একলা ন যাইয়ো, আতি আছে।",
+  "en": "Don't go up the hills alone, there are elephants.",
+  "file": "sound.js"
+ },
+ {
+  "id": "b8c4e0a1",
+  "bn": "ফেলাইট দেরি গরিবো, বইয়ো।",
+  "en": "The flight will be late, take a seat.",
+  "file": "sound.js"
+ },
+ {
+  "id": "1896d269",
+  "bn": "বদ্দা, এডে আইয়ো!",
+  "en": "Brother, come over here!",
+  "file": "sound.js"
+ },
+ {
+  "id": "e18b6db6",
+  "bn": "বদ্দা, কডে যাইবা?",
+  "en": "Brother, where are you off to?",
+  "file": "sound.js"
+ },
+ {
+  "id": "4a9c1482",
+  "bn": "বদ্দা, কী লাগিবো? মাল এক্কেরে নয়া।",
+  "en": "What do you need, brother? The stock is brand new.",
+  "file": "sound.js"
+ },
+ {
+  "id": "4f8db275",
+  "bn": "ভাড়া বিশ টেঁয়া, বেশি ন লাগিবো।",
+  "en": "Fare's twenty taka, not a paisa more.",
+  "file": "sound.js"
+ },
+ {
+  "id": "b866138f",
+  "bn": "ভাত খাইয়ন্নি?",
+  "en": "Have you eaten?",
+  "file": "sound.js"
+ },
+ {
+  "id": "4f179e73",
+  "bn": "মেজ্জানত আইবান কিন্তু!",
+  "en": "Do come to the mezban feast!",
+  "file": "sound.js"
+ }
+]
