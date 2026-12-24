@@ -17,4 +17,7 @@ for (const f of fs.readdirSync(rec)) {
     '-ac', '1', '-ar', '44100', '-b:a', '64k', path.join(out, m[1] + '.mp3')]);
   n++;
 }
+// recorded.json lists every line that now has a real voice, so the game plays it at its own pitch
+const done = fs.readdirSync(rec).map(f => (f.match(/^([0-9a-f]{8})\.(webm|ogg|m4a|mp3|wav|aac)$/i) || [])[1]).filter(id => id && manifest[id]).sort();
+fs.writeFileSync(path.join(out, 'recorded.json'), JSON.stringify(done) + '\n');
 console.log(n + ' recordings converted' + (unknown.length ? '; unknown ids: ' + unknown.join(', ') : ''));
