@@ -635,7 +635,7 @@
     if (pd.mode === 'dead') return;
     pd.mode = 'dead'; pd.alive = false; pd.health = 0;
     const R = VG.IslandPhys && VG.IslandPhys.ragdoll;
-    if (R) R({ x: pd.pos.x, y: pd.pos.y, z: pd.pos.z, yaw: pd.yaw, vel: pd.vel, colors: [pd.legs, pd.shirt, pd.skin] }, imp);
+    if (R) R((S.people && S.people.ragActor(pd)) || { x: pd.pos.x, y: pd.pos.y, z: pd.pos.z, yaw: pd.yaw, vel: pd.vel, colors: [pd.legs, pd.shirt, pd.skin] }, imp); // [people]
     if (attacker && attacker.isPlayer) troubleAdd('killCiv', pd.pos.x, pd.pos.z);
     void blast;
     scare(pd.pos.x, pd.pos.z, 45, 10);
@@ -747,6 +747,7 @@
     im.setColorAt(idx, COL.setHex(col));
   }
   function drawPeds() {
+    if (S.people) { S.pedsDrawn = S.people.draw(S.peds, S.cam, S.caps.pedView); return; } // [people]
     const M = S.pm, view = S.caps.pedView;
     let n = 0;
     for (const pd of S.peds) {
@@ -1301,6 +1302,7 @@
       filled: false, lastFired: -99, wasAlive: true, known: { x: 0, z: 0 }, at: { x: 0, z: 0 }, cam: { x: 0, z: 0, fx: 0, fz: -1 }, heli: null, flashT: 0, hudKey: '',
     };
     S.pm = pedMeshes(world.scene, S.caps.peds + 2);
+    if (VG.People && VG.People.crowd) { S.people = VG.People.crowd(world.scene, gfx, S.caps.peds + 2); for (const k of ['torso', 'head', 'leg', 'arm']) S.pm[k].visible = false; } // [people] people.js draws the crowd
     hookIn(G);
     // radar: responders as red dots, their cars blinking blue, the helicopter
     I.radarExtra = (I.radarExtra || []).filter(f => !f.life);
@@ -1329,6 +1331,7 @@
     if (G.bots) G.bots = G.bots.filter(b => !b.law);
     for (const k of ['torso', 'head', 'leg', 'arm']) { const im = S.pm[k]; if (im.parent) im.parent.remove(im); if (im.dispose) im.dispose(); }
     for (const g of S.pm.geos) g.dispose();
+    if (S.people) S.people.dispose(); // [people]
     for (const m of S.pm.mats) m.dispose();
     if (S.lbGeo) { S.lbGeo.dispose(); for (const m of S.lbMat) m.dispose(); }
     const el = document.getElementById('lifeStars'); if (el) el.style.display = 'none';
