@@ -42,6 +42,12 @@
     luxsuv:    { name: 'Meghna Raja SUV', bn: 'মেঘনা রাজা এসইউভি', max: 62, acc: 8.5, brake: 17, rev: 9, turn: 1.65, grip: 7.2, len: 5.15, wid: 2.02, hgt: 1.95, wb: 3.06, track: 1.76, seatY: 1.55, cam: 8.5, mass: 2.4, hp: 200, wheels: 4, wheelR: 0.42, rough: true, supercar: true,
       snd: { base: 36, gears: 6, w1: 'sawtooth', w2: 'sawtooth', r2: 0.5, lfo: 9, trem: 0.01, lp: 240, lpK: 800, vol: 0.045, range: 1.8 } },
     trawler:   { name: 'Fishing trawler', bn: 'মাছ ধরার ট্রলার', max: 9, acc: 1.6, brake: 2.5, rev: 2, turn: 0.45, grip: 1.6, len: 11, wid: 3.4, hgt: 3.6, wb: 8, track: 3, seatY: 2.6, cam: 15, mass: 4, hp: 220, boat: true, draft: 0.5 },
+    // boats and ships (original designs): coast = water drag when the throttle is off (big hulls glide far),
+    // horn = horn pitch (Hz), lag = how slowly the rudder answers, oar = rowed by a boatman (no engine)
+    nouka:     { name: 'Country boat', bn: 'নৌকা', max: 3.8, acc: 0.9, brake: 1.2, rev: 1.3, turn: 0.62, grip: 1.8, len: 8, wid: 1.9, hgt: 1.7, wb: 5, track: 1.6, seatY: 1.3, cam: 9, mass: 0.8, hp: 80, boat: true, draft: 0.3, coast: 0.25, oar: true, horn: 0 },
+    ferry:     { name: 'Ghat ferry', bn: 'ঘাটের ফেরি', max: 7.5, acc: 0.7, brake: 1.0, rev: 2, turn: 0.26, grip: 1.2, len: 26, wid: 9, hgt: 7, wb: 20, track: 8, seatY: 5.5, cam: 30, mass: 20, hp: 600, boat: true, draft: 1.2, coast: 0.07, horn: 140, lag: 1.4, ship: true },
+    launch:    { name: 'River launch', bn: 'লঞ্চ', max: 8.5, acc: 0.5, brake: 0.8, rev: 2, turn: 0.16, grip: 1.0, len: 42, wid: 10, hgt: 11, wb: 34, track: 9, seatY: 8, cam: 46, mass: 40, hp: 900, boat: true, draft: 1.6, coast: 0.045, horn: 110, lag: 1, ship: true },
+    cargo:     { name: 'Container ship', bn: 'কন্টেইনার জাহাজ', max: 7, acc: 0.25, brake: 0.4, rev: 1.5, turn: 0.085, grip: 0.7, len: 78, wid: 14, hgt: 16, wb: 64, track: 12, seatY: 14, cam: 84, mass: 120, hp: 2000, boat: true, draft: 2.4, coast: 0.02, horn: 75, lag: 0.6, ship: true },
   };
   V.KINDS = KINDS;
   V.define = function (kind, spec) { KINDS[kind] = Object.assign({}, KINDS[kind] || {}, spec); return KINDS[kind]; };
@@ -59,7 +65,7 @@
     let f = v.vx * fx + v.vz * fz, l = v.vx * rx + v.vz * rz;
     const dead = v.health <= 0 || v.sunk;
     const thr = dead ? 0 : clamp(inp.throttle || 0, -1, 1);
-    v.steer += (clamp(inp.steer || 0, -1, 1) - v.steer) * Math.min(1, dt * (s.boat ? 3 : 7));
+    v.steer += (clamp(inp.steer || 0, -1, 1) - v.steer) * Math.min(1, dt * (s.boat ? s.lag || 3 : 7));
     // a boat in the shallows can only crawl (reverse out); a car needs its wheels on something
     const power = s.boat ? (v.afloat ? 1 : v.shallow ? 0.25 : 0) : v.onGround ? 1 : 0;
     if (power > 0) {
@@ -80,7 +86,7 @@
       }
       if (inp.handbrake && !s.boat) f -= Math.sign(f) * Math.min(Math.abs(f), s.brake * 0.45 * dt);
       // air/water drag, engine braking when coasting, rolling resistance
-      const drag = s.boat ? 0.03 + (thr === 0 ? 0.3 : 0) : 0.015 + (thr === 0 ? 0.08 : 0);
+      const drag = s.boat ? 0.03 + (thr === 0 ? (s.coast != null ? s.coast : 0.3) : 0) : 0.015 + (thr === 0 ? 0.08 : 0);
       f -= f * drag * dt + Math.sign(f) * Math.min(Math.abs(f), (s.boat ? 0.1 : 0.2) * dt);
       // lateral grip: the handbrake lets the back step out (drift)
       const grip = s.boat ? s.grip : inp.handbrake ? s.grip * 0.18 : s.grip;
@@ -106,7 +112,18 @@
     const dist = Math.hypot(v.vx, v.vz) * dt, n = Math.max(1, Math.ceil(dist / 0.4));
     let worst = 0;
     for (let i = 0; i < n; i++) {
+      const px = v.pos.x, pz = v.pos.z;
       v.pos.x += v.vx * dt / n; v.pos.z += v.vz * dt / n;
+      // a hull never climbs onto land: a step that makes the shallowest part of it (bow, middle, stern) shallower
+      // than it can float in is undone and the way comes off gently (beached, no damage)
+      if (s.boat && env.water) {
+        const d1 = keelDepth(v, env);
+        if (d1 < s.draft * 0.4 + 0.05) {
+          const nx = v.pos.x, nz = v.pos.z; v.pos.x = px; v.pos.z = pz;
+          if (keelDepth(v, env) <= d1 + 1e-3) { v.pos.x = nx; v.pos.z = nz; } // already stuck there: let it back out
+          else { v.vx *= 0.55; v.vz *= 0.55; v.beached = 1; }
+        }
+      }
       worst = Math.max(worst, collide(v, env));
     }
     // the speed along the nose after the knocks (a wall stops you)
@@ -149,6 +166,11 @@
       v.sunk = true; v.vx *= Math.exp(-2.5 * dt); v.vz *= Math.exp(-2.5 * dt);
     }
   }
+  // the shallowest water under the keel line (bow, middle and stern)
+  function keelDepth(v, env) {
+    const hl = v.spec.len * 0.45, fx = -Math.sin(v.yaw) * hl, fz = -Math.cos(v.yaw) * hl;
+    return Math.min(env.water(v.pos.x, v.pos.z), env.water(v.pos.x + fx, v.pos.z + fz), env.water(v.pos.x - fx, v.pos.z - fz));
+  }
   // boats: sit on the swell, nose follows the slope, grounded in shallows
   function floatOn(v, dt, env) {
     const s = v.spec, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw);
@@ -166,12 +188,19 @@
     v.roll += (Math.atan2(wr - wl, s.wid * 0.8) - v.steer * 0.08 * clamp(v.speed / 8, 0, 1) - v.roll) * Math.min(1, dt * 3);
     v.onGround = true;
   }
+  // disc positions along the hull (-1 stern .. 1 bow): three for a car, one per beam width for a long ship
+  const D3 = [-1, 0, 1];
+  function discs(s) {
+    if (s.len < s.wid * 3.2) return D3;
+    if (!s._discs) { const n = Math.ceil(s.len / s.wid) + 1; s._discs = []; for (let i = 0; i < n; i++) s._discs.push(-1 + 2 * i / (n - 1)); }
+    return s._discs;
+  }
   // the hull as three circles along its length against boxes and other vehicles; returns the impact speed
   function collide(v, env) {
     const s = v.spec, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
-    const r = s.wid * 0.5, off = Math.max(0, s.len / 2 - r);
+    const r = s.wid * 0.5, off = Math.max(0, s.len / 2 - r), KS = discs(s);
     let worst = 0;
-    for (const k of [-1, 0, 1]) {
+    for (const k of KS) {
       const cx = v.pos.x + fx * off * k, cz = v.pos.z + fz * off * k;
       const list = env.boxes ? env.boxes(cx - r, cz - r, cx + r, cz + r) : tmpHits;
       for (let i = 0; i < list.length; i++) {
@@ -200,12 +229,12 @@
     if (vs) for (let j = 0; j < vs.length; j++) {
       const o = vs[j];
       if (o === v || o.removed || o.ghost) continue;
-      const os = o.spec, or = os.wid * 0.5, reach = s.len / 2 + os.len / 2 + 0.5;
+      const os = o.spec, or = os.wid * 0.5, reach = s.len / 2 + os.len / 2 + 0.5, OK = discs(os);
       const ddx = v.pos.x - o.pos.x, ddz = v.pos.z - o.pos.z;
       if (ddx * ddx + ddz * ddz > reach * reach || Math.abs(v.pos.y - o.pos.y) > Math.max(s.hgt, os.hgt)) continue;
       const ofx = -Math.sin(o.yaw), ofz = -Math.cos(o.yaw), ooff = Math.max(0, os.len / 2 - or);
       let bx = 0, bz = 0, bd = 0;
-      for (const k of [-1, 0, 1]) for (const q of [-1, 0, 1]) {
+      for (const k of KS) for (const q of OK) {
         const ax = v.pos.x + fx * off * k, az = v.pos.z + fz * off * k, cx = o.pos.x + ofx * ooff * q, cz = o.pos.z + ofz * ooff * q;
         const dx = ax - cx, dz = az - cz, d = Math.hypot(dx, dz), pen = r + or - d;
         if (pen > bd && d > 1e-4) { bd = pen; bx = dx / d; bz = dz / d; }
@@ -233,6 +262,101 @@
   const crashDamage = (spec, speed) => (speed - IMPACT_MIN) * 3.5 * spec.mass;
   V.step = step; V.makeState = makeState; V.crashDamage = crashDamage; V.IMPACT_MIN = IMPACT_MIN;
   V._test = { step, makeState, collide, suspend, floatOn };
+
+  // ---------- ghats: a jetty on every island's shore with boats moored alongside (pure: needs VG.Islands) ----------
+  // Each jetty runs straight out along a map axis (its walkway is one ordinary collision box), from dry land to
+  // water deep enough for its boats, clear of the bridges and of the container quay. Boats lie along it, bow out.
+  // A ghat: {id, island, kind ('ghat' | 'terminal' | 'berth' | 'ferry'), x0, z0 (land end), x1, z1 (sea end), dx, dz,
+  //          y (walkway top), w (walkway width), name, bn, boats: [{kind, x, z, yaw, side}]}
+  const GHAT_N = { city: 4, port: 3, airport: 3, beach: 3, jungle: 3, village: 4, army: 2 };
+  // the special berths first: [island, preferred angle, ghat kind, boats (port side, starboard side), English, Bangla]
+  const SPECIAL = [
+    ['city', 0.75, 'terminal', ['launch', 'speedboat'], 'Nil Nagar launch terminal', 'নীল নগর লঞ্চ ঘাট'],
+    ['port', -1.75, 'berth', ['cargo', 'trawler'], 'Bandar Char south berth', 'বন্দর চর দক্ষিণ জেটি'],
+    ['beach', 0.9, 'ferry', ['ferry', 'speedboat'], 'Saikat ferry ghat', 'সৈকত ফেরি ঘাট'],
+    ['village', 2.6, 'ferry', ['ferry', 'nouka'], 'Jele Para ferry ghat', 'জেলে পাড়া ফেরি ঘাট'],
+  ];
+  const PAIRS = [['speedboat', 'trawler'], ['nouka', 'speedboat'], ['trawler', 'nouka'], ['speedboat', 'nouka']];
+  const NO_GO = [[1540, -240, 1780, 150]]; // the container quay and its moored ship (dress.js)
+  const WALK = 3; // walkway width (m)
+  let ghatCache = null;
+  function nearBridge(I, x, z, m) {
+    for (const br of I.BRIDGES) {
+      const al = br.axis === 'x' ? x : z, ac = br.axis === 'x' ? z : x;
+      if (al > Math.min(br.a, br.b) - m && al < Math.max(br.a, br.b) + m && Math.abs(ac - br.c) < br.w / 2 + m) return true;
+    }
+    return false;
+  }
+  function tryGhat(I, isl, ang, kinds) {
+    const sp = kinds.map(k => KINDS[k]);
+    const need = Math.max(...sp.map(q => q.draft)) + 0.7, blen = Math.max(...sp.map(q => q.len));
+    const big = sp.some(q => q.ship);
+    const horiz = Math.abs(Math.cos(ang)) > Math.abs(Math.sin(ang));
+    const dx = horiz ? Math.sign(Math.cos(ang)) : 0, dz = horiz ? 0 : Math.sign(Math.sin(ang));
+    // start on the island at about two thirds of the radius, walk out along the axis to the waterline
+    let x = isl.x + Math.cos(ang) * isl.R * 0.55, z = isl.z + Math.sin(ang) * isl.R * 0.55, base = null;
+    if (I.heightAt(x, z) < 0.9) return null;
+    for (let d = 0; d < isl.R * 1.2; d += 1) {
+      const px = x + dx * d, pz = z + dz * d;
+      if (I.heightAt(px, pz) < 0.9) { base = [x + dx * (d - 2), z + dz * (d - 2)]; break; }
+    }
+    if (!base || I.islandAt(base[0], base[1]) !== isl) return (V.why = "base", null);
+    // out to the depth the boats need, then a hull length more
+    let deep = -1, lo = 1e9;
+    for (let d = 0; d < 160; d += 1) {
+      const h = I.heightAt(base[0] + dx * d, base[1] + dz * d);
+      lo = Math.min(lo, h);
+      if (h > lo + 0.4) return (V.why = 'land', null); // runs into land again
+      if (-h >= need) { deep = d; break; }
+    }
+    if (deep < 0) return null;
+    const L = deep + blen + 2;
+    if (L > (big ? 150 : 70)) return (V.why = "long " + L, null);
+    const end = [base[0] + dx * L, base[1] + dz * L], px = -dz, pz = dx;
+    // everything (walkway, boats, a turning area) in open water, clear of bridges and the quay
+    const lat = WALK / 2 + Math.max(...sp.map(q => q.wid)) + 2;
+    for (let d = 0; d <= L + 25; d += 5) for (const o of [-lat, 0, lat]) {
+      const qx = base[0] + dx * d + px * o, qz = base[1] + dz * d + pz * o;
+      if (nearBridge(I, qx, qz, 30) || NO_GO.some(r => qx > r[0] && qx < r[2] && qz > r[1] && qz < r[3])) return (V.why = "bridge", null);
+      if (d > deep && I.heightAt(qx, qz) > -need + 0.2 && o !== 0) return (V.why = "lat", null);
+    }
+    const h0 = I.heightAt(base[0], base[1]);
+    const g = { island: isl.id, x0: base[0], z0: base[1], x1: end[0], z1: end[1], dx, dz, y: Math.max(1.0, h0 + 0.12), w: WALK, len: L, boats: [] };
+    kinds.forEach((k, i) => {
+      const q = KINDS[k], side = i ? 1 : -1, off = WALK / 2 + q.wid / 2 + 0.7, along = L - q.len / 2 - 1;
+      g.boats.push({ kind: k, side, x: base[0] + dx * along + px * off * side, z: base[1] + dz * along + pz * off * side, yaw: Math.atan2(-dx, -dz) });
+    });
+    return g;
+  }
+  function ghats() {
+    if (ghatCache) return ghatCache;
+    const I = VG.Islands;
+    if (!I || !I.ISLANDS) return [];
+    const out = [], far = (g, m) => out.every(o => Math.hypot((o.x0 + o.x1) / 2 - (g.x0 + g.x1) / 2, (o.z0 + o.z1) / 2 - (g.z0 + g.z1) / 2) > m);
+    const add = (g, kind, name, bn) => { g.kind = kind; g.id = 'ghat-' + out.length; g.name = name; g.bn = bn; out.push(g); return g; };
+    for (const [il, a0, kind, boats, name, bn] of SPECIAL) {
+      const isl = I.byId[il];
+      for (const da of [0, 0.12, -0.12, 0.25, -0.25, 0.4, -0.4, 0.6, -0.6, 0.85, -0.85]) {
+        const g = tryGhat(I, isl, a0 + da, boats);
+        if (g && far(g, 120)) { add(g, kind, name, bn); break; }
+      }
+    }
+    let n = 0;
+    for (const isl of I.ISLANDS) {
+      const want = GHAT_N[isl.id] || 2, have = () => out.filter(o => o.island === isl.id).length;
+      // evenly round the island, starting from its village/boatyard side
+      const zone = I.zones.find(q => q.island === isl.id && q.kind === 'garage') || isl;
+      const a0 = Math.atan2(zone.z - isl.z, zone.x - isl.x) || 0;
+      for (let i = 0; i < 48 && have() < want; i++) {
+        const a = a0 + ((i * 17) % 48) / 48 * Math.PI * 2;
+        const pair = PAIRS[n % PAIRS.length];
+        const g = tryGhat(I, isl, a, pair);
+        if (g && far(g, 220)) { n++; add(g, 'ghat', isl.name + ' ghat ' + have(), isl.bn + ' ঘাট'); }
+      }
+    }
+    return (ghatCache = out);
+  }
+  V.ghats = ghats; V._try = tryGhat;
 
   if (typeof root.THREE === 'undefined' || !root.document) return; // node: physics only
 
