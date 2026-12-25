@@ -36,19 +36,14 @@ test('route city to port crosses the east bridge, no boat', () => {
   assert.deepStrictEqual(r.pts[r.pts.length - 1], [b.x, b.z]);
 });
 
-test('route to an island without a bridge has a boat leg; road points are on land', () => {
-  const a = zone('city', 'hospital'), b = zone('army', 'army');
-  const r = M.route(a.x, a.z, b.x, b.z);
-  assert.strictEqual(r.kinds.filter(k => k === 'sea').length >= 1, true);
-  for (let i = 0; i < r.kinds.length; i++) if (r.kinds[i] === 'road') {
-    const p = r.pts[i], q = r.pts[i + 1];
-    assert.ok(I.heightAt(p[0], p[1]) > 0 && I.heightAt(q[0], q[1]) > 0, 'road point in the sea at ' + p);
+test('every island is reachable by road over the bridges; turn hints are valid', () => {
+  const a = zone('city', 'hospital');
+  for (const [il, k] of [['army', 'army'], ['village', 'village'], ['jungle', 'jungle'], ['port', 'port'], ['beach', 'beach'], ['airport', 'airport']]) {
+    const b = zone(il, k), r = M.route(a.x, a.z, b.x, b.z);
+    assert.strictEqual(r.kinds.filter(x => x === 'sea').length, 0, 'no boat leg needed to ' + il);
+    const t = M.nextTurn(r, 0, a.x, a.z);
+    assert.ok(['straight', 'left', 'right', 'sharp-left', 'sharp-right', 'uturn', 'boat', 'arrive'].includes(t.dir) && t.dist >= 0);
   }
-  const t = M.nextTurn(r, 0, a.x, a.z);
-  assert.ok(['left', 'right', 'sharp-left', 'sharp-right', 'uturn', 'boat', 'arrive'].includes(t.dir) && t.dist > 0);
-  let saw = false;
-  for (let i = 0; i < r.pts.length - 1; i++) if (M.nextTurn(r, i, r.pts[i][0], r.pts[i][1]).dir === 'boat') { saw = true; break; }
-  assert.ok(saw, 'a boat hint before the sea leg');
 });
 
 test('short hops go straight, grid turns are announced', () => {

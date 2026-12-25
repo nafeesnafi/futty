@@ -44,7 +44,7 @@ test('the terrain never steps more than a car can climb on roads', () => {
 });
 
 test('bridges join City to Port, Airport and Beach without gaps', () => {
-  assert.strictEqual(I.BRIDGES.length, 3);
+  assert.strictEqual(I.BRIDGES.length, 6);
   for (const br of I.BRIDGES) {
     // both ends on land and the deck meets the ground there (no step)
     for (const t of [0, 1]) {

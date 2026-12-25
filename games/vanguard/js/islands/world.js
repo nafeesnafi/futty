@@ -141,18 +141,21 @@
   addPad(CI, { x: CI.x, z: CI.z, r: 560, y: 5.5, b: 90, paint: 'city' });
 
   // ---------- bridges (axis-aligned, so their railings are ordinary collision boxes) ----------
-  function coastAlong(isl, dirX, dirZ) { // distance from the centre to the shore along a direction
+  function coastAlong(isl, dirX, dirZ, ox, oz) { // distance to the shore along a direction, from the centre (or from ox/oz on the centre line)
+    const sx = ox !== undefined ? ox : isl.x, sz = oz !== undefined ? oz : isl.z;
     let a = 0, b = isl.R * 1.6;
-    for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (islandHeight(isl, isl.x + dirX * m, isl.z + dirZ * m) > 0) a = m; else b = m; }
+    for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (islandHeight(isl, sx + dirX * m, sz + dirZ * m) > 0) a = m; else b = m; }
     return a;
   }
-  function makeBridge(id, from, to, axis) {
+  function makeBridge(id, from, to, axis, cLine) { // cLine: optional line (z for an 'x' bridge, x for a 'z' bridge)
     const s = axis === 'x' ? Math.sign(to.x - from.x) : Math.sign(to.z - from.z);
     const dX = axis === 'x' ? s : 0, dZ = axis === 'z' ? s : 0;
-    const ca = coastAlong(from, dX, dZ), cb = coastAlong(to, -dX, -dZ);
+    const cl = cLine !== undefined ? cLine : axis === 'x' ? from.z : from.x;
+    const at = (isl) => (axis === 'x' ? [isl.x, cl] : [cl, isl.z]);
+    const ca = coastAlong(from, dX, dZ, ...at(from)), cb = coastAlong(to, -dX, -dZ, ...at(to));
     const inland = 70;
     const a = (axis === 'x' ? from.x : from.z) + s * (ca - inland), b = (axis === 'x' ? to.x : to.z) - s * (cb - inland);
-    const c = axis === 'x' ? from.z : from.x;
+    const c = cl;
     const pa = axis === 'x' ? [a, c] : [c, a], pb = axis === 'x' ? [b, c] : [c, b];
     const yA = islandHeight(from, pa[0], pa[1]), yB = islandHeight(to, pb[0], pb[1]);
     const len = Math.abs(b - a);
@@ -162,6 +165,10 @@
     makeBridge('east', CI, PO, 'x'),
     makeBridge('west', CI, A, 'x'),
     makeBridge('north', CI, byId.beach, 'z'),
+    // every island on the road network: port to the jungle hills, airport to the fishing village, city to the army base
+    makeBridge('jungle', PO, J, 'z', PO.x - 150), // west of the cement mill on the port's north shore
+    makeBridge('village', A, byId.village, 'z'),
+    makeBridge('army', CI, byId.army, 'z', -125), // lines up with a city street
   ];
   // bridge local coords: t along (0..1 from a to b), u across (m)
   function bridgeLocal(br, x, z) {
@@ -246,7 +253,10 @@
       }
       add(ring, 9, isl.id, 'ring');
       const ends = ZONES.filter(z => z.island === isl.id && z.kind !== isl.kind).map(z => [z.x, z.z]);
-      for (const br of BRIDGES) if (br.to === isl.id) ends.push(br.axis === 'x' ? [br.b, br.c] : [br.c, br.b]);
+      for (const br of BRIDGES) {
+        if (br.to === isl.id) ends.push(br.axis === 'x' ? [br.b, br.c] : [br.c, br.b]);
+        if (br.from === isl.id) ends.push(br.axis === 'x' ? [br.a, br.c] : [br.c, br.a]); // bridges leaving a non-city island
+      }
       if (isl.profile !== 'hills') ends.push([isl.x, isl.z]); // no road up the jungle mountain
       for (const [ex, ez] of ends) {
         let best = ring[0], bd = 1e9;

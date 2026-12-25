@@ -34,10 +34,10 @@
   // =====================================================================================================
   // hard caps per preset (gfx 0 Low .. 3 Ultra); pedView: peds drawn up to this distance (m)
   const CAPS = [
-    { traffic: 6, peds: 12, resp: 6, pedView: 70 },
-    { traffic: 10, peds: 20, resp: 8, pedView: 90 },
-    { traffic: 14, peds: 30, resp: 10, pedView: 110 },
-    { traffic: 18, peds: 36, resp: 12, pedView: 130 },
+    { traffic: 10, peds: 14, resp: 6, pedView: 70 },
+    { traffic: 18, peds: 24, resp: 8, pedView: 90 },
+    { traffic: 26, peds: 34, resp: 10, pedView: 110 },
+    { traffic: 34, peds: 40, resp: 12, pedView: 130 },
   ];
   const capsFor = (gfx) => CAPS[clamp(Math.round(+gfx || 0), 0, 3)];
 

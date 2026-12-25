@@ -166,11 +166,11 @@ test('response table: police at 1-3, army at 4, helicopter at 5, within the caps
   }
 });
 
-test('caps per preset: gfx 2 at most 14 traffic, 30 pedestrians, 10 responders; lower presets less', () => {
+test('caps per preset: gfx 2 at most 26 traffic, 34 pedestrians, 10 responders; lower presets less', () => {
   const c2 = L.capsFor(2);
-  assert.ok(c2.traffic <= 14 && c2.peds <= 30 && c2.resp <= 10);
+  assert.ok(c2.traffic <= 26 && c2.peds <= 34 && c2.resp <= 10);
   for (let g = 1; g <= 3; g++) for (const k of ['traffic', 'peds', 'resp']) assert.ok(L.capsFor(g)[k] >= L.capsFor(g - 1)[k]);
-  assert.ok(L.capsFor(0).traffic <= 8 && L.capsFor(0).peds <= 15 && L.capsFor(0).resp <= 6);
+  assert.ok(L.capsFor(0).traffic <= 10 && L.capsFor(0).peds <= 15 && L.capsFor(0).resp <= 6);
   assert.strictEqual(L.capsFor(9), L.capsFor(3));
   assert.strictEqual(L.capsFor(undefined), L.capsFor(0));
 });
