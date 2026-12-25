@@ -691,7 +691,6 @@ void pRig(inout vec3 p, inout vec3 n) {
     return g;
   }
   P.superStats = (lo) => { const g = superGeo(lo); return { tris: g.index.count / 3, verts: g.attributes.position.count }; };
-  const MODE = { walk: 0, run: 0, idle: 0, panic: 1, talk: 4 };
   function maskOf(L) { let lo = 0, hi = 0; for (const k in L.bits) { const b = +k; if (b < 16) lo += Math.pow(2, b); else hi += Math.pow(2, b - 16); } return [lo, hi]; }
   function crowd(scene, gfx, cap) {
     gfx = clamp(+gfx || 0, 0, 3); cap = Math.max(4, cap | 0);
