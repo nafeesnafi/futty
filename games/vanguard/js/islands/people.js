@@ -41,7 +41,7 @@
   };
   P.BITS = B;
   // colour slots: 0 skin, 1 top, 2 bottom, 3 accent, 4 hair, 5 fixed (own vertex colour)
-  const SKINS = [0x8d5a3b, 0x9c6a48, 0xae7a55, 0x7a4b30, 0xc08a62, 0x6a3f28];
+  const SKINS = [0x7a5038, 0x86593f, 0x956749, 0x684330, 0xa27556, 0x573726]; // South Asian browns (sRGB; SSS warms them)
   const BRIGHT = [0xc8102e, 0xd6336c, 0xe8590c, 0xf2b705, 0x2b8a3e, 0x0c8599, 0x1c4ed8, 0x7b2cbf, 0xa61e4d, 0x5c940d, 0xf76707, 0x087f5b];
   const PASTEL = [0xf3e9d2, 0xbfd7ea, 0xf6c6d0, 0xcde8c4, 0xf9e1a8, 0xd9c8f0, 0xffffff, 0xe7d6c1];
   const LUNGI = [[0x1d3c78, 0x2f6fbf, 0xf0f0f0], [0x1f5f3a, 0x3f9a5c, 0x101010], [0x6b1c2a, 0xa8323e, 0xf3d36b], [0x22304a, 0x4a5f86, 0xd8d8d8],
@@ -375,9 +375,9 @@
   // ---------------------------------------------------------------------------------------------------
   // the body: all parts of a look (near: only what it wears; all: the superset for the instanced crowd)
   // ---------------------------------------------------------------------------------------------------
-  function addPerson(Bd, L, hi) {
+  function addPerson(Bd, L, hi, lo) {
     const all = Bd.all, has = (b) => all || !!L.bits[b];
-    const S = hi ? 14 : 8, s2 = hi ? 10 : 6;
+    const S = hi ? 14 : lo ? 6 : 8, s2 = hi ? 10 : lo ? 4 : 6;
     const C = L.cols, T = L.tiles;
     const put = (bit, slot, geo, w, extra) => {
       const o = Object.assign({ bit, slot, w, mat: slot === 0 ? 1 : 0, cols: C[slot] || C[5], tile: slot < 5 ? T[slot] : 0 }, extra || {});
@@ -391,7 +391,7 @@
       put(B.BASE, 0, cyl(0.046, 0.052, 0.14, s2, 0, 1.53, 0.005, true), (x, y) => lerpW(y, 1.47, 1.58, 3, 4));
       put(B.BASE, 0, sphere(0.022, 6, 4, -0.093, 1.66, 0.0, 0.5, 1.2, 1), 4);
       put(B.BASE, 0, sphere(0.022, 6, 4, 0.093, 1.66, 0.0, 0.5, 1.2, 1), 4);
-      if (hi || all) {
+      if (hi || (all && !lo)) {
         put(B.BASE, 0, (() => { const g = new THREE.ConeGeometry(0.018, 0.05, 6); g.rotateX(-1.25); g.translate(0, 1.648, -0.112); return g; })(), 4, { shade: 0.92 });
         put(B.BASE, 0, box(0.036, 0.008, 0.012, 0, 1.612, -0.104), 4, { shade: 0.62 });   // lips
         const eye = (sx) => {
@@ -417,9 +417,10 @@
     }
     if (has(B.SHOES)) for (const s of [-1, 1]) put(B.SHOES, 5, (() => { const g = new THREE.BoxGeometry(0.095, 0.075, 0.25, 1, 1, 2); g.translate(s * 0.1, 0.037, -0.05); return g; })(), s < 0 ? 13 : 16, fixed(0x141414));
     // ---- torsos ----
-    if (has(B.TORSO_M)) put(B.TORSO_M, 1, loft([ry(0.9, 0.165, 0.115), ry(1.0, 0.16, 0.11), ry(1.12, 0.165, 0.112), ry(1.27, 0.19, 0.118), ry(1.4, 0.2, 0.11), ry(1.47, 0.15, 0.09), ry(1.52, 0.065, 0.06)], S, 0), torsoW, { rep: [3, 1.5] });
-    if (has(B.TORSO_F)) put(B.TORSO_F, 1, loft([ry(0.9, 0.175, 0.125), ry(1.02, 0.145, 0.1), ry(1.14, 0.14, 0.1), ry(1.27, 0.165, 0.125, 0, -0.012), ry(1.33, 0.17, 0.12, 0, -0.008), ry(1.42, 0.175, 0.1), ry(1.48, 0.13, 0.085), ry(1.52, 0.06, 0.055)], S, 0), torsoW, { rep: [3, 1.5] });
-    const sleeve = (bit, y1, r) => { for (const s of [-1, 1]) put(bit, 1, loft([ry(1.5, r + 0.005, r, s * 0.19), ry(1.42, r + 0.008, r + 0.005, s * 0.19), ry(1.3, r, r, s * 0.19), ry(y1, r - 0.006, r - 0.006, s * 0.19)], s2, 0), armW(s), { rep: [1, 1] }); };
+    if (has(B.TORSO_M)) put(B.TORSO_M, 1, loft([ry(0.9, 0.165, 0.115), ry(1.0, 0.16, 0.11), ry(1.12, 0.165, 0.112), ry(1.27, 0.19, 0.118), ry(1.39, 0.2, 0.112), ry(1.45, 0.175, 0.098), ry(1.495, 0.1, 0.075), ry(1.53, 0.062, 0.058)], S, 0), torsoW, { rep: [3, 1.5] });
+    if (has(B.TORSO_F)) put(B.TORSO_F, 1, loft([ry(0.9, 0.175, 0.125), ry(1.02, 0.145, 0.1), ry(1.14, 0.14, 0.1), ry(1.27, 0.165, 0.125, 0, -0.012), ry(1.33, 0.17, 0.12, 0, -0.008), ry(1.4, 0.18, 0.102), ry(1.455, 0.155, 0.09), ry(1.5, 0.09, 0.07), ry(1.53, 0.058, 0.054)], S, 0), torsoW, { rep: [3, 1.5] });
+    // sleeves: a rounded shoulder cap that tucks under the torso's shoulder line, then the tube
+    const sleeve = (bit, y1, r) => { for (const s of [-1, 1]) put(bit, 1, loft([ry(1.435, r * 0.4, r * 0.4, s * 0.178), ry(1.418, r * 0.85, r * 0.8, s * 0.186), ry(1.385, r + 0.006, r + 0.003, s * 0.19), ry(1.3, r, r, s * 0.19), ry(y1, r - 0.006, r - 0.006, s * 0.19)], s2, 1 | 2), armW(s), { rep: [1, 1] }); };
     if (has(B.SLEEVE_S)) sleeve(B.SLEEVE_S, 1.25, 0.058);
     if (has(B.SLEEVE_L)) sleeve(B.SLEEVE_L, 0.9, 0.05);
     // tunic (panjabi / kameez) below the waist to the knee
@@ -679,23 +680,24 @@ void pRig(inout vec3 p, inout vec3 n) {
   P.NEAR = [3, 6, 10, 14];     // skinned people per gfx (2 calls + 2 shadow calls each)
   P.NEAR_D = [16, 22, 28, 34];  // ... within this distance (m)
   P.MID_D = [0, 35, 45, 55];    // instanced people within this distance cast shadows
-  let SUPER = null;
-  function superGeo() {
-    if (SUPER) return SUPER;
+  const SUPER = [null, null];
+  function superGeo(lo) {
+    if (SUPER[lo ? 1 : 0]) return SUPER[lo ? 1 : 0];
     const Bd = new Builder(true);
     const L = look('lungi', 1); L.cols = [[0x888888, 0x888888, 0x888888], [0xffffff, 0, 0], [0xffffff, 0, 0], [0xffffff, 0, 0], [0x111111, 0, 0], [0xffffff, 0, 0]];
-    addPerson(Bd, L, false);
-    SUPER = Bd.build();
-    SUPER.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1e5);
-    return SUPER;
+    addPerson(Bd, L, false, !!lo);
+    const g = SUPER[lo ? 1 : 0] = Bd.build();
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1e5);
+    return g;
   }
-  P.superStats = () => { const g = superGeo(); return { tris: g.index.count / 3, verts: g.attributes.position.count }; };
+  P.superStats = (lo) => { const g = superGeo(lo); return { tris: g.index.count / 3, verts: g.attributes.position.count }; };
   const MODE = { walk: 0, run: 0, idle: 0, panic: 1, talk: 4 };
   function maskOf(L) { let lo = 0, hi = 0; for (const k in L.bits) { const b = +k; if (b < 16) lo += Math.pow(2, b); else hi += Math.pow(2, b - 16); } return [lo, hi]; }
   function crowd(scene, gfx, cap) {
     gfx = clamp(+gfx || 0, 0, 3); cap = Math.max(4, cap | 0);
-    const M = mats(), geo = superGeo();
-    const mkIM = (shadow, name) => {
+    const M = mats();
+    const mkIM = (shadow, name, lo) => {
+      const geo = superGeo(lo);
       const ig = new THREE.InstancedBufferGeometry();
       for (const k in geo.attributes) ig.setAttribute(k, geo.attributes[k]);
       ig.setIndex(geo.index); ig.boundingSphere = geo.boundingSphere;
@@ -710,7 +712,7 @@ void pRig(inout vec3 p, inout vec3 n) {
       scene.add(im);
       return { im, ig, A, n: 0 };
     };
-    const mid = mkIM(gfx > 0, 'isLifePed'), far = mkIM(false, 'isLifePedFar');
+    const mid = mkIM(gfx > 0, 'isLifePed', gfx === 0), far = mkIM(false, 'isLifePedFar', true); // far: the lighter superset
     const near = new Map(); // ped id -> person
     const C = { near, mid, far, built: 0, nearN: P.NEAR[gfx], nearD: P.NEAR_D[gfx], midD: P.MID_D[gfx], last: 0, list: [] };
     const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
