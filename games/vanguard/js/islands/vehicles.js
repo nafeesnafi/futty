@@ -1519,7 +1519,7 @@
     // pull in when something is in the way
     let d = dist;
     const h = VG.Phys.raycast(camTarget.x, camTarget.y, camTarget.z, -cx, -cy, -cz, dist);
-    if (h && (!h.box || !h.box.vehicle)) d = Math.max(1.5, h.t - 0.3);
+    if (h && (!h.box || !h.box.vehicle) && !s.ship) d = Math.max(1.5, h.t - 0.3); // a ship's camera rides high, clear of the clutter
     camPos.set(camTarget.x - cx * d, camTarget.y - cy * d, camTarget.z - cz * d);
     camPos.y = Math.max(camPos.y, I.groundAt(camPos.x, camPos.z, camPos.y) + 0.4, (s.boat ? 0.8 : -50));
     const cam = G.camera;
@@ -1856,6 +1856,16 @@
     if (ai.back > 0) { ai.back -= dt; thr = -0.8; st = -st; }
     else if (Math.abs(v.speed) < 0.6) { ai.stuck += dt; if (ai.stuck > 5) { ai.stuck = 0; ai.back = 3; ai.knocks = (ai.knocks || 0) + 1; } }
     else ai.stuck = Math.max(0, ai.stuck - dt);
+    // keep clear of other boats ahead (moored ones included): ease off, sheer away, back off if very close
+    const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), rx = -fz, rz = fx;
+    for (let j = 0; j < V.list.length; j++) {
+      const o = V.list[j]; if (o === v || !o.spec.boat || o.removed) continue;
+      const ox = o.pos.x - v.pos.x, oz = o.pos.z - v.pos.z, ahead = ox * fx + oz * fz;
+      if (ahead <= 0 || ahead > s.len / 2 + o.spec.len / 2 + 10 + Math.abs(v.speed) * 4) continue;
+      const side = ox * rx + oz * rz;
+      if (Math.abs(side) > (s.wid + o.spec.wid) / 2 + 4) continue;
+      thr = Math.min(thr, ahead < s.len / 2 + o.spec.len / 2 + 4 ? -0.6 : 0.15); st = side > 0 ? -1 : 1;
+    }
     if (ai.knocks > 3 && near > 200) { v.pos.x = tgt.x; v.pos.z = tgt.z; ai.knocks = 0; } // hopelessly stuck: skip ahead out of sight
     v.update(dt, { throttle: thr, steer: st });
     if (near < 300) wakeFrom(v, dt);
