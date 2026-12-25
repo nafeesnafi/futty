@@ -86,8 +86,8 @@
       }
       if (inp.handbrake && !s.boat) f -= Math.sign(f) * Math.min(Math.abs(f), s.brake * 0.45 * dt);
       // air/water drag, engine braking when coasting, rolling resistance
-      const drag = s.boat ? 0.03 + (thr === 0 ? (s.coast != null ? s.coast : 0.3) : 0) : 0.015 + (thr === 0 ? 0.08 : 0);
-      f -= f * drag * dt + Math.sign(f) * Math.min(Math.abs(f), (s.boat ? 0.1 : 0.2) * dt);
+      const drag = s.boat ? (s.ship ? 0.005 : 0.03) + (thr === 0 ? (s.coast != null ? s.coast : 0.3) : 0) : 0.015 + (thr === 0 ? 0.08 : 0);
+      f -= f * drag * dt + Math.sign(f) * Math.min(Math.abs(f), (s.ship ? 0.01 : s.boat ? 0.1 : 0.2) * dt);
       // lateral grip: the handbrake lets the back step out (drift)
       const grip = s.boat ? s.grip : inp.handbrake ? s.grip * 0.18 : s.grip;
       // grip turns sideways slip into forward motion (mostly) instead of just eating it
@@ -120,7 +120,7 @@
         const d1 = keelDepth(v, env);
         if (d1 < s.draft * 0.4 + 0.05) {
           const nx = v.pos.x, nz = v.pos.z; v.pos.x = px; v.pos.z = pz;
-          if (keelDepth(v, env) <= d1 + 1e-3) { v.pos.x = nx; v.pos.z = nz; } // already stuck there: let it back out
+          if (keelDepth(v, env) < d1) { v.pos.x = nx; v.pos.z = nz; } // the step goes deeper: let it back out
           else { v.vx *= 0.55; v.vz *= 0.55; v.beached = 1; }
         }
       }
@@ -367,7 +367,7 @@
   const I = VG.Islands = VG.Islands || {};
   I.hooks = I.hooks || [];
   V.list = [];
-  let world = null, engine = null;
+  let world = null, engine = null, bTop = 0;
   // while driving: no crosshair or ammo, and on touch only the stick, look, USE, JUMP (handbrake) and R (horn)
   if (!document.getElementById('isVehicleCss')) {
     const st = document.createElement('style'); st.id = 'isVehicleCss';
@@ -500,6 +500,78 @@
         // the painted eye on the bow, as on many Bay of Bengal boats (simple shapes, original)
         for (const x of [-1, 1]) parts.push(box(0.04, 0.3, 0.6, x * 1.1, 1.3, -4.2, 0xf0e6c8), box(0.05, 0.16, 0.25, x * 1.12, 1.3, -4.2, 0x111111));
         parts.push(box(3.2, 0.5, 1.2, 0, 2.05, -1.5, 0x3a5a3a)); // net pile
+        break;
+      }
+      case 'nouka': { // wooden country boat: raised bow and stern, a bamboo-and-thatch hood (chhoi), the boatman at the stern
+        const wood = pick([0x6b4a2a, 0x5a3e24, 0x7a5532]), tar = 0x2a1e14;
+        parts.push(...hull(8, 1.9, 0.75, wood, tar));
+        parts.push(box(0.28, 0.75, 0.9, 0, 1.0, -3.75, wood, -0.55), box(0.5, 0.5, 1.2, 0, 0.95, 3.55, wood, 0.45)); // upswept ends
+        parts.push(box(1.7, 0.06, 6.2, 0, 0.74, 0.2, 0x8a6a42)); // floor planks
+        for (const z of [-2, 0.2, 2.2]) parts.push(box(1.75, 0.08, 0.18, 0, 0.78, z, 0x4a3420)); // thwarts
+        parts.push(cyl(0.82, 0.82, 2.4, 0, 0.75, 0.3, pick([0x9a7a40, 0x8a6a34, 0xa88a4a]), 'z', 9)); // chhoi hood
+        for (const z of [-0.9, 0.3, 1.5]) parts.push(cyl(0.86, 0.86, 0.08, 0, 0.75, z, 0x5a4428, 'z', 9)); // bamboo hoops
+        // the boatman (majhi): checked lungi, vest, gamchha on the head, steering oar over the stern
+        const skin = pick([0x6e4a30, 0x7d5536, 0x5e3e28]);
+        parts.push(box(0.17, 0.5, 0.2, -0.1, 1.05, 3.0, skin), box(0.17, 0.5, 0.2, 0.1, 1.05, 3.0, skin));
+        parts.push(box(0.42, 0.55, 0.3, 0, 1.45, 3.0, pick([0x24508a, 0x2a6a3a, 0x7a2430])), box(0.44, 0.08, 0.32, 0, 1.5, 3.0, 0xd8d0b0));
+        parts.push(box(0.42, 0.5, 0.26, 0, 1.95, 3.0, 0xe8e2d2), box(0.12, 0.45, 0.12, -0.27, 1.95, 2.85, skin, -0.6), box(0.12, 0.45, 0.12, 0.27, 1.95, 2.85, skin, -0.6));
+        parts.push(cyl(0.12, 0.13, 0.26, 0, 2.36, 3.0, skin, null, 7), box(0.28, 0.08, 0.28, 0, 2.52, 3.0, 0xc23030));
+        parts.push(box(0.07, 0.07, 3.8, 0.32, 1.45, 4.0, 0x7a5a30, 0.42), box(0.06, 0.4, 0.5, 0.32, 0.65, 5.5, 0x6a4a28, 0.42)); // oar and blade
+        break;
+      }
+      case 'ferry': { // double-ended car ferry: open vehicle deck, ramps at both ends, the wheelhouse tower on one side
+        const hc = 0x2f3d4a, trim = pick([0xe0b020, 0xd0402a, 0x2a8a5a]);
+        parts.push(box(9, 2.2, 22, 0, 1.1, 0, hc), box(8, 2.0, 2.2, 0, 1.25, -11.6, hc, 0.25), box(8, 2.0, 2.2, 0, 1.25, 11.6, hc, -0.25));
+        parts.push(box(9.04, 0.35, 22.04, 0, 1.0, 0, 0x8a2a22)); // boot-top
+        parts.push(box(8.6, 0.12, 24, 0, 2.25, 0, 0x5a5a58)); // vehicle deck
+        for (const x of [-1, 1]) parts.push(box(0.35, 1.5, 23, x * 4.35, 3.0, 0, 0xe8e2d0), box(0.4, 0.3, 23, x * 4.36, 3.6, 0, trim));
+        for (const z of [-1, 1]) parts.push(box(7, 0.25, 2.8, 0, 2.6, z * 13.2, 0x6a6a66, z * 0.32)); // ramps, raised
+        // wheelhouse tower (starboard) with a band of windows, mast, lifebuoys
+        parts.push(box(2.8, 3.2, 6, 2.9, 5.3, 1, 0xf0ece0), box(2.86, 0.7, 5.6, 2.9, 6.3, 1, glass), box(3.4, 0.2, 6.6, 2.9, 7.0, 1, trim));
+        parts.push(cyl(0.07, 0.09, 3.2, 2.9, 8.6, 2.5, 0x444444), box(0.8, 0.5, 0.04, 3.3, 9.6, 2.5, 0x0a6a3a), cyl(0.15, 0.15, 0.05, 3.3, 9.6, 2.5, 0xd0202a, 'z', 8));
+        for (const z of [-6, 6]) parts.push(cyl(0.35, 0.35, 0.12, 4.56, 3.1, z, 0xff7a20, 'x', 8));
+        // a lorry and two cars on the deck
+        parts.push(box(2.3, 2.4, 6, -1.8, 3.5, -4, pick([0xc8a028, 0x2a6aa8, 0xb83a2a])), box(2.3, 1.8, 1.8, -1.8, 3.2, -8.1, 0x2a5a8a), box(2.0, 0.7, 2.0, -1.8, 3.2, -8.6, glass));
+        parts.push(box(1.8, 1.3, 4.2, -1.9, 2.95, 3.5, pick(PAINT)), box(1.8, 1.3, 4.2, 1.8, 2.95, -5, pick(PAINT)));
+        break;
+      }
+      case 'launch': { // a double-decker river passenger launch: white with coloured bands, cabins with long windows
+        const trim = pick([[0x1f6fb5, 0xd0202a], [0x0a7a4a, 0xe0b020], [0xc0202a, 0x1f4f9a]]), white = 0xf4f2ea, deck = 0xc8bca8;
+        parts.push(...hull(42, 10, 3.3, white, trim[0]));
+        parts.push(box(9.6, 0.15, 36, 0, 3.3, 2.5, deck)); // main deck
+        // lower deck: open sides with posts (third class), then the first deck cabins (windows), then the cabin deck
+        parts.push(box(9.4, 0.25, 33, 0, 5.75, 3.5, trim[1]), box(9.7, 0.3, 34, 0, 6.0, 3.5, white));
+        for (let z = -12; z <= 19; z += 3.1) for (const x of [-4.55, 4.55]) parts.push(box(0.18, 2.4, 0.18, x, 4.55, z, white));
+        parts.push(box(6, 2.3, 26, 0, 4.5, 4.5, 0xe2dccc)); // inner saloon wall
+        parts.push(box(8.6, 2.6, 28, 0, 7.45, 4, white), box(8.66, 0.8, 26.5, 0, 7.6, 4, glass), box(8.7, 0.25, 28, 0, 6.5, 4, trim[0]));
+        parts.push(box(9.7, 0.25, 31, 0, 8.85, 3.5, deck), box(9.72, 0.2, 31, 0, 8.7, 3.5, trim[1]));
+        for (const x of [-4.8, 4.8]) parts.push(box(0.06, 0.9, 31, x, 9.4, 3.5, white), box(0.06, 0.9, 33, x, 6.6, 3.5, white)); // railings
+        // top deck: wheelhouse forward, VIP cabins, twin funnels aft, mast and flag at the bow
+        parts.push(box(5, 2.0, 4.5, 0, 9.95, -9.2, white), box(5.06, 0.7, 4.2, 0, 10.3, -9.2, glass), box(5.6, 0.2, 5, 0, 11.05, -9.2, trim[0]));
+        parts.push(box(3.6, 0.5, 0.08, 0, 10.0, -11.5, trim[1])); // name board
+        parts.push(box(7, 1.8, 12, 0, 9.85, 4, 0xece8dc), box(7.06, 0.6, 11, 0, 10.1, 4, glass));
+        for (const x of [-1.6, 1.6]) parts.push(cyl(0.45, 0.55, 3, x, 10.4, 13.5, trim[1], null, 8), cyl(0.47, 0.47, 0.4, x, 11.7, 13.5, 0x1a1a1a, null, 8));
+        parts.push(cyl(0.08, 0.1, 6, 0, 6.5, -16, 0x555555), box(1.4, 0.85, 0.04, 0.72, 9.1, -16, 0x0a6a3a), cyl(0.26, 0.26, 0.05, 0.66, 9.1, -16, 0xd0202a, 'z', 10));
+        for (const z of [-8, 2, 12]) for (const x of [-1, 1]) parts.push(cyl(0.38, 0.38, 0.12, x * 4.95, 7.4, z, 0xff7a20, 'x', 8));
+        parts.push(box(3, 0.6, 2, 0, 3.7, -15, 0x5a5a5a)); // anchor winch
+        break;
+      }
+      case 'cargo': { // a small coastal container ship: dark hull, red boot-top, container stacks, accommodation aft
+        const hc = pick([0x23395a, 0x2a4a3a, 0x3a2a2a]);
+        parts.push(...hull(78, 14, 6.6, hc, 0xe8e4d8));
+        parts.push(box(13.4, 0.3, 66, 0, 6.6, 3, 0x6b5a4a), box(12, 1.6, 6, 0, 7.4, -29, hc)); // deck, forecastle
+        const CC = [0xb83a2a, 0x2a6aa8, 0x3a8a4a, 0xd8a020, 0xe8e4d8, 0x7a3a8a, 0x2a8a8a, 0x9a5a2a];
+        for (let bay = 0; bay < 8; bay++) for (let col = 0; col < 5; col++) {
+          const tiers = 1 + ((bay * 7 + col * 3 + seed) % 3);
+          for (let t = 0; t < tiers; t++) parts.push(box(2.4, 2.5, 5.9, -5 + col * 2.5, 8.05 + t * 2.55, -22 + bay * 6.2, CC[(bay * 5 + col * 3 + t * 7 + seed) % CC.length]));
+        }
+        // accommodation block, bridge with wings, funnel
+        parts.push(box(12, 8, 8, 0, 10.6, 31, 0xf0ece0));
+        for (let f = 0; f < 3; f++) parts.push(box(12.06, 0.7, 8.06, 0, 8.4 + f * 2.5, 31, glass));
+        parts.push(box(17, 2.4, 4, 0, 15.8, 29.5, 0xf0ece0), box(17.06, 0.9, 4.06, 0, 16.1, 29.5, glass), box(17.4, 0.25, 4.4, 0, 17.1, 29.5, 0xd0d0c8));
+        parts.push(box(3.2, 4.5, 3.6, 0, 16.5, 34, 0xd0d0c8), box(3.26, 1, 3.66, 0, 17.6, 34, pick([0xd0402a, 0x1f6fb5, 0xe0b020])), box(3.3, 0.4, 3.7, 0, 18.8, 34, 0x1a1a1a));
+        parts.push(cyl(0.12, 0.15, 7, 0, 21, 29.5, 0x444444), cyl(0.15, 0.2, 8, 0, 11, -30, 0x444444));
+        for (const x of [-6.6, 6.6]) parts.push(box(0.06, 1, 64, x, 7.3, 3, 0xd8d8d0)); // rails
         break;
       }
     }
@@ -1285,13 +1357,15 @@
     const v = makeState(kind, x, y, z, yaw);
     const m = buildModel(kind, opts.seed || V.list.length + 1);
     v.group = m.group; v.wheels = m.wheels; if (m.fx) { v.fx = m.fx; m.fx.v = v; } v.quat = m.group.quaternion; v.vel = { get x() { return v.vx; }, get z() { return v.vz; } };
-    v.driver = null; v.seats = kind === 'trawler' ? 4 : kind === 'microbus' ? 8 : kind === 'rickshaw' ? 2 : kind === 'bicycle' || kind === 'van' ? 1 : 4;
+    v.driver = null; v.seats = KINDS[kind].ship ? 8 : kind === 'trawler' ? 4 : kind === 'microbus' ? 8 : kind === 'rickshaw' ? 2 : kind === 'bicycle' || kind === 'van' ? 1 : 4;
     v.spin = 0; v.park = null; v.id = 'veh' + (++V.seq);
     world.scene.add(v.group);
     v.update = (dt, inp) => update(v, dt, inp);
     v.enter = (actor) => enter(v, actor);
     v.exit = () => exit(v);
-    v.removeUse = I.use({ r: Math.max(2.6, KINDS[kind].len * 0.45 + 1), h: KINDS[kind].boat ? 3.5 : 2.4, label: `Drive ${KINDS[kind].name} · ${KINDS[kind].bn}`, at: () => [v.pos.x, v.pos.y + 0.8, v.pos.z], ok: () => !v.driver && !v.removed && v.health > 0, fn: (p) => enter(v, p) });
+    const sk = KINDS[kind];
+    v.removeUse = I.use({ r: Math.max(2.6, sk.len * 0.45 + 1, sk.boat ? sk.wid / 2 + 3.2 : 0), h: sk.boat ? 3.5 + sk.draft * 1.5 : 2.4,
+      label: sk.boat ? `Boat · নৌকা: take the ${sk.name} · ${sk.bn}` : `Drive ${sk.name} · ${sk.bn}`, at: () => [v.pos.x, v.pos.y + 0.8, v.pos.z], ok: () => !v.driver && !v.removed && v.health > 0, fn: (p) => enter(v, p) });
     if (!KINDS[kind].boat) parkBox(v);
     V.list.push(v);
     place(v);
@@ -1373,12 +1447,13 @@
     if (v.driver || G.driving || v.health <= 0) return;
     v.driver = p; G.driving = v; G.driveHook = drive;
     if (v.park) { VG.Phys.remove(v.park); v.park = null; }
+    if (v.boatAI) releaseBoat(v);
     G.vmRoot.visible = false;
     p.reload = null; p.ads = 0;
     p.yaw = v.yaw; p.pitch = -0.12;
     v.lookT = 0;
     document.body.classList.add('driving');
-    const keys = v.spec.boat ? 'W/S THROTTLE · A/D STEER · R HORN' : v.spec.pedal ? 'W PEDAL · S BRAKE · A/D STEER · R BELL' : 'W/S THROTTLE · A/D STEER · SPACE HANDBRAKE · R HORN';
+    const keys = v.spec.oar ? 'W/S ROW · A/D STEER' : v.spec.boat ? 'W/S THROTTLE · A/D RUDDER · H HORN' : v.spec.pedal ? 'W PEDAL · S BRAKE · A/D STEER · R BELL' : 'W/S THROTTLE · A/D STEER · SPACE HANDBRAKE · R HORN';
     I.setDriveHint(`[{use}] EXIT · ${G.touch ? 'STICK DRIVES · DRAG TO LOOK' : keys}`);
     if (VG.Audio) VG.Audio.init();
     startEngine(v);
@@ -1392,10 +1467,11 @@
     const s = v.spec, rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw), fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
     // first free spot: driver's door (right-hand drive), the other side, behind, in front, further out, on top
     const tries = [[rx, rz, s.wid / 2 + 0.7], [-rx, -rz, s.wid / 2 + 0.7], [-fx, -fz, s.len / 2 + 0.8], [fx, fz, s.len / 2 + 0.8], [rx, rz, s.wid / 2 + 2], [-rx, -rz, s.wid / 2 + 2]];
+    if (s.boat) tries.unshift([rx, rz, s.wid / 2 + 1.6], [-rx, -rz, s.wid / 2 + 1.6], [rx, rz, s.wid / 2 + 2.4], [-rx, -rz, s.wid / 2 + 2.4]); // onto the jetty
     let spot = null;
     for (const [dx, dz, d] of tries) {
       const x = v.pos.x + dx * d, z = v.pos.z + dz * d, y = Math.max(I.groundAt(x, z, v.pos.y + 1), -1.35);
-      if (Math.abs(y - v.pos.y) < 2.5 && P.fits(x, y + 0.02, z, p.radius, p.height)) { spot = [x, y, z]; break; }
+      if (Math.abs(y - v.pos.y) < (s.boat ? 3 + s.draft * 2 : 2.5) && P.fits(x, y + 0.02, z, p.radius, p.height)) { spot = [x, y, z]; break; }
     }
     if (!spot && !force) spot = [v.pos.x, v.pos.y + s.hgt + 0.1, v.pos.z];
     if (spot) { p.pos.set(spot[0], spot[1] + 0.02, spot[2]); }
@@ -1423,7 +1499,8 @@
     let pedal = v.spec.pedal ? 0.6 + 0.4 * Math.abs(Math.sin(G.now * 3)) : 1; // rickshaw: pedalling surges
     if (v.spec.sandSlow && v.speed > 4) { const isl = I.islandAt && I.islandAt(v.pos.x, v.pos.z); if ((isl && isl.id === 'beach') || I.heightAt(v.pos.x, v.pos.z) < 1.6) pedal *= 0.35; } // thin tyres sink in sand
     v.update(dt, { throttle: thr * pedal, steer: st, handbrake: !!inp.down.Space });
-    if (inp.pressed.KeyR) horn(v);
+    if (inp.pressed.KeyR || (v.spec.boat && inp.pressed.KeyH)) { inp.pressed.KeyH = false; horn(v); }
+    if (v.spec.boat) wakeFrom(v, dt);
     // the driver rides along (radar, bullets, sounds)
     p.pos.set(v.pos.x, v.pos.y + 0.3, v.pos.z); p.vel.set(v.vx, 0, v.vz);
     // chase camera: mouse orbits; after a moment it swings back behind the vehicle
@@ -1471,10 +1548,10 @@
     o1.connect(lp); o2.connect(lp);
     // two-stroke putter (CNG) / pedal clicks (rickshaw) / boat rumble: an amplitude wobble
     const trem = ctx.createGain(); trem.gain.value = 0;
-    const lfo = ctx.createOscillator(); lfo.frequency.value = sn ? sn.lfo : v.kind === 'cng' ? 22 : 9;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = sn ? sn.lfo : v.kind === 'cng' ? 22 : s.ship ? 4 : 9;
     lfo.connect(trem); trem.connect(out.gain);
     o1.start(); o2.start(); lfo.start();
-    engine = { out, lp, o1, o2, lfo, trem, kind: v.kind, sn, pedal: !!s.pedal, base: sn ? sn.base : s.boat ? 38 : v.kind === 'cng' ? 70 : v.kind === 'rickshaw' ? 0 : 45 };
+    engine = { out, lp, o1, o2, lfo, trem, kind: v.kind, sn, pedal: !!(s.pedal || s.oar), base: sn ? sn.base : s.ship ? 16 + 30 / Math.sqrt(s.len) : s.boat ? 38 : v.kind === 'cng' ? 70 : v.kind === 'rickshaw' ? 0 : 45 };
   }
   function engineTick(v, dt) {
     if (!engine) return;
@@ -1487,7 +1564,7 @@
     const f = engine.base * (1 + gear * (sn ? sn.range : 2.2));
     engine.o1.frequency.setTargetAtTime(f, t, 0.05); engine.o2.frequency.setTargetAtTime(f * (sn ? sn.r2 : 0.5) * 1.01, t, 0.05);
     engine.lp.frequency.setTargetAtTime((sn ? sn.lp : 300) + gear * (sn ? sn.lpK : 1400), t, 0.08);
-    engine.out.gain.setTargetAtTime(dead ? 0 : (sn ? sn.vol : 0.05) + 0.06 * k, t, 0.1);
+    engine.out.gain.setTargetAtTime(dead ? 0 : (sn ? sn.vol : v.spec.ship ? 0.08 : 0.05) + 0.06 * k, t, 0.1);
     engine.trem.gain.setTargetAtTime(dead ? 0 : sn ? sn.trem : 0.03, t, 0.1);
   }
   function stopEngine() {
@@ -1501,6 +1578,13 @@
     const t = ctx.currentTime, g = ctx.createGain(); g.connect(A.bus());
     if (v.spec.pedal) { // bicycle bell: two bright rings
       for (const d of [0, 0.16]) { const o = ctx.createOscillator(), e = ctx.createGain(); o.type = 'sine'; o.frequency.value = 2400; o.connect(e); e.connect(g); e.gain.setValueAtTime(0.18, t + d); e.gain.exponentialRampToValueAtTime(0.001, t + d + 0.35); o.start(t + d); o.stop(t + d + 0.4); }
+      return;
+    }
+    if (v.spec.horn === 0) return; // a rowed boat has no horn
+    if (v.spec.ship) { // a ship's whistle: a long, deep, slightly rough blast
+      const out = ctx.createGain(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; out.connect(lp); lp.connect(A.bus());
+      for (const m of [1, 1.5, 2.01]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = v.spec.horn * m; o.connect(out); o.start(t); o.stop(t + 2.2); }
+      out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(0.07, t + 0.15); out.gain.setValueAtTime(0.07, t + 1.7); out.gain.linearRampToValueAtTime(0, t + 2.1);
       return;
     }
     const f = v.spec.boat ? 180 : v.kind === 'cng' ? 520 : 400;
@@ -1532,7 +1616,7 @@
     return null;
   }
   V.waterSpotNear = waterSpotNear;
-  // [kind, count] per island; parked on the side of the island's roads, boats off its shore
+  // [kind, count] per island, parked on the side of the island's roads (boats are moored at the ghats, below)
   const FLEET = {
     city: [['car', 9], ['cng', 8], ['rickshaw', 7], ['van', 2], ['bicycle', 3], ['microbus', 2], ['pickup', 2], ['jeep', 1], ['luxsuv', 2], ['offroader', 2], ['hypercar', 1], ['racecar', 1]],
     port: [['pickup', 3], ['microbus', 1], ['car', 1], ['cng', 2], ['rickshaw', 2], ['van', 3], ['bicycle', 1]],
@@ -1542,7 +1626,6 @@
     village: [['rickshaw', 5], ['cng', 3], ['van', 2], ['bicycle', 2]],
     army: [['jeep', 4], ['pickup', 1]],
   };
-  const BOATS = [['port', 'speedboat', 2], ['port', 'trawler', 1], ['village', 'trawler', 2], ['village', 'speedboat', 1], ['beach', 'speedboat', 2], ['city', 'speedboat', 1], ['army', 'speedboat', 1]];
   function parkPlan() {
     const out = [], r = I.rng(4242);
     for (const isl of I.ISLANDS) {
@@ -1569,23 +1652,214 @@
         out.push({ kind, x: sp[0], z: sp[1], yaw: sp[2], seed: Math.floor(r() * 1000) });
       }
     }
-    for (const [il, kind, n] of BOATS) {
-      const zs = I.zones.filter(z => z.island === il && (z.kind === 'garage' || z.kind === il || z.kind === 'safehouse'));
-      for (let i = 0; i < n; i++) {
-        const z0 = zs[i % zs.length], ang = i * 0.5;
-        const ws = waterSpotNear(z0.x + Math.cos(ang) * 30, z0.z + Math.sin(ang) * 30, kind === 'trawler' ? 2.5 : 1.5);
-        if (!ws) continue;
-        // slide along the shore until no other boat is near (two kinds can share a starting spot)
-        const tx = Math.cos(ws[2]), tz = -Math.sin(ws[2]);
-        let x = ws[0], z = ws[1];
-        for (let t = 0; t < 12 && out.some(o => KINDS[o.kind].boat && Math.hypot(o.x - x, o.z - z) < (KINDS[o.kind].len + KINDS[kind].len) * 0.6 + 2); t++) { x += tx * 9; z += tz * 9; }
-        if (-I.heightAt(x, z) < (kind === 'trawler' ? 2 : 1.2)) continue;
-        out.push({ kind, x, z, yaw: ws[2] + Math.PI / 2, seed: Math.floor(r() * 1000) });
-      }
-    }
     return out;
   }
   V.parkPlan = parkPlan;
+
+  // ---------- ghats: jetties (one merged mesh, one walkway box each) and the boats moored along them ----------
+  let jettyMesh = null, jettyBoxes = [];
+  V.liveGhats = [];
+  function buildGhats(scene) {
+    const P = VG.Phys, parts = [], gfx = +VG.Game.settings.gfx || 0;
+    V.liveGhats = [];
+    for (const g of ghats()) {
+      const lo = [Math.min(g.x0, g.x1), Math.min(g.z0, g.z1)], hi = [Math.max(g.x0, g.x1), Math.max(g.z0, g.z1)];
+      const hw = g.w / 2, ax = g.dx !== 0;
+      const bx = { x0: lo[0] - (ax ? 0 : hw), x1: hi[0] + (ax ? 0 : hw), z0: lo[1] - (ax ? hw : 0), z1: hi[1] + (ax ? hw : 0) };
+      // something already built there (a sea wall, a shed): skip this ghat
+      if (P.query(bx.x0, bx.z0, bx.x1, bx.z1).some(b => b.y1 > 0.3 && b.y0 < g.y + 2)) continue;
+      V.liveGhats.push(g);
+      jettyBoxes.push(P.add(Object.assign(bx, { y0: -4, y1: g.y, mat: 'wood' })));
+      const cx = (g.x0 + g.x1) / 2, cz = (g.z0 + g.z1) / 2, L = g.len, ry = ax ? Math.PI / 2 : 0;
+      const plank = g.kind === 'ghat' ? 0x7a5a3a : 0x8a8a84; // ferry terminals are concrete pontoons
+      const B = (w, h, d, x, y, z, c) => parts.push(box(w, h, d, x, y, z, c, 0, ry));
+      B(g.w, 0.25, L, cx, g.y - 0.125, cz, plank);
+      for (const sd of [-1, 1]) B(0.12, 0.12, L, cx - g.dz * sd * hw, g.y + 0.06, cz + g.dx * sd * hw, 0x4a3828); // edge beams
+      // piles down to the bed every 4 m, bollards and lamps along the edge
+      for (let d = 2; d < L; d += gfx ? 4 : 8) for (const sd of [-1, 1]) {
+        const x = g.x0 + g.dx * d - g.dz * sd * (hw - 0.15), z = g.z0 + g.dz * d + g.dx * sd * (hw - 0.15), bed = Math.max(I.heightAt(x, z), -6);
+        parts.push(cyl(0.16, 0.16, g.y - bed, x, (g.y + bed) / 2, z, 0x4a3a2a, null, 6));
+        if (d % 12 < 4) parts.push(cyl(0.18, 0.22, 0.5, x, g.y + 0.25, z, 0x2a2a2a, null, 6));
+      }
+      // a tall blue ghat sign at the land end and a lamp at the sea end (easy to spot from the road)
+      const sx = g.x0 + g.dz * (hw + 0.4), sz = g.z0 - g.dx * (hw + 0.4);
+      parts.push(cyl(0.08, 0.08, 4.2, sx, g.y + 2.1, sz, 0xcccccc, null, 6));
+      parts.push(box(2.4, 1.0, 0.12, sx, g.y + 4.1, sz, 0x1f6fb5, 0, ry + Math.PI / 2), box(2.0, 0.18, 0.14, sx, g.y + 4.1, sz, 0xf2f2f2, 0, ry + Math.PI / 2));
+      const ex = g.x1 - g.dx * 0.6, ez = g.z1 - g.dz * 0.6;
+      parts.push(cyl(0.07, 0.07, 3.2, ex, g.y + 1.6, ez, 0xdddddd, null, 6), box(0.4, 0.3, 0.4, ex, g.y + 3.3, ez, 0xffe9a0));
+      if (g.kind !== 'ghat') { // terminal: a waiting shed with a tin roof
+        const tx = g.x0 + g.dx * 7, tz = g.z0 + g.dz * 7;
+        B(g.w - 0.3, 0.12, 8, tx, g.y + 2.8, tz, 0x9a3a2a);
+        for (const sd of [-1, 1]) for (const e of [-1, 1]) parts.push(cyl(0.07, 0.07, 2.8, tx - g.dz * sd * (hw - 0.3) + g.dx * e * 3.6, g.y + 1.4, tz + g.dx * sd * (hw - 0.3) + g.dz * e * 3.6, 0x777777, null, 6));
+      }
+      // the boats
+      for (const b of g.boats) {
+        const v = spawn(b.kind, b.x, 0, b.z, b.yaw, { seed: Math.floor(Math.abs(b.x * 7 + b.z * 13)) % 1000 });
+        if (v) { v.ghat = g; v.asleep = true; }
+      }
+      // the map: a ghat icon and its jetty line
+      const M = I.Map;
+      if (M && M.addLandmark) {
+        M.addLandmark({ id: g.id, kind: 'pier', x: Math.round(cx), z: Math.round(cz), r: 60, name: g.name, bn: g.bn, island: g.island });
+        if (M.piers) M.piers.push([g.x0, g.z0, g.x1, g.z1]);
+      }
+    }
+    if (parts.length) {
+      jettyMesh = new THREE.Mesh(I.mergeColored(parts), bodyMat());
+      jettyMesh.name = 'isJetties'; jettyMesh.receiveShadow = true; jettyMesh.castShadow = gfx >= 2;
+      scene.add(jettyMesh);
+    }
+  }
+  function clearGhats() {
+    if (jettyMesh) { if (jettyMesh.parent) jettyMesh.parent.remove(jettyMesh); jettyMesh.geometry.dispose(); jettyMesh = null; }
+    for (const b of jettyBoxes) VG.Phys.remove(b);
+    jettyBoxes = []; V.liveGhats = [];
+  }
+
+  // ---------- wakes: foam puffs behind moving boats (one instanced mesh, additive) ----------
+  let wake = null;
+  function wakeInit(scene) {
+    const gfx = +VG.Game.settings.gfx || 0, N = [32, 64, 96, 128][Math.max(0, Math.min(3, gfx))];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    const c = cv.getContext('2d'), gr = c.createRadialGradient(32, 32, 4, 32, 32, 31);
+    gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = gr; c.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.arc(8 + Math.random() * 48, 8 + Math.random() * 48, 2 + Math.random() * 4, 0, 7); c.fill(); }
+    const tex = new THREE.CanvasTexture(cv);
+    const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);
+    const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
+    const im = new THREE.InstancedMesh(g, m, N); im.name = 'isBoatWake'; im.frustumCulled = false; im.count = 0;
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    im.setColorAt(0, new THREE.Color(0, 0, 0));
+    scene.add(im);
+    wake = { im, N, puffs: [], next: 0, m4: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), sc: new THREE.Vector3(), col: new THREE.Color(), up: new THREE.Vector3(0, 1, 0) };
+  }
+  function wakeFrom(v, dt) {
+    if (!wake) return;
+    const sp = Math.abs(v.speed), s = v.spec;
+    if (sp < 1.2 || !v.afloat) return;
+    v.wakeT = (v.wakeT || 0) - dt;
+    if (v.wakeT > 0) return;
+    v.wakeT = Math.max(0.05, 0.5 - sp * 0.03) * (s.ship ? 1.6 : 1);
+    const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), rx = Math.cos(v.yaw), rz = -Math.sin(v.yaw), back = v.speed > 0 ? -1 : 1;
+    for (const side of [-1, 0, 1]) { // two quarter puffs and a stern one; bow spray for fast boats
+      if (wake.puffs.length >= wake.N) wake.puffs.shift();
+      const along = side ? s.len * 0.35 * back : s.len * 0.5 * back;
+      wake.puffs.push({ x: v.pos.x + fx * along + rx * side * s.wid * 0.45, z: v.pos.z + fz * along + rz * side * s.wid * 0.45, vx: rx * side * 0.6 + v.vx * 0.1, vz: rz * side * 0.6 + v.vz * 0.1,
+        r0: s.wid * (side ? 0.5 : 0.8), r1: s.wid * (side ? 2.2 : 1.8) + sp * 0.2, t: 0, life: s.ship ? 9 : 4 + sp * 0.12, a: Math.min(0.85, 0.35 + sp * 0.05) });
+    }
+  }
+  function wakeTick(dt) {
+    if (!wake) return;
+    const W = wake, wave = world && world.sea ? world.sea.heightAt : () => 0;
+    let n = 0;
+    for (let i = W.puffs.length - 1; i >= 0; i--) { const p = W.puffs[i]; p.t += dt; if (p.t > p.life) W.puffs.splice(i, 1); }
+    for (const p of W.puffs) {
+      const k = p.t / p.life, r = p.r0 + (p.r1 - p.r0) * Math.sqrt(k);
+      p.x += p.vx * dt; p.z += p.vz * dt;
+      W.p.set(p.x, wave(p.x, p.z) + 0.06, p.z); W.q.setFromAxisAngle(W.up, p.r0 * 3.1 + p.t * 0.15); W.sc.set(r, 1, r);
+      W.im.setMatrixAt(n, W.m4.compose(W.p, W.q, W.sc));
+      const a = p.a * (1 - k) * Math.min(1, p.t * 4);
+      W.im.setColorAt(n, W.col.setRGB(a, a, a));
+      n++;
+    }
+    W.im.count = n;
+    if (n) { W.im.instanceMatrix.needsUpdate = true; if (W.im.instanceColor) W.im.instanceColor.needsUpdate = true; }
+  }
+
+  // ---------- boat traffic: a few boats sailing between the ghats over open water ----------
+  // routes: a graph of sea points (off every ghat and in a ring round every island), edges only over deep water
+  const BOAT_CAP = [2, 3, 6, 6];
+  let seaNet = null;
+  const traffic = [];
+  function seaGraph() {
+    if (seaNet) return seaNet;
+    const nodes = [], gh = V.liveGhats.length ? V.liveGhats : ghats();
+    for (const g of gh) nodes.push({ x: g.x1 + g.dx * 40, z: g.z1 + g.dz * 40, ghat: g });
+    for (const isl of I.ISLANDS) for (const c of I.coast(isl, 12)) {
+      const dx = c[0] - isl.x, dz = c[1] - isl.z, d = Math.hypot(dx, dz) || 1, x = c[0] + dx / d * 130, z = c[1] + dz / d * 130;
+      if (-I.heightAt(x, z) > 4 && !nearBridge(I, x, z, 25)) nodes.push({ x, z });
+    }
+    const wet = (a, b) => {
+      const L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(L / 12);
+      for (let i = 1; i < n; i++) { const t = i / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; if (-I.heightAt(x, z) < 3) return false; }
+      return true;
+    };
+    for (const a of nodes) a.edges = [];
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j], L = Math.hypot(a.x - b.x, a.z - b.z);
+      if (L < 600 && wet(a, b)) { a.edges.push([b, L]); b.edges.push([a, L]); }
+    }
+    return (seaNet = nodes);
+  }
+  V.seaGraph = seaGraph;
+  function seaRoute(from, to) { // Dijkstra over the sea graph -> [node...]
+    const N = seaGraph(), dist = new Map([[from, 0]]), prev = new Map(), open = [from];
+    while (open.length) {
+      let bi = 0; for (let i = 1; i < open.length; i++) if (dist.get(open[i]) < dist.get(open[bi])) bi = i;
+      const a = open.splice(bi, 1)[0];
+      if (a === to) break;
+      for (const [b, L] of a.edges) { const d = dist.get(a) + L; if (!dist.has(b) || d < dist.get(b)) { if (!dist.has(b)) open.push(b); dist.set(b, d); prev.set(b, a); } }
+    }
+    if (!prev.has(to)) return null;
+    const out = [to]; let c = to; while (prev.has(c)) { c = prev.get(c); out.unshift(c); }
+    return N && out;
+  }
+  V.seaRoute = seaRoute;
+  function pickDest(from) {
+    const ends = seaGraph().filter(n => n.ghat && n !== from && n.edges.length);
+    for (let t = 0; t < 8 && ends.length; t++) { const to = ends[Math.floor(Math.random() * ends.length)]; const r = seaRoute(from, to); if (r && r.length > 1) return r; }
+    return null;
+  }
+  function spawnBoatTraffic(initial) {
+    const G = VG.Game, cam = G.camera.position, ends = seaGraph().filter(n => n.ghat && n.edges.length);
+    if (!ends.length) return null;
+    // start off a ghat: anywhere at the start, out of sight later
+    const ok = ends.filter(n => initial || Math.hypot(n.x - cam.x, n.z - cam.z) > 350);
+    const from = (ok.length ? ok : ends)[Math.floor(Math.random() * (ok.length || ends.length))];
+    const route = pickDest(from); if (!route) return null;
+    const kinds = ['speedboat', 'trawler', 'speedboat', 'nouka', 'trawler', 'ferry'], kind = kinds[traffic.length % kinds.length];
+    const nx = route[1].x - from.x, nz = route[1].z - from.z;
+    const v = spawn(kind, from.x, 0, from.z, Math.atan2(-nx, -nz), { seed: (Math.random() * 1000) | 0 });
+    if (!v) return null;
+    v.boatAI = { route, i: 1, wait: 0, stuck: 0, back: 0, cruise: kind === 'speedboat' ? 0.55 : 0.85 };
+    traffic.push(v);
+    return v;
+  }
+  function releaseBoat(v) {
+    v.boatAI = null;
+    const i = traffic.indexOf(v); if (i >= 0) traffic.splice(i, 1);
+  }
+  const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  function boatAITick(v, dt, near, envo) {
+    const ai = v.boatAI, s = v.spec;
+    if (ai.wait > 0) { // tied up off a ghat: wait, then sail on
+      ai.wait -= dt;
+      if (ai.wait <= 0) { const r = pickDest(ai.route[ai.route.length - 1]); if (r) { ai.route = r; ai.i = 1; } else ai.wait = 10; }
+      if (near < 700) { v.update(dt, { throttle: 0 }); } return;
+    }
+    const tgt = ai.route[ai.i], dx = tgt.x - v.pos.x, dz = tgt.z - v.pos.z, d = Math.hypot(dx, dz);
+    if (d < Math.max(25, s.len)) {
+      if (++ai.i >= ai.route.length) { ai.i = ai.route.length - 1; ai.wait = 15 + Math.random() * 25; }
+      return;
+    }
+    const want = Math.atan2(-dx, -dz), diff = wrapA(want - v.yaw);
+    if (near > 650) { // far away: glide along the route without the full simulation
+      const sp = s.max * ai.cruise * 0.8;
+      v.yaw += clamp(diff, -s.turn * dt, s.turn * dt);
+      v.vx = -Math.sin(v.yaw) * sp; v.vz = -Math.cos(v.yaw) * sp; v.speed = sp;
+      v.pos.x += v.vx * dt; v.pos.z += v.vz * dt; v.pos.y = -s.draft;
+      if (near < 1600) place(v);
+      return;
+    }
+    let thr = ai.cruise * (1 - Math.min(0.6, Math.abs(diff) / 2)), st = clamp(-diff * 2.5, -1, 1);
+    if (ai.back > 0) { ai.back -= dt; thr = -0.8; st = -st; }
+    else if (Math.abs(v.speed) < 0.6) { ai.stuck += dt; if (ai.stuck > 5) { ai.stuck = 0; ai.back = 3; ai.knocks = (ai.knocks || 0) + 1; } }
+    else ai.stuck = Math.max(0, ai.stuck - dt);
+    if (ai.knocks > 3 && near > 200) { v.pos.x = tgt.x; v.pos.z = tgt.z; ai.knocks = 0; } // hopelessly stuck: skip ahead out of sight
+    v.update(dt, { throttle: thr, steer: st });
+    if (near < 300) wakeFrom(v, dt);
+  }
 
   // ---------- islands hooks ----------
   I.hooks.push({
@@ -1597,13 +1871,23 @@
         if (!KINDS[sp.kind].boat && !VG.Phys.fits(sp.x, y + 0.3, sp.z, 1.2, 1.5)) continue; // something already there
         spawn(sp.kind, sp.x, y, sp.z, sp.yaw, { seed: sp.seed });
       }
+      buildGhats(w.scene);
+      wakeInit(w.scene);
+      seaNet = null; traffic.length = 0;
+      const cap = BOAT_CAP[Math.max(0, Math.min(3, +VG.Game.settings.gfx || 0))];
+      for (let i = 0; i < cap; i++) VG.safe('boat-traffic', () => spawnBoatTraffic(true));
       // show vehicles on the radar
       I.radarExtra = (I.radarExtra || []).filter(f => !f.vehicles);
       const dots = (c, G, k) => {
         for (const v of V.list) {
           if (v === G.driving) continue;
           const x = v.pos.x, z = v.pos.z;
-          c.fillStyle = v.spec.boat ? '#7fd0ff' : '#e6e6e6';
+          if (v.spec.boat) { // a little hull pointing the way it faces
+            const sz = (v.spec.ship ? 7 : 5) / k, fx = -Math.sin(v.yaw) * sz, fz = -Math.cos(v.yaw) * sz, rx = -fz * 0.45, rz = fx * 0.45;
+            c.fillStyle = '#7fd0ff'; c.beginPath(); c.moveTo(x + fx, z + fz); c.lineTo(x - fx + rx, z - fz + rz); c.lineTo(x - fx - rx, z - fz - rz); c.closePath(); c.fill();
+            continue;
+          }
+          c.fillStyle = '#e6e6e6';
           c.fillRect(x - 2.5 / k * 0.6, z - 2.5 / k * 0.6, 5 / k * 0.6, 5 / k * 0.6);
         }
       };
@@ -1614,17 +1898,34 @@
       const G = VG.Game;
       if (G && G.driving) exit(G.driving, true);
       for (const v of V.list.slice()) V.remove(v);
-      V.list = []; world = null; stopEngine();
+      V.list = []; stopEngine();
+      clearGhats(); traffic.length = 0; seaNet = null;
+      if (wake) { wake.im.parent && wake.im.parent.remove(wake.im); wake.im.geometry.dispose(); wake.im.material.map.dispose(); wake.im.material.dispose(); wake = null; }
+      world = null;
       document.body.classList.remove('driving');
     },
     tick(dt, real, G) {
       const cam = G.camera.position;
       const night = /night|dusk|dawn/i.test(G.wx || '');
       if (night !== scNight) { scNight = night; V.scLights(night); }
-      for (const v of V.list) {
+      wakeTick(dt);
+      // boat traffic: top up to the cap now and then (stolen or sunk boats are replaced out of sight)
+      const cap = BOAT_CAP[Math.max(0, Math.min(3, +G.settings.gfx || 0))];
+      for (let i = traffic.length - 1; i >= 0; i--) if (traffic[i].removed || traffic[i].health <= 0) traffic.splice(i, 1);
+      bTop = (bTop || 0) - dt;
+      if (bTop <= 0) { bTop = 20; if (traffic.length < cap) VG.safe('boat-traffic', () => spawnBoatTraffic(false)); else if (traffic.length > cap) { const v = traffic.pop(); if (!v.driver) V.remove(v); } }
+      let envo = null;
+      for (let li = 0; li < V.list.length; li++) {
+        const v = V.list[li];
         // simulate vehicles that are moving or afloat; parked cars sleep
         const near = Math.hypot(v.pos.x - cam.x, v.pos.z - cam.z);
-        v.group.visible = near < (v.spec.boat ? 900 : 600);
+        v.group.visible = near < (v.spec.ship ? 1800 : v.spec.boat ? 800 : 600);
+        if (v.boatAI && v !== G.driving) { VG.safe('boat-ai', () => boatAITick(v, dt, near)); continue; }
+        // a moored boat that nobody touched only bobs on the swell (close by), no full step
+        if (v.spec.boat && v !== G.driving && !v.driver && Math.hypot(v.vx, v.vz) < 0.05 && !v.knock) {
+          if (near < 260 && v.group.visible) { envo = envo || env(); floatOn(v, dt, envo); place(v); }
+          continue;
+        }
         const wv = near < 160 || v === G.driving; // wheels are separate meshes: only close up
         if (v.wheelsShown !== wv) { v.wheelsShown = wv; for (const w of v.wheels) w.pivot.visible = wv; }
         if (v.fx) { v.fx.tyre.visible = v.fx.rim.visible = wv; if (v !== G.driving && ((v.fx.morph && (v.doorT || v.doorWant || v.wingT)) || (v.fx.rider && v.fx.rider.visible !== !!(v.driver || v.lifeAI)))) scAnim(v); }
@@ -1649,7 +1950,7 @@
   // tiny helper for other modules: spawn next to a point, on the road side when possible
   V.spawnNear = function (kind, x, z, yaw) {
     if (KINDS[kind] && KINDS[kind].boat) {
-      const ws = waterSpotNear(x, z, 1.5);
+      const ws = waterSpotNear(x, z, Math.max(1.5, KINDS[kind].draft + 1));
       return ws ? spawn(kind, ws[0], 0, ws[1], ws[2]) : null;
     }
     for (let r = 0; r < 30; r += 3) for (let a = 0; a < 6.28; a += 0.8) {

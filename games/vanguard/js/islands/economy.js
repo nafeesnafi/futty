@@ -101,7 +101,9 @@
     ] },
     boats: { name: 'Ghat Boat Traders', bn: 'ঘাট নৌকা বিপণি', kind: 'dealer', greet: ['ভালো নৌকা, মজবুত ইঞ্জিন!', 'Good boats, strong engines!'], items: [
       { id: 'veh-speedboat', name: 'Speedboat', bn: 'স্পিডবোট', price: 25000, vehicle: 'speedboat', lock: true },
-      { id: 'veh-trawler', name: 'Fishing trawler', bn: 'মাছ ধরার ট্রলার', price: 20000, vehicle: 'trawler', lock: true }
+      { id: 'veh-trawler', name: 'Fishing trawler', bn: 'মাছ ধরার ট্রলার', price: 20000, vehicle: 'trawler', lock: true },
+      { id: 'veh-nouka', name: 'Country boat (nouka, with boatman)', bn: 'নৌকা (মাঝি সহ)', price: 6000, vehicle: 'nouka' },
+      { id: 'veh-ferry', name: 'Ghat ferry', bn: 'ঘাটের ফেরি', price: 90000, vehicle: 'ferry' }
       ,{ id: 'veh-dinghy', name: 'Rent a speedboat for a ride', bn: 'স্পিডবোট ভাড়া', price: 400, rent: 'speedboat' },
     ] },
     atm: { name: 'Padma Bank ATM', bn: 'পদ্মা ব্যাংক এটিএম', kind: 'atm', items: [] },
