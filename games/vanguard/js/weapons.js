@@ -860,7 +860,7 @@
     pistol: { cant: 0.1, flash: 0.17, elbowR: [0.07, -0.3, 0.3] },
     shotgun: { cant: 0.14, flash: 0.4 }, lmg: { cant: 0.12, flash: 0.3, elbowL: [-0.3, -0.33, 0.0] },
     rpg: { cant: 0.08, flash: 0.55, elbowR: [0.12, -0.3, 0.42], elbowL: [-0.3, -0.36, 0.0] },
-    knife: { cant: 0, flash: 0, noLeft: true, rest: [-0.95, 0.2, -0.35], restP: [-0.05, 0.07, -0.05], elbowR: [0.12, -0.34, 0.32] },
+    knife: { cant: 0, flash: 0, noLeft: true, rest: [-0.4, 0.15, -0.3], restP: [-0.03, 0.03, -0.04], elbowR: [0.12, -0.42, 0.3] },
     frag: { cant: 0, flash: 0, noLeft: true, pose: LOOSE_POSE, rest: [-0.25, 0.1, -0.2], restP: [0, -0.02, 0.04], elbowR: [0.12, -0.34, 0.32] },
     smoke: { cant: 0, flash: 0, noLeft: true, pose: LOOSE_POSE, rest: [-0.25, 0.1, -0.2], restP: [0, -0.02, 0.04], elbowR: [0.12, -0.34, 0.32] },
   };
