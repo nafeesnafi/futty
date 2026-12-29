@@ -575,7 +575,7 @@
     root2.innerHTML = '<canvas></canvas><div class="top"><b>নীল সাগর · NIL SAGAR</b><span>Drag to pan · wheel or pinch to zoom · click to set a waypoint · right-click clears · M / Esc closes</span></div>'
       + '<div class="btns"><button data-a="me">◎ Me</button><button data-a="clear">✕ Waypoint</button><button data-a="close">Close [M]</button></div>'
       + '<div class="legend">' + [['hospital', 'Hospital · হাসপাতাল'], ['armory', 'Armory · অস্ত্রাগার'], ['garage', 'Garage · গ্যারেজ'], ['safehouse', 'Safehouse · নিরাপদ ঘর'],
-        ['shop', 'Shops · দোকান'], ['pier', 'Ghat · ঘাট'], ['airport', 'Airport · বিমানবন্দর'], ['aerd', 'AERD · এআরডি']].map(([k, t]) => '<div><i style="color:' + ICON[k][0] + '">' + ICON[k][1] + '</i>' + t + '</div>').join('') + '</div>'
+        ['shop', 'Shops · দোকান'], ['pier', 'Ghat, boats · নৌকা ঘাট'], ['airport', 'Airport · বিমানবন্দর'], ['aerd', 'AERD · এআরডি']].map(([k, t]) => '<div><i style="color:' + ICON[k][0] + '">' + ICON[k][1] + '</i>' + t + '</div>').join('') + '</div>'
       + '<div class="info"></div>';
     document.body.appendChild(root2);
     cv = root2.querySelector('canvas'); ctx = cv.getContext('2d'); infoEl = root2.querySelector('.info');
@@ -657,7 +657,13 @@
     const V = VG.Vehicles;
     if (V && V.list) for (const veh of V.list) {
       if (veh === G.driving) continue;
-      c.fillStyle = veh.spec && veh.spec.boat ? '#7fd0ff' : '#f2f2f2';
+      if (veh.spec && veh.spec.boat) { // boats and ships: a small hull pointing the way it faces, outlined
+        const sz = (veh.spec.ship ? 9 : 6) / k, fx = -Math.sin(veh.yaw) * sz, fz = -Math.cos(veh.yaw) * sz, rx = -fz * 0.5, rz = fx * 0.5;
+        c.beginPath(); c.moveTo(veh.pos.x + fx, veh.pos.z + fz); c.lineTo(veh.pos.x - fx * 0.8 + rx, veh.pos.z - fz * 0.8 + rz); c.lineTo(veh.pos.x - fx * 0.8 - rx, veh.pos.z - fz * 0.8 - rz); c.closePath();
+        c.fillStyle = '#7fd0ff'; c.fill(); c.lineWidth = 1.5 / k; c.strokeStyle = '#06222c'; c.stroke();
+        continue;
+      }
+      c.fillStyle = '#f2f2f2';
       c.fillRect(veh.pos.x - 3 / k, veh.pos.z - 3 / k, 6 / k, 6 / k);
     }
     c.restore();
