@@ -517,7 +517,7 @@
   function buildMela(s) {
     const y0 = I.heightAt(s.x, s.z), bd = new Bd(s, y0), gl = new Bd(s, y0), grp = newGroup(s, y0), gfx = R.gfx;
     // ground: a trodden dirt square, bunting poles, stalls
-    groundPatch(bd, 84, 76, C.dirt);
+    groundPatch(bd, 84, 76, [0.3, 0.2, 0.11]);
     const aw = [C.red, C.yellow, C.green, C.pink, C.orange, C.blue];
     for (let i = 0; i < 6; i++) stall(bd, -30 + i * 12, 32, aw[i], PI);
     for (let i = 0; i < 3; i++) stall(bd, -36, -24 + i * 9, aw[(i + 3) % 6], -PI / 2);
@@ -601,7 +601,7 @@
   // ---------- stunt park: ramps (drivable: I.groundAt is wrapped), a table-top, a hoop, fences ----------
   function buildStunt(s) {
     const y0 = stuntBase(), bd = new Bd(s, y0), gl = new Bd(s, y0), grp = newGroup(s, y0);
-    groundPatch(bd, 2 * s.r, 2 * s.r, [0.4, 0.38, 0.36]);
+    groundPatch(bd, 2 * s.r, 2 * s.r, [0.13, 0.13, 0.13]);
     RAMPS.forEach((r, ri) => { const rb = RLIST[ri].y0 - y0; // prism along the ramp: sampled profile, both sides and the top
       const n = 12, c = Math.cos(r.yaw), sn = Math.sin(r.yaw);
       for (let i = 0; i < n; i++) {
