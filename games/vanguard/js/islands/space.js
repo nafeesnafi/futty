@@ -497,7 +497,7 @@
     emb.position.y = 52.0; P.cap.add(emb);
     // re-entry plasma around the base of the capsule, parachutes on top
     P.plasma = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), mats().plasma); P.plasma.name = 'isSpacePlasma';
-    P.plasma.scale.set(3.0, 4.6, 3.0); P.plasma.position.y = 51.2; P.plasma.visible = false; P.plasma.renderOrder = 8; P.cap.add(P.plasma);
+    P.plasma.scale.set(2.5, 2.0, 2.5); P.plasma.position.y = 50.3; P.plasma.visible = false; P.plasma.renderOrder = 8; P.cap.add(P.plasma);
     P.drogue = partMesh(G0.chuteD, 'isSpaceDrogue'); P.drogue.position.y = 57; P.drogue.visible = false; P.cap.add(P.drogue);
     P.mains = new THREE.Group(); P.mains.position.y = 57; P.mains.visible = false; P.cap.add(P.mains);
     for (let i = 0; i < 3; i++) { const m = partMesh(G0.chuteM, 'isSpaceMain'); m.rotation.z = (i - 1) * 0.38; m.rotation.x = i === 1 ? 0.3 : -0.12; P.mains.add(m); }
@@ -516,7 +516,7 @@
     p.push(box(4.2, 2.4, 9, 0, 1.2, 0, 0x4d4a46)); // deflector wedge (the exhaust leaves north and south)
     for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; p.push(box(0.6, 1.4, 0.6, Math.cos(a) * 5.2, MOUNT + 0.7, Math.sin(a) * 5.2, 0x3d3d3d)); }
     // service tower: 9 m square lattice, 74 m, north of the rocket (z +), arms at the capsule and the core
-    const tz = 13, T = 74, RD = 0x9c2a1f;
+    const tz = -13, T = 74, RD = 0x9c2a1f; // north of the rocket (-z): the south side stays open for the view
     for (const [dx, dz] of [[-4.5, -4.5], [4.5, -4.5], [-4.5, 4.5], [4.5, 4.5]]) mp.push(box(0.7, T, 0.7, dx, T / 2, tz + dz, RD));
     for (let h = 4; h < T; h += 5) {
       mp.push(box(9.6, 0.4, 0.5, 0, h, tz - 4.5, RD), box(9.6, 0.4, 0.5, 0, h, tz + 4.5, RD), box(0.5, 0.4, 9.6, -4.5, h, tz, RD), box(0.5, 0.4, 9.6, 4.5, h, tz, RD));
@@ -524,14 +524,14 @@
     }
     mp.push(box(10.5, 0.6, 10.5, 0, T, tz, 0x5a5a5a), box(0.25, 9, 0.25, 0, T + 4.5, tz, 0xcccccc)); // roof, lightning rod
     mp.push(box(3, 3, 3, 0, 1.5, tz, 0x6a6e72)); // lift house
-    for (const h of [MOUNT + 18, MOUNT + 36]) mp.push(box(1.2, 0.8, tz - 6.6, 0, h, (tz + 2.3) / 2 + 2.6, 0x6a6e72)); // umbilical arms
+    for (const h of [MOUNT + 18, MOUNT + 36]) mp.push(box(1.2, 0.8, 6.3, 0, h, -5.35, 0x6a6e72)); // umbilical arms
     gl.push(box(0.6, 0.6, 0.6, 0, T + 9.2, tz, 0xff2a1a));
     const g = new THREE.Group(); g.name = 'isSpacePad'; g.position.set(s.x, y, s.z);
     const a = partMesh(merge(p), 'isSpaceMount'), b = partMesh(merge(mp), 'isSpaceTower', true), c = new THREE.Mesh(merge(gl), mats().glow);
     c.name = 'isSpaceBeacon'; g.add(a, b, c);
     // crew access arm: swings away before ignition (pivot at the tower)
-    const arm = new THREE.Group(); arm.position.set(0, MOUNT + 54.2, tz - 4.5);
-    arm.add(partMesh(merge([box(1.8, 2.4, 6.4, 0, 0, -3.2, 0xd8d8d4), box(2.0, 0.3, 6.6, 0, -1.3, -3.3, 0x6a6e72)]), 'isSpaceArm', true));
+    const arm = new THREE.Group(); arm.position.set(0, MOUNT + 54.2, tz + 4.5);
+    arm.add(partMesh(merge([box(1.8, 2.4, 6.4, 0, 0, 3.2, 0xd8d8d4), box(2.0, 0.3, 6.6, 0, -1.3, 3.3, 0x6a6e72)]), 'isSpaceArm', true));
     g.add(arm);
     scene.add(g);
     // colliders: tower, mount (the rocket itself gets one while it stands there)
@@ -644,12 +644,12 @@
           // light
           vec3 N = normalize(vN), V = normalize(cameraPosition - vW), L = normalize(sunDir);
           float ndl = dot(N, L), day = smoothstep(-0.1, 0.15, ndl);
-          vec3 col = alb * (max(ndl, 0.0) * 2.4 + 0.02);
-          col += sea * pow(max(dot(reflect(-L, N), V), 0.0), 80.0) * vec3(2.4, 2.1, 1.7) * day;
+          vec3 col = alb * (max(ndl, 0.0) * 1.35 + 0.012);
+          col += sea * pow(max(dot(reflect(-L, N), V), 0.0), 80.0) * vec3(1.5, 1.3, 1.05) * day;
           #if CLOUDS
           float cl = smoothstep(0.52, 0.78, fbm(n * 5.5 + vec3(uT * 0.004, 0.0, uT * 0.002)) * 0.75 + fbm(n * 21.0) * 0.25);
           cl *= 1.0 - pole * 0.5;
-          col = mix(col, vec3(1.0) * (max(ndl, 0.0) * 2.2 + 0.015), cl * 0.92);
+          col = mix(col, vec3(0.95, 0.96, 1.0) * (max(ndl, 0.0) * 1.15 + 0.01), cl * 0.88);
           #else
           float cl = 0.0;
           #endif
@@ -660,7 +660,7 @@
           float tw = smoothstep(-0.12, 0.0, ndl) * smoothstep(0.22, 0.0, ndl);
           col += tw * vec3(0.5, 0.18, 0.05) * 0.5;
           float fr = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-          col = mix(col, vec3(0.3, 0.55, 1.2) * (0.1 + 1.3 * day), clamp(fr * 0.85 + 0.06 * day, 0.0, 1.0));
+          col = mix(col, vec3(0.14, 0.3, 0.75) * (0.05 + 0.9 * day), clamp(fr * 0.6 + 0.05 * day, 0.0, 1.0));
           gl_FragColor = vec4(col, uFade);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -681,7 +681,7 @@
           vec3 cp = ro + rd * max(tca, 0.0), nrm = normalize(cp - center);
           float sl = smoothstep(-0.25, 0.3, dot(nrm, normalize(sunDir)));
           float mie = pow(max(dot(rd, normalize(sunDir)), 0.0), 10.0);
-          vec3 c = (vec3(0.16, 0.36, 1.0) * 1.5 + vec3(1.0, 0.55, 0.25) * mie * 0.9) * dens * sl;
+          vec3 c = (vec3(0.16, 0.36, 1.0) * 0.95 + vec3(1.0, 0.55, 0.25) * mie * 0.7) * dens * sl;
           gl_FragColor = vec4(c, 1.0);
         }`,
       side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
@@ -838,7 +838,7 @@
     if (c) {
       c.driver = null;
       let x = c.pos.x + 4, z = c.pos.z, y = Math.max(I.groundAt(x, z, c.pos.y + 2), -1.3);
-      if (c.phase === 'count' || c.phase === 'pad') { x = S.pad.x + 6; z = S.pad.z + S.pad.tz - 7; y = I.groundAt(x, z, S.pad.y + 3); }
+      if (c.phase === 'count' || c.phase === 'pad') { x = S.pad.x + 7.5; z = S.pad.z + S.pad.tz; y = I.groundAt(x, z, S.pad.y + 3); }
       if (p && !force) { p.pos.set(x, y + 0.05, z); p.vel.set(0, 0, 0); p.pitch = 0; }
     }
     const f = S.flight;
@@ -960,7 +960,7 @@
           f.phase = 'splash'; c.phase = 'splash';
           banner(water ? 'SPLASHDOWN · সাগরে অবতরণ' : 'TOUCHDOWN · অবতরণ', 'WELCOME HOME, SHAPLA · [F] OPEN THE HATCH');
           say(water ? 'স্প্ল্যাশডাউন! ঘরে স্বাগতম, শাপলা।' : 'অবতরণ সম্পন্ন! ঘরে স্বাগতম।', 'Splashdown! Welcome home, Shapla.');
-          if (water && VG.IslandPhys && VG.IslandPhys.splash) VG.IslandPhys.splash(c.pos.x, 0, c.pos.z, 6);
+          if (water && VG.IslandPhys && VG.IslandPhys.splash) VG.IslandPhys.splash(c.pos.x, 0, c.pos.z, 3);
           splashFx(c);
           S.saved.splash++; writeSave(); xp(f.flags.orbit ? 800 : 300, 'Home'); break;
         }
@@ -1165,7 +1165,8 @@
       if (o === P.up || o === P.core) { v.x -= ax * 4; v.y -= ay * 4; }
       if (o === P.les) { v.x += ax * 30; v.y += ay * 30; }
       S.debris.push({ obj: m, v, w: { x: rnd(-0.4, 0.4), y: rnd(-0.2, 0.2), z: rnd(-0.6, 0.6) * (o === P.fl || o === P.fr ? 2 : 1) }, t: 0, space: S.inSpace, les: o === P.les });
-      if (S.parts) for (let i = 0; i < 14; i++) S.parts.smoke.emit(tmpV.x + rnd(-2, 2), tmpV.y + rnd(-3, 3), tmpV.z + rnd(-2, 2), rnd(-6, 6), rnd(-6, 6), rnd(-6, 6), rnd(2, 4), 4, 14, 0.92, 0.92, 0.9, 0.55, 0.8, 0);
+      if (S.parts && !S.inSpace) for (let i = 0; i < 10; i++) S.parts.smoke.emit(tmpV.x + rnd(-2, 2), tmpV.y + rnd(-3, 3), tmpV.z + rnd(-2, 2), rnd(-6, 6), rnd(-6, 6), rnd(-6, 6), rnd(1.5, 3), 3, 10, 0.92, 0.92, 0.9, 0.5, 0.8, 0);
+      else if (S.parts) for (let i = 0; i < 6; i++) S.parts.fire.emit(tmpV.x + rnd(-1, 1), tmpV.y + rnd(-1, 1), tmpV.z + rnd(-1, 1), rnd(-8, 8), rnd(-8, 8), rnd(-8, 8), rnd(0.15, 0.3), 1, 3, 1, 0.8, 0.5, 0.6, 0.5, 0); // pyro flash
     }
     if (VG.FX) VG.FX.shake = Math.max(VG.FX.shake || 0, 0.5);
     beep(180, 0.3, 0.2);
@@ -1222,10 +1223,10 @@
     // re-entry: plasma sheath and a burning trail
     const heat = f.heat || 0;
     P.plasma.visible = heat > 0.04 && f.stage === 3;
-    m.plasma.uniforms.uI.value = clamp(heat, 0, 1.4);
+    m.plasma.uniforms.uI.value = clamp(heat * 0.7, 0, 0.9);
     if (P.plasma.visible && parts) {
       const ax = Math.sin(f.ang), ay = Math.cos(f.ang), base = S.inSpace ? O : c.pos;
-      emitN(90 * heat * Q, dt, () => parts.fire.emit(base.x - ax * 3 + rnd(-1.5, 1.5), base.y - ay * 3 + rnd(-1.5, 1.5), base.z + rnd(-1.5, 1.5), ax * rnd(30, 70) + rnd(-5, 5), ay * rnd(30, 70) + rnd(-5, 5), rnd(-5, 5), rnd(0.4, 0.9), 3, 12, 1, 0.55, 0.35, 0.8, 0.5, 0));
+      emitN(45 * heat * Q, dt, () => parts.fire.emit(base.x - ax * 1.5 + rnd(-1.2, 1.2), base.y - ay * 1.5 + rnd(-1.2, 1.2), base.z + rnd(-1.2, 1.2), ax * rnd(50, 90) + rnd(-4, 4), ay * rnd(50, 90) + rnd(-4, 4), rnd(-4, 4), rnd(0.3, 0.6), 1.5, 5, 1, 0.42, 0.3, 0.35, 0.4, 0));
       if (VG.FX) VG.FX.shake = Math.max(VG.FX.shake || 0, heat * 0.4);
     }
     P.drogue.visible = f.chute === 1 && f.phase !== 'splash';
@@ -1235,7 +1236,7 @@
   function splashFx(c) {
     c.floatY = -1.8; c.floatT = 0;
     const p = S.parts; if (!p) return;
-    for (let i = 0; i < 60; i++) { const a = Math.random() * 6.283, sp = rnd(4, 14); p.smoke.emit(c.pos.x + Math.cos(a) * 2, 0.4, c.pos.z + Math.sin(a) * 2, Math.cos(a) * sp, rnd(4, 12), Math.sin(a) * sp, rnd(1.5, 3), 2, 7, 0.95, 0.97, 1, 0.8, 1.2, -6); }
+    for (let i = 0; i < 30; i++) { const a = Math.random() * 6.283, sp = rnd(4, 12); p.smoke.emit(c.pos.x + Math.cos(a) * 2.2, 0.4, c.pos.z + Math.sin(a) * 2.2, Math.cos(a) * sp, rnd(4, 10), Math.sin(a) * sp, rnd(0.8, 1.6), 1.5, 4, 0.95, 0.97, 1, 0.7, 1.2, -9); }
   }
   function crashCraft(c, f) {
     const G = VG.Game;
@@ -1309,9 +1310,10 @@
       if (cnt > 0) { beep(cnt <= 3 ? 1100 : 880, 0.12, 0.12); if (cnt === 5) say('পাঁচ... চার... তিন... দুই... এক...', 'Five, four, three, two, one...'); }
     }
     if (f.phase === 'ignite') H.cd.textContent = f.t > 2 ? 'LIFTOFF' : 'IGNITION';
+    else if (cnt < 0 && H.cd.style.opacity !== '0') H.cd.style.opacity = '0';
     const met = f.phase === 'count' ? 'T-' + Math.ceil(STG.COUNT - f.t) : 'T+' + String(Math.floor(f.met / 60)).padStart(2, '0') + ':' + String(Math.floor(f.met % 60)).padStart(2, '0');
     const modeName = { ascent: 'ASCENT', coast: 'COAST', circ: 'CIRCULARISE', deorbit: 'DEORBIT', entry: 'RE-ENTRY', rdv: 'RENDEZVOUS', idle: 'MANUAL' }[f.mode] || f.mode;
-    const ap = f.auto || f.mode === 'rdv' || f.mode === 'deorbit' || f.mode === 'entry' ? '<b style="color:#7dffb4">AUTO · ' + modeName + '</b>' : '<b style="color:#ffd27d">' + (f.hold ? 'HOLD ' + f.hold.toUpperCase() : 'MANUAL') + '</b>';
+    const ap = (f.auto && f.mode !== 'idle') || f.mode === 'rdv' || f.mode === 'deorbit' || f.mode === 'entry' ? '<b style="color:#7dffb4">AUTO · ' + modeName + '</b>' : '<b style="color:#ffd27d">' + (f.hold ? 'HOLD ' + f.hold.toUpperCase() : 'MANUAL') + '</b>';
     const stg = ['BOOSTERS + CORE', 'CORE STAGE', 'UPPER STAGE', 'SHAPLA CAPSULE'][f.stage];
     let s = `<div style="display:flex;justify-content:space-between;color:#9fe9c4"><b>AERD PADMA-1</b><span>${met}</span></div>`;
     s += `<div style="font-size:26px;font-weight:800;color:#fff;margin:2px 0">${km(f.alt)}<small style="font-size:12px;opacity:.7"> KM</small> <span style="font-size:18px">${Math.round(f.speed)}<small style="font-size:12px;opacity:.7"> M/S</small></span></div>`;
@@ -1414,7 +1416,7 @@
       S.farBase = w.G && w.G.camera ? w.G.camera.far : 2600;
       newCraft();
       const pad = S.pad;
-      S.removeUse = I.use({ r: 10, h: 4, label: 'Board AERD Padma-1 to orbit · পদ্মা-১ রকেটে মহাকাশে', at: () => [pad.x + 4, pad.y + 1, pad.z + pad.tz - 6.5],
+      S.removeUse = I.use({ r: 10, h: 4, label: 'Board AERD Padma-1 to orbit · পদ্মা-১ রকেটে মহাকাশে', at: () => [pad.x + 7, pad.y + 1, pad.z + pad.tz],
         ok: () => !!S.craft && !S.flight && S.craft.phase === 'pad', fn: (p) => board(p) });
     },
     stop() {

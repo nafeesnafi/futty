@@ -293,7 +293,7 @@
       intro: { bn: 'পদ্মা-১ তৈরি। শাপলা ক্যাপসুলে চড়ে কক্ষপথে যাও, তারপর সাগরে নেমে আসো!', en: 'Padma-1 is ready. Fly the Shapla capsule to orbit, then splash down in the sea!' },
       outro: { bn: 'নীল সাগরের প্রথম নভোচারী! পুরো দেশ তোমাকে নিয়ে গর্বিত।', en: 'The first astronaut of Nil Sagar! The whole country is proud of you.' },
       steps: [
-        { type: 'goto', r: 18, time: 300, at: [I.LAUNCH.x + 24, I.LAUNCH.z - 27], en: 'Go to the Padma-1 service tower', bn: 'পদ্মা-১ সার্ভিস টাওয়ারে যান' },
+        { type: 'goto', r: 18, time: 300, at: [I.LAUNCH.x + 27, I.LAUNCH.z - 47], en: 'Go to the Padma-1 service tower', bn: 'পদ্মা-১ সার্ভিস টাওয়ারে যান' },
         { type: 'launch', time: 180, en: 'Board Padma-1 and lift off', bn: 'পদ্মা-১-এ চড়ে উৎক্ষেপণ করুন' },
         { type: 'orbit', time: 1200, en: 'Reach orbit (periapsis above 70 km)', bn: 'কক্ষপথে পৌঁছান (পেরিয়াপসিস ৭০ কিমির উপরে)' },
         { type: 'splash', time: 2400, en: 'Come home: deorbit (B) and splash down', bn: 'ঘরে ফিরুন: ডিঅরবিট (B) করে সাগরে নামুন' },
