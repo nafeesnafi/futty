@@ -522,6 +522,9 @@
       L.sunCol.copy(sun.color); L.sunI = sun.intensity; L.night = false; L.exposure = 1;
     } else { L.sunI = 0; L.night = true; L.exposure = 1; }
     if (L.sunDir.y < -0.05) L.sunI = 0;
+    // [space] a scene can ask for no haze at all (the space view, the island world seen from high up) and bring its own sun
+    const nf = scene.userData && scene.userData.vgNoFog;
+    if (nf) { L.exp2 = 0; L.linNear = L.linFar = 0; if (nf.sunDir) { L.sunDir.copy(nf.sunDir); L.sunCol.copy(nf.sunCol); L.sunI = nf.sunI; L.night = false; } }
   }
 
   // drop-in replacement for the two renderer.render calls in the frame loop
@@ -565,7 +568,7 @@
       s.projXY.value.set(camera.projectionMatrix.elements[0], camera.projectionMatrix.elements[5]);
       pass(mats.ssao, rtAO);
     }
-    PP.stats.vol = !!(Q.vol && mats.vol);
+    PP.stats.vol = !!(Q.vol && mats.vol) && !(scene.userData && scene.userData.vgNoFog); // [space] no fog to light up there
     a.useVol.value = 0; a.cNear.value = camera.near; a.cFar.value = camera.far;
     if (PP.stats.vol) volume(camera, G, L.night ? 0.12 : 1, now);
     // world: AO + reflections + aerial perspective
