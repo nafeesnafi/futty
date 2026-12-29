@@ -117,7 +117,7 @@
     { lx: -22, lz: -40, yaw: PI / 2, w: 8, len: 12, h: 2.6, kind: 'kicker' },
     { lx: 22, lz: -40, yaw: -PI / 2, w: 8, len: 12, h: 2.6, kind: 'kicker' },
   ];
-  const HOOP = { lx: 30, lz: 6, y: 9.5, r: 4.2 };
+  const HOOP = { lx: 30, lz: 16, y: 5.8, r: 4.2 }; // on the flight path off the big kicker
   const stuntBase = () => I.heightAt(byId.stunt.x, byId.stunt.z);
   function rampList() {
     const s = byId.stunt, y0 = stuntBase();
@@ -129,9 +129,9 @@
   // ramp profile along u (0 at the low end, len at the high end / far end), returns the height above the base
   function rampH(r, u) {
     if (r.kind === 'kicker') return u < 0 || u > r.len ? -1 : r.h * Math.pow(u / r.len, 1.4);
-    const up = r.len * 0.3; // table: 30% up, 40% flat, 30% down
-    if (u < 0 || u > r.len) return -1;
-    return u < up ? r.h * u / up : u > r.len - up ? r.h * (r.len - u) / up : r.h;
+    const up = r.len * 0.3; // table: 30% up, then flat to a drop-off (a gap jump)
+    if (u < 0 || u > r.len * 0.8) return -1;
+    return u < up ? r.h * u / up : r.h;
   }
   const SB = (() => { const s = byId.stunt; return { x0: s.x - s.r, x1: s.x + s.r, z0: s.z - s.r, z1: s.z + s.r }; })();
   function rampAt(x, z) {
