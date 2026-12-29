@@ -287,6 +287,18 @@
         { type: 'touchdown', time: 240, en: 'Eject, open the parachute and land safely', bn: 'বেরিয়ে প্যারাশুট খুলে নিরাপদে নামুন' },
       ],
     },
+    { // [space] js/islands/space.js: the Padma-1 heavy rocket (step types 'orbit' and 'splash' read the craft's phase)
+      id: 'orbit', title: 'Shapla to Orbit', bn: 'শাপলা কক্ষপথে', level: 1, needs: ['space'], xp: 2500, money: 5000,
+      giver: { en: 'Flight Director Nusrat', bn: 'ফ্লাইট ডিরেক্টর নুসরাত', role: 'flight director', at: [Z.aerd.x + 52, Z.aerd.z - 30], color: 0xe8f0ff },
+      intro: { bn: 'পদ্মা-১ তৈরি। শাপলা ক্যাপসুলে চড়ে কক্ষপথে যাও, তারপর সাগরে নেমে আসো!', en: 'Padma-1 is ready. Fly the Shapla capsule to orbit, then splash down in the sea!' },
+      outro: { bn: 'নীল সাগরের প্রথম নভোচারী! পুরো দেশ তোমাকে নিয়ে গর্বিত।', en: 'The first astronaut of Nil Sagar! The whole country is proud of you.' },
+      steps: [
+        { type: 'goto', r: 18, time: 300, at: [I.LAUNCH.x + 24, I.LAUNCH.z - 27], en: 'Go to the Padma-1 service tower', bn: 'পদ্মা-১ সার্ভিস টাওয়ারে যান' },
+        { type: 'launch', time: 180, en: 'Board Padma-1 and lift off', bn: 'পদ্মা-১-এ চড়ে উৎক্ষেপণ করুন' },
+        { type: 'orbit', time: 1200, en: 'Reach orbit (periapsis above 70 km)', bn: 'কক্ষপথে পৌঁছান (পেরিয়াপসিস ৭০ কিমির উপরে)' },
+        { type: 'splash', time: 2400, en: 'Come home: deorbit (B) and splash down', bn: 'ঘরে ফিরুন: ডিঅরবিট (B) করে সাগরে নামুন' },
+      ],
+    },
   ];
   M.MISSIONS = MISSIONS;
   M.byId = {}; for (const m of MISSIONS) M.byId[m.id] = m;
@@ -353,6 +365,8 @@
       }
       case 'launch': return ctx.veh && ctx.veh.cls === 'rocket' && (ctx.veh.phase === 'climb' || ctx.veh.phase === 'gone') ? advance(run, m) : '';
       case 'touchdown': return run.stepT > 2 && !ctx.veh && ctx.grounded ? advance(run, m) : '';
+      case 'orbit': return ctx.veh && ctx.veh.phase === 'orbit' ? advance(run, m) : ''; // [space]
+      case 'splash': return ctx.veh && ctx.veh.kind === 'padma' && ctx.veh.phase === 'splash' ? advance(run, m) : ''; // [space]
     }
     return '';
   }
@@ -614,6 +628,7 @@
       if (n === 'life' && !(VG.Life && VG.Life._s && VG.Life._s() && VG.Life.setTrouble)) return false;
       if (n === 'phys' && !(VG.IslandPhys && VG.IslandPhys.active)) return false;
       if (n === 'air' && !(VG.Air && VG.Air.list && VG.Air.list.length)) return false;
+      if (n === 'space' && !(VG.Space && VG.Space.board)) return false; // [space]
     }
     return true;
   }
