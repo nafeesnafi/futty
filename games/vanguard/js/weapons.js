@@ -7,27 +7,83 @@
   const VG = window.VG = window.VG || {};
 
   // spreads are half-angles in degrees; recoil in degrees per shot
+  // kind: primary | pistol | launcher | melee | throw. kick = view-model kick per shot, kickV = camera kick impulse,
+  // adsZ = view model distance at ADS, adsMove = top speed while aiming, moveMul = carry weight, brass = case scale
   VG.WEAPONS = {
     ar: {
-      id: 'ar', name: 'M4A1', icon: '︻╦╤─', auto: true, rpm: 760, dmg: 30, headMult: 2, upperMult: 1, lowerMult: 0.85,
+      id: 'ar', name: 'M4A1', icon: '︻╦╤─', kind: 'primary', auto: true, rpm: 760, dmg: 30, headMult: 2, upperMult: 1, lowerMult: 0.85,
       falloff: [32, 70], minMult: 0.72, mag: 30, reserve: 150, reload: 1.9, reloadEmpty: 2.5,
       hipSpread: 2.6, adsSpread: 0.12, moveSpread: 2.0, recoilP: 0.55, recoilY: 0.3, adsFov: 52, adsTime: 0.16,
       tracerEvery: 2, sound: 'ar', botBurst: [3, 6], botPause: [0.25, 0.55],
+      kick: 0.35, kickV: 2.4, adsZ: -0.4, adsMove: 2.8, moveMul: 1, brass: 1, price: 0,
     },
     smg: {
-      id: 'smg', name: 'MP5', icon: '▄︻┻═', auto: true, rpm: 900, dmg: 24, headMult: 1.8, upperMult: 1, lowerMult: 0.9,
+      id: 'smg', name: 'MP5', icon: '▄︻┻═', kind: 'primary', auto: true, rpm: 900, dmg: 24, headMult: 1.8, upperMult: 1, lowerMult: 0.9,
       falloff: [11, 30], minMult: 0.55, mag: 32, reserve: 192, reload: 1.7, reloadEmpty: 2.2,
       hipSpread: 1.6, adsSpread: 0.35, moveSpread: 0.9, recoilP: 0.38, recoilY: 0.34, adsFov: 62, adsTime: 0.11,
       tracerEvery: 2, sound: 'smg', botBurst: [5, 9], botPause: [0.2, 0.45],
+      kick: 0.35, kickV: 2.4, adsZ: -0.36, adsMove: 2.8, moveMul: 1.04, brass: 0.8, price: 0,
     },
     sniper: {
-      id: 'sniper', name: 'AX-50', icon: '︻デ═一', auto: false, rpm: 55, bolt: 1.15, dmg: 105, headMult: 3, upperMult: 1, lowerMult: 0.8,
+      id: 'sniper', name: 'AX-50', icon: '︻デ═一', kind: 'primary', auto: false, rpm: 55, bolt: 1.15, dmg: 105, headMult: 3, upperMult: 1, lowerMult: 0.8,
       falloff: [90, 160], minMult: 0.9, mag: 5, reserve: 25, reload: 2.6, reloadEmpty: 3.3,
       hipSpread: 7, adsSpread: 0, moveSpread: 4, recoilP: 3.2, recoilY: 0.6, adsFov: 16, adsTime: 0.28, scope: true,
       tracerEvery: 1, sound: 'sniper', botBurst: [1, 1], botPause: [1.4, 2.3],
+      kick: 1, kickV: 7, adsZ: -0.4, adsMove: 1.9, moveMul: 0.95, brass: 1.6, shake: 0.3, price: 0,
+    },
+    // sidearm: always carried, quick to draw, weak past 30 m
+    pistol: {
+      id: 'pistol', name: 'P-9 Pistol', icon: '╦═', kind: 'pistol', auto: false, rpm: 420, dmg: 34, headMult: 1.9, upperMult: 1, lowerMult: 0.9,
+      falloff: [12, 34], minMult: 0.6, mag: 15, reserve: 60, reload: 1.35, reloadEmpty: 1.7,
+      hipSpread: 1.5, adsSpread: 0.3, moveSpread: 0.8, recoilP: 1.0, recoilY: 0.45, adsFov: 66, adsTime: 0.1,
+      tracerEvery: 3, sound: 'pistol', botBurst: [2, 4], botPause: [0.3, 0.6],
+      kick: 0.55, kickV: 3.2, adsZ: -0.34, adsMove: 3.4, moveMul: 1.08, brass: 0.7, swapT: 0.28, price: 0,
+    },
+    // pump 12-gauge: nine pellets, one-shot inside 6 m, loads a shell at a time
+    shotgun: {
+      id: 'shotgun', name: 'Pump 12G', icon: '▬▬ι══', kind: 'primary', auto: false, rpm: 80, pump: 0.62, pellets: 9, pelletSpread: 3.4, dmg: 17, headMult: 1.35, upperMult: 1, lowerMult: 0.9,
+      falloff: [6, 24], minMult: 0.2, mag: 7, reserve: 28, reload: 0.5, reloadEmpty: 0.5, shells: true, shellT: 0.46,
+      hipSpread: 0.8, adsSpread: 0.4, moveSpread: 0.6, recoilP: 3.6, recoilY: 0.8, adsFov: 64, adsTime: 0.17,
+      tracerEvery: 1, sound: 'shotgun', botBurst: [1, 1], botPause: [0.75, 1.2],
+      kick: 1, kickV: 6, adsZ: -0.42, adsMove: 2.7, moveMul: 0.97, brass: 1.5, shake: 0.18, price: 1400,
+    },
+    // belt-fed light machine gun: 100 rounds, heavy, slow to aim, rock steady once it settles
+    lmg: {
+      id: 'lmg', name: 'LMG-100', icon: '︻┳═══', kind: 'primary', auto: true, rpm: 700, dmg: 31, headMult: 1.8, upperMult: 1, lowerMult: 0.9,
+      falloff: [40, 90], minMult: 0.75, mag: 100, reserve: 200, reload: 4.6, reloadEmpty: 5.3,
+      hipSpread: 3.6, adsSpread: 0.22, moveSpread: 3.0, recoilP: 0.42, recoilY: 0.42, adsFov: 50, adsTime: 0.3,
+      tracerEvery: 2, sound: 'lmg', botBurst: [8, 16], botPause: [0.3, 0.6],
+      kick: 0.4, kickV: 2.6, adsZ: -0.44, adsMove: 2.2, moveMul: 0.86, brass: 1.05, price: 2600,
+    },
+    // shoulder-fired rocket launcher: a real projectile (arsenal.js) that explodes on impact, kills vehicles
+    rpg: {
+      id: 'rpg', name: 'RPG Launcher', icon: '═◄▶', kind: 'launcher', auto: false, rpm: 30, dmg: 210, headMult: 1, upperMult: 1, lowerMult: 1,
+      falloff: [999, 1000], minMult: 1, mag: 1, reserve: 3, reload: 3.0, reloadEmpty: 3.0, projectile: 'rocket', radius: 7.5,
+      hipSpread: 2.2, adsSpread: 0.15, moveSpread: 2.5, recoilP: 4.5, recoilY: 0.6, adsFov: 50, adsTime: 0.34,
+      tracerEvery: 1, sound: 'rpg', botBurst: [1, 1], botPause: [3, 5],
+      kick: 1, kickV: 8, adsZ: -0.46, adsMove: 2.0, moveMul: 0.85, brass: 0, shake: 0.45, price: 4200,
+    },
+    // melee: V for a quick slash with whatever is in hand, or select it to keep swinging
+    knife: {
+      id: 'knife', name: 'Combat Knife', icon: '—▸', kind: 'melee', auto: true, rpm: 110, dmg: 70, backstab: 160, reach: 2.3, headMult: 1.4, upperMult: 1, lowerMult: 1,
+      falloff: [99, 100], minMult: 1, mag: 0, reserve: 0, reload: 1, reloadEmpty: 1, melee: true,
+      hipSpread: 0, adsSpread: 0, moveSpread: 0, recoilP: 0, recoilY: 0, adsFov: 80, adsTime: 0.1,
+      tracerEvery: 1, sound: 'knife', botBurst: [1, 1], botPause: [0.5, 0.8],
+      kick: 0, kickV: 0, adsZ: -0.4, adsMove: 3.4, moveMul: 1.12, brass: 0, price: 0,
+    },
+    frag: {
+      id: 'frag', name: 'Frag Grenade', icon: '●⁎', kind: 'throw', fuse: 3.2, radius: 8, dmg: 175, throwV: 17, carry: 2, max: 4, price: 300,
+      auto: false, rpm: 60, mag: 0, reserve: 0, falloff: [99, 100], minMult: 1, headMult: 1, upperMult: 1, lowerMult: 1, adsFov: 80, adsTime: 0.1, sound: 'ar', kick: 0, kickV: 0, adsZ: -0.4, adsMove: 3, moveMul: 1, brass: 0,
+    },
+    smoke: {
+      id: 'smoke', name: 'Smoke Grenade', icon: '◍≈', kind: 'throw', fuse: 1.6, radius: 6, dmg: 0, throwV: 15, carry: 1, max: 3, smoke: 16, price: 180,
+      auto: false, rpm: 60, mag: 0, reserve: 0, falloff: [99, 100], minMult: 1, headMult: 1, upperMult: 1, lowerMult: 1, adsFov: 80, adsTime: 0.1, sound: 'ar', kick: 0, kickV: 0, adsZ: -0.4, adsMove: 3, moveMul: 1, brass: 0,
     },
   };
-  VG.WEAPON_ORDER = ['ar', 'smg', 'sniper'];
+  // firearms with ammo (index = net weapon code: ar/smg/sniper stay 0-2). Knife and throwables are not in here.
+  VG.WEAPON_ORDER = ['ar', 'smg', 'sniper', 'pistol', 'shotgun', 'lmg', 'rpg'];
+  VG.THROWABLES = ['frag', 'smoke'];
+  VG.EXPLOSIVE_DEF = { id: 'explosive', name: 'Explosion', icon: '✹', kind: 'explosive', dmg: 0, headMult: 1, upperMult: 1, lowerMult: 1, falloff: [1, 2], minMult: 1 };
 
   VG.damageAt = function (def, dist, zone) {
     const [a, b] = def.falloff;
@@ -37,8 +93,8 @@
   };
 
   // sight line height (gun-local y of the optic window / aperture / scope axis) and bore height per weapon
-  const SIGHT = { ar: 0.128, smg: 0.1, sniper: 0.132 };
-  const BORE = { ar: 0.035, smg: 0.036, sniper: 0.04 };
+  const SIGHT = { ar: 0.128, smg: 0.1, sniper: 0.132, pistol: 0.052, shotgun: 0.072, lmg: 0.124, rpg: 0.182, knife: 0.05, frag: 0.05, smoke: 0.05 };
+  const BORE = { ar: 0.035, smg: 0.036, sniper: 0.04, pistol: 0.024, shotgun: 0.046, lmg: 0.046, rpg: 0.112, knife: 0.05, frag: 0.0, smoke: 0.0 };
   VG.SIGHT_Y = SIGHT;
 
   // ---------- procedural textures (pure JS -> DataTexture) ----------
@@ -201,6 +257,14 @@
     M.strap = std({ color: 0x24241f, roughness: 0.85, metalness: 0, normalMap: T.weave, normalScale: sv(0.5) }, 1, 60);
     M.watch = std({ color: 0x1b1c1d, roughness: 0.4, metalness: 0.5 }, 2.4);
     M.dial = new THREE.MeshStandardMaterial({ map: T.dial, emissiveMap: T.dial, emissive: 0x77ffaa, emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.1 });
+    // new arsenal: shotgun shells, blade steel, wood furniture, grenade bodies, rocket warhead
+    M.shell = std({ color: 0x8e1d17, roughness: 0.55, metalness: 0.05, normalMap: T.stipple, normalScale: sv(0.1) }, 1.3);
+    M.blade = std({ color: 0x9a9c9e, roughness: 0.22, metalness: 1, normalMap: T.scratch, normalScale: sv(0.35), envMapIntensity: 1.6 }, 1.5, 40);
+    M.wood = std({ color: 0x5a3a22, roughness: 0.66, metalness: 0, normalMap: T.weave, normalScale: sv(0.12) }, 1.4, 30);
+    M.od = std({ color: 0x3f4632, roughness: 0.7, metalness: 0.25, normalMap: T.stipple, normalScale: sv(0.12) }, 1.7);
+    M.grey = std({ color: 0x5b5f5c, roughness: 0.6, metalness: 0.4, normalMap: T.scratch, normalScale: sv(0.2) }, 1.5);
+    M.warhead = std({ color: 0x4d5a3a, roughness: 0.45, metalness: 0.5, normalMap: T.scratch, normalScale: sv(0.25) }, 1.6);
+    M.yellow = std({ color: 0xb89a22, roughness: 0.5, metalness: 0.2 }, 1.2);
     return M;
   }
 
@@ -523,6 +587,188 @@
     return { muzzleZ: -0.99, port: [0.03, 0.05, 0.0], grip: { top: [0.08, -0.03, 0.05], axis: [0, -0.1, 0.034] }, fore: -0.38 };
   }
 
+  // ---------- the new arsenal (same conventions: gun-local, origin at the grip, -Z forward, +Y up) ----------
+  // shared pistol-grip lower so the right hand sits exactly where it does on the SMG
+  function stdGrip(g, m, mat) {
+    mesh(g, gSide('smgGrip', [[0.025, -0.018], [0.032, -0.04], [0.028, -0.052], [0.038, -0.068], [0.036, -0.082], [0.048, -0.1], [0.056, -0.122], [0.094, -0.124], [0.097, -0.115], [0.078, -0.05], [0.074, -0.02]], 0.032, 0.006, 0.007), mat || m.poly, 0, 0, 0);
+    mesh(g, gSide('smgTg', [[-0.068, -0.018], [-0.075, -0.05], [0.0, -0.058], [0.025, -0.04], [0.025, -0.018]], 0.014, 0.002, 0.008, [{ pts: [[-0.062, -0.021], [-0.066, -0.046], [-0.002, -0.051], [0.018, -0.036], [0.018, -0.021]], r: 0.006 }]), mat || m.poly, 0, 0, 0);
+    mesh(g, gSide('smgTr', [[-0.032, -0.02], [-0.037, -0.032], [-0.043, -0.04], [-0.041, -0.043], [-0.035, -0.035], [-0.029, -0.021]], 0.006, 0.001, 0.002), m.steel, 0, 0, 0);
+  }
+  const GRIP = { top: [0.05, -0.02, 0.05], axis: [0, -0.1, 0.03] };
+
+  // polymer-frame 9 mm service pistol: slide with serrations and three-dot sights, light rail, flush magazine
+  function buildPistol(g, parts) {
+    const m = mats(), B = BORE.pistol, S = SIGHT.pistol;
+    mesh(g, gSide('psFrame', [[0.072, 0.008], [0.072, -0.004], [0.04, -0.012], [-0.11, -0.012], [-0.118, -0.006], [-0.118, 0.008]], 0.027, 0.003, 0.004), m.poly, 0, 0, 0);
+    mesh(g, gSide('psGrip', [[0.016, -0.01], [0.026, -0.06], [0.04, -0.112], [0.098, -0.116], [0.09, -0.06], [0.08, -0.012], [0.09, 0.0], [0.074, 0.006]], 0.03, 0.006, 0.006), m.poly, 0, 0, 0);
+    mesh(g, gSide('psTg', [[-0.06, -0.01], [-0.062, -0.03], [-0.045, -0.048], [0.02, -0.048], [0.024, -0.01]], 0.012, 0.002, 0.008, [{ pts: [[-0.053, -0.014], [-0.054, -0.03], [-0.041, -0.042], [0.014, -0.042], [0.016, -0.014]], r: 0.006 }]), m.poly, 0, 0, 0);
+    mesh(g, gSide('psTr', [[-0.012, -0.012], [-0.016, -0.026], [-0.022, -0.034], [-0.02, -0.037], [-0.012, -0.03], [-0.006, -0.013]], 0.006, 0.001, 0.002), m.steel, 0, 0, 0);
+    for (let k = 0; k < 3; k++) mesh(g, gBox(0.0275, 0.0025, 0.012, 0.0008), m.poly, 0, -0.0135, -0.07 - k * 0.017); // rail slots
+    mesh(g, gBox(0.004, 0.005, 0.018, 0.001), m.steel, -0.0148, 0.003, -0.022); mesh(g, gBox(0.004, 0.006, 0.008, 0.001), m.steel, -0.016, -0.02, 0.016); // slide stop, mag release
+    mesh(g, gBox(0.031, 0.05, 0.004, 0.001), m.poly, 0, -0.06, 0.04, 0.3, 0, 0, { tint: 0.85 }); // grip texture panel edge
+    // slide (own part: cycles with each shot and locks back on empty)
+    const sl = new THREE.Group();
+    mesh(sl, gSide('psSlide', [[0.075, 0.008], [0.075, 0.04], [0.07, 0.045], [-0.12, 0.045], [-0.128, 0.038], [-0.128, 0.008]], 0.025, 0.002, 0.003), m.alu, 0, 0, 0);
+    for (let k = 0; k < 7; k++) for (const sx of [1, -1]) mesh(sl, gBox(0.0012, 0.026, 0.0018, 0.0003), m.port, sx * 0.0124, 0.026, 0.065 - k * 0.0045);
+    mesh(sl, gBox(0.0015, 0.012, 0.032, 0.0005), m.port, 0.0125, 0.032, -0.012); mesh(sl, gBox(0.0012, 0.01, 0.026, 0.0004), m.bright, 0.0128, 0.033, -0.012);
+    for (const sx of [1, -1]) mesh(sl, gBox(0.007, 0.008, 0.008, 0.0015), m.alu, sx * 0.0065, S - 0.002, 0.066);
+    mesh(sl, gBox(0.004, 0.009, 0.006, 0.0012), m.alu, 0, S - 0.003, -0.12);
+    for (const [x, z] of [[0.0065, 0.0618], [-0.0065, 0.0618], [0, -0.1232]]) mesh(sl, gSphere(0.0013), m.dial, x, S + 0.0005, z);
+    sl.position.set(0, 0, 0); parts.slide = sl;
+    mesh(g, gCyl(0.0068, 0.006, 14), m.steel, 0, B, -0.13); mesh(g, gCyl(0.0042, 0.002, 12), m.port, 0, B, -0.1335);
+    mesh(g, gCyl(0.004, 0.004, 10), m.steel, 0, 0.003, -0.12);
+    const mag = new THREE.Group();
+    mesh(mag, gBox(0.022, 0.11, 0.03, 0.002), m.steel, 0, 0.02, 0, 0.3, 0, 0);
+    mesh(mag, gBox(0.032, 0.011, 0.044, 0.003), m.poly, 0, -0.04, 0.016, 0.06, 0, 0);
+    mag.position.set(0, -0.078, 0.064); parts.mag = mag;
+    return { muzzleZ: -0.134, port: [0.016, 0.034, -0.012], grip: { top: [0.05, -0.012, 0.05], axis: [0, -0.1, 0.03] },
+      left: { kn: [-0.02, -0.07, 0.0], Y: [0.75, 0.25, 0.1], Z: [-0.35, -0.25, -0.9], elbow: [-0.22, -0.34, 0.22] } };
+  }
+
+  // pump 12-gauge: receiver, barrel over a magazine tube, ribbed sliding forend, ghost-ring sights, side-saddle shells
+  function buildShotgun(g, parts) {
+    const m = mats(), B = BORE.shotgun, S = SIGHT.shotgun, K = m.alu;
+    mesh(g, gSec('sgRec', [[-0.019, 0.0], [0.019, 0.0], [0.019, 0.052], [0.012, 0.06], [-0.012, 0.06], [-0.019, 0.052]], 0.22, 0.002, [0.003, 0.003, 0.004, 0.008, 0.008, 0.004]), K, 0, 0, -0.03);
+    mesh(g, gCyl(0.0105, 0.46, 18), m.park, 0, B, -0.37); mesh(g, gCyl(0.0112, 0.02, 18), m.steel, 0, B, -0.15);
+    mesh(g, gCyl(0.0115, 0.38, 16), K, 0, 0.016, -0.33); mesh(g, gLathe('sgCap', [[0.0118, -0.012], [0.0125, -0.008], [0.012, 0.0], [0.0001, 0.001]], 16), K, 0, 0.016, -0.53);
+    mesh(g, gSec('sgClamp', [[-0.013, -0.014], [0.013, -0.014], [0.013, 0.044], [-0.013, 0.044]], 0.02, 0.002, 0.008), K, 0, 0.016, -0.5);
+    // sights: ghost ring with ears on the receiver, brass bead on a post at the muzzle
+    mesh(g, gBox(0.03, 0.008, 0.024, 0.002), K, 0, 0.063, 0.05);
+    mesh(g, cached('sgRing', () => new THREE.TorusGeometry(0.0072, 0.0022, 6, 24)), K, 0, S, 0.05);
+    for (const sx of [1, -1]) mesh(g, gBox(0.004, 0.022, 0.016, 0.0012), K, sx * 0.0125, S, 0.05);
+    mesh(g, gBox(0.005, 0.014, 0.008, 0.0012), K, 0, 0.063, -0.59); mesh(g, gSphere(0.0032), m.brass, 0, S, -0.59);
+    // ports, bolt face, loading gate
+    mesh(g, gBox(0.002, 0.022, 0.055, 0.0006), m.port, 0.0192, 0.036, -0.045); mesh(g, gBox(0.002, 0.014, 0.04, 0.0005), m.bright, 0.0198, 0.036, -0.045);
+    mesh(g, gBox(0.026, 0.002, 0.07, 0.0006), m.port, 0, 0.0005, -0.07);
+    mesh(g, gCylX(0.0035, 0.042), m.steel, 0, 0.012, 0.06); mesh(g, gCylX(0.0035, 0.042), m.steel, 0, 0.04, -0.12); // receiver pins
+    // side saddle with four shells (left)
+    mesh(g, gBox(0.004, 0.034, 0.096, 0.0012), K, -0.021, 0.032, -0.03);
+    for (let k = 0; k < 4; k++) { const z = -0.063 + k * 0.022; mesh(g, gCylY(0.0105, 0.05, 12), m.shell, -0.034, 0.036, z); mesh(g, gCylY(0.0109, 0.012, 12), m.brass, -0.034, 0.006, z); }
+    // trigger group, grip, fixed polymer stock with a rubber pad
+    mesh(g, gSide('sgLo', [[0.075, 0.004], [0.075, -0.02], [-0.065, -0.02], [-0.07, 0.004]], 0.036, 0.003, 0.004), m.poly, 0, 0, 0);
+    stdGrip(g, m);
+    mesh(g, gSide('sgStock', [[0.078, 0.058], [0.2, 0.05], [0.36, 0.036], [0.36, -0.088], [0.3, -0.08], [0.18, -0.04], [0.098, -0.02], [0.078, -0.004]], 0.04, 0.006, [0.004, 0.02, 0.004, 0.006, 0.03, 0.03, 0.01, 0.004]), m.poly, 0, 0, 0);
+    mesh(g, gSide('sgPad', [[0.358, 0.038], [0.376, 0.038], [0.376, -0.09], [0.358, -0.09]], 0.043, 0.004, 0.006), m.rubber, 0, 0, 0);
+    // pump (own part: racks back after every shot)
+    const pump = new THREE.Group();
+    mesh(pump, gSec('sgPump', rrect(-0.023, -0.025, 0.023, 0.021), 0.15, 0.004, 0.012), m.poly, 0, 0, 0);
+    for (let k = 0; k < 6; k++) mesh(pump, gSec('sgRib', rrect(-0.0245, -0.0265, 0.0245, 0.0225), 0.006, 0.0015, 0.012), m.poly, 0, 0, -0.06 + k * 0.024, 0, 0, 0, { tint: 0.75 });
+    for (const sx of [1, -1]) mesh(pump, gBox(0.003, 0.006, 0.13, 0.001), m.steel, sx * 0.02, 0.006, 0.13);
+    pump.position.set(0, 0.016, -0.28); parts.pump = pump;
+    // the shell a reload pushes in (hidden inside the receiver at rest)
+    const mag = new THREE.Group();
+    mesh(mag, gCyl(0.0105, 0.06, 12), m.shell, 0, 0, 0); mesh(mag, gCyl(0.0109, 0.014, 12), m.brass, 0, 0, 0.034);
+    mag.position.set(0, 0.022, -0.07); parts.mag = mag;
+    return { muzzleZ: -0.6, port: [0.026, 0.036, -0.045], grip: GRIP, fore: -0.28, hgY: 0.016, hgX: -0.038 };
+  }
+
+  // belt-fed LMG: long receiver with a feed cover and rail, heavy barrel with a perforated shield, folded bipod,
+  // skeleton stock and a 100-round box hanging on the left
+  function buildLMG(g, parts) {
+    const m = mats(), B = BORE.lmg, S = SIGHT.lmg, K = m.alu;
+    mesh(g, gSec('lmRec', [[-0.026, 0.0], [0.026, 0.0], [0.026, 0.072], [0.02, 0.08], [-0.02, 0.08], [-0.026, 0.072]], 0.3, 0.003, [0.004, 0.004, 0.004, 0.01, 0.01, 0.004]), K, 0, 0, -0.05);
+    mesh(g, gSide('lmCover', [[0.09, 0.078], [0.09, 0.092], [0.07, 0.1], [-0.16, 0.1], [-0.172, 0.078]], 0.05, 0.003, 0.006), m.od, 0, 0, 0);
+    rail(g, K, 0.06, -0.15, 0.1);
+    for (const sx of [1, -1]) mesh(g, gBox(0.002, 0.035, 0.24, 0.0008), K, sx * 0.0262, 0.04, -0.05, 0, 0, 0, { tint: 0.8 });
+    mesh(g, gBox(0.002, 0.022, 0.06, 0.0006), m.port, 0.0262, 0.045, -0.03); mesh(g, gBox(0.002, 0.014, 0.045, 0.0005), m.bright, 0.0268, 0.045, -0.03);
+    mesh(g, gBox(0.02, 0.01, 0.012, 0.002), m.steel, 0.036, 0.05, -0.12); mesh(g, gSphere(0.007), m.poly, 0.048, 0.05, -0.12); // charging handle
+    // rear aperture on the rail, front post on the gas block
+    mesh(g, gBox(0.024, 0.01, 0.026, 0.002), K, 0, 0.115, 0.04);
+    mesh(g, gSec('lmRear', rrect(-0.012, -0.018, 0.012, 0.01), 0.005, 0.0015, 0.003, [{ pts: rrect(-0.0038, -0.0038, 0.0038, 0.0038), r: 0.0038 }]), K, 0, S, 0.04);
+    mesh(g, gBox(0.034, 0.034, 0.05, 0.003), K, 0, B, -0.56); mesh(g, gBox(0.012, 0.05, 0.014, 0.002), K, 0, 0.085, -0.56);
+    for (const sx of [1, -1]) mesh(g, gBox(0.003, 0.03, 0.012, 0.001), K, sx * 0.009, S - 0.004, -0.56);
+    mesh(g, gBox(0.0028, 0.016, 0.004, 0.0005), K, 0, S - 0.008, -0.56);
+    // barrel, shield with vent holes, flash hider
+    mesh(g, gCyl(0.0125, 0.6, 16), m.park, 0, B, -0.5);
+    mesh(g, gCyl(0.021, 0.2, 12), m.od, 0, B, -0.3);
+    for (let k = 0; k < 5; k++) for (const sx of [1, -1]) mesh(g, gCylX(0.0045, 0.003, 8), m.port, sx * 0.0205, B + 0.004, -0.23 - k * 0.035);
+    mesh(g, gLathe('lmHider', [[0.0001, -0.05], [0.015, -0.05], [0.016, -0.045], [0.016, 0.0], [0.0125, 0.004]], 14), m.steel, 0, B, -0.78);
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; mesh(g, gBox(0.003, 0.003, 0.035, 0.0005), m.port, Math.cos(a) * 0.016, B + Math.sin(a) * 0.016, -0.81, 0, 0, a); }
+    // handguard and folded bipod
+    mesh(g, gSide('lmHg', [[-0.2, 0.03], [-0.42, 0.03], [-0.432, 0.02], [-0.432, -0.006], [-0.42, -0.016], [-0.2, -0.016]], 0.06, 0.004, 0.008), m.poly, 0, 0, 0);
+    for (let k = 0; k < 4; k++) for (const sx of [1, -1]) mesh(g, gBox(0.003, 0.004, 0.16, 0.001), m.poly, sx * 0.0305, -0.006 + k * 0.009, -0.31);
+    for (const sx of [1, -1]) mesh(g, gBox(0.008, 0.01, 0.2, 0.002), m.steel, sx * 0.016, -0.026, -0.53);
+    mesh(g, gCylX(0.008, 0.05, 10), m.steel, 0, -0.022, -0.63); mesh(g, gBox(0.02, 0.012, 0.012, 0.002), m.rubber, 0, -0.03, -0.43);
+    // carry handle folded on the right of the barrel
+    mesh(g, gSide('lmCarry', [[-0.24, 0.05], [-0.24, 0.1], [-0.36, 0.1], [-0.36, 0.05], [-0.348, 0.05], [-0.348, 0.088], [-0.252, 0.088], [-0.252, 0.05]], 0.012, 0.002, 0.006), m.poly, 0.03, 0, 0);
+    // lower, grip, skeleton stock
+    mesh(g, gSide('lmLo', [[0.1, 0.004], [0.1, -0.02], [-0.065, -0.02], [-0.07, 0.004]], 0.044, 0.003, 0.004), m.poly, 0, 0, 0);
+    stdGrip(g, m);
+    mesh(g, gSide('lmStock', [[0.098, 0.072], [0.4, 0.058], [0.4, -0.09], [0.33, -0.084], [0.18, -0.03], [0.098, -0.012]], 0.036, 0.004, [0.004, 0.006, 0.006, 0.03, 0.04, 0.004],
+      [{ pts: [[0.15, 0.05], [0.335, 0.042], [0.335, -0.05], [0.2, -0.004]], r: 0.01 }]), m.poly, 0, 0, 0);
+    mesh(g, gSide('lmPad', [[0.398, 0.06], [0.414, 0.06], [0.414, -0.092], [0.398, -0.092]], 0.04, 0.004, 0.006), m.rubber, 0, 0, 0);
+    // 100-round box with the belt climbing into the feed tray
+    const mag = new THREE.Group();
+    mesh(mag, gBox(0.06, 0.1, 0.11, 0.004), m.od, 0, 0, 0);
+    mesh(mag, gBox(0.062, 0.012, 0.112, 0.003), m.od, 0, 0.046, 0, 0, 0, 0, { tint: 0.8 });
+    mesh(mag, gBox(0.012, 0.03, 0.008, 0.002), m.steel, -0.031, 0.0, 0.03);
+    for (let k = 0; k < 4; k++) { mesh(mag, gCyl(0.0052, 0.044, 8), m.brass, 0.012 + k * 0.009, 0.06 + k * 0.009, -0.01); mesh(mag, gBox(0.008, 0.004, 0.03, 0.0008), m.steel, 0.012 + k * 0.009, 0.054 + k * 0.009, -0.01); }
+    mag.position.set(-0.04, -0.032, -0.07); parts.mag = mag;
+    return { muzzleZ: -0.83, port: [0.032, 0.045, -0.03], grip: GRIP, fore: -0.33, hgY: 0.008, hgX: -0.044 };
+  }
+
+  // shoulder-fired launcher: steel tube with a flared venturi, wooden heat guard, iron sights, an optic on the left
+  // and an over-calibre warhead loaded from the front (the "mag")
+  function buildRPG(g, parts) {
+    const m = mats(), T = BORE.rpg, S = SIGHT.rpg;
+    mesh(g, gLathe('rpgTube', [[0.034, -0.5], [0.04, -0.5], [0.04, 0.3], [0.046, 0.33], [0.058, 0.42], [0.06, 0.44], [0.054, 0.44], [0.034, 0.3], [0.034, -0.48]], 24), m.od, 0, T, 0);
+    mesh(g, gCyl(0.0455, 0.22, 20), m.wood, 0, T, -0.02);
+    for (const z of [-0.13, 0.09]) mesh(g, gCyl(0.047, 0.014, 20), m.steel, 0, T, z);
+    mesh(g, gCyl(0.044, 0.022, 20), m.steel, 0, T, -0.49);
+    mesh(g, gSide('rpgFrame', [[0.075, T - 0.032], [0.075, -0.004], [-0.07, -0.004], [-0.1, T - 0.032]], 0.022, 0.003, 0.006), m.steel, 0, 0, 0);
+    stdGrip(g, m, m.wood);
+    // sights: folding rear peep and front post on top, a stubby optic on the left
+    mesh(g, gBox(0.02, 0.018, 0.024, 0.002), m.steel, 0, T + 0.046, 0.12);
+    mesh(g, gSec('rpgRear', rrect(-0.012, -0.022, 0.012, 0.011), 0.005, 0.0015, 0.003, [{ pts: rrect(-0.0042, -0.0042, 0.0042, 0.0042), r: 0.0042 }]), m.steel, 0, S, 0.12);
+    mesh(g, gBox(0.012, 0.03, 0.014, 0.002), m.steel, 0, T + 0.052, -0.38);
+    for (const sx of [1, -1]) mesh(g, gBox(0.003, 0.03, 0.012, 0.001), m.steel, sx * 0.01, S - 0.006, -0.38);
+    mesh(g, gBox(0.0028, 0.016, 0.004, 0.0005), m.steel, 0, S - 0.006, -0.38);
+    mesh(g, gBox(0.012, 0.03, 0.03, 0.002), m.steel, -0.046, T + 0.02, 0.04);
+    mesh(g, gBox(0.03, 0.044, 0.11, 0.004), m.alu, -0.066, T + 0.044, 0.04);
+    mesh(g, gCyl(0.013, 0.03, 14), m.alu, -0.066, T + 0.05, -0.02); mesh(g, gCircle(0.011), m.lens, -0.066, T + 0.05, -0.0352, 0, Math.PI, 0, { keepUV: true });
+    mesh(g, gCyl(0.012, 0.03, 14), m.rubber, -0.066, T + 0.05, 0.11);
+    for (const z of [-0.3, 0.25]) mesh(g, cached('rpgSwivel', () => new THREE.TorusGeometry(0.012, 0.002, 5, 12)), m.steel, 0, T - 0.05, z, 0, Math.PI / 2, 0);
+    // warhead
+    const mag = new THREE.Group();
+    mesh(mag, gLathe('rpgWar', [[0.0001, -0.36], [0.006, -0.358], [0.01, -0.34], [0.024, -0.31], [0.04, -0.24], [0.047, -0.19], [0.047, -0.1], [0.032, -0.07], [0.022, -0.05], [0.022, 0.04]], 20), m.warhead, 0, 0, 0);
+    mesh(mag, gCyl(0.0475, 0.012, 20), m.yellow, 0, 0, -0.15);
+    mesh(mag, gCyl(0.006, 0.016, 10), m.bright, 0, 0, -0.366);
+    mag.position.set(0, T, -0.5); parts.mag = mag;
+    return { muzzleZ: -0.866, port: [0.04, T, 0.3], grip: GRIP, fore: -0.27, hgY: T - 0.026, hgX: -0.05 };
+  }
+
+  // fixed-blade combat knife held in a hammer grip (the rig tips it forward)
+  function buildKnife(g, parts) {
+    const m = mats();
+    mesh(g, gSide('knHandle', [[0.03, -0.012], [0.036, -0.05], [0.032, -0.07], [0.042, -0.112], [0.088, -0.116], [0.08, -0.07], [0.084, -0.05], [0.07, -0.012]], 0.026, 0.005, 0.006), m.rubber, 0, 0, 0);
+    mesh(g, gSide('knPommel', [[0.04, -0.112], [0.09, -0.116], [0.092, -0.128], [0.042, -0.124]], 0.022, 0.002, 0.004), m.steel, 0, 0, 0);
+    mesh(g, gBox(0.024, 0.008, 0.074, 0.002), m.steel, 0, -0.008, 0.048, 0.25, 0, 0);
+    mesh(g, gSide('knBlade', [[0.068, -0.004], [0.036, 0.11], [0.014, 0.155], [-0.004, 0.184], [-0.007, 0.14], [0.0, 0.09], [0.016, 0.04], [0.032, -0.004]], 0.0045, 0.0013, [0, 0.01, 0.01, 0, 0.02, 0.02, 0.01, 0]), m.blade, 0, 0, 0);
+    mesh(g, gSide('knFuller', [[0.06, 0.01], [0.042, 0.08], [0.036, 0.078], [0.053, 0.01]], 0.0052, 0.0005, 0.002), m.steel, 0, 0, 0);
+    parts.mag = new THREE.Group();
+    return { muzzleZ: -0.01, port: [0.02, 0, 0], grip: GRIP };
+  }
+
+  // grenades: fragmentation (segmented egg, spoon and pin ring) and a smoke canister, held like a grip
+  function buildNade(g, parts, smoke) {
+    const m = mats(), n = new THREE.Group();
+    if (smoke) {
+      mesh(n, gCyl(0.024, 0.1, 18), m.grey, 0, 0, 0);
+      for (const z of [-0.03, 0.03]) mesh(n, gCyl(0.0246, 0.012, 18), m.yellow, 0, 0, z);
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; mesh(n, gCylY(0.0035, 0.004, 8), m.port, Math.cos(a) * 0.012, Math.sin(a) * 0.012, -0.0505, Math.PI / 2, 0, 0); }
+    } else {
+      mesh(n, gLathe('fragBody', [[0.0001, -0.044], [0.016, -0.041], [0.026, -0.03], [0.03, -0.01], [0.029, 0.012], [0.024, 0.03], [0.014, 0.04], [0.0001, 0.042]], 18), m.od, 0, 0, 0);
+      for (const z of [-0.022, -0.004, 0.014]) mesh(n, cached('fragGroove' + z, () => new THREE.TorusGeometry(0.0292 - Math.abs(z + 0.004) * 0.12, 0.0016, 5, 24)), m.od, 0, 0, z, 0, 0, 0, { tint: 0.55 });
+    }
+    const top = smoke ? 0.05 : 0.04;
+    mesh(n, gCyl(0.009, 0.022, 12), m.steel, 0, 0, top + 0.01);
+    mesh(n, gBox(0.012, 0.004, 0.075, 0.0012), m.steel, 0, 0.027, top - 0.03, -0.1, 0, 0); // spoon
+    mesh(n, cached('pinRing', () => new THREE.TorusGeometry(0.011, 0.0018, 6, 18)), m.bright, -0.02, 0, top + 0.014, 0, Math.PI / 2, 0);
+    n.rotation.x = -1.86; n.position.set(0, -0.068, 0.062); g.add(n);
+    parts.mag = new THREE.Group();
+    return { muzzleZ: -0.03, port: [0.02, 0, 0], grip: GRIP };
+  }
+
   // ---------- hands ----------
   const FING = [ // knuckle x/y, phalanx lengths, radius (gloved)
     { x: -0.0265, y: 0.1, L: [0.043, 0.027, 0.023], r: 0.0096 },
@@ -605,10 +851,25 @@
   const FORE_POSE = { f: [[-0.9, -1.0, -0.55], [-1.0, -1.05, -0.6], [-1.05, -1.05, -0.6], [-1.1, -1.05, -0.6]], t: [-0.25, 0.2, 1.05, -0.15, -0.1], spread: [0.1, 0.03, -0.04, -0.1] };
   const BOLT_POSE = { f: [[-0.9, -1.1, -0.6], [-1.2, -1.3, -0.7], [-1.3, -1.3, -0.7], [-1.35, -1.3, -0.7]], t: [-0.6, 0.1, 0.7, -0.4, -0.3] };
 
+  const BUILD = { ar: buildAR, smg: buildSMG, sniper: buildSniper, pistol: buildPistol, shotgun: buildShotgun, lmg: buildLMG, rpg: buildRPG,
+    knife: buildKnife, frag: (g, p) => buildNade(g, p, false), smoke: (g, p) => buildNade(g, p, true) };
+  const LOOSE_POSE = { f: [[-0.55, -0.7, -0.4], [-0.75, -0.85, -0.5], [-0.8, -0.85, -0.5], [-0.85, -0.8, -0.5]], t: [-0.45, -0.1, 0.85, -0.25, -0.2] };
+  // per-weapon rig setup: hip cant, right elbow, flash size, hands, a rest offset for knife/grenades
+  const VMC = {
+    ar: { cant: 0.17, flash: 0.24 }, smg: { cant: 0.15, flash: 0.24 }, sniper: { cant: 0.13, flash: 0.35, elbowR: [0.1, -0.26, 0.43], elbowL: [-0.3, -0.32, 0.02], hgX: -0.044 },
+    pistol: { cant: 0.1, flash: 0.17, elbowR: [0.07, -0.3, 0.3] },
+    shotgun: { cant: 0.14, flash: 0.4 }, lmg: { cant: 0.12, flash: 0.3, elbowL: [-0.3, -0.33, 0.0] },
+    rpg: { cant: 0.08, flash: 0.55, elbowR: [0.12, -0.3, 0.42], elbowL: [-0.3, -0.36, 0.0] },
+    knife: { cant: 0, flash: 0, noLeft: true, rest: [-1.05, 0.12, -0.25], restP: [0.02, -0.06, 0.06], elbowR: [0.12, -0.34, 0.32] },
+    frag: { cant: 0, flash: 0, noLeft: true, pose: LOOSE_POSE, rest: [-0.25, 0.1, -0.2], restP: [0, -0.02, 0.04], elbowR: [0.12, -0.34, 0.32] },
+    smoke: { cant: 0, flash: 0, noLeft: true, pose: LOOSE_POSE, rest: [-0.25, 0.1, -0.2], restP: [0, -0.02, 0.04], elbowR: [0.12, -0.34, 0.32] },
+  };
+  VG.VM_IDS = Object.keys(BUILD);
+
   // gun built along -Z (muzzle forward). Origin at the grip.
   function buildGun(id) {
     const g = new THREE.Group(), parts = {};
-    const info = id === 'ar' ? buildAR(g, parts) : id === 'smg' ? buildSMG(g, parts) : buildSniper(g, parts);
+    const info = BUILD[id](g, parts);
     const group = bake(g, 'gun-' + id);
     const B = BORE[id];
     const muzzle = new THREE.Object3D(); muzzle.position.set(0, B, info.muzzleZ); group.add(muzzle);
@@ -616,17 +877,17 @@
     let mag = parts.mag;
     const mp = mag.position.clone(); mag = bake(mag, 'mag'); mag.position.copy(mp); group.add(mag);
     if (parts.hood) group.add(parts.hood);
-    let bolt = null; if (parts.bolt) { const bp = parts.bolt.position.clone(); bolt = bake(parts.bolt, 'bolt'); bolt.position.copy(bp); group.add(bolt); }
-    return { group, muzzle, mag, sightY: SIGHT[id], port, hood: parts.hood || undefined, bolt, info };
+    const sub = (k) => { if (!parts[k]) return null; const bp = parts[k].position.clone(), o = bake(parts[k], k); o.position.copy(bp); group.add(o); return o; };
+    const bolt = sub('bolt'), pump = sub('pump'), slide = sub('slide');
+    return { group, muzzle, mag, sightY: SIGHT[id], port, hood: parts.hood || undefined, bolt, pump, slide, info };
   }
 
-  const CANT = { ar: 0.17, smg: 0.15, sniper: 0.13 };
   const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   const seg = (k, a, b) => ease((k - a) / (b - a));
 
   // first-person rig: gun + gloved hands + sleeves, plus a flash sprite at the muzzle
   VG.buildViewModel = function (id) {
-    const m = mats(), gun = buildGun(id), rig = new THREE.Group(), info = gun.info, B = BORE[id];
+    const m = mats(), gun = buildGun(id), rig = new THREE.Group(), info = gun.info, B = BORE[id], C = VMC[id] || VMC.ar;
     // everything hangs off `pose`, which cants the gun at the hip so its left side and the hands read on screen;
     // the cant fades to zero at full ADS so the sight line stays exactly on the camera axis
     const pose = new THREE.Group(); rig.add(pose);
@@ -638,22 +899,31 @@
     const qR = basisQuat(fingR.toArray(), backR.toArray());
     const knR = new THREE.Vector3().fromArray(info.grip.top).add(new THREE.Vector3(0.024, -0.045, -0.012));
     const pR = knR.clone().addScaledVector(new THREE.Vector3(0, 0.1, 0).applyQuaternion(qR), -1);
-    const right = buildHand(GRIP_POSE, false, false);
-    addArm(rig, right, qR, pR, id === 'sniper' ? [0.1, -0.26, 0.43] : [0.09, -0.27, 0.4], false);
+    const right = buildHand(C.pose || GRIP_POSE, false, false);
+    addArm(rig, right, qR, pR, C.elbowR || [0.09, -0.27, 0.4], false);
     right.position.copy(pR); right.quaternion.copy(qR); pose.add(right);
     // left hand on the handguard: palm on the left side, thumb over the top, fingers wrapping underneath
-    const qL = basisQuat([0.3, 0.55, -0.78], [-0.9, -0.35, 0.1]);
-    const hgY = id === 'smg' ? 0.02 : B + 0.002, hgX = id === 'smg' ? -0.037 : id === 'sniper' ? -0.044 : -0.04;
-    const knL = new THREE.Vector3(hgX + 0.004, hgY + 0.018, info.fore);
-    const pL = knL.clone().addScaledVector(new THREE.Vector3(0, 0.1, 0).applyQuaternion(qL), -1);
-    const left = buildHand(FORE_POSE, true, true);
-    addArm(rig, left, qL, pL, id === 'sniper' ? [-0.3, -0.32, 0.02] : [-0.28, -0.32, 0.08], true);
-    left.position.copy(pL); left.quaternion.copy(qL); pose.add(left);
+    // (pistol: cupping the right hand; knife and grenades: off screen)
+    let left = null, qL, pL;
+    if (!C.noLeft) {
+      if (info.left) {
+        qL = basisQuat(info.left.Y, info.left.Z);
+        pL = new THREE.Vector3().fromArray(info.left.kn).addScaledVector(new THREE.Vector3(0, 0.1, 0).applyQuaternion(qL), -1);
+      } else {
+        qL = basisQuat([0.3, 0.55, -0.78], [-0.9, -0.35, 0.1]);
+        const hgY = info.hgY != null ? info.hgY : id === 'smg' ? 0.02 : B + 0.002, hgX = info.hgX != null ? info.hgX : C.hgX != null ? C.hgX : id === 'smg' ? -0.037 : -0.04;
+        const knL = new THREE.Vector3(hgX + 0.004, hgY + 0.018, info.fore);
+        pL = knL.clone().addScaledVector(new THREE.Vector3(0, 0.1, 0).applyQuaternion(qL), -1);
+      }
+      left = buildHand(FORE_POSE, true, true);
+      addArm(rig, left, qL, pL, (info.left && info.left.elbow) || C.elbowL || [-0.28, -0.32, 0.08], true);
+      left.position.copy(pL); left.quaternion.copy(qL); pose.add(left);
+    }
     rig.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
 
     const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: VG.Tex.flash(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffe2a8 }));
     flash.position.copy(gun.muzzle.position); flash.position.z -= 0.06;
-    flash.scale.setScalar(id === 'sniper' ? 0.35 : 0.24); flash.visible = false;
+    flash.scale.setScalar(C.flash || 0.01); flash.visible = false;
     pose.add(flash);
     // the flash: hot core sprite plus four flash-hider prongs seen from the side
     const prongMat = new THREE.MeshBasicMaterial({ map: VG.Tex.prong(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, color: new THREE.Color(0xffd29a).multiplyScalar(3) });
@@ -664,28 +934,36 @@
       prongs.add(pm);
     }
     prongs.position.copy(gun.muzzle.position); prongs.visible = false; pose.add(prongs);
+    prongs.scale.setScalar((C.flash || 0.24) / 0.24);
     flash.material.color.multiplyScalar(3); // HDR so it blooms
     // collimated holographic reticle: lives on the camera axis far ahead, so it stays on the aim point while the sight sways
     let dotFar = null;
     if (id === 'ar') { dotFar = new THREE.Mesh(gPlane(0.9, 0.9), m.dot); dotFar.renderOrder = 10; dotFar.visible = false; dotFar.frustumCulled = false; }
 
     // per-frame animation layered on what player.js writes: smooth magazine swap with the support hand,
-    // and on the bolt gun the right hand works the bolt after each shot
-    const magY = gun.mag.position.y, magZ = gun.mag.position.z, restL = { p: pL.clone(), q: qL.clone() }, restR = { p: pR.clone(), q: qR.clone() };
+    // the bolt gun's right hand works the bolt, the shotgun's pump racks, the pistol slide cycles
+    const magY = gun.mag.position.y, magZ = gun.mag.position.z, restR = { p: pR.clone(), q: qR.clone() };
+    const restL = left ? { p: pL.clone(), q: qL.clone() } : null, pumpZ = gun.pump ? gun.pump.position.z : 0;
     const qGrab = basisQuat([0.25, 0.15, -1], [-0.5, -0.85, 0.1]);
     const qBolt = basisQuat([-0.2, 0.25, -1], [0.9, 0.45, 0.2]);
     const st = { last: 0, cur: magY }, tv = new THREE.Vector3();
-    const def = VG.WEAPONS[id];
+    const def = VG.WEAPONS[id], rest = C.rest || [0, 0, 0], restP = C.restP || [0, 0, 0];
     rig.updateMatrixWorld = function (force) {
+      if (!this.visible) return THREE.Object3D.prototype.updateMatrixWorld.call(this, force);
       const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
       let dt = now - st.last; st.last = now; if (!(dt > 0 && dt < 0.1)) dt = 0.016;
-      const pl = VG.Game && VG.Game.player, mine = pl && pl.vms && pl.vms[id] && pl.cur === id;
+      const pl = VG.Game && VG.Game.player, mine = pl && pl.vms && pl.vms[id] === vmOut && pl.cur === id;
       const target = gun.mag.position.y; // what player.js wrote this frame
       let off, hb = 0;
       if (mine && pl.reload) {
-        const k = pl.reload.t / pl.reload.dur;
-        off = k < 0.42 ? -0.26 * seg(k, 0.26, 0.42) : -0.26 * (1 - seg(k, 0.44, 0.58));
-        hb = seg(k, 0.16, 0.28) * (1 - seg(k, 0.6, 0.78));
+        if (def.shells) { // one shell at a time: the hand dips to the carrier and thumbs it in
+          const k = (pl.reload.t % def.shellT) / def.shellT;
+          off = -0.06 * Math.sin(Math.PI * k); hb = Math.sin(Math.PI * Math.min(1, k * 1.1));
+        } else {
+          const k = pl.reload.t / pl.reload.dur;
+          off = k < 0.42 ? -0.26 * seg(k, 0.26, 0.42) : -0.26 * (1 - seg(k, 0.44, 0.58));
+          hb = seg(k, 0.16, 0.28) * (1 - seg(k, 0.6, 0.78));
+        }
         st.cur = magY + off;
       } else {
         st.cur += (target - st.cur) * Math.min(1, dt * 16);
@@ -693,12 +971,16 @@
         hb = Math.min(1, -off / 0.05);
       }
       gun.mag.position.y = st.cur; gun.mag.rotation.x = -off * 1.2;
+      // the launcher shows its warhead only while loaded
+      if (def.projectile) gun.mag.visible = !mine || pl.ammo[id].mag > 0 || (pl.reload && pl.reload.t / pl.reload.dur > 0.4);
       // hip cant (rig.userData.ads lets tools/tests force a pose without a player)
       const ads = rig.userData.ads != null ? rig.userData.ads : mine ? ease(pl.ads) : 0, c = 1 - ads;
-      pose.rotation.set(0.03 * c, CANT[id] * c, -0.05 * c); pose.position.set(-0.012 * c, 0.01 * c, 0);
+      pose.rotation.set(0.03 * c + rest[0], C.cant * c + rest[1], -0.05 * c + rest[2]); pose.position.set(-0.012 * c + restP[0], 0.01 * c + restP[1], restP[2]);
       // support hand: rest on the handguard <-> holding the magazine
-      tv.set(-0.03, magY + off - 0.11, magZ + 0.02);
-      left.position.copy(restL.p).lerp(tv, hb); left.quaternion.copy(restL.q).slerp(qGrab, hb);
+      if (left) {
+        tv.set(-0.03, magY + off - 0.11, magZ + 0.02);
+        left.position.copy(restL.p).lerp(tv, hb); left.quaternion.copy(restL.q).slerp(qGrab, hb);
+      }
       // bolt cycle (sniper)
       if (gun.bolt) {
         const p = mine && pl.boltT > 0 ? 1 - pl.boltT / def.bolt : 1;
@@ -708,9 +990,19 @@
         tv.set(0.07, B - 0.035 + lift * 0.03, 0.12 + pull * 0.075);
         right.position.copy(restR.p).lerp(tv, rb); right.quaternion.copy(restR.q).slerp(qBolt, rb);
       }
+      // pump (shotgun): forend and support hand rack back and forward
+      if (gun.pump) {
+        const p = mine && pl.boltT > 0 ? 1 - pl.boltT / def.pump : 1;
+        const back = seg(p, 0.15, 0.45) * (1 - seg(p, 0.55, 0.85)) * 0.085;
+        gun.pump.position.z = pumpZ + back;
+        if (left && hb < 0.01) left.position.z += back;
+      }
+      // slide (pistol): snaps back with the shot, locks open on an empty magazine
+      if (gun.slide) gun.slide.position.z = mine ? (pl.ammo[id].mag === 0 && !pl.reload ? 0.024 : Math.min(1, pl.kick * 1.6) * 0.026) : 0;
       THREE.Object3D.prototype.updateMatrixWorld.call(this, force);
     };
-    return { rig, muzzle: gun.muzzle, port: gun.port, hood: gun.hood, mag: gun.mag, magY, sightY: gun.sightY, flash, prongs, dotFar, hand: left, hands: { left, right }, bolt: gun.bolt };
+    const vmOut = { rig, muzzle: gun.muzzle, port: gun.port, hood: gun.hood, mag: gun.mag, magY, sightY: gun.sightY, flash, prongs, dotFar, hand: left, hands: { left, right }, bolt: gun.bolt, pump: gun.pump, slide: gun.slide, def };
+    return vmOut;
   };
 
   // ---------- cheap third-person guns for bots: a few primitives merged into <= 3 meshes, geometry shared ----------
@@ -729,7 +1021,7 @@
   }
   const botGunCache = {};
   function buildBotGeo(id, lo) {
-    const b = botMats(), g = new THREE.Group(), D = b.dark, A = id === 'sniper' ? b.olive : id === 'ar' ? b.tan : D, B = BORE[id], S = SIGHT[id];
+    const b = botMats(), g = new THREE.Group(), D = b.dark, A = id === 'sniper' || id === 'lmg' || id === 'rpg' ? b.olive : id === 'ar' ? b.tan : D, B = BORE[id], S = SIGHT[id];
     const box = (w, h, d, mat, x, y, z, rx, rz) => mesh(g, lo || Math.min(w, h, d) < 0.012 ? cached('bb' + [w, h, d], () => new THREE.BoxGeometry(w, h, d)) : gBox(w, h, d, Math.min(0.002, Math.min(w, h, d) * 0.2)), mat, x, y, z, rx, 0, rz);
     const cyl = (r, len, mat, x, y, z, seg) => mesh(g, cached('bc' + [r, len, seg || 7], () => { const c = new THREE.CylinderGeometry(r, r, len, seg || 7, 1); c.rotateX(Math.PI / 2); return c; }), mat, x, y, z);
     const side = (k, pts, w, mat) => mesh(g, gSide('bot' + k, pts, w, 0.0025, 0), mat, 0, 0, 0);
@@ -786,6 +1078,26 @@
           box(0.052, 0.13, 0.018, D, 0, 0.004, 0.28);
         }
         mz = -0.406;
+      } else if (id === 'pistol') {
+        box(0.025, 0.037, 0.2, D, 0, 0.026, -0.026); box(0.027, 0.02, 0.17, D, 0, -0.002, -0.04);
+        box(0.03, 0.1, 0.034, D, 0, -0.06, 0.062, 0.3); box(0.01, 0.006, 0.06, D, 0, -0.04, -0.02);
+        mz = -0.134;
+      } else if (id === 'shotgun') {
+        box(0.038, 0.06, 0.22, D, 0, 0.03, -0.03); cyl(0.0105, 0.46, D, 0, B, -0.37, lo ? 5 : 8); cyl(0.0115, 0.36, D, 0, 0.016, -0.33, lo ? 5 : 8);
+        box(0.048, 0.046, 0.15, D, 0, 0.014, -0.28); box(0.028, 0.12, 0.04, D, 0, -0.07, 0.065, 0.3); box(0.016, 0.03, 0.09, D, 0, -0.03, -0.02);
+        box(0.04, 0.1, 0.26, D, 0, -0.012, 0.22, -0.18); box(0.006, 0.034, 0.09, b.tan, -0.03, 0.034, -0.03);
+        mz = -0.6;
+      } else if (id === 'lmg') {
+        box(0.052, 0.08, 0.3, D, 0, 0.04, -0.05); box(0.05, 0.022, 0.25, A, 0, 0.09, -0.04); cyl(0.0125, 0.62, D, 0, B, -0.5, lo ? 5 : 8);
+        cyl(0.021, 0.2, A, 0, B, -0.3, lo ? 6 : 9); box(0.06, 0.046, 0.22, D, 0, 0.007, -0.31); box(0.034, 0.034, 0.05, D, 0, B, -0.56);
+        box(0.06, 0.1, 0.11, A, -0.04, -0.032, -0.07); box(0.028, 0.12, 0.04, D, 0, -0.07, 0.065, 0.3);
+        box(0.036, 0.13, 0.3, D, 0, -0.01, 0.25, -0.12); box(0.03, 0.016, 0.2, D, 0, -0.026, -0.53);
+        mz = -0.83;
+      } else if (id === 'rpg') {
+        cyl(0.04, 0.94, A, 0, B, -0.03, lo ? 6 : 10); cyl(0.058, 0.1, A, 0, B, 0.4, lo ? 6 : 10); cyl(0.046, 0.22, b.tan, 0, B, -0.02, lo ? 6 : 10);
+        cyl(0.045, 0.16, A, 0, B, -0.66, lo ? 6 : 10); cyl(0.024, 0.14, A, 0, B, -0.8, lo ? 5 : 8);
+        box(0.022, B, 0.15, D, 0, B / 2 - 0.01, 0.0); box(0.028, 0.12, 0.04, D, 0, -0.07, 0.065, 0.3); box(0.03, 0.044, 0.1, D, -0.066, B + 0.044, 0.04);
+        mz = -0.87;
       } else {
         if (lo) {
           box(0.044, 0.05, 0.26, D, 0, 0.043, -0.02); box(0.052, 0.06, 0.32, A, 0, 0.0, -0.04); box(0.06, 0.06, 0.36, A, 0, 0.044, -0.38);

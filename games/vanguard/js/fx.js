@@ -388,6 +388,29 @@
     if (q > 0 && Math.random() < 0.4) puff(x, y + 0.04, z, 0, 0.2, 0, 0.08, 0.7, 1.6, 0.08, 0.7, 0.7, 0.72, 1.2, 0.25, 0);
   };
 
+  // rocket motor: a grey-white trail puff (callers space them by distance), a hot spark now and then
+  F.rocketTrail = function (x, y, z, vx, vy, vz) {
+    puff(x, y, z, vx * 0.04 + (Math.random() - 0.5) * 0.4, 0.25 + Math.random() * 0.2, vz * 0.04 + (Math.random() - 0.5) * 0.4,
+      0.35, q === 0 ? 1.6 : 2.2, (q === 0 ? 1.0 : 1.6) + Math.random() * 0.5, 0.42, 0.78, 0.77, 0.75, 1.4, 0.25, 0.25);
+    if (q > 0 && Math.random() < 0.35) sprite(x, y, z, VG.Tex.flash(), 0.25, 0.05, 0.12, 0xffa040, 1, 2, true);
+  };
+  // launcher back-blast: a dusty cone thrown out behind the tube
+  F.backblast = function (x, y, z, dx, dy, dz) {
+    sprite(x, y, z, VG.Tex.flash(), 0.6, 2.2, 0.18, 0xffb060, 0.9, 2, true, -dx * 6, -dy * 6, -dz * 6, 3);
+    const n = q === 0 ? 3 : 7;
+    for (let i = 0; i < n; i++) {
+      const s = 4 + Math.random() * 6;
+      puff(x, y, z, -dx * s + (Math.random() - 0.5) * 2, -dy * s + Math.random() * 1.2, -dz * s + (Math.random() - 0.5) * 2, 0.5, 2.8 + Math.random() * 1.5, 1.4 + Math.random() * 1.2, 0.5, 0.7, 0.68, 0.64, 2.5, 0.4, i < 2 ? 1.5 : 0);
+    }
+  };
+  // smoke grenade: thick, slow, long-lived white-grey billows (called a few times a second while it burns)
+  F.smokeScreen = function (x, y, z, k) {
+    const a = Math.random() * 6.283, r = Math.random() * 1.5 * (k || 1);
+    puff(x + Math.cos(a) * r, y + 0.4, z + Math.sin(a) * r, Math.cos(a) * 1.4, 0.5 + Math.random() * 0.5, Math.sin(a) * 1.4,
+      1.6, 6 + Math.random() * 2.5, (q === 0 ? 7 : 10) + Math.random() * 3, 0.9, 0.82, 0.83, 0.84, 0.35, 0.18, 0);
+  };
+  F.quality = () => q;
+
   // linear albedo of the dust each surface throws up
   const DUST = { concrete: [0.62, 0.58, 0.52], brick: [0.58, 0.4, 0.32], asphalt: [0.42, 0.4, 0.38], wood: [0.55, 0.44, 0.3], metal: [0.45, 0.45, 0.46] };
   const MAT_COL = { concrete: 0xb8b0a0, asphalt: 0x777068, wood: 0xa57a45, metal: 0xffd27a, brick: 0xa0583e };
@@ -490,6 +513,7 @@
 
   F.update = function (dt) {
     time += dt;
+    if (VG.Arsenal && VG.Arsenal.update) VG.safe ? VG.safe('arsenal', () => VG.Arsenal.update(dt)) : VG.Arsenal.update(dt); // projectiles, pickups
     for (let i = 0; i < tracers.length; i++) {
       const t = tracers[i];
       if (!t.on) continue;
