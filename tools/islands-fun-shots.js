@@ -24,7 +24,10 @@ const root = path.resolve(process.argv[5] || path.join(__dirname, '..')), out = 
     await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
     const o = { calls: r.info.render.calls / 2 | 0, tris: r.info.render.triangles / 2 | 0 }; r.info.autoReset = true; return o;
   });
-  if (mode === 'aerial') {
+  const hideHud = (h) => p.evaluate((h) => { const e = document.getElementById('hud'); if (e) e.style.visibility = h ? 'hidden' : ''; if (h) VG.Game.vmCamera.layers.disableAll(); else VG.Game.vmCamera.layers.enableAll(); }, h);
+  await p.evaluate(() => { const G = VG.Game; const f = G.camHook; G._vmKeep = setInterval(() => { if (G.vmHide) G.vmRoot.visible = false; }, 50); });
+  if (mode === 'aerial' || mode === 'all') {
+    await hideHud(true);
     const isl = await p.evaluate(() => VG.Islands.ISLANDS.map(i => ({ id: i.id, x: i.x, z: i.z, R: i.R })));
     for (const q of isl) {
       await p.evaluate(q => {
@@ -35,7 +38,9 @@ const root = path.resolve(process.argv[5] || path.join(__dirname, '..')), out = 
       await p.waitForTimeout(9000);
       await shot('air-' + q.id);
     }
-  } else {
+  }
+  if (mode === 'acts' || mode === 'all') {
+    await hideHud(true);
     const sites = await p.evaluate(() => (VG.Fun && VG.Fun.sites ? VG.Fun.sites.map(s => ({ id: s.id, x: s.x, z: s.z, yaw: s.yaw, r: s.r })) : []));
     console.log('sites', sites.length);
     for (const s of sites) {
@@ -48,9 +53,10 @@ const root = path.resolve(process.argv[5] || path.join(__dirname, '..')), out = 
       await shot(s.id);
       if (s === sites[0]) console.log('near site draw calls', JSON.stringify(await calls()), JSON.stringify(await p.evaluate(() => VG.Fun.stats && VG.Fun.stats())));
     }
-    await p.evaluate(() => { VG.Game.camHook = null; });
+    await p.evaluate(() => { VG.Game.camHook = null; }); await hideHud(false);
+    console.log('far stats', JSON.stringify(await p.evaluate(() => { const pl = VG.Game.player; pl.pos.set(0, VG.Islands.groundAt(0, 0) + 0.2, 0); return new Promise(r => setTimeout(() => r(VG.Fun.stats()), 1500)); })));
     // playthroughs (VG.Fun.debug helpers walk the player to the sign and press the use key through G.input)
-    for (const act of (process.argv[6] || 'wheel,penalty,zipline').split(',')) {
+    for (const act of (process.argv[6] || 'wheel,penalty,zip,fish-village,kart').split(',')) {
       const r = await p.evaluate(async (act) => VG.Fun.playtest(act), act);
       await p.waitForTimeout(2500);
       await shot('play-' + act);

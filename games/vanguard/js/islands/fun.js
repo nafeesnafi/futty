@@ -46,8 +46,8 @@
     { id: 'falls', kind: 'falls', island: 'jungle', x: 1195, z: -1846, yaw: 0, r: 30, name: 'Jhorna waterfall', bn: 'ঝর্ণা জলপ্রপাত' },
     { id: 'picnic-hill', kind: 'picnic', island: 'jungle', x: 860, z: -1150, yaw: 0, r: 14, name: 'Pahar Tola picnic spot', bn: 'পাহাড় তলা পিকনিক স্পট' },
     { id: 'futty', kind: 'futty', island: 'village', x: -1185, z: -1500, yaw: 0, r: 40, name: 'Futty football ground', bn: 'ফুটি ফুটবল মাঠ' },
-    { id: 'ghat-village', kind: 'fish', island: 'village', x: -1520, z: -1345, yaw: 0, r: 10, name: 'Jele Para fishing ghat', bn: 'জেলে পাড়া মাছ ধরার ঘাট' },
-    { id: 'ghat-port', kind: 'fish', island: 'port', x: 1000, z: 210, yaw: 0, r: 10, name: 'Bandar Char fishing ghat', bn: 'বন্দর চর মাছ ধরার ঘাট' },
+    { id: 'ghat-village', kind: 'fish', island: 'village', x: -1590, z: -1287, yaw: 0, r: 10, name: 'Jele Para fishing ghat', bn: 'জেলে পাড়া মাছ ধরার ঘাট' },
+    { id: 'ghat-port', kind: 'fish', island: 'port', x: 938, z: 255, yaw: 0, r: 10, name: 'Bandar Char fishing ghat', bn: 'বন্দর চর মাছ ধরার ঘাট' },
     { id: 'picnic-port', kind: 'picnic', island: 'port', x: 1560, z: -230, yaw: 0, r: 14, name: 'Kornofuli picnic spot', bn: 'কর্ণফুলী পিকনিক স্পট' },
     { id: 'jump', kind: 'jump', island: 'army', x: 110, z: -2040, yaw: 0, r: 30, name: 'Durjoy jump tower', bn: 'দুর্জয় জাম্প টাওয়ার' },
     { id: 'sniper', kind: 'sniper', island: 'army', x: -400, z: -1740, yaw: 0, r: 12, name: 'Sniper challenge', bn: 'স্নাইপার চ্যালেঞ্জ' },
@@ -121,11 +121,11 @@
   const stuntBase = () => I.heightAt(byId.stunt.x, byId.stunt.z);
   function rampList() {
     const s = byId.stunt, y0 = stuntBase();
-    return RAMPS.map(r => { const p = L(s, r.lx, r.lz); return Object.assign({}, r, { x: p[0], z: p[1], wyaw: s.yaw + r.yaw, y0 }); });
+    return RAMPS.map(r => { const p = L(s, r.lx, r.lz); let lo = 1e9; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]]) { const q = L(s, r.lx + a * r.w / 2, r.lz + b * r.len / 2); lo = Math.min(lo, I.heightAt(q[0], q[1])); } void y0; return Object.assign({}, r, { x: p[0], z: p[1], wyaw: s.yaw + r.yaw, y0: lo - 0.05 }); });
   }
   const RLIST = rampList();
   F.RAMPS = RLIST;
-  F.HOOP = (() => { const p = L(byId.stunt, HOOP.lx, HOOP.lz); return { x: p[0], z: p[1], y: stuntBase() + HOOP.y, r: HOOP.r }; })();
+  F.HOOP = (() => { const p = L(byId.stunt, HOOP.lx, HOOP.lz); return { x: p[0], z: p[1], y: I.heightAt(p[0], p[1]) + HOOP.y, r: HOOP.r }; })();
   // ramp profile along u (0 at the low end, len at the high end / far end), returns the height above the base
   function rampH(r, u) {
     if (r.kind === 'kicker') return u < 0 || u > r.len ? -1 : r.h * Math.pow(u / r.len, 1.4);
@@ -493,6 +493,13 @@
     const p = L(s, lx, lz), q = Math.abs(Math.sin(s.yaw)) > 0.5; const a = q ? hd : hw, b = q ? hw : hd;
     return addCol(p[0] - a, p[1] - b, p[0] + a, p[1] + b, y0, y1);
   }
+  function groundPatch(bd, w, d, col) { // a terrain-following quad grid (local, 6 m cells), lifted a little
+    const nx = Math.ceil(w / 6), nz = Math.ceil(d / 6), pos = [], idx = [];
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = -w / 2 + i * w / nx, z = -d / 2 + j * d / nz; pos.push(x, bd.gy(x, z) + 0.08, z); }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; idx.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    bd.p.push([g, col]);
+  }
   function stall(bd, lx, lz, col, ry) {
     const y = bd.gy(lx, lz);
     bd.box(3, 1, 1, lx, y + 0.5, lz, C.wood, ry); bd.box(3.2, 0.12, 2.6, lx, y + 2.55, lz - 0.4, col, ry, 0.12);
@@ -510,7 +517,7 @@
   function buildMela(s) {
     const y0 = I.heightAt(s.x, s.z), bd = new Bd(s, y0), gl = new Bd(s, y0), grp = newGroup(s, y0), gfx = R.gfx;
     // ground: a trodden dirt square, bunting poles, stalls
-    bd.box(84, 0.1, 76, 0, bd.gy(0, 0) + 0.03, 0, C.dirt);
+    groundPatch(bd, 84, 76, C.dirt);
     const aw = [C.red, C.yellow, C.green, C.pink, C.orange, C.blue];
     for (let i = 0; i < 6; i++) stall(bd, -30 + i * 12, 32, aw[i], PI);
     for (let i = 0; i < 3; i++) stall(bd, -36, -24 + i * 9, aw[(i + 3) % 6], -PI / 2);
@@ -594,20 +601,20 @@
   // ---------- stunt park: ramps (drivable: I.groundAt is wrapped), a table-top, a hoop, fences ----------
   function buildStunt(s) {
     const y0 = stuntBase(), bd = new Bd(s, y0), gl = new Bd(s, y0), grp = newGroup(s, y0);
-    bd.box(2 * s.r, 0.1, 2 * s.r, 0, 0.04, 0, C.concrete);
-    for (const r of RAMPS) { // prism along the ramp: sampled profile, both sides and the top
+    groundPatch(bd, 2 * s.r, 2 * s.r, [0.4, 0.38, 0.36]);
+    RAMPS.forEach((r, ri) => { const rb = RLIST[ri].y0 - y0; // prism along the ramp: sampled profile, both sides and the top
       const n = 12, c = Math.cos(r.yaw), sn = Math.sin(r.yaw);
       for (let i = 0; i < n; i++) {
         const u0 = i / n * r.len, u1 = (i + 1) / n * r.len, h0 = rampH(r, u0), h1 = rampH(r, u1), um = (u0 + u1) / 2, hm = (h0 + h1) / 2;
         const lz = r.len / 2 - um, cx = r.lx + sn * lz, cz = r.lz + c * lz, len = Math.hypot(u1 - u0, h1 - h0), tilt = Math.atan2(h1 - h0, u1 - u0);
-        bd.box(r.w, 0.25, len, cx, hm, cz, i % 2 ? C.yellow : C.black, r.yaw, -tilt);
-        if (hm > 0.3) bd.box(r.w * 0.9, hm, len * 0.9, cx, hm / 2, cz, C.steel, r.yaw);
+        bd.box(r.w, 0.25, len, cx, rb + hm, cz, i % 2 ? C.yellow : C.black, r.yaw, -tilt);
+        if (hm > 0.3) bd.box(r.w * 0.9, hm + 1, len * 0.9, cx, rb + hm / 2 - 0.5, cz, C.steel, r.yaw);
       }
-    }
+    });
     const H = F.HOOP, hl = toLocal(s, H.x, H.z);
     gl.add(new THREE.TorusGeometry(H.r, 0.3, 6, 28), [1, 0.45, 0.1], hl[0], H.y - y0, hl[1]);
-    bd.box(0.4, H.y - y0 - H.r, 0.4, hl[0] - H.r - 0.4, (H.y - y0 - H.r) / 2, hl[1], C.steel); bd.box(0.4, H.y - y0 - H.r, 0.4, hl[0] + H.r + 0.4, (H.y - y0 - H.r) / 2, hl[1], C.steel);
-    for (let i = -6; i <= 6; i++) for (const k of [-1, 1]) { bd.box(0.6, 0.9, 0.6, i * 11, 0.45, k * s.r, i % 2 ? C.red : C.white); if (Math.abs(i * 11) < s.r - 12) bd.box(0.6, 0.9, 0.6, k * s.r, 0.45, i * 11, i % 2 ? C.red : C.white); }
+    const hb = bd.gy(hl[0], hl[1]), ph = H.y - y0 - hb; bd.box(0.4, ph, 0.4, hl[0] - H.r - 0.4, hb + ph / 2, hl[1], C.steel); bd.box(0.4, ph, 0.4, hl[0] + H.r + 0.4, hb + ph / 2, hl[1], C.steel);
+    for (let i = -6; i <= 6; i++) for (const k of [-1, 1]) { bd.box(0.6, 0.9, 0.6, i * 11, bd.gy(i * 11, k * s.r) + 0.45, k * s.r, i % 2 ? C.red : C.white); if (Math.abs(i * 11) < s.r - 12) bd.box(0.6, 0.9, 0.6, k * s.r, bd.gy(k * s.r, i * 11) + 0.45, i * 11, i % 2 ? C.red : C.white); }
     const signs = signMesh(s, [['stunt', 0, 62, 0]], bd);
     for (const m of [bd.mesh(R.M.body, 'funStunt', true), gl.mesh(R.M.glow, 'funStuntHoop'), signs]) if (m) grp.add(m);
     return { grp };
@@ -632,7 +639,7 @@
         pos.push(l[0], I.heightAt(x, z) - y0 + 0.07, l[1]);
         const kerb = Math.abs(k) > w + 0.1, c = kerb ? (i % 2 ? C.red : C.white) : C.dirt; col.push(c[0], c[1], c[2]);
       }
-      if (i < n) for (let j = 0; j < 3; j++) { const a = i * 4 + j; idx.push(a, a + 4, a + 1, a + 1, a + 4, a + 5); }
+      if (i < n) for (let j = 0; j < 3; j++) { const a = i * 4 + j; idx.push(a, a + 1, a + 4, a + 1, a + 5, a + 4); }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
@@ -728,6 +735,9 @@
     bd.cyl(0.04, 0.04, 2.4, 0, bd.gy(0, 0) + 1.2, 0, C.white, 4); for (let i = 0; i < 8; i++) bd.add(new THREE.CylinderGeometry(0.05, 1.6, 0.5, 3, 1, true, i / 8 * PI * 2, PI / 4), i % 2 ? C.orange : C.white, 0, bd.gy(0, 0) + 2.3, 0);
     for (let i = 0; i < 3; i++) bd.box(0.7, 0.7, 0.02, -6 + i * 3, bd.gy(-6 + i * 3, 5) + 0.4, 5, [C.pink, C.green, C.orange][i], 0, 0.3, PI / 4);
     bd.person(-5, -1, C.green); bd.person(5, -4, C.pink);
+    const ty = bd.gy(-1, -8); for (const [x, z] of [[-6, -11], [4, -11], [-6, -5], [4, -5]]) bd.box(0.12, 3.2, 0.12, x, bd.gy(x, z) + 1.6, z, C.wood);
+    for (let i = 0; i < 10; i++) bd.box(1.05, 0.06, 6.4, -6 + 0.5 + i * 1.02, ty + 3.25, -8, [C.red, C.yellow, C.green, C.white, C.blue][i % 5]);
+    for (let i = 0; i < 10; i++) bd.box(1.0, 0.5, 0.04, -6 + 0.5 + i * 1.02, ty + 2.95, -11.2, [C.red, C.yellow, C.green, C.white, C.blue][(i + 2) % 5]);
     const signs = signMesh(s, [[act.id, 2, 3, 0]], bd);
     grp.add(bd.mesh(R.M.body, 'funPicnic')); grp.add(signs);
     return { grp };
@@ -748,9 +758,8 @@
     bd.box(0.4, 3, 0.4, 0, ZIP.ya - y0 - 1.5, 0, C.steel);
     const bl = toLocal(s, ZIP.b[0], ZIP.b[1]), by = I.heightAt(ZIP.b[0], ZIP.b[1]) - y0;
     bd.box(0.45, 4.2, 0.45, bl[0] + 1.2, by + 2.1, bl[1], C.steel); bd.box(4, 0.2, 4, bl[0], by + 0.1, bl[1], C.wood);
-    const signs = signMesh(s, [['zip', 0, 0.8, 0], ['rope', bl[0] - 2.5, bl[1] + 2.5, 0]], bd);
+    const signs = signMesh(s, [['zip', 3.6, 3.2, 0], ['rope', bl[0] - 2.5, bl[1] + 2.5, 0]], bd);
     // the zip sign stands on the deck: raise it (its board was placed at ground level + 2.1)
-    signs.geometry.translate(0, 0, 0);
     grp.add(bd.mesh(R.M.body, 'funZip', true)); grp.add(signs);
     addCol(s.x - 2.4, s.z - 2.4, s.x + 2.4, s.z + 2.4, y0, y0 + T, 'wood');
     if (VG.Phys && VG.Phys.ladders) { const ld = { x0: s.x - 0.5, z0: s.z + 2.4, x1: s.x + 0.5, z1: s.z + 3.0, y0, y1: y0 + T + 0.35 }; VG.Phys.ladders.push(ld); R.ladders.push(ld); }
@@ -785,7 +794,7 @@
   const PITCH = { w: 40, l: 64 };
   function buildFutty(s) {
     const y0 = I.heightAt(s.x, s.z), bd = new Bd(s, y0), grp = newGroup(s, y0), w = PITCH.w / 2, l = PITCH.l / 2;
-    for (let i = 0; i < 8; i++) { const z = -l + (i + 0.5) * PITCH.l / 8; bd.box(PITCH.w + 6, 0.06, PITCH.l / 8, 0, bd.gy(0, z) + 0.05, z, i % 2 ? C.grass : C.grass2); }
+    for (let i = 0; i < 8; i++) { const z = -l + (i + 0.5) * PITCH.l / 8; bd.box(PITCH.w + 6, 0.06, PITCH.l / 8, 0, bd.gy(0, z) + 0.05, z, i % 2 ? [0.07, 0.2, 0.05] : [0.09, 0.25, 0.06]); }
     const line = (x, z, sx, sz) => bd.box(sx, 0.03, sz, x, bd.gy(x, z) + 0.1, z, C.white);
     line(-w, 0, 0.12, PITCH.l); line(w, 0, 0.12, PITCH.l); line(0, -l, PITCH.w, 0.12); line(0, l, PITCH.w, 0.12); line(0, 0, PITCH.w, 0.12);
     for (const k of [-1, 1]) { line(-8, k * (l - 8), 0.12, 16); line(8, k * (l - 8), 0.12, 16); line(0, k * (l - 16), 16, 0.12); line(0, k * (l - 11), 0.4, 0.4); }
@@ -817,7 +826,7 @@
     const y0 = Math.max(I.heightAt(s.x, s.z), 0.4), grp = newGroup(s, y0), bd = new Bd(s, y0);
     grp.rotation.y = 0; const ss = Object.assign({}, s, { yaw: 0 }); bd.s = ss;
     const yaw = Math.atan2(dx, dz); // jetty runs along +dir
-    for (let i = 0; i < 9; i++) { const k = i * 2, x = dx * k, z = dz * k; bd.box(2.4, 0.15, 2.1, x, 0.9 - y0 + 0.3, z, C.wood, yaw); if (i % 2 === 0) for (const o of [-1.1, 1.1]) bd.cyl(0.08, 0.08, 4, x + dz * o, -1, z - dx * o, C.dark, 5); }
+    for (let i = 0; i < 9; i++) { const k = i * 2, x = dx * k, z = dz * k; bd.box(2.4, 0.15, 2.1, x, 1.2 - y0, z, C.wood, yaw); addCol(s.x + x - 1.2, s.z + z - 1.2, s.x + x + 1.2, s.z + z + 1.2, Math.min(0.9, y0), 1.27, 'wood'); if (i % 2 === 0) for (const o of [-1.1, 1.1]) bd.cyl(0.08, 0.08, 4, x + dz * o, -1, z - dx * o, C.dark, 5); }
     const bx = dx * 10 + dz * 3, bz = dz * 10 - dx * 3;
     bd.box(1.4, 0.6, 5.5, bx, 0.2 - y0, bz, C.blue, yaw); bd.box(1.2, 0.1, 5, bx, 0.52 - y0, bz, C.wood, yaw);
     bd.person(dx * 14, dz * 14, C.white);
@@ -1369,12 +1378,25 @@
     }
     R.uses.push(I.use({ x: ZIP.b[0] - 1, y: I.groundAt(ZIP.b[0], ZIP.b[1]) + 1, z: ZIP.b[1] + 1, r: 3.5, h: 2.8, label: 'Rope lift to the zipline tower · রোপ লিফট', fn: ropeLift, ok: () => !A }));
     R.mango = buildMangoes();
+    safe('fun-trees', clearTrees);
     // ramps: vehicles read I.groundAt, walkers P.groundAt (both chained, restored on stop)
     R.g0 = I.groundAt; I.groundAt = R.gI = function (x, z, y) { const h = R.g0(x, z, y), r = rampAt(x, z); return r > h && (y === undefined || y > r - 2.5) ? r : h; };
     const P = VG.Phys;
     if (P && P.groundAt) { R.p0 = P.groundAt; P.groundAt = R.pI = function (x, z, y) { const h = R.p0(x, z, y), r = rampAt(x, z); return r > h && (y === undefined || y > r - 2.5) ? r : h; }; }
     if (I.radarExtra) { I.radarExtra.push(balloonRadar, jumpRadar); }
     F.ready = true;
+  }
+  function clearTrees() { // hide palms / trees standing in a site (instances scaled to zero, colliders off)
+    const fp = footprints().filter(f => f.r > 3);
+    const inside = (x, z) => fp.some(f => (x - f.x) * (x - f.x) + (z - f.z) * (z - f.z) < (f.r + 3) * (f.r + 3));
+    const Mx = new THREE.Matrix4(), zero = new THREE.Matrix4().makeScale(0, 0, 0), q = new THREE.Vector3();
+    R.scene.traverse((o) => {
+      if (!o.isInstancedMesh || !o.name || o.name.indexOf('isTrees-') !== 0) return;
+      let hit = false;
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, Mx); q.setFromMatrixPosition(Mx); if (inside(q.x, q.z)) { o.setMatrixAt(i, zero); hit = true; } }
+      if (hit) o.instanceMatrix.needsUpdate = true;
+    });
+    const P = VG.Phys; if (P && P.query) for (const f of fp) for (const b of P.query(f.x - f.r, f.z - f.r, f.x + f.r, f.z + f.r)) if (b.tree && inside((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2)) b.dead = true;
   }
   function stop() {
     if (!R) return;
@@ -1437,7 +1459,7 @@
     const press = () => { G.input.pressed.KeyE = true; };
     const sim = (s) => { for (let i = 0; i < s * 30 && A; i++) { G.now += 1 / 30; if (G.driveHook) G.driveHook(1 / 30, G.input, G.now); tick(1 / 30, 1 / 30, G); G.input.pressed = {}; } };
     if (A && A.kind === 'penalty') { for (let k = 0; k < 5 && A; k++) { press(); sim(0.3); p.yaw += (k % 2 ? 0.12 : -0.12); press(); sim(0.1); sim(2.6); } }
-    else if (A && A.kind === 'wheel') { for (let k = 0; k < 60 && A; k++) { sim(0.5); const W2 = new THREE.Vector3(); const l = A && A.lant.find(q => !q.got); if (l) { W2.set(l.wx || l.x, l.y, l.z); A.site.grp.localToWorld(W2); G.camera.lookAt(W2); E3.setFromQuaternion(G.camera.quaternion, 'YXZ'); p.yaw = E3.y; p.pitch = E3.x; press(); sim(1 / 30); } } }
+    else if (A && A.kind === 'wheel') { for (let k = 0; k < 60 && A; k++) { sim(0.5); const W2 = new THREE.Vector3(); const l = A && A.lant.find(q => !q.got); if (l) { W2.set(l.wx || l.x, l.y, l.z); A.site.grp.localToWorld(W2); G.camera.lookAt(W2); E3.setFromQuaternion(G.camera.quaternion, 'YXZ'); p.yaw = E3.y; p.pitch = E3.x; press(); sim(1 / 30); } } sim(20); }
     else sim(80);
     return { result: R.last, cur: F.current(), best: sv().best[id], cash: Econ() ? Econ().balance() : null };
   };
