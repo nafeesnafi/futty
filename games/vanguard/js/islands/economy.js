@@ -109,6 +109,7 @@
     atm: { name: 'Padma Bank ATM', bn: 'পদ্মা ব্যাংক এটিএম', kind: 'atm', items: [] },
   };
   for (const id in CATALOG) { CATALOG[id].id = id; for (const it of CATALOG[id].items) it.shop = id; }
+  if (VG.ARMORY_ITEMS) for (const it of VG.ARMORY_ITEMS) CATALOG.arms.items.push(it); // arsenal.js: guns, rockets, grenades
   const ITEMS = {}; for (const id in CATALOG) for (const it of CATALOG[id].items) ITEMS[it.id] = it;
 
   // property and businesses: income every `interval` game seconds, piling up to `cap` until collected there
@@ -837,6 +838,7 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
         if (!E.spend(price, it.name)) return 'Not enough cash · টাকা নেই';
         if (it.heal) heal(p, it.heal);
         if (it.ammo) giveAmmo(p, it.ammo);
+        if ((it.weapon || it.grant) && VG.Arsenal) { const m = VG.Arsenal.grant(p, it); if (m) return m; }
         if (it.boost) R.boostT = it.boost;
         return it.ammo ? 'Ammo loaded · গুলি ভরা হলো' : it.boost ? 'A feast! You feel tough · শক্তি বাড়লো' : 'Delicious! · মজা!';
       }, { note: (it.heal ? `+${it.heal} health` : it.ammo ? 'ammo' : '') + (price < it.price ? ' · discount' : '') }));

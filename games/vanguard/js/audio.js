@@ -86,6 +86,10 @@
     ar:     { crack: 2600, crackDec: 0.07, body: 1300, bodyDec: 0.2, thump: 140, gain: 0.9, verb: 0.5 },
     smg:    { crack: 3400, crackDec: 0.05, body: 1700, bodyDec: 0.13, thump: 170, gain: 0.75, verb: 0.4 },
     sniper: { crack: 1800, crackDec: 0.12, body: 900, bodyDec: 0.45, thump: 95, gain: 1.15, verb: 0.9 },
+    pistol: { crack: 3000, crackDec: 0.05, body: 1500, bodyDec: 0.12, thump: 190, gain: 0.7, verb: 0.45 },
+    shotgun: { crack: 1500, crackDec: 0.09, body: 700, bodyDec: 0.38, thump: 80, gain: 1.25, verb: 0.85 },
+    lmg:    { crack: 2300, crackDec: 0.08, body: 1100, bodyDec: 0.24, thump: 120, gain: 0.95, verb: 0.6 },
+    rpg:    { crack: 900, crackDec: 0.2, body: 500, bodyDec: 0.7, thump: 60, gain: 1.2, verb: 0.9 },
   };
   // own=true for the player's gun (closer, crisper); otherwise pass world pos
   A.shot = function (type, own, x, z) {
@@ -102,7 +106,36 @@
     noiseHit(lp, t, 'lowpass', s.body, 0.8, 1.0, 0.002, s.bodyDec);
     tone(lp, t, 'sine', s.thump * 1.6, s.thump * 0.35, own ? 1.1 : 0.7, 0.002, s.bodyDec * 0.8);
     if (own) tone(lp, t + 0.004, 'square', 5200, 3000, 0.05, 0.001, 0.012);
-    if (type === 'sniper') noiseHit(lp, t + 0.03 + d / 340, 'bandpass', 500, 0.6, 0.35, 0.02, 0.9); // rolling echo
+    if (type === 'sniper' || type === 'shotgun') noiseHit(lp, t + 0.03 + d / 340, 'bandpass', 500, 0.6, 0.35, 0.02, 0.9); // rolling echo
+    if (type === 'rpg') { const f = noiseHit(lp, t + 0.02, 'bandpass', 600, 0.8, 0.9, 0.05, 1.1); f.frequency.exponentialRampToValueAtTime(2400, t + 1.1); } // motor whoosh
+  };
+  // shotgun pump: rack back, rack forward
+  A.pump = function () {
+    if (!ctx) return; const t = ctx.currentTime, o = out(0.5, 0, 0.1);
+    noiseHit(o, t, 'bandpass', 700, 3, 0.8, 0.005, 0.08); click(t + 0.02, 1300, 0.55);
+    noiseHit(o, t + 0.2, 'bandpass', 900, 3, 0.8, 0.005, 0.07); click(t + 0.24, 1900, 0.6);
+  };
+  A.shellIn = function () { if (!ctx) return; const t = ctx.currentTime; click(t, 1200, 0.45); noiseHit(out(0.2), t + 0.02, 'bandpass', 2600, 2, 0.6, 0.002, 0.05); };
+  // knife: air swish, and a dull thud when it connects
+  A.swing = function (hit) {
+    if (!ctx) return; const t = ctx.currentTime, o = out(0.45, 0, 0.15);
+    const f = noiseHit(o, t, 'bandpass', 900, 1.5, 0.9, 0.04, 0.16); f.frequency.exponentialRampToValueAtTime(3800, t + 0.18);
+    if (hit) { noiseHit(o, t + 0.09, 'lowpass', 500, 1, 1.2, 0.002, 0.12); tone(o, t + 0.09, 'sine', 160, 70, 0.8, 0.002, 0.1); }
+  };
+  // grenade: pin and spoon, bounce clinks (world), smoke hiss
+  A.pin = function () { if (!ctx) return; const t = ctx.currentTime; click(t, 3200, 0.4); click(t + 0.12, 2400, 0.35); };
+  A.bounce = function (x, z, k) {
+    if (!ctx) return; const sp = spatial(x, z), t = ctx.currentTime, g = Math.min(1, k || 1) * 0.5 / (1 + sp.d / 8);
+    if (g < 0.01) return; const o = out(g, sp.pan, 0.3);
+    noiseHit(o, t, 'bandpass', 2600, 4, 1, 0.001, 0.05); tone(o, t, 'triangle', 1900, 1700, 0.3, 0.001, 0.08);
+  };
+  A.hiss = function (x, z, dur) {
+    if (!ctx) return; const sp = spatial(x, z), t = ctx.currentTime, o = out(0.35 / (1 + sp.d / 10), sp.pan, 0.4);
+    noiseHit(o, t, 'highpass', 3000, 0.4, 0.7, 0.2, dur || 4);
+  };
+  A.rocketLoop = function (x, z) { // short whoosh used while a rocket passes
+    if (!ctx) return; const sp = spatial(x, z); if (sp.d > 60) return; const t = ctx.currentTime, o = out(0.5 / (1 + sp.d / 6), sp.pan, 0.3);
+    noiseHit(o, t, 'bandpass', 1400, 0.8, 0.8, 0.03, 0.25);
   };
 
   A.dryFire = function () {
