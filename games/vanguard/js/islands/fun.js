@@ -1418,7 +1418,7 @@
     if (!R || !(dt > 0)) return;
     dt = Math.min(dt, 0.1); R.t += dt;
     const cam = G.camera.position, view = VIEW[R.gfx] || 300;
-    R.visT -= dt;
+    R.visT -= real > 0 ? Math.min(real, 1) : dt;
     if (R.visT <= 0) { R.visT = 0.25; for (const o of R.sites) { const d = Math.hypot(o.cx - cam.x, o.cz - cam.z); o.grp.visible = d < view + o.reach; o.near = d < view * 0.7 + o.reach; } }
     for (const o of R.sites) if (o.upd && o.grp.visible && o.near) o.upd(dt);
     if (A && STEP[A.kind]) safe('fun-step', () => STEP[A.kind](A, dt, G));
@@ -1432,6 +1432,7 @@
   F.built = () => (R ? R.sites.map(o => o.id) : []);
   F.stats = () => {
     if (!R) return null;
+    R.visT = 0; tick(1e-3, 0, VG.Game); // refresh the distance culling now
     const out = {};
     for (const o of R.sites) { let n = 0; if (o.grp.visible) o.grp.traverseVisible((q) => { if (q.isMesh) n++; }); out[o.id] = n; }
     return { sites: out, active: A ? A.kind : null };
@@ -1460,6 +1461,7 @@
     const sim = (s) => { for (let i = 0; i < s * 30 && A; i++) { G.now += 1 / 30; if (G.driveHook) G.driveHook(1 / 30, G.input, G.now); tick(1 / 30, 1 / 30, G); G.input.pressed = {}; } };
     if (A && A.kind === 'penalty') { for (let k = 0; k < 5 && A; k++) { press(); sim(0.3); p.yaw += (k % 2 ? 0.12 : -0.12); press(); sim(0.1); sim(2.6); } }
     else if (A && A.kind === 'wheel') { for (let k = 0; k < 60 && A; k++) { sim(0.5); const W2 = new THREE.Vector3(); const l = A && A.lant.find(q => !q.got); if (l) { W2.set(l.wx || l.x, l.y, l.z); A.site.grp.localToWorld(W2); G.camera.lookAt(W2); E3.setFromQuaternion(G.camera.quaternion, 'YXZ'); p.yaw = E3.y; p.pitch = E3.x; press(); sim(1 / 30); } } sim(20); }
+    else if (A && A.kind === 'stunt') { G.input.down.KeyW = true; sim(12); G.input.down.KeyW = false; const sc = A ? A.score : null; sim(90); return { stuntScore: sc, result: R.last, best: sv().best[id] }; }
     else sim(80);
     return { result: R.last, cur: F.current(), best: sv().best[id], cash: Econ() ? Econ().balance() : null };
   };

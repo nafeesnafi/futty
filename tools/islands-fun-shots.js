@@ -51,12 +51,13 @@ const root = path.resolve(process.argv[5] || path.join(__dirname, '..')), out = 
       }, s);
       await p.waitForTimeout(5000);
       await shot(s.id);
+      const st = await p.evaluate((id) => VG.Fun.stats().sites[id], s.id); console.log('site', s.id, 'meshes', st, st > 8 ? 'OVER BUDGET' : '');
       if (s === sites[0]) console.log('near site draw calls', JSON.stringify(await calls()), JSON.stringify(await p.evaluate(() => VG.Fun.stats && VG.Fun.stats())));
     }
     await p.evaluate(() => { VG.Game.camHook = null; }); await hideHud(false);
-    console.log('far stats', JSON.stringify(await p.evaluate(() => { const pl = VG.Game.player; pl.pos.set(0, VG.Islands.groundAt(0, 0) + 0.2, 0); return new Promise(r => setTimeout(() => r(VG.Fun.stats()), 1500)); })));
+    console.log('far stats', JSON.stringify(await p.evaluate(() => { const pl = VG.Game.player; pl.pos.set(0, VG.Islands.groundAt(0, 0) + 0.2, 0); VG.Game.camera.position.set(0, 60, 0); return VG.Fun.stats(); })));
     // playthroughs (VG.Fun.debug helpers walk the player to the sign and press the use key through G.input)
-    for (const act of (process.argv[6] || 'wheel,penalty,zip,fish-village,kart').split(',')) {
+    for (const act of (process.argv[6] || 'stunt').split(',')) {
       const r = await p.evaluate(async (act) => VG.Fun.playtest(act), act);
       await p.waitForTimeout(2500);
       await shot('play-' + act);
