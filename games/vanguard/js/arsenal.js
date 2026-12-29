@@ -18,8 +18,9 @@
     const dx = mx / len, dy = my / len, dz = mz / len;
     const h = ray(b.x, b.y, b.z, dx, dy, dz, len + b.r);
     if (!h) { b.x += mx; b.y += my; b.z += mz; return 0; }
-    const t = Math.max(0, h.t - b.r);
-    b.x += dx * t; b.y += dy * t; b.z += dz * t;
+    // rest on the contact point, one radius out along the surface normal (no creeping into grazed floors)
+    const t = Math.max(0, h.t);
+    b.x += dx * t + h.nx * b.r; b.y += dy * t + h.ny * b.r; b.z += dz * t + h.nz * b.r;
     const vn = b.vx * h.nx + b.vy * h.ny + b.vz * h.nz;
     if (vn >= 0) return 0; // moving away already
     const e = b.bounce == null ? 0.38 : b.bounce, f = b.friction == null ? 0.72 : b.friction;

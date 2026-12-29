@@ -90,7 +90,7 @@
       return vm;
     }
     // ---------- loadout: up to three primaries, the pistol and knife always, grenades by count ----------
-    carries(id) { return id === 'pistol' || id === 'knife' || (this.prims || []).indexOf(id) >= 0; }
+    carries(id) { return id === 'pistol' || id === 'knife' || (this.prims || []).indexOf(id) >= 0 || !!(this.nades && this.nades[id] > 0); }
     freeSlot() { return this.prims.length < PRIM_MAX; }
     // give a firearm with full ammo; when the slots are full it replaces the primary in hand. Returns the dropped id.
     giveWeapon(id, sw) {
@@ -111,6 +111,20 @@
     }
     // everything the wheel and the scroll wheel can select, in order
     selectable() { return this.prims.concat(['pistol', 'knife']); }
+    // weapon wheel slices: primaries, pistol, knife, then the grenades you still have
+    wheelItems() {
+      const out = this.selectable().slice();
+      for (const k of VG.THROWABLES || []) if (this.nades[k] > 0) out.push(k);
+      return out;
+    }
+    pickWheel(id) {
+      if (VG.WEAPONS[id].kind === 'throw') { // grenade in hand: the trigger cooks and throws it
+        if (this.cur === id || this.nextWpn) return;
+        this.vm(id); this.nextWpn = id; this.switchT = 0.3; this.reload = null; A.switchWpn();
+        return;
+      }
+      this.switchTo(id);
+    }
 
     reset() {
       this.health = 100; this.alive = true; this.lastHit = -99; this.streak = 0;
@@ -120,7 +134,7 @@
       for (const id of ['knife'].concat(VG.THROWABLES || [])) this.ammo[id] = { mag: 0, reserve: 0 };
       // loadout: Compound / TDM / story get the stock kit every life; Islands keeps what you bought
       const saved = this.game.mode === 'islands' && VG.Arsenal ? VG.Arsenal.load() : null;
-      this.prims = saved ? saved.prims.filter(id => VG.WEAPONS[id] && VG.WEAPONS[id].kind !== 'pistol' && this.ammo[id]).slice(0, PRIM_MAX) : DEFAULT_PRIMS.slice();
+      this.prims = saved ? saved.prims.filter(id => VG.WEAPON_ORDER.indexOf(id) >= 0 && VG.WEAPONS[id].kind !== 'pistol').slice(0, PRIM_MAX) : DEFAULT_PRIMS.slice();
       if (!this.prims.length) this.prims = DEFAULT_PRIMS.slice();
       const nd = saved && saved.nades ? saved.nades : this.game.mode === 'islands' ? { frag: 1, smoke: 1 } : { frag: 2, smoke: 1 };
       this.nades = { frag: Math.min(VG.WEAPONS.frag.max, nd.frag | 0), smoke: Math.min(VG.WEAPONS.smoke.max, nd.smoke | 0) };

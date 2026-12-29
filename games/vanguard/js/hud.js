@@ -19,7 +19,39 @@
     el.sbYouLbl.textContent = g.mode === 'tdm' ? 'FRIENDLY' : 'YOU';
     el.sbLeadLbl.textContent = g.mode === 'tdm' ? 'ENEMY' : 'LEADER';
     buildMapImage();
+    buildArsenalUi();
   };
+
+  // ---------- arsenal: grenade counts next to the ammo, the weapon wheel (DOM + CSS made here) ----------
+  const SHORT = { ar: 'RIFLE', smg: 'SMG', sniper: 'SNIPER', pistol: 'PISTOL', shotgun: 'SHOTGUN', lmg: 'LMG', rpg: 'RPG', knife: 'KNIFE', frag: 'FRAG', smoke: 'SMOKE' };
+  function buildArsenalUi() {
+    if (!$('arsenalCss')) {
+      const st = document.createElement('style'); st.id = 'arsenalCss';
+      st.textContent = `#nades{margin-top:5px;font-size:13px;letter-spacing:1px;color:var(--dim);font-variant-numeric:tabular-nums}#nades b{color:var(--hud);margin:0 2px 0 8px}#nades .z{opacity:.35}
+#wpnSlots span.w{min-width:auto;padding:0 6px}#pipBar{height:6px;width:160px;margin:4px 0 0 auto;background:rgba(255,255,255,.18)}#pipBar i{display:block;height:100%;background:var(--hud)}
+#wWheel{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,rgba(10,12,10,.25) 22%,rgba(10,12,10,.72) 23%,rgba(10,12,10,.62) 70%,rgba(10,12,10,0) 71%);display:none;pointer-events:none;z-index:30}
+#wWheel.on{display:block}#wWheel div{position:absolute;width:110px;margin-left:-55px;text-align:center;font:600 13px/1.25 inherit;letter-spacing:1px;color:#cfd6c8;text-shadow:0 1px 2px #000;transition:transform .08s}
+#wWheel div small{display:block;font-size:20px;color:#fff;letter-spacing:0}#wWheel div.sel{color:#ffd56a;transform:scale(1.18)}#wWheel div.sel small{color:#ffd56a}#wWheel p{position:absolute;left:0;right:0;top:196px;margin:0;text-align:center;font-size:12px;letter-spacing:2px;color:#ffd56a}`;
+      document.head.appendChild(st);
+    }
+    if (!$('nades')) { const d = document.createElement('div'); d.id = 'nades'; el.wpnSlots.parentNode.appendChild(d); }
+    if (!$('pipBar')) { const d = document.createElement('div'); d.id = 'pipBar'; d.innerHTML = '<i></i>'; el.pips.parentNode.insertBefore(d, el.pips.nextSibling); }
+    if (!$('wWheel')) { const d = document.createElement('div'); d.id = 'wWheel'; el.hud.appendChild(d); }
+    el.nades = $('nades'); el.pipBar = $('pipBar'); el.wheel = $('wWheel');
+  }
+  function drawWheel(p) {
+    const W = p.wheel, items = p.wheelItems(), key = items.join() + '|' + (W ? W.sel : 'x') + '|' + p.cur;
+    el.wheel.classList.toggle('on', !!W);
+    if (!W) return;
+    set('wheel', key, () => {
+      const n = items.length;
+      el.wheel.innerHTML = items.map((id, i) => {
+        const a = i / n * Math.PI * 2, x = 210 + Math.sin(a) * 140, y = 210 - Math.cos(a) * 140 - 20, d = VG.WEAPONS[id];
+        const cnt = d.kind === 'throw' ? ' ×' + p.nades[id] : d.mag ? ` ${p.ammo[id].mag}/${p.ammo[id].reserve}` : '';
+        return `<div class="${i === W.sel ? 'sel' : ''}" style="left:${x}px;top:${y}px"><small>${d.icon}</small>${SHORT[id] || d.name}${cnt}</div>`;
+      }).join('') + `<p>${W.sel >= 0 ? VG.WEAPONS[items[W.sel]].name.toUpperCase() : 'MOVE THE MOUSE'}</p>`;
+    });
+  }
 
   function buildMapImage() {
     const b = VG.Map.BOUNDS, w = (b.x1 - b.x0) * PXM, h = (b.z1 - b.z0) * PXM;
@@ -115,23 +147,35 @@
   H.update = function (dt, now) {
     const g = game, p = g.player, d = VG.WEAPONS[p.cur], a = p.ammo[p.cur];
     // ammo
-    set('wpn', p.cur, () => {
+    const slots = p.selectable ? p.selectable() : VG.WEAPON_ORDER;
+    set('wpn', p.cur + '|' + slots.join(), () => {
       el.wpnName.textContent = d.name;
       el.pips.className = d.mag <= 8 ? 'big' : '';
-      [...el.wpnSlots.children].forEach((s, i) => s.classList.toggle('on', VG.WEAPON_ORDER[i] === p.cur));
+      el.wpnSlots.innerHTML = slots.map((id, i) => `<span class="w${id === p.cur ? ' on' : ''}">${i < 3 && VG.WEAPONS[id].kind !== 'pistol' && VG.WEAPONS[id].kind !== 'melee' ? (i + 1) + ' ' : ''}${SHORT[id] || id}</span>`).join('');
       last.mag = null;
     });
-    set('mag', a.mag, (m) => {
-      el.mag.textContent = m;
-      el.ammoNums.classList.toggle('low', m <= Math.ceil(d.mag * 0.25));
-      let html = ''; for (let i = 0; i < d.mag; i++) html += i < m ? '<i></i>' : '<i class="e"></i>';
-      el.pips.innerHTML = html;
+    const noAmmo = !d.mag, throwing = d.kind === 'throw';
+    set('mag', throwing ? 'n' + p.nades[p.cur] : noAmmo ? '∞' : a.mag, (m) => {
+      el.mag.textContent = throwing ? p.nades[p.cur] : noAmmo ? '—' : m;
+      el.ammoNums.classList.toggle('low', !noAmmo && m <= Math.ceil(d.mag * 0.25));
+      const bar = d.mag > 40;
+      el.pipBar.style.display = bar ? '' : 'none'; el.pips.style.display = bar || noAmmo ? 'none' : '';
+      if (bar) el.pipBar.firstChild.style.width = (a.mag / d.mag * 100).toFixed(1) + '%';
+      else if (!noAmmo) { let html = ''; for (let i = 0; i < d.mag; i++) html += i < m ? '<i></i>' : '<i class="e"></i>'; el.pips.innerHTML = html; }
     });
-    set('res', a.reserve, (r) => { el.reserve.textContent = r; });
+    set('res', noAmmo ? '' : a.reserve, (r) => { el.reserve.textContent = r; });
+    if (p.nades) set('nades', p.nades.frag + '|' + p.nades.smoke, () => {
+      el.nades.innerHTML = `<span class="${p.nades.frag ? '' : 'z'}">${game.touch ? '' : '[' + game.keyLabel('frag') + ']'}<b>●</b>${p.nades.frag}</span> <span class="${p.nades.smoke ? '' : 'z'}">${game.touch ? '' : '[' + game.keyLabel('smoke') + ']'}<b>◍</b>${p.nades.smoke}</span>`;
+    });
+    if (p.wheelItems) drawWheel(p);
     // hint line
     let hint = '';
     if (p.alive) {
-      if (p.reload) hint = 'RELOADING…';
+      const AR = VG.Arsenal;
+      if (p.nade && p.nade.kind === 'frag' && p.nade.phase === 'cook') hint = `COOKING ${Math.max(0, VG.WEAPONS.frag.fuse - p.nade.cook).toFixed(1)}`;
+      else if (AR && AR.hint) hint = AR.hint;
+      else if (noAmmo) hint = '';
+      else if (p.reload) hint = 'RELOADING…';
       else if (a.mag === 0 && a.reserve === 0) hint = 'NO AMMO · SWITCH WEAPON';
       else if (a.mag <= Math.ceil(d.mag * 0.25)) hint = g.touch ? 'TAP R TO RELOAD' : `PRESS [${g.keyLabel('reload')}] TO RELOAD`;
       if (g.uavReady && !hint) hint = g.touch ? 'UAV READY' : `UAV READY · PRESS [${g.keyLabel('uav')}]`;

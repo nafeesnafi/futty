@@ -125,15 +125,17 @@
     ['sprint', 'Sprint (double-tap: tactical) · hold breath', 'ShiftLeft'], ['crouch', 'Crouch / slide (toggle)', 'KeyC'], ['crouchHold', 'Crouch (hold)', 'ControlLeft'],
     ['jump', 'Jump · vault · climb', 'Space'], ['leanL', 'Lean left (hold)', 'KeyQ', 'LeanL'], ['leanR', 'Lean right (hold)', 'KeyE', 'LeanR'],
     ['fire', 'Fire', 'Mouse0'], ['ads', 'Aim down sights', 'Mouse2'], ['reload', 'Reload', 'KeyR'],
-    ['w1', 'Assault rifle', 'Digit1'], ['w2', 'SMG', 'Digit2'], ['w3', 'Sniper rifle', 'Digit3'],
+    ['w1', 'Primary slot 1', 'Digit1'], ['w2', 'Primary slot 2', 'Digit2'], ['w3', 'Primary slot 3', 'Digit3'],
+    ['pistol', 'Pistol (sidearm)', 'KeyH', 'Pistol'], ['wheel', 'Weapon wheel (hold)', 'KeyX', 'WheelKey'], ['melee', 'Melee / knife', 'KeyV', 'Melee'],
+    ['frag', 'Frag grenade (hold to cook)', 'KeyG'], ['smoke', 'Smoke grenade', 'KeyT', 'Smoke'],
     ['uav', 'UAV', 'Digit4'], ['air', 'Airstrike', 'Digit5'], ['board', 'Scoreboard (hold)', 'Tab'], ['fps', 'FPS counter', 'Backquote', 'KeyF'],
-    ['talk', 'Push to talk (online)', 'KeyV'],
+    ['talk', 'Push to talk (online)', 'KeyB', 'KeyV'],
     ['light', 'Flashlight (campaign)', 'KeyL'], ['nv', 'Night vision (campaign) · next radio station (islands)', 'KeyN'], ['use', 'Examine (campaign)', 'KeyF', 'KeyE'],
   ];
   const DEF = {}, CANON = {}; for (const [a, , c, k] of ACTIONS) { DEF[a] = c; CANON[a] = k || c; }
   const DEFAULT_CODES = new Set(Object.values(DEF).concat(Object.values(CANON)));
   // saves from older builds: examine was E and the FPS counter F; lean is new (keep the user's own keys, no key twice)
-  const BIND_MIGRATE = { moved: { use: 'KeyE', fps: 'KeyF' }, marker: ['leanL', 'leanR'], fallback: { leanL: ['KeyZ'], leanR: ['KeyX'], use: ['KeyG'], fps: ['F2'] } };
+  const BIND_MIGRATE = { moved: { use: 'KeyE', fps: 'KeyF' }, marker: ['leanL', 'leanR'], fallback: { leanL: ['KeyZ'], leanR: ['KeyX'], use: ['KeyG'], fps: ['F2'], wheel: ['KeyJ'], melee: ['KeyB', 'KeyK'], frag: ['KeyY'], smoke: ['KeyU'], pistol: ['KeyO'], talk: ['KeyP'] } };
   G.binds = VG.Move && VG.Move.migrateBinds ? VG.Move.migrateBinds(DEF, store.get('fsg.vanguard.keys', null), BIND_MIGRATE)
     : Object.assign({}, DEF, store.get('fsg.vanguard.keys', {}));
   let codeToCanon = new Map();
@@ -210,7 +212,8 @@
       ['Jump · vault · climb', `${k('jump')} at cover · ${k('forward')} at a ladder`],
       ['Tactical sprint', `double-tap ${k('sprint')}`], ['Lean left / right', `${k('leanL')} / ${k('leanR')}`],
       ['Fire / aim down sights', `${k('fire')} / ${k('ads')}`], ['Reload', k('reload')],
-      ['Weapons', `${k('w1')} ${k('w2')} ${k('w3')} or mouse wheel`], ['Killstreaks (UAV / airstrike)', `${k('uav')} / ${k('air')}`],
+      ['Weapons', `${k('w1')} ${k('w2')} ${k('w3')} · pistol ${k('pistol')} · mouse wheel · hold ${k('wheel')} for the wheel`],
+      ['Melee · frag (hold to cook) · smoke', `${k('melee')} · ${k('frag')} · ${k('smoke')}`], ['Pick up / swap weapon', k('use')], ['Killstreaks (UAV / airstrike)', `${k('uav')} / ${k('air')}`],
       ['Hold breath (scoped)', k('sprint')], ['Push to talk (online)', k('talk')], ['Examine (campaign)', k('use')],
       ['Scoreboard · FPS counter', `${k('board')} · ${k('fps')}`], ['Pause', 'ESC'],
     ].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');

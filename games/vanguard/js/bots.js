@@ -129,7 +129,7 @@
   const VG = window.VG = window.VG || {};
   const P = VG.Phys, N = VG.Nav, A = VG.Audio;
   const D2R = Math.PI / 180;
-  const v1 = new THREE.Vector3();
+  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
   const SP = VG.SoldierPose;
 
   // invented callsigns (no names from other games)
@@ -559,7 +559,8 @@
     try { return mergedGun(id); } catch (e) { console.warn('[bots] gun merge', e); return VG.buildBotGun(id); }
   }
   // where the hands go on each gun (gun space: origin at the grip, muzzle along -z), and the butt for the shoulder
-  const GUN_FIT = { ar: { hz: -0.33, hy: -0.02, butt: 0.25 }, smg: { hz: -0.29, hy: -0.03, butt: 0.22 }, sniper: { hz: -0.36, hy: -0.035, butt: 0.33 } };
+  const GUN_FIT = { ar: { hz: -0.33, hy: -0.02, butt: 0.25 }, smg: { hz: -0.29, hy: -0.03, butt: 0.22 }, sniper: { hz: -0.36, hy: -0.035, butt: 0.33 },
+    shotgun: { hz: -0.28, hy: -0.0, butt: 0.33 }, lmg: { hz: -0.33, hy: -0.01, butt: 0.37 }, pistol: { hz: -0.06, hy: -0.06, butt: 0.02 }, rpg: { hz: -0.27, hy: 0.06, butt: 0.3 } };
 
   // pose scratch
   const SPHERE = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.1);
@@ -665,7 +666,7 @@
       this.health = 100; this.alive = true; this.lastHit = -99; this.streak = 0;
       this.yaw = this.aimYaw = yaw; this.aimPitch = 0; this.height = 1.8;
       const r = Math.random();
-      this.wpn = r < 0.45 ? 'ar' : r < 0.8 ? 'smg' : 'sniper';
+      this.wpn = r < 0.36 ? 'ar' : r < 0.62 ? 'smg' : r < 0.77 ? 'sniper' : r < 0.89 ? 'shotgun' : 'lmg';
       for (const id in this.guns) this.guns[id].group.visible = id === this.wpn;
       this.def = VG.WEAPONS[this.wpn]; this.mag = this.def.mag; this.reloadT = 0;
       this.state = 'patrol'; this.target = null; this.path = null; this.pi = 0; this.goal = null;
@@ -696,6 +697,7 @@
         const inFov = cosA > Math.cos(55 * D2R) || d < 4 || (e === this.target && now - this.lastSeen < 2);
         if (!inFov) continue;
         if (!P.los(this.pos.x, eye, this.pos.z, e.pos.x, e.pos.y + e.height * 0.82, e.pos.z)) continue;
+        if (VG.Arsenal && VG.Arsenal.smokeBlocks(this.pos.x, eye, this.pos.z, e.pos.x, e.pos.y + e.height * 0.82, e.pos.z)) continue; // smoke screen
         // crouched / distant targets are harder to notice
         const s = d * (e === this.target ? 0.6 : 1) * (e.height < 1.5 && d > 25 ? 1.6 : 1);
         if (s < bestScore) { bestScore = s; best = e; }
@@ -925,6 +927,11 @@
       const dir = new THREE.Vector3(v1.x + ex * v1.z, v1.y + ey, v1.z - ex * v1.x).normalize();
       const mz = new THREE.Vector3(); this.guns[this.wpn].muzzle.getWorldPosition(mz);
       g.fireBullet(this, new THREE.Vector3(ox, oy, oz), dir, def, mz, DIFF.dmg[g.diff] * (this.dmgMul || 1));
+      for (let i = 1; i < (def.pellets || 1); i++) { // buckshot: the rest of the pellets in a cone, untraced
+        const c = Math.tan(def.pelletSpread * D2R);
+        v2.set(dir.x + (Math.random() - 0.5) * 2 * c, dir.y + (Math.random() - 0.5) * 2 * c, dir.z + (Math.random() - 0.5) * 2 * c).normalize();
+        g.fireBullet(this, new THREE.Vector3(ox, oy, oz), v2, def, mz, DIFF.dmg[g.diff] * (this.dmgMul || 1), true);
+      }
       VG.FX.muzzle(mz.x, mz.y, mz.z, Math.random() < 0.5);
       A.shot(def.sound, false, ox, oz);
       this.mag--; this.burst--; this.lastFired = now;
