@@ -10,19 +10,19 @@ const run = (v, inp, secs, e) => { for (let i = 0; i < secs / DT; i++) V.step(v,
 const realEnv = { ground: (x, z) => I.heightAt(x, z), water: (x, z) => -I.heightAt(x, z), waveAt: () => 0, boxes: () => [], vehicles: [] };
 
 test('ships are boats with sane specs', () => {
-  for (const k of ['nouka', 'ferry', 'launch', 'cargo']) {
+  for (const k of ['nouka', 'ferry', 'launch', 'container']) {
     const s = K[k];
     assert.ok(s && s.boat && s.draft > 0 && s.len > s.wid && s.max > 0 && s.hp > 0 && s.cam >= s.len * 0.3, k);
   }
-  assert.ok(K.cargo.acc < K.launch.acc && K.launch.acc < K.ferry.acc && K.ferry.acc < K.trawler.acc, 'bigger hulls pick up speed slower');
-  assert.ok(K.cargo.turn < K.launch.turn && K.launch.turn < K.ferry.turn && K.ferry.turn < K.trawler.turn, 'and turn slower');
+  assert.ok(K.container.acc < K.launch.acc && K.launch.acc < K.ferry.acc && K.ferry.acc < K.trawler.acc, 'bigger hulls pick up speed slower');
+  assert.ok(K.container.turn < K.launch.turn && K.launch.turn < K.ferry.turn && K.ferry.turn < K.trawler.turn, 'and turn slower');
 });
 
 test('every island has ghats; every mooring is on water next to land, clear of the bridges', () => {
   const G = V.ghats();
   for (const isl of I.ISLANDS) assert.ok(G.filter(g => g.island === isl.id).length >= 2, isl.id + ' has ghats');
   const kinds = new Set(G.flatMap(g => g.boats.map(b => b.kind)));
-  for (const k of ['speedboat', 'trawler', 'nouka', 'ferry', 'launch', 'cargo']) assert.ok(kinds.has(k), 'a ' + k + ' is moored somewhere');
+  for (const k of ['speedboat', 'trawler', 'nouka', 'ferry', 'launch', 'container']) assert.ok(kinds.has(k), 'a ' + k + ' is moored somewhere');
   for (const g of G) {
     assert.ok(I.heightAt(g.x0, g.z0) > 0.6, g.id + ' walkway starts on land');
     assert.ok(Math.abs(g.y - I.heightAt(g.x0, g.z0)) < 0.52, g.id + ' walkway can be stepped onto from the shore');
@@ -49,7 +49,7 @@ test('every island has ghats; every mooring is on water next to land, clear of t
 
 test('a container ship is slow to pick up speed, slow to turn and glides a long way', () => {
   const deep = { ground: () => -30, water: () => 30, waveAt: () => 0, boxes: () => [], vehicles: [] };
-  const c = V.makeState('cargo', 0, 0, 0, 0);
+  const c = V.makeState('container', 0, 0, 0, 0);
   run(c, { throttle: 1 }, 10, deep);
   assert.ok(c.speed > 1 && c.speed < 3.5, 'gathers way slowly ' + c.speed.toFixed(2));
   run(c, { throttle: 1 }, 110, deep);
@@ -63,7 +63,7 @@ test('a container ship is slow to pick up speed, slow to turn and glides a long 
 });
 
 test('ships beach softly: full ahead at a beach never puts the keel on land, and they can back off', () => {
-  for (const k of ['launch', 'cargo', 'ferry', 'nouka', 'trawler']) {
+  for (const k of ['launch', 'container', 'ferry', 'nouka', 'trawler']) {
     const bed = (x, z) => -12 + Math.max(0, -z - 100) * 0.1; // the shore is at z = -220
     const e = { ground: bed, water: (x, z) => -bed(x, z), waveAt: () => 0, boxes: () => [], vehicles: [] };
     const v = V.makeState(k, 0, 0, 0, 0);

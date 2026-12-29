@@ -20,7 +20,7 @@ const path = require('path'); const label = process.argv[2] || 'boats', gfx = +(
   await p.waitForTimeout(6000);
   const info = await p.evaluate(() => {
     const V = VG.Vehicles, o = { ghats: V.liveGhats.length, planned: V.ghats().length, boats: V.list.filter(v => v.spec.boat).length, traffic: V.list.filter(v => v.boatAI).length, seaNodes: V.seaGraph().length, ships: {} };
-    for (const k of ['launch', 'cargo', 'ferry', 'nouka', 'speedboat', 'trawler']) {
+    for (const k of ['launch', 'container', 'ferry', 'nouka', 'speedboat', 'trawler']) {
       const v = V.list.find(q => q.kind === k); if (!v) { o.ships[k] = 'missing'; continue; }
       let calls = 0, tris = 0; v.group.traverse(m => { if (m.isMesh) { calls++; const g = m.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
       o.ships[k] = { calls, tris: tris | 0, at: [v.pos.x | 0, v.pos.z | 0] };
@@ -58,9 +58,9 @@ const path = require('path'); const label = process.argv[2] || 'boats', gfx = +(
     console.log(n, JSON.stringify(st), JSON.stringify(await frame()));
     await p.evaluate(() => { const v = VG.Game.driving; if (v) VG.Vehicles.exit(v, true); });
   };
-  await drive('launch', 25, 'launch');
-  await drive('cargo', 30, 'cargo', 'KeyA');
-  await drive('nouka', 12, 'nouka');
+  await drive('launch', 15, 'launch');
+  await drive('container', 15, 'container', 'KeyA');
+  await drive('nouka', 8, 'nouka');
   // 3. an AI boat under way, seen from close by
   const ai = await p.evaluate(() => { const v = VG.Vehicles.list.find(q => q.boatAI && !q.boatAI.wait); if (!v) return null; const pl = VG.Game.player; pl.pos.set(v.pos.x + 25, 3, v.pos.z + 25); pl.yaw = Math.atan2(25, 25); pl.pitch = -0.15; pl.vel.set(0, 0, 0); return v.kind; });
   if (ai) { await shot('traffic', 2500); console.log('traffic boat', ai); }

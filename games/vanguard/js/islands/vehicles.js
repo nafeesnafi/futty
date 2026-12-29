@@ -47,7 +47,7 @@
     nouka:     { name: 'Country boat', bn: 'নৌকা', max: 3.8, acc: 0.9, brake: 1.2, rev: 1.3, turn: 0.62, grip: 1.8, len: 8, wid: 1.9, hgt: 1.7, wb: 5, track: 1.6, seatY: 1.3, cam: 9, mass: 0.8, hp: 80, boat: true, draft: 0.3, coast: 0.25, oar: true, horn: 0 },
     ferry:     { name: 'Ghat ferry', bn: 'ঘাটের ফেরি', max: 7.5, acc: 0.7, brake: 1.0, rev: 2, turn: 0.26, grip: 1.2, len: 26, wid: 9, hgt: 7, wb: 20, track: 8, seatY: 5.5, cam: 30, mass: 20, hp: 600, boat: true, draft: 1.2, coast: 0.07, horn: 140, lag: 1.4, ship: true },
     launch:    { name: 'River launch', bn: 'লঞ্চ', max: 8.5, acc: 0.5, brake: 0.8, rev: 2, turn: 0.16, grip: 1.0, len: 42, wid: 10, hgt: 11, wb: 34, track: 9, seatY: 8, cam: 46, mass: 40, hp: 900, boat: true, draft: 1.6, coast: 0.045, horn: 110, lag: 1, ship: true },
-    cargo:     { name: 'Container ship', bn: 'কন্টেইনার জাহাজ', max: 7, acc: 0.25, brake: 0.4, rev: 1.5, turn: 0.085, grip: 0.7, len: 78, wid: 14, hgt: 16, wb: 64, track: 12, seatY: 14, cam: 84, mass: 120, hp: 2000, boat: true, draft: 2.4, coast: 0.02, horn: 75, lag: 0.6, ship: true },
+    container: { name: 'Container ship', bn: 'কন্টেইনার জাহাজ', max: 7, acc: 0.25, brake: 0.4, rev: 1.5, turn: 0.085, grip: 0.7, len: 78, wid: 14, hgt: 16, wb: 64, track: 12, seatY: 14, cam: 84, mass: 120, hp: 2000, boat: true, draft: 2.4, coast: 0.02, horn: 75, lag: 0.6, ship: true },
   };
   V.KINDS = KINDS;
   V.define = function (kind, spec) { KINDS[kind] = Object.assign({}, KINDS[kind] || {}, spec); return KINDS[kind]; };
@@ -272,7 +272,7 @@
   // the special berths first: [island, preferred angle, ghat kind, boats (port side, starboard side), English, Bangla]
   const SPECIAL = [
     ['city', 0.75, 'terminal', ['launch', 'speedboat'], 'Nil Nagar launch terminal', 'নীল নগর লঞ্চ ঘাট'],
-    ['port', -1.75, 'berth', ['cargo', 'trawler'], 'Bandar Char south berth', 'বন্দর চর দক্ষিণ জেটি'],
+    ['port', -1.75, 'berth', ['container', 'trawler'], 'Bandar Char south berth', 'বন্দর চর দক্ষিণ জেটি'],
     ['beach', 0.9, 'ferry', ['ferry', 'speedboat'], 'Saikat ferry ghat', 'সৈকত ফেরি ঘাট'],
     ['village', 2.6, 'ferry', ['ferry', 'nouka'], 'Jele Para ferry ghat', 'জেলে পাড়া ফেরি ঘাট'],
   ];
@@ -556,7 +556,7 @@
         parts.push(box(3, 0.6, 2, 0, 3.7, -15, 0x5a5a5a)); // anchor winch
         break;
       }
-      case 'cargo': { // a small coastal container ship: dark hull, red boot-top, container stacks, accommodation aft
+      case 'container': { // a small coastal container ship: dark hull, red boot-top, container stacks, accommodation aft
         const hc = pick([0x23395a, 0x2a4a3a, 0x3a2a2a]);
         parts.push(...hull(78, 14, 6.6, hc, 0xe8e4d8));
         parts.push(box(13.4, 0.3, 66, 0, 6.6, 3, 0x6b5a4a), box(12, 1.6, 6, 0, 7.4, -29, hc)); // deck, forecastle
