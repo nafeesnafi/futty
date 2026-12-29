@@ -37,7 +37,7 @@
       falloff: [12, 34], minMult: 0.6, mag: 15, reserve: 60, reload: 1.35, reloadEmpty: 1.7,
       hipSpread: 1.5, adsSpread: 0.3, moveSpread: 0.8, recoilP: 1.0, recoilY: 0.45, adsFov: 66, adsTime: 0.1,
       tracerEvery: 3, sound: 'pistol', botBurst: [2, 4], botPause: [0.3, 0.6],
-      kick: 0.55, kickV: 3.2, adsZ: -0.34, adsMove: 3.4, moveMul: 1.08, brass: 0.7, swapT: 0.28, price: 0,
+      kick: 0.55, kickV: 3.2, adsZ: -0.4, adsMove: 3.4, moveMul: 1.08, brass: 0.7, swapT: 0.28, price: 0,
     },
     // pump 12-gauge: nine pellets, one-shot inside 6 m, loads a shell at a time
     shotgun: {
@@ -622,7 +622,7 @@
     mesh(mag, gBox(0.032, 0.011, 0.044, 0.003), m.poly, 0, -0.04, 0.016, 0.06, 0, 0);
     mag.position.set(0, -0.078, 0.064); parts.mag = mag;
     return { muzzleZ: -0.134, port: [0.016, 0.034, -0.012], grip: { top: [0.05, -0.012, 0.05], axis: [0, -0.1, 0.03] },
-      left: { kn: [-0.02, -0.07, 0.0], Y: [0.75, 0.25, 0.1], Z: [-0.35, -0.25, -0.9], elbow: [-0.22, -0.34, 0.22] } };
+      left: { kn: [-0.012, -0.1, 0.03], Y: [0.8, 0.3, 0.05], Z: [-0.3, -0.45, -0.85], elbow: [-0.2, -0.4, 0.25] } };
   }
 
   // pump 12-gauge: receiver, barrel over a magazine tube, ribbed sliding forend, ghost-ring sights, side-saddle shells
@@ -860,7 +860,7 @@
     pistol: { cant: 0.1, flash: 0.17, elbowR: [0.07, -0.3, 0.3] },
     shotgun: { cant: 0.14, flash: 0.4 }, lmg: { cant: 0.12, flash: 0.3, elbowL: [-0.3, -0.33, 0.0] },
     rpg: { cant: 0.08, flash: 0.55, elbowR: [0.12, -0.3, 0.42], elbowL: [-0.3, -0.36, 0.0] },
-    knife: { cant: 0, flash: 0, noLeft: true, rest: [-1.05, 0.12, -0.25], restP: [0.02, -0.06, 0.06], elbowR: [0.12, -0.34, 0.32] },
+    knife: { cant: 0, flash: 0, noLeft: true, rest: [-0.95, 0.2, -0.35], restP: [-0.05, 0.07, -0.05], elbowR: [0.12, -0.34, 0.32] },
     frag: { cant: 0, flash: 0, noLeft: true, pose: LOOSE_POSE, rest: [-0.25, 0.1, -0.2], restP: [0, -0.02, 0.04], elbowR: [0.12, -0.34, 0.32] },
     smoke: { cant: 0, flash: 0, noLeft: true, pose: LOOSE_POSE, rest: [-0.25, 0.1, -0.2], restP: [0, -0.02, 0.04], elbowR: [0.12, -0.34, 0.32] },
   };

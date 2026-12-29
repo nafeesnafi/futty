@@ -198,7 +198,7 @@
       return true;
     }
     releaseThrow(now) {
-      const n = this.nade, g = this.game, cam = g.camera, d = VG.WEAPONS[n.kind];
+      const n = this.nade, d = VG.WEAPONS[n.kind];
       n.phase = 'throw'; n.t = 0;
       this.throwVel(tmp, tmp2, d);
       this.nades[n.kind]--;
@@ -206,7 +206,6 @@
       VG.Arsenal.preview(null);
       VG.Arsenal.save(this);
       A.swing && A.swing(false);
-      if (g.net && false) void cam;
     }
     // where a throw starts and how fast it leaves the hand
     throwVel(o, v, d) {

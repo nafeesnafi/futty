@@ -28,7 +28,7 @@
     if (!$('arsenalCss')) {
       const st = document.createElement('style'); st.id = 'arsenalCss';
       st.textContent = `#nades{margin-top:5px;font-size:13px;letter-spacing:1px;color:var(--dim);font-variant-numeric:tabular-nums}#nades b{color:var(--hud);margin:0 2px 0 8px}#nades .z{opacity:.35}
-#wpnSlots span.w{min-width:auto;padding:0 6px}#pipBar{height:6px;width:160px;margin:4px 0 0 auto;background:rgba(255,255,255,.18)}#pipBar i{display:block;height:100%;background:var(--hud)}
+#wpnSlots span.w{width:auto;padding:0 5px;font-size:11px;white-space:nowrap}#pipBar{height:6px;width:160px;margin:4px 0 0 auto;background:rgba(255,255,255,.18)}#pipBar i{display:block;height:100%;background:var(--hud)}
 #wWheel{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,rgba(10,12,10,.25) 22%,rgba(10,12,10,.72) 23%,rgba(10,12,10,.62) 70%,rgba(10,12,10,0) 71%);display:none;pointer-events:none;z-index:30}
 #wWheel.on{display:block}#wWheel div{position:absolute;width:110px;margin-left:-55px;text-align:center;font:600 13px/1.25 inherit;letter-spacing:1px;color:#cfd6c8;text-shadow:0 1px 2px #000;transition:transform .08s}
 #wWheel div small{display:block;font-size:20px;color:#fff;letter-spacing:0}#wWheel div.sel{color:#ffd56a;transform:scale(1.18)}#wWheel div.sel small{color:#ffd56a}#wWheel p{position:absolute;left:0;right:0;top:196px;margin:0;text-align:center;font-size:12px;letter-spacing:2px;color:#ffd56a}`;
@@ -177,7 +177,7 @@
       else if (noAmmo) hint = '';
       else if (p.reload) hint = 'RELOADING…';
       else if (a.mag === 0 && a.reserve === 0) hint = 'NO AMMO · SWITCH WEAPON';
-      else if (a.mag <= Math.ceil(d.mag * 0.25)) hint = g.touch ? 'TAP R TO RELOAD' : `PRESS [${g.keyLabel('reload')}] TO RELOAD`;
+      else if (d.mag > 1 && a.mag <= Math.ceil(d.mag * 0.25)) hint = g.touch ? 'TAP R TO RELOAD' : `PRESS [${g.keyLabel('reload')}] TO RELOAD`;
       if (g.uavReady && !hint) hint = g.touch ? 'UAV READY' : `UAV READY · PRESS [${g.keyLabel('uav')}]`;
       if (g.airReady && !hint) hint = g.touch ? 'AIRSTRIKE READY · AIM AND TAP' : `AIRSTRIKE READY · PRESS [${g.keyLabel('air')}]`;
     }
