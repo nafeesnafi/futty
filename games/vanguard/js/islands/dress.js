@@ -1721,7 +1721,7 @@
     return null;
   }
   function divisionPlan(rects, cols) {
-    const sites = [], keep = (Sx) => { sites.push(Sx); return Sx; }, items = { some: (f) => sites.some(q => q.items.some(f)) };
+    const sites = [], keep = (Sx) => { sites.push(Sx); return Sx; }, has = (t) => sites.some(q => q.items.some(i => i.t === t));
     DIV_RECTS = [];
     let S = keep(site(0, 0, 3200, rects)); // welcome signs: every bridge end
     // ---- welcome signs: at both ends of every bridge, on the left of the traffic coming off it, facing it
@@ -1800,16 +1800,15 @@
       if (!S.ok(x, z, 13, { minH: 1.2 })) continue;
       S.put('paddy', x, z, 0, 13, { w: 24, d: 18, k: Math.floor(R() * 1000) });
     }
-    if (items.some(i => i.t === 'paddy')) { DIV_RECTS.push({ x0: PADDY_BOX.x0, z0: PADDY_BOX.z0, x1: PADDY_BOX.x1, z1: PADDY_BOX.z1 }); roadSign(S, 'beach', (PADDY_BOX.x0 + PADDY_BOX.x1) / 2, (PADDY_BOX.z0 + PADDY_BOX.z1) / 2, PLACE_ROW.paddy, 8); }
+    if (has('paddy')) { DIV_RECTS.push({ x0: PADDY_BOX.x0, z0: PADDY_BOX.z0, x1: PADDY_BOX.x1, z1: PADDY_BOX.z1 }); roadSign(S, 'beach', (PADDY_BOX.x0 + PADDY_BOX.x1) / 2, (PADDY_BOX.z0 + PADDY_BOX.z1) / 2, PLACE_ROW.paddy, 8); }
     let mangos = 0;
-    const mangoSign = roadSign(S, 'beach', (MANGO_BOX.x0 + MANGO_BOX.x1) / 2, (MANGO_BOX.z0 + MANGO_BOX.z1) / 2, PLACE_ROW.mango, 9);
+    roadSign(S, 'beach', (MANGO_BOX.x0 + MANGO_BOX.x1) / 2, (MANGO_BOX.z0 + MANGO_BOX.z1) / 2, PLACE_ROW.mango, 9);
     for (let z = MANGO_BOX.z0 + 7; z < MANGO_BOX.z1 - 4; z += 15) for (let x = MANGO_BOX.x0 + 7; x < MANGO_BOX.x1 - 4; x += 15) {
       const px = x + (R() - 0.5) * 1.6, pz = z + (R() - 0.5) * 1.6;
       if (avoided(px, pz, 4) || I.heightAt(px, pz) < 1.5) continue;
       if (S.try('mango', px, pz, R() * PI * 2, 3.6, { minH: 1.5 }, { k: Math.floor(R() * 1000), h: 0.85 + R() * 0.35 })) mangos++;
     }
     if (mangos) DIV_RECTS.push({ x0: MANGO_BOX.x0, z0: MANGO_BOX.z0, x1: MANGO_BOX.x1, z1: MANGO_BOX.z1 });
-    else if (mangoSign) mangoSign.row = -1; // (never: the orchard always has trees)
     // ---- Khulna: mangroves along the west shore (clear of the bridge, the quay and the fishing ghat)
     const PO = I.byId.port; let mg = null, nm = 0;
     S = keep(site(PO.x - 300, PO.z, 360, rects));
