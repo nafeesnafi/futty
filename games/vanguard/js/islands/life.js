@@ -408,7 +408,7 @@
     for (const o of V.list) if (Math.hypot(o.pos.x - x, o.pos.z - z) < 12) return null;
     const v = V.spawn(kind, x, y, z, Math.atan2(-tx, -tz), { seed: (Math.random() * 1000) | 0 });
     if (!v) return null;
-    const ai = adopt(v, Object.assign({ lane: at.lane, s: at.s, dir, next: null, ignore: null, stuck: 0, honkT: 0, block: 0, panic: 0, born: S.t }, extra || {}));
+    const ai = adopt(v, Object.assign({ lane: at.lane, s: at.s, dir, next: null, ignore: null, stuck: 0, honkT: 0, block: 0, panic: 0, born: S.t, slot: (S.slotN = (S.slotN || 0) + 1) & 1, acc: 0 }, extra || {}));
     const sp = cruiseOf(v, at.lane) * 0.7;
     v.vx = -Math.sin(v.yaw) * sp; v.vz = -Math.cos(v.yaw) * sp; v.speed = sp;
     return ai;
@@ -531,11 +531,16 @@
       if (!v || v.removed) { dropTraffic(ai, false); continue; }
       if (v.driver || v === G.driving) { dropTraffic(ai, false); continue; } // the player took it
       if (v.health <= 0 || v.sunk) { dropTraffic(ai, false); S.wrecks.push(v); continue; }
-      const d = Math.hypot(v.pos.x - S.at.x, v.pos.z - S.at.z);
-      if (d > 330 || (ai.stuck > 9 && !inView(v.pos.x, v.pos.z))) { dropTraffic(ai, true); continue; }
-      if (d > 260 && !inView(v.pos.x, v.pos.z)) { ai.far = (ai.far || 0) + dt; if (ai.far > 4) { dropTraffic(ai, true); continue; } } else ai.far = 0;
-      drive(ai, dt);
+      const d = Math.hypot(v.pos.x - S.at.x, v.pos.z - S.at.z), vis = inView(v.pos.x, v.pos.z), seen = vis || d < 140;
+      if (d > 330 || (ai.stuck > 9 && !vis)) { dropTraffic(ai, true); continue; }
+      if (d > 260 && !vis) { ai.far = (ai.far || 0) + dt; if (ai.far > 4) { dropTraffic(ai, true); continue; } } else ai.far = 0;
+      // out of sight and over 140 m away: drives at 30 Hz (every other frame, half of them each frame, with the
+      // time it missed); nearby or in view: every frame
+      ai.acc = (ai.acc || 0) + dt;
+      if (!seen && ((S.frameN + (ai.slot || 0)) & 1)) continue;
+      drive(ai, ai.acc); ai.acc = 0;
     }
+    S.frameN = (S.frameN || 0) + 1;
     // wrecks and cars left behind go away out of sight
     for (const v of S.wrecks.slice()) {
       if (v.removed) { S.wrecks.splice(S.wrecks.indexOf(v), 1); continue; }
