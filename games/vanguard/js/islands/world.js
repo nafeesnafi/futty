@@ -1606,6 +1606,14 @@
       if (ctx.hemiBase) ctx.hemiBase *= 0.9;
     }
     if (sky.sun && sky.sun.shadow && gfx >= 1) { sky.sun.shadow.bias = -0.0004; sky.sun.shadow.normalBias = 0.03; }
+    // Phone / Low have no post grade: the same per-weather split tone goes into the light colours instead (sunlight
+    // takes the highlight tint, the sky fill the shadow tint), which costs nothing per pixel
+    const g = GRADE[wx], R = VG.Render;
+    if (!gfx && g && R && R.gradeTint) {
+      const hi = R.gradeTint(g.highlights), sh = R.gradeTint(g.shadows), k = 0.6;
+      if (sky.sun) sky.sun.color.multiply(new THREE.Color(1 + (hi[0] - 1) * k, 1 + (hi[1] - 1) * k, 1 + (hi[2] - 1) * k));
+      if (ctx.hemi) ctx.hemi.color.multiply(new THREE.Color(1 + (sh[0] - 1) * k, 1 + (sh[1] - 1) * k, 1 + (sh[2] - 1) * k));
+    }
   }
 
   // ---------- matrices: dirty-checked update (CPU) ----------

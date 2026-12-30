@@ -585,6 +585,9 @@
     PP.u = mats.final.uniforms;
     applyGrade();
     PP.resize();
+    // compile every post shader now (settings change / match start), not on the first frame that needs it: the
+    // water reflection, sun shaft and lens passes only run when water or the sun come into view, mid-game
+    if (renderer.compile) for (const k in mats) { try { quad.material = mats[k]; renderer.compile(quad, cam); } catch (e) { console.warn('[post] precompile ' + k, e); break; } }
   };
   PP.dispose = function () {
     for (const t of [rtScene, rtVM, rtAO, rtWorld, rtBright, rtBlurA, rtBlurB, rtWideA, rtWideB, rtShA, rtShB].concat(rtL, rtAd, rtVol, rtMip, rtUp, [rtSSR])) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); }
