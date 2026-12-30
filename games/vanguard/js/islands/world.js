@@ -1617,20 +1617,25 @@
   // three.js recomputes every object's local and world matrix on every render (the scene's own auto-updated matrix
   // forces the whole tree). Islands holds ~3500 objects and most of them (parked vehicles, props, signs, markers)
   // don't move, so its scene gets a dirty-checked update instead:
-  //   1. a flat list of the tree's objects (rebuilt only when something is added or removed anywhere) is checked for
-  //      changed position / rotation / scale; a changed one gets updateMatrix(), as three.js would;
-  //   2. objects whose world matrix needs an update (changed, or updateMatrix() called by game code) mark their
-  //      ancestors, and a walk that only enters marked branches recomputes them and everything below them;
+  //   1. a flat list of the tree's objects is checked for changed position / rotation / scale; a changed one gets
+  //      updateMatrix(), as three.js would. Added objects join the list on the next update; after removals the list
+  //      is rebuilt now and then (a removed object left in it is harmless meanwhile);
+  //   2. objects whose world matrix needs an update (changed, added, or updateMatrix() called by game code) mark
+  //      their ancestors, and a walk that only enters marked branches recomputes them and everything below them;
   //   3. objects with their own updateMatrixWorld (cameras, skinned meshes) get three.js's update for their
   //      subtree every frame.
   // (three.js does all of it for every object every frame; while driving, getWorldPosition() calls even re-flag the
   // scene itself, which forces the whole tree)
   // The results are the same as three.js's (test/islands-cpu-budget.test.js compares every matrix each frame).
   const O3 = THREE.Object3D.prototype, baseUMW = O3.updateMatrixWorld;
-  let treeGen = 0;
-  for (const k of ['add', 'remove', 'clear', 'attach', 'removeFromParent']) {
+  const mxAdded = []; let mxRemoved = 0, mxOverflow = false;
+  for (const k of ['add', 'remove', 'clear', 'removeFromParent']) {
     const f = O3[k];
-    if (typeof f === 'function' && !f._gen) { const w = function () { treeGen++; return f.apply(this, arguments); }; w._gen = true; O3[k] = w; }
+    if (typeof f !== 'function' || f._mx) continue;
+    const w = k === 'add'
+      ? function () { for (let i = 0; i < arguments.length; i++) if (arguments[i] !== this) mxAdded.push(arguments[i]); if (mxAdded.length > 4000) { mxAdded.length = 0; mxOverflow = true; } return f.apply(this, arguments); }
+      : function () { mxRemoved++; return f.apply(this, arguments); };
+    w._mx = true; O3[k] = w;
   }
   function mxRec(o) {
     return o._mxr || (o._mxr = { o, p: o.position, q: o.quaternion, k: o.scale, s: new Float64Array(10).fill(NaN), stamp: 0 });
@@ -1640,12 +1645,21 @@
     for (let i = 0, n = c.length; i < n; i++) {
       const ch = c[i], r = mxRec(ch);
       // new in the tree, back in it, or under another parent: its world matrix (and its subtree's) is recomputed
-      if (r.parent !== o || r.lg !== st.lg - 1) { r.parent = o; ch.matrixWorldNeedsUpdate = true; }
-      r.lg = st.lg;
-      if (ch.updateMatrixWorld !== baseUMW) { st.customs.push(ch); r.custom = true; continue; } // three.js updates its subtree
+      if (r.parent !== o || r.lg !== st.lg - 1) ch.matrixWorldNeedsUpdate = true;
+      r.parent = o; r.lg = st.lg;
+      if (ch.updateMatrixWorld !== baseUMW) { st.customs.push(ch); continue; } // three.js updates its subtree
       st.recs.push(r);
       mxCollect(st, ch);
     }
+  }
+  function mxAddTree(st, o) { // o was just added (or moved): it and its subtree join the list, its world is recomputed
+    const r = mxRec(o);
+    o.matrixWorldNeedsUpdate = true; r.parent = o.parent;
+    const custom = o.updateMatrixWorld !== baseUMW;
+    if (r.lg !== st.lg) { r.lg = st.lg; (custom ? st.customs : st.recs).push(custom ? o : r); }
+    if (custom) return;
+    const c = o.children;
+    for (let i = 0, n = c.length; i < n; i++) mxAddTree(st, c[i]);
   }
   function mxMark(o, stamp) { // o and its ancestors lie on a branch that needs the walk
     while (o) { const r = o._mxr; if (!r || r.stamp === stamp) return; r.stamp = stamp; o = o.parent; }
@@ -1674,11 +1688,20 @@
     }
   }
   function dirtyUpdate(force) { // this = the scene
-    const st = this._mx || (this._mx = { gen: -1, recs: [], customs: [], stamp: 0, lg: 0 });
+    const st = this._mx || (this._mx = { recs: [], customs: [], stamp: 0, lg: 0, removed: -1, built: -1e9 });
     const full = !!force;
-    if (st.gen !== treeGen) { // something was added or removed somewhere: a new list
-      st.gen = treeGen; st.recs.length = 0; st.customs.length = 0; st.lg++;
+    if (st.removed === -1 || mxOverflow || (st.removed !== mxRemoved && st.stamp - st.built > 120)) {
+      // the first update, or removals since the last list (every ~2 s at most): a new list
+      st.removed = mxRemoved; st.built = st.stamp; mxOverflow = false; mxAdded.length = 0;
+      st.recs.length = 0; st.customs.length = 0; st.lg++;
       st.recs.push(mxRec(this)); mxCollect(st, this); st.rebuilds = (st.rebuilds || 0) + 1;
+    } else if (mxAdded.length) {
+      for (let i = 0; i < mxAdded.length; i++) {
+        const o = mxAdded[i];
+        let top = o; while (top.parent) top = top.parent;
+        if (top === this) mxAddTree(st, o); // (added to something not in this scene: joins with its parent later)
+      }
+      mxAdded.length = 0;
     }
     const stamp = ++st.stamp, recs = st.recs;
     for (let i = 0, n = recs.length; i < n; i++) {

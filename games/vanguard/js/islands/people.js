@@ -753,13 +753,22 @@ void pRig(inout vec3 p, inout vec3 n) {
         list.push({ pd, L, x, z, d, sp });
       }
       list.sort((a, b) => a.d - b.d);
-      // near set: the closest N within range (a little hysteresis), at most 2 new models a frame
+      // near set: the closest N within range (a little hysteresis), at most 2 new models a frame, and at most one
+      // new body shape every third frame (a shape is ~1-3 ms of geometry in node, several times that on a phone;
+      // until then the person is drawn instanced)
       const want = new Set();
       let builds = 0;
+      if (C.geoCool > 0) C.geoCool--;
       for (let i = 0; i < list.length && want.size < C.nearN; i++) {
         const e = list[i], has = near.has(e.pd.id);
         if (e.d > C.nearD + (has ? 3 : 0)) break;
-        if (!has) { if (builds >= 2) continue; builds++; C.built++; const per = create(e.L.kind, e.L.seed, gfx, e.L); scene.add(per.object3D); near.set(e.pd.id, per); }
+        if (!has) {
+          if (builds >= 2) continue;
+          const shape = !GEO.has(e.L.key);
+          if (shape && C.geoCool > 0) continue;
+          if (shape) C.geoCool = 3;
+          builds++; C.built++; const per = create(e.L.kind, e.L.seed, gfx, e.L); scene.add(per.object3D); near.set(e.pd.id, per);
+        }
         want.add(e.pd.id);
       }
       for (const id of Array.from(near.keys())) if (!want.has(id)) release(id);

@@ -221,6 +221,30 @@
     return out;
   }
 
+  // the same samples as ksPluck(), made a slice at a time: ksJob() sets it up, ksStep(job, n) does about n more
+  // samples' work and returns true when the note is ready (job.out)
+  function ksJob(freq, sr, dur, bright, t60, seed) {
+    const n = Math.max(2, Math.round(sr / freq - 0.5)), len = Math.max(n + 1, Math.floor(sr * dur));
+    const out = new Float32Array(len), r = rng(seed || 7), loss = Math.pow(0.001, 1 / (freq * (t60 || 1.5)));
+    let lp = 0, mean = 0;
+    for (let i = 0; i < n; i++) { lp += ((r() * 2 - 1) - lp) * (bright || 0.6); out[i] = lp; mean += lp; }
+    mean /= n; for (let i = 0; i < n; i++) out[i] -= mean;
+    return { out, n, len, loss, phase: 0, i: n, peak: 0, k: 1, fade: Math.floor(len * 0.06) };
+  }
+  function ksStep(J, budget) {
+    const out = J.out, n = J.n, len = J.len;
+    while (budget > 0 && J.phase < 3) {
+      const end = Math.min(len, J.i + budget);
+      budget -= end - J.i;
+      if (J.phase === 0) { const loss = J.loss; for (let i = J.i; i < end; i++) out[i] = loss * 0.5 * (out[i - n] + (i - n - 1 >= 0 ? out[i - n - 1] : out[i - n])); }
+      else if (J.phase === 1) { let peak = J.peak; for (let i = J.i; i < end; i++) peak = Math.max(peak, Math.abs(out[i])); J.peak = peak; }
+      else { const k = J.k, fade = J.fade; for (let i = J.i; i < end; i++) out[i] *= k * (i > len - fade ? (len - i) / fade : 1); }
+      J.i = end;
+      if (J.i >= len) { J.phase++; J.i = 0; if (J.phase === 2) J.k = J.peak > 0 ? 0.8 / J.peak : 1; }
+    }
+    return J.phase >= 3;
+  }
+
   // =====================================================================
   // pure: Chittagonian lines
   // =====================================================================
@@ -313,7 +337,7 @@
     return w;
   }
 
-  Object.assign(S, { KEY, SCALES, STATIONS, LINES, WHO, ZONE_TALK, CHATTER, RECORDED, composer, ksPluck, placeMix, degMidi, rng, talkFor });
+  Object.assign(S, { KEY, SCALES, STATIONS, LINES, WHO, ZONE_TALK, CHATTER, RECORDED, composer, ksPluck, ksJob, ksStep, placeMix, degMidi, rng, talkFor });
 
   // =====================================================================
   // runtime (browser only): graph, radio, ambience, dialogue
@@ -423,9 +447,34 @@
 
   // ---------- one note or hit on the radio ----------
   const VOWELS = [[730, 1090], [530, 1840], [300, 2300], [570, 840], [440, 1020]];
+  // A plucked note not rendered yet (~50k samples in JS) waits in ksQ while it is rendered in slices of ~12k
+  // samples a frame (ksJob / ksStep, the same samples as ksPluck); its notes are scheduled when it is ready, if
+  // still ahead (the radio schedules up to a bar ahead, so they nearly always are).
+  const ksQ = [];
+  let ksCur = null;
+  function ksPending() {
+    if (!ksQ.length || !ctx) return;
+    if (!ksCur) {
+      const e = ksQ[0], key = e.ev.m + '|' + e.ev.v;
+      if (!AU.ks.has(key)) { const [bright, t60, dur] = KS_SPEC[e.ev.v] || KS_SPEC.pluck; ksCur = { key, J: ksJob(mtof(e.ev.m), 22050, dur, bright, t60, e.ev.m * 31 + e.ev.v.length) }; }
+    }
+    if (ksCur && ksStep(ksCur.J, 12000)) {
+      const d = ksCur.J.out, b = ctx.createBuffer(1, d.length, 22050); b.getChannelData(0).set(d);
+      if (AU.ks.size >= 64) AU.ks.delete(AU.ks.keys().next().value);
+      AU.ks.set(ksCur.key, b); ksCur = null;
+    }
+    const now = ctx.currentTime;
+    for (let i = 0; i < ksQ.length; i++) {
+      const q = ksQ[i];
+      if (!AU.ks.has(q.ev.m + '|' + q.ev.v)) continue;
+      ksQ.splice(i--, 1);
+      if (q.t > now + 0.02 && R.on && q.dest === R.gain) safe('radio', () => play(q.ev, q.t, q.spb, q.dest));
+    }
+  }
   function play(ev, t, spb, dest) {
     const v = ev.v, dur = ev.d * spb, g = ev.g;
     if (v === 'pluck' || v === 'ektara' || v === 'sitar' || v === 'tanpura') {
+      if (!AU.ks.has(ev.m + '|' + v)) { if (ksQ.length < 64) ksQ.push({ ev, t, spb, dest }); return; }
       const b = ksBuf(ev.m, v), s = ctx.createBufferSource(); s.buffer = b;
       const len = Math.min(b.duration, v === 'tanpura' ? b.duration : dur + 0.9);
       if (ev.from) { s.playbackRate.setValueAtTime(mtof(ev.from) / mtof(ev.m), t); s.playbackRate.exponentialRampToValueAtTime(1, t + Math.min(0.3, dur * 0.5)); } // meend
@@ -490,7 +539,7 @@
       k.gain.cancelScheduledValues(t); k.gain.setValueAtTime(k.gain.value, t); k.gain.linearRampToValueAtTime(0, t + 0.25);
       root.setTimeout(() => { try { k.disconnect(); } catch (_) { /* gone */ } }, 400); // notes already scheduled play into nothing
     }
-    R.gain = null; R.comp = null;
+    R.gain = null; R.comp = null; ksQ.length = 0; ksCur = null;
   }
   function startStation(idx) {
     stopStationSound();
@@ -512,6 +561,7 @@
     if (!R.on || !R.comp || !R.gain || !ctx || ctx.state !== 'running') return;
     const now = ctx.currentTime;
     if (R.nextT < now - 0.05) R.nextT = now + 0.08; // after a pause or a hitch: carry on from here
+    ksPending();
     let n = 4;
     while (R.nextT < now + LOOK && n--) {
       const bar = R.comp.bar(), spb = 60 / bar.bpm;

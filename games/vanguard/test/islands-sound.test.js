@@ -89,6 +89,16 @@ test('Karplus-Strong pluck: right length, finite, decays', () => {
   assert.deepStrictEqual(Array.from(S.ksPluck(440, sr, 0.2, 0.6, 1, 9)), Array.from(S.ksPluck(440, sr, 0.2, 0.6, 1, 9)));
 });
 
+test('the radio renders a pluck in slices (ksJob / ksStep): exactly the samples ksPluck gives', () => {
+  for (const [f, dur, br, t60, seed, slice] of [[293.66, 1.2, 0.6, 1.2, 3, 12000], [146.8, 2.4, 0.85, 2.4, 77, 5000], [880, 0.3, 0.45, 1.5, 9, 1]]) {
+    const ref = S.ksPluck(f, 22050, dur, br, t60, seed), J = S.ksJob(f, 22050, dur, br, t60, seed);
+    let steps = 0;
+    while (!S.ksStep(J, slice)) steps++;
+    assert.ok(slice > 1000 ? steps >= 2 : steps > 1000, 'took several slices: ' + steps);
+    assert.deepStrictEqual(Array.from(J.out), Array.from(ref));
+  }
+});
+
 test('every Chittagonian line has Bangla, English and a speaker; zone talk points at real lines', () => {
   const ids = Object.keys(S.LINES);
   assert.ok(ids.length >= 20);

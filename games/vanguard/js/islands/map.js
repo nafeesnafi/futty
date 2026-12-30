@@ -462,6 +462,11 @@
   }
 
   // ---------- shared vector drawing (world coordinates, px = metres * k) ----------
+  function roadBounds(r) {
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+    for (const q of r.pts) { x0 = Math.min(x0, q[0]); z0 = Math.min(z0, q[1]); x1 = Math.max(x1, q[0]); z1 = Math.max(z1, q[1]); }
+    return [x0, z0, x1, z1, r.width || 0];
+  }
   function drawRoads(c, k, cx, cz, reach) {
     c.lineCap = 'round'; c.lineJoin = 'round';
     for (const pass of [0, 1]) {
@@ -470,6 +475,9 @@
         if (reach) {
           const a = r.pts[0], b = r.pts[r.pts.length - 1];
           if (Math.min(Math.hypot(a[0] - cx, a[1] - cz), Math.hypot(b[0] - cx, b[1] - cz)) > reach + 1500) continue;
+          // the road's bounds (+ its widest line) miss the drawn square: nothing of it would show
+          const bb = r._bb || (r._bb = roadBounds(r)), m = bb[4] + 4 / k;
+          if (bb[0] - m > cx + reach || bb[2] + m < cx - reach || bb[1] - m > cz + reach || bb[3] + m < cz - reach) continue;
         }
         const w = Math.max(r.width, (r.kind === 'avenue' ? 2.6 : 1.8) / k);
         c.lineWidth = pass ? w * 0.55 : w + 1.5 / k;

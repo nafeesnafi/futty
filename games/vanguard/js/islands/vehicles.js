@@ -1298,6 +1298,18 @@
     return { body: scGeo(B), glass: null, lights: L.p.length ? scGeo(L) : null, decal: D.p.length ? scGeo(D) : null, decalMat: 'art', rider: lcRiderGeo(ride, hi), wheels, mat: SC_CFG[kind].mat, morph: false };
   }
   const scCache = {};
+  // Every supercar palette's design, built at the start (behind the loading banner): traffic spawns them in any
+  // palette, and a design is 5-15 ms of geometry in node (several times that on a phone) in the frame the car
+  // first appears.
+  function warmDesigns(gfx) {
+    for (const kind in SC_PAL) {
+      if (!KINDS[kind] || !KINDS[kind].supercar) continue;
+      for (let i = 0; i < SC_PAL[kind].length; i++) {
+        const key = kind + ':' + i + ':' + (gfx >= 1 ? 1 : 0);
+        if (!scCache[key]) scCache[key] = scDesign(kind, i, gfx);
+      }
+    }
+  }
   function scBuild(kind, seed) {
     const gfx = world && world.gfx != null ? world.gfx : 2, n = SC_PAL[kind].length;
     const key = kind + ':' + (seed % n) + ':' + (gfx >= 1 ? 1 : 0);
@@ -1885,6 +1897,7 @@
       }
       buildGhats(w.scene);
       wakeInit(w.scene);
+      VG.safe('vehicle-designs', () => warmDesigns(w.gfx != null ? w.gfx : 2));
       seaNet = null; traffic.length = 0;
       const cap = BOAT_CAP[Math.max(0, Math.min(3, +VG.Game.settings.gfx || 0))];
       for (let i = 0; i < cap; i++) VG.safe('boat-traffic', () => spawnBoatTraffic(true));

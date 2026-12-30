@@ -245,7 +245,7 @@ async function runOne(o) {
   let heapPos = 0, heapN = 0;
   gcOn = true; cnt.clear();
   const rebuilds0 = G.scene._mx ? G.scene._mx.rebuilds || 0 : 0;
-  const between = []; let tEnd = performance.now();
+  const between = []; let tEnd = performance.now(); const slowF = [];
   for (let i = 0; i < N; i++) {
     await tick(); between.push(performance.now() - tEnd);
     FB.counts.reset();
@@ -254,6 +254,7 @@ async function runOne(o) {
     const h1 = process.memoryUsage().heapUsed;
     if (h1 >= h0) { heapPos += h1 - h0; heapN++; }
     totals.push(t);
+    if (t > 4) slowF.push([t, i, [...acc].filter(([k, v]) => v > 0.3).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => k + ' ' + v.toFixed(1)).join(', ')]);
     dom.push(FB.counts.dom); c2d.push(FB.counts.ctx2d); aud.push(FB.counts.audio); cvs.push(FB.counts.canvases);
     for (const [k, v] of acc) { if (!per.has(k)) per.set(k, new Array(i).fill(0)); }
     for (const [k, a] of per) a.push(acc.get(k) || 0);
@@ -279,6 +280,7 @@ async function runOne(o) {
     setting: o.label || ('gfx ' + o.gfx + (o.lite ? ' lite' : '')), scenario: o.scenario || 'stand', frames: N, buildMs: Math.round(buildMs),
     total: stats(totals), modules: mod, gc: { count: gcs.length, ms: gcs.reduce((a, b) => a + b, 0), max: gcs.length ? Math.max(...gcs) : 0, kinds: gcKinds }, heapGrowMB: +heapGrowMB.toFixed(2),
     heapMB: +(process.memoryUsage().heapUsed / 1048576).toFixed(0),
+    slowFrames: slowF.sort((a, b) => b[0] - a[0]).slice(0, 6).map(([t, i, w]) => i + ': ' + t.toFixed(1) + ' ms (' + w + ')'),
     matrixRebuilds: G.scene._mx ? (G.scene._mx.rebuilds || 0) - rebuilds0 : null,
     between: stats(between), heapPerFrameKB: heapN ? heapPos / heapN / 1024 : 0,
     domWrites: stats(dom).mean, ctx2dCalls: stats(c2d).mean, audioNodes: stats(aud).mean, canvasesMade: cvs.reduce((a, b) => a + b, 0),
@@ -296,13 +298,26 @@ async function sites(N, frame, o) {
   const ses = new inspector.Session(); ses.connect();
   const post = (m, p) => new Promise((ok, no) => ses.post(m, p || {}, (e, r) => (e ? no(e) : ok(r))));
   const short = (cf) => (cf.url ? path.basename(cf.url) : '?') + ':' + (cf.lineNumber + 1) + ' ' + (cf.functionName || '(anon)');
-  await post('HeapProfiler.enable');
-  await post('HeapProfiler.startSampling', { samplingInterval: 256, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+  // heap sampling slows allocating code a lot: --spikes-only leaves it out (true timings for the slow frames)
+  const heapOn = !o.spikesOnly;
+  if (heapOn) {
+    await post('HeapProfiler.enable');
+    await post('HeapProfiler.startSampling', { samplingInterval: 256, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+  }
   await post('Profiler.enable'); await post('Profiler.setSamplingInterval', { interval: 100 });
+  const { PerformanceObserver } = require('perf_hooks');
+  const gcs = []; const gob = new PerformanceObserver((l) => { for (const e of l.getEntries()) gcs.push([e.startTime, e.startTime + e.duration]); });
+  gob.observe({ entryTypes: ['gc'] });
   await post('Profiler.start');
-  for (let i = 0; i < N; i++) frame();
+  const wins = [];
+  for (let i = 0; i < N; i++) {
+    const pa = performance.now(), a = Number(process.hrtime.bigint() / 1000n); const ms = frame(); const b = Number(process.hrtime.bigint() / 1000n), pb = performance.now();
+    wins.push([a, b, ms, pa, pb]);
+    await new Promise(r => nodeTimers.setImmediate(r));
+  }
   const { profile: cpu } = await post('Profiler.stop');
-  const { profile: heap } = await post('HeapProfiler.stopSampling');
+  const heap = heapOn ? (await post('HeapProfiler.stopSampling')).profile : { head: { callFrame: { url: '' }, children: [] } };
+  await new Promise(r => nodeTimers.setTimeout(r, 30)); gob.disconnect();
   // heap: self size per call frame (game code frames only; three.js frames are charged to the game frame that called them)
   const alloc = new Map();
   const walk = (n, owner) => {
@@ -331,11 +346,31 @@ async function sites(N, frame, o) {
       const k = short(m.callFrame); if (seen.has(k)) continue; seen.add(k); incl.set(k, (incl.get(k) || 0) + h);
     }
   }
+  // the slowest frames: what ran in them (samples inside the frame's time window, by game function, inclusive)
+  const ts = []; { let t = cpu.startTime; for (let i = 0; i < cpu.samples.length; i++) { t += cpu.timeDeltas[i]; ts.push(t); } }
+  const slow = wins.map((w, i) => [i, w]).sort((a, b) => b[1][2] - a[1][2]).slice(0, o.spikes || 10);
+  const spikeLines = [];
+  for (const [fi, [a, b, ms, pa, pb]] of slow) {
+    const gcMs = gcs.reduce((t, [g0, g1]) => t + Math.max(0, Math.min(g1, pb) - Math.max(g0, pa)), 0);
+    const m = new Map();
+    for (let i = 0; i < ts.length; i++) {
+      if (ts[i] < a || ts[i] > b) continue;
+      const seen = new Set();
+      for (let nd = byId.get(cpu.samples[i]); nd; nd = byId.get(parent.get(nd.id))) {
+        if (!/games\/vanguard\/js/.test(nd.callFrame.url)) continue;
+        const k = short(nd.callFrame); if (seen.has(k)) continue; seen.add(k); m.set(k, (m.get(k) || 0) + 1);
+      }
+    }
+    // the deepest functions that still hold most of the frame
+    const rows = [...m].sort((x, y) => y[1] - x[1]).slice(0, 14).map(([k, v]) => k + ' ' + (v * dt).toFixed(1));
+    spikeLines.push('  frame ' + fi + ' ' + ms.toFixed(1) + ' ms' + (gcMs > 0.2 ? ' (GC ' + gcMs.toFixed(1) + ' ms)' : '') + ': ' + rows.join(' | '));
+  }
   const top = (mp, f, n) => [...mp].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => '  ' + f(v).padStart(9) + '  ' + k).join('\n');
   const out = ['allocation sites (KB per frame, sampled):', top(alloc, v => (v / N / 1024).toFixed(1), o.top || 30),
     'self time (ms per frame):', top(self, v => (v * dt / N).toFixed(3), o.top || 30),
     'time charged to the nearest game function (ms per frame):', top(game, v => (v * dt / N).toFixed(3), o.top || 30),
-    'inclusive time per game function (ms per frame):', top(incl, v => (v * dt / N).toFixed(3), (o.top || 30) * 2)].join('\n');
+    'inclusive time per game function (ms per frame):', top(incl, v => (v * dt / N).toFixed(3), (o.top || 30) * 2),
+    'slowest frames (inclusive ms per game function):', ...spikeLines].join('\n');
   return { text: out };
 }
 
@@ -350,6 +385,7 @@ function fmt(r) {
   lines.push(`  per frame: DOM writes ${r.domWrites.toFixed(1)}  2D canvas calls ${r.ctx2dCalls.toFixed(0)}  audio nodes ${r.audioNodes.toFixed(2)}  canvases made ${r.canvasesMade}   objects ${r.objects} draws ~${r.draws} shadow ~${r.shadowDraws}  matrix list rebuilds ${r.matrixRebuilds}`);
   if (r.state) lines.push('  life: ' + JSON.stringify(r.state) + (r.scenario === 'drive' ? '  driven ' + r.drivenM + ' m' : ''));
   for (const m of r.modules.slice(0, 14)) lines.push(`    ${m.name.padEnd(24)} mean ${f(m.mean).padStart(6)}  p95 ${f(m.p95).padStart(6)}  max ${f(m.max).padStart(6)}`);
+  if (r.slowFrames && r.slowFrames.length) lines.push('  slowest frames: ' + r.slowFrames.join(' | '));
   if (r.perModule) lines.push('  DOM writes / 2D calls per frame by module (incl. nested): ' + Object.entries(r.perModule).map(([k, v]) => k + ' ' + v.dom + '/' + v.ctx2d).join(', '));
   if (r.allocKB) lines.push('  alloc KB/frame: ' + JSON.stringify(r.allocKB));
   if (r.errors.length) lines.push('  errors: ' + r.errors.join(' || '));
@@ -376,7 +412,7 @@ if (require.main === module) {
       process.exit(0);
     }
     const gfx = +opt('gfx', '0'), lite = flag('lite');
-    const r = await runOne({ gfx, lite, scenario: opt('scenario', 'stand'), frames: +opt('frames', '600'), warm: +opt('warm', '180'), alloc: flag('alloc'), verbose: flag('verbose'), sites: flag('sites'), census: flag('census'), baseMatrices: flag('base-matrices'), freezeAll: flag('freeze-all'), top: +opt('top', '30') });
+    const r = await runOne({ gfx, lite, scenario: opt('scenario', 'stand'), frames: +opt('frames', '600'), warm: +opt('warm', '180'), alloc: flag('alloc'), verbose: flag('verbose'), sites: flag('sites') || flag('spikes-only'), census: flag('census'), spikesOnly: flag('spikes-only'), baseMatrices: flag('base-matrices'), freezeAll: flag('freeze-all'), top: +opt('top', '30') });
     if (flag('json')) process.stdout.write(JSON.stringify(r) + '\n'); else console.log(fmt(r));
     process.exit(0);
   })().catch((e) => { console.error(e); process.exit(1); });
