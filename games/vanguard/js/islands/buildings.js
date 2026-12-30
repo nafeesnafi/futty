@@ -1579,8 +1579,67 @@
       fc: new THREE.MeshStandardMaterial({ vertexColors: true, map: T.cw || null, emissiveMap: T.cwLit || null, emissive: new THREE.Color(0, 0, 0), roughness: 0.08, metalness: 0.8, envMapIntensity: 1.3 }),
     };
     M.k.userData.noFX = true;
+    if (gfx >= 2 && T.win) winInterior(M.w); // [gfx] rooms behind the panes, High/Ultra
     for (const k of Object.keys(M)) M[k].name = 'shared'; // its textures are disposed once, in stop()
     return M;
+  }
+  // [gfx] High/Ultra: rooms behind the window panes (interior mapping). Each pane of the window atlas (cells 0-23)
+  // becomes a window into a box-shaped room traced per pixel (no textures): back wall with a sofa and a picture, side
+  // walls, floor and ceiling, its depth and colours hashed per window. The room shows through the glass by day and
+  // shapes the lit windows at night (walls and ceiling bright, floor dark). Fades out by 70 m; Low/Medium unchanged.
+  const WIN_INT_PARS_V = '#include <common>\nvarying vec3 vWinW;';
+  const WIN_INT_V = '#include <project_vertex>\nvWinW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;';
+  const WIN_INT_PARS_F = `#include <common>
+  varying vec3 vWinW;
+  float wiHash( vec3 p ) { return fract( sin( dot( p, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 ); }`;
+  const WIN_INT_F = `#include <emissivemap_fragment>
+  #ifdef USE_MAP
+  {
+    vec2 wiG = vMapUv * vec2( 8.0, 4.0 );
+    vec3 wiP1 = dFdx( vWinW ), wiP2 = dFdy( vWinW ); vec2 wiU1 = dFdx( wiG ), wiU2 = dFdy( wiG ); // outside any branch
+    vec2 wiC = floor( wiG ), wiL = wiG - wiC;
+    float wiIdx = ( 3.0 - wiC.y ) * 8.0 + wiC.x, wiDist = distance( vWinW, cameraPosition );
+    vec2 pp = ( wiL - vec2( 0.117, 0.14 ) ) / vec2( 0.766, 0.72 );    // position on the pane, 0..1
+    float wiDet = wiU1.x * wiU2.y - wiU1.y * wiU2.x;
+    if ( wiIdx < 23.5 && wiDist < 70.0 && abs( wiDet ) > 1e-12 && pp.x > 0.0 && pp.x < 1.0 && pp.y > 0.0 && pp.y < 1.0 ) {
+      vec3 Tu = ( wiP1 * wiU2.y - wiP2 * wiU1.y ) / wiDet * 0.766;      // metres per pane width
+      vec3 Tv = ( wiP2 * wiU1.x - wiP1 * wiU2.x ) / wiDet * 0.72;       // metres per pane height
+      vec3 Nc = normalize( cross( Tu, Tv ) ), d = normalize( vWinW - cameraPosition );
+      vec3 rd = vec3( dot( d, Tu ) / max( dot( Tu, Tu ), 1e-6 ), dot( d, Tv ) / max( dot( Tv, Tv ), 1e-6 ), abs( dot( d, Nc ) ) );
+      float h = wiHash( floor( ( vWinW - Tu * pp.x - Tv * pp.y ) * 2.0 + 0.37 ) );
+      // the room around the pane, in pane units (x, y) and metres (z): wider than the pane, floor below the sill
+      vec3 b0 = vec3( -0.7, -0.75, 0.0 ), b1 = vec3( 1.7, 1.5, 2.6 + 2.4 * h );
+      vec3 o = vec3( pp, 0.0 ), sg = step( vec3( 0.0 ), rd );
+      vec3 den = mix( mix( vec3( -1e-5 ), vec3( 1e-5 ), sg ), rd, step( vec3( 1e-5 ), abs( rd ) ) );
+      vec3 tt = ( mix( b0, b1, sg ) - o ) / den;
+      float t = min( min( tt.x, tt.y ), tt.z );
+      vec3 hp = o + rd * t;
+      vec3 wall = mix( vec3( 0.80, 0.75, 0.66 ), vec3( 0.62, 0.71, 0.74 ), fract( h * 7.31 ) ) * mix( 0.8, 1.08, fract( h * 13.7 ) );
+      vec3 rc; float sh;
+      if ( t == tt.z ) {               // back wall: a low sofa or cupboard, a picture
+        rc = wall * 0.9; sh = 1.0;
+        float cx = 0.5 + ( fract( h * 3.13 ) - 0.5 ) * 0.8;
+        if ( hp.y < -0.2 && abs( hp.x - cx ) < 0.45 ) { rc = mix( vec3( 0.36, 0.22, 0.14 ), vec3( 0.18, 0.26, 0.38 ), fract( h * 5.71 ) ); sh = 0.75; }
+        else if ( hp.y > 0.45 && hp.y < 0.85 && abs( hp.x - 1.0 + cx ) < 0.16 ) { rc = mix( vec3( 0.55, 0.36, 0.18 ), vec3( 0.25, 0.4, 0.3 ), fract( h * 9.1 ) ); sh = 0.9; }
+      } else if ( t == tt.x ) { rc = wall * 0.78; sh = 0.7; }                       // side walls
+      else if ( rd.y < 0.0 ) { rc = vec3( 0.40, 0.31, 0.23 ) * ( 0.8 + 0.4 * fract( h * 17.3 ) ); sh = 0.45; } // floor
+      else { rc = vec3( 0.86, 0.85, 0.82 ); sh = 1.2; }                             // ceiling (the light hangs here)
+      float deep = exp( -hp.z * 0.16 );
+      float mull = 98.0 * abs( fract( pp.x * ( wiIdx >= 8.0 && wiIdx < 12.0 || wiIdx >= 16.0 && wiIdx < 20.0 ? 3.0 : 2.0 ) + 0.5 ) - 0.5 ) / ( wiIdx >= 8.0 && wiIdx < 12.0 || wiIdx >= 16.0 && wiIdx < 20.0 ? 3.0 : 2.0 );
+      float k = ( 1.0 - smoothstep( 45.0, 70.0, wiDist ) ) * smoothstep( 1.5, 3.0, mull );
+      // by day: dim room behind the (darker, reflective) glass texel; at night: the lit pane takes the room's shading
+      diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 0.6 + rc * ( 0.05 + 0.1 * deep ), k );
+      totalEmissiveRadiance *= mix( 1.0, sh * ( 0.45 + 0.55 * deep ) * 1.25, k );
+    }
+  }
+  #endif`;
+  function winInterior(m) {
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', WIN_INT_PARS_V).replace('#include <project_vertex>', WIN_INT_V);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', WIN_INT_PARS_F).replace('#include <emissivemap_fragment>', WIN_INT_F);
+    };
+    m.customProgramCacheKey = () => 'isWinInt1';
+    return m;
   }
   function setNight(M, on) {
     for (const k of ['w', 'c', 'f', 'fc']) M[k].emissive.setScalar(on ? 1.3 : 0); M.n.emissive.setScalar(on ? 0.7 : 0);
