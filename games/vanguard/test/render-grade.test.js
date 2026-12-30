@@ -60,3 +60,7 @@ test('graphics pass 2 flags: water reflections on High/Ultra only, aerial perspe
   assert.ok(hi.ssr > 0 && ul.ssr >= hi.ssr && hi.ssrDiv >= 2 && ul.ssrDiv >= 2, 'half resolution or less');
   assert.ok(hi.aerial && ul.aerial);
 });
+
+test('lens ghosts only on High/Ultra (final-pass ALU, no extra pass)', () => {
+  assert.deepEqual(R.PRESETS.map(p => !!p.flare), [false, false, true, true]);
+});

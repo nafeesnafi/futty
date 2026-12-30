@@ -365,7 +365,23 @@
     uniform sampler2D tScene, tVM, tBloom, tBloom2, tShaft, tDepth, tDirt; uniform vec2 res; uniform float dirtStr;
     uniform float bloomStr, bloom2Str, exposure, time, ads, sat, sepia, contrast, bright, vig, ca, grain, aspect, debugAO;
     uniform float mbScale, mbMax, sharpen, shaftStr;
-    uniform vec3 shaftCol, wb, lift, gain; uniform vec2 sunUV;
+    uniform vec3 shaftCol, wb, lift, gain; uniform vec2 sunUV; uniform float flareStr;
+    #ifdef FLARE
+    // lens ghosts (High/Ultra): soft tinted discs on the line from the sun through the screen centre, only while the
+    // sun itself is unobstructed (the sun-shaft mask at the sun's pixel says so)
+    float flDisc(vec2 p, float r) { return 1.0 - smoothstep(r * 0.6, r, length(p)); }
+    vec3 flare(vec2 uv) {
+      float vis = clamp(texture2D(tShaft, sunUV).r * 0.8, 0.0, 1.0);
+      if (vis < 0.01) return vec3(0.0);
+      vec2 asp = vec2(aspect, 1.0), ax = sunUV - 0.5;
+      vec3 c = vec3(1.0, 0.75, 0.45) * flDisc((uv - 0.5 + ax * 0.45) * asp, 0.05) * 0.10;
+      c += vec3(0.6, 0.9, 0.7) * flDisc((uv - 0.5 + ax * 0.8) * asp, 0.025) * 0.12;
+      c += vec3(0.55, 0.6, 1.0) * flDisc((uv - 0.5 + ax * 1.15) * asp, 0.09) * 0.05;
+      c += vec3(1.0, 0.9, 0.6) * flDisc((uv - 0.5 - ax * 0.35) * asp, 0.035) * 0.08;
+      c += vec3(0.9, 0.6, 0.9) * flDisc((uv - 0.5 + ax * 1.6) * asp, 0.16) * 0.03;
+      return c * vis;
+    }
+    #endif
     uniform float gSat, gCon, hueKeep;
     uniform vec3 shTint, hiTint;
     uniform mat4 invVP, prevVP;
@@ -423,6 +439,9 @@
       col += texture2D(tBloom, uv).rgb * bloomStr + texture2D(tBloom2, uv).rgb * bloom2Str;
       if (dirtStr > 0.0) col += texture2D(tBloom2, uv).rgb * texture2D(tDirt, uv).rgb * dirtStr;
       if (shaftStr > 0.0) col += shaftCol * texture2D(tShaft, uv).r * shaftStr;
+      #ifdef FLARE
+      if (flareStr > 0.0) col += shaftCol * flare(uv) * flareStr;
+      #endif
       col *= wb;
       col = tone(col * exposure * eye());
       // filmic grade (per scene, VG.Post.setGrade): split toning, lift / gain, saturation, contrast
@@ -560,9 +579,9 @@
       sat: U(1.0), sepia: U(0), contrast: U(1.03), bright: U(1), vig: U(0.28), ca: U(0.003), grain: U(0.012),
       mbScale: U(0), mbMax: U(0.03), sharpen: U(Q.sharpen || 0), shaftStr: U(0), shaftCol: U(new THREE.Color()), sunUV: U(new THREE.Vector2()),
       wb: U(new THREE.Vector3(1, 1, 1)), lift: U(new THREE.Vector3()), gain: U(new THREE.Vector3(1, 1, 1)), gSat: U(1), gCon: U(1),
-      hueKeep: U(GRADE0.hue), shTint: U(new THREE.Vector3(1, 1, 1)), hiTint: U(new THREE.Vector3(1, 1, 1)),
+      flareStr: U(0), hueKeep: U(GRADE0.hue), shTint: U(new THREE.Vector3(1, 1, 1)), hiTint: U(new THREE.Vector3(1, 1, 1)),
       invVP: U(new THREE.Matrix4()), prevVP: U(new THREE.Matrix4()), tDirt: U(dirtTex), dirtStr: U(0),
-    }), { MB_SAMPLES: Q.mb || 1 });
+    }), Object.assign({ MB_SAMPLES: Q.mb || 1 }, Q.flare ? { FLARE: 1 } : {}));
     PP.u = mats.final.uniforms;
     applyGrade();
     PP.resize();
@@ -726,7 +745,7 @@
     }
     if (L.night) bloomK *= 1.15; // lamps, windows and signs carry the night
     // sun shafts, only while the sun is in front of the camera and near the screen
-    u.shaftStr.value = 0;
+    u.shaftStr.value = 0; u.flareStr.value = 0;
     if (Q.shafts && sunScale > 0.15 && L.sunDir.y > 0.02) {
       vd.copy(L.sunDir).transformDirection(camera.matrixWorldInverse);
       if (vd.z < -0.05) {
@@ -736,12 +755,13 @@
         const fade = 1 - Math.min(1, Math.max(0, (edge - 0.9) / 0.8));
         if (fade > 0) {
           const sm = mats.shmask.uniforms, sb = mats.shblur.uniforms;
-          sm.sunUV.value.set(nx * 0.5 + 0.5, ny * 0.5 + 0.5); sb.sunUV.value.copy(sm.sunUV.value);
+          sm.sunUV.value.set(nx * 0.5 + 0.5, ny * 0.5 + 0.5); sb.sunUV.value.copy(sm.sunUV.value); u.sunUV.value.copy(sm.sunUV.value);
           sm.tDepth.value = rtScene.depthTexture; sm.tVM.value = rtVM.texture; pass(mats.shmask, rtShA);
           sb.tIn.value = rtShA.texture; sb.len.value = 0.85; pass(mats.shblur, rtShB);
           sb.tIn.value = rtShB.texture; sb.len.value = 0.3; pass(mats.shblur, rtShA);
           u.tShaft.value = rtShA.texture; u.shaftStr.value = fade * sunScale * (PP.stats.vol ? 0.3 : 0.55);
           u.shaftCol.value.copy(L.sunCol).lerp(L.fogCol, 0.25);
+          if (Q.flare && !L.night) u.flareStr.value = fade * Math.min(1, sunScale) * (opts.ads > 0.5 ? 0.3 : 1);
         }
       }
     }

@@ -13,20 +13,21 @@
   //   AO upsample), vol / volSteps / volDiv / volFar (raymarched fog with shadowed sun light and lamp cones, at
   //   1/volDiv resolution, blended over time), bloomMips (dual-filter mip bloom levels), lensDirt.
   // Graphics pass 2: aerial (distance desaturation toward the sky's hue, Medium+, ALU only), ssr / ssrDiv
-  //   (screen-space reflections on water: ray steps, at 1/ssrDiv resolution; High/Ultra, one pass).
+  //   (screen-space reflections on water: ray steps, at 1/ssrDiv resolution; High/Ultra, one pass), flare (lens
+  //   ghosts toward the sun, ALU in the final pass, High/Ultra).
   const PRESETS = [
     { name: 'Low', pr: 1, post: false, shadowSize: 2048, shadowFollow: false, shadowExtent: 64, pcss: false, reflect: false,
       msaa: 0, aoSamples: 0, aoStr: 0, bloomHalf: false, fog: false, shafts: false, shaftSamples: 0, ae: false, mb: 0, sharpen: 0,
-      sss: false, caustics: false, detail: false, aoBilateral: false, vol: false, volSteps: 0, volDiv: 0, volFar: 0, bloomMips: 0, lensDirt: false, aerial: false, ssr: 0, ssrDiv: 0 },
+      sss: false, caustics: false, detail: false, aoBilateral: false, vol: false, volSteps: 0, volDiv: 0, volFar: 0, bloomMips: 0, lensDirt: false, aerial: false, ssr: 0, ssrDiv: 0, flare: false },
     { name: 'Medium', pr: 1.25, post: true, shadowSize: 2048, shadowFollow: false, shadowExtent: 64, pcss: false, reflect: false,
       msaa: 2, aoSamples: 7, aoStr: 1.3, bloomHalf: false, fog: true, shafts: true, shaftSamples: 20, ae: true, mb: 0, sharpen: 0,
-      sss: true, caustics: true, detail: false, aoBilateral: false, vol: false, volSteps: 0, volDiv: 0, volFar: 0, bloomMips: 0, lensDirt: false, aerial: true, ssr: 0, ssrDiv: 0 },
+      sss: true, caustics: true, detail: false, aoBilateral: false, vol: false, volSteps: 0, volDiv: 0, volFar: 0, bloomMips: 0, lensDirt: false, aerial: true, ssr: 0, ssrDiv: 0, flare: false },
     { name: 'High', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 64, pcss: false, reflect: true,
       msaa: 4, aoSamples: 12, aoStr: 1.6, bloomHalf: false, fog: true, shafts: true, shaftSamples: 28, ae: true, mb: 8, sharpen: 0.18,
-      sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 8, volDiv: 4, volFar: 56, bloomMips: 4, lensDirt: false, aerial: true, ssr: 12, ssrDiv: 2 },
+      sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 8, volDiv: 4, volFar: 56, bloomMips: 4, lensDirt: false, aerial: true, ssr: 12, ssrDiv: 2, flare: true },
     { name: 'Ultra', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 60, pcss: true, reflect: true,
       msaa: 4, aoSamples: 16, aoStr: 1.7, bloomHalf: true, fog: true, shafts: true, shaftSamples: 40, ae: true, mb: 12, sharpen: 0.26,
-      sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 16, volDiv: 2, volFar: 64, bloomMips: 5, lensDirt: true, aerial: true, ssr: 16, ssrDiv: 2 },
+      sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 16, volDiv: 2, volFar: 64, bloomMips: 5, lensDirt: true, aerial: true, ssr: 16, ssrDiv: 2, flare: true },
   ];
   function preset(gfx) { return PRESETS[Math.max(0, Math.min(3, Math.round(+gfx || 0)))]; }
 
