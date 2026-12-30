@@ -1,4 +1,4 @@
-// Islands buildings (task 3): Nil Nagar's downtown high-rises and the functional buildings of every island.
+// Islands buildings (task 3): Chattogram's downtown high-rises and the functional buildings of every island.
 //
 // Downtown fills the city blocks between the street grid (every 125 m) with towers of 4-20 floors. About a dozen
 // high-rises can be entered: a lobby with doors at street level, open-plan office floors, a switchback stairwell
@@ -602,7 +602,7 @@
     }
     const X = { R, zone, accept, tryPlace, decals, take };
 
-    // ---------------- Nil Nagar downtown ----------------
+    // ---------------- Chattogram downtown ----------------
     const LINES = [-500, -375, -250, -125, 0, 125, 250, 375, 500];
     const hw = (v) => (v === 0 ? 7 : 5) + 3.5; // half the street + the sidewalk
     const special = ['hospital', 'armory', 'garage', 'safehouse', 'helipad'].map(k => [k, zone('city', k)]).filter(e => e[1]);
@@ -797,7 +797,7 @@
   function airport(X) {
     const { R, tryPlace } = X, group = 'airport';
     const st = { wall: [0.62, 0.62, 0.60], pier: [0.5, 0.52, 0.55], glass: [0.06, 0.09, 0.12], mod: 4, win: 3.4, fin: true };
-    tryPlace(function terminal(cx, cz) { return shell({ cx, cz, W: 120, D: 30, q: 2, N: 3, R, st, kind: 'terminal', group, name: 'Megh Bandar Airport', bn: 'মেঘ বন্দর বিমানবন্দর', seed: 5 }); }, -1500, 88);
+    tryPlace(function terminal(cx, cz) { return shell({ cx, cz, W: 120, D: 30, q: 2, N: 3, R, st, kind: 'terminal', group, name: 'Dhaka International Airport', bn: 'ঢাকা আন্তর্জাতিক বিমানবন্দর', seed: 5 }); }, -1500, 88);
     tryPlace(function controlTower(cx, cz) {
       const [lo, hi] = groundRange(cx - 6, cz - 6, cx + 6, cz + 6);
       const y = hi + 0.2, b = structure({ cx, cz, y0: y, kind: 'atc', group, top: y + 34 });

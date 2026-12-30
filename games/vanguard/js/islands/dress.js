@@ -995,7 +995,7 @@
 
   // ======================================================================================================
   // Mustafa Group of Industries: cement mill and ship yard (Port island), garments (City edge), agro farm with
-  // a herd (Sabuj Pahar west lowland). One brand: navy panels, gold stylised M, English + Bangla signs.
+  // a herd (Sylhet's west lowland). One brand: navy panels, gold stylised M, English + Bangla signs.
   // ======================================================================================================
   const BRAND = { navy: [0.02, 0.07, 0.20], gold: [0.80, 0.55, 0.08], white: [0.85, 0.85, 0.82] };
   // sign atlas rows (one per name, used verbatim)

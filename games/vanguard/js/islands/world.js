@@ -1,6 +1,9 @@
-// Islands world (task 1): the Nil Sagar archipelago, a fictional group of seven islands in the Bay of Bengal
-// off Chattogram. Terrain, sea, roads, bridges, trees, streaming, the mode's start/stop and the shared
-// interaction prompt. Every name here is invented.
+// Islands world (task 1): the Nil Sagar archipelago, seven islands in the Bay of Bengal named after Bangladesh's
+// divisions (as in Mustafa City; Mymensingh left out), Chattogram the capital. Terrain, sea, roads, bridges, trees,
+// streaming, the mode's start/stop and the shared interaction prompt. Businesses and people are invented.
+// The internal island ids (city, port, airport, beach, jungle, village, army) are kept from the first layout:
+//   city -> Chattogram, port -> Khulna, airport -> Dhaka, beach -> Rajshahi, jungle -> Sylhet,
+//   village -> Barishal, army -> Rangpur.
 //
 // Public (pure, also in node):
 //   VG.Islands.SEA = 0, BOUNDS, ISLANDS, heightAt(x, z), groundAt(x, z, y), isWater(x, z), islandAt(x, z),
@@ -49,15 +52,15 @@
   const lerp = (a, b, t) => a + (b - a) * t;
 
   // ---------- the islands ----------
-  // profile: flat (plateau height p), dunes (beach hills), hills (jungle mountains)
+  // profile: flat (plateau height p), dunes (beach hills), hills (jungle mountains); role: what the island is for (en, bn)
   const ISLANDS = [
-    { id: 'city', name: 'Nil Nagar', bn: 'নীল নগর', kind: 'city', x: 0, z: 0, R: 760, profile: 'flat', p: 5.5, seed: 11 },
-    { id: 'port', name: 'Bandar Char', bn: 'বন্দর চর', kind: 'port', x: 1290, z: 0, R: 400, profile: 'flat', p: 4.2, seed: 23 },
-    { id: 'airport', name: 'Megh Bandar', bn: 'মেঘ বন্দর', kind: 'airport', x: -1420, z: 0, R: 520, profile: 'flat', p: 4.8, seed: 37 },
-    { id: 'beach', name: 'Sonali Saikat', bn: 'সোনালি সৈকত', kind: 'beach', x: 0, z: 1330, R: 430, profile: 'dunes', p: 3, seed: 41 },
-    { id: 'jungle', name: 'Sabuj Pahar', bn: 'সবুজ পাহাড়', kind: 'jungle', x: 1350, z: -1550, R: 740, profile: 'hills', p: 110, seed: 53 },
-    { id: 'village', name: 'Jele Para', bn: 'জেলে পাড়া', kind: 'village', x: -1250, z: -1400, R: 340, profile: 'flat', p: 2.6, seed: 67 },
-    { id: 'army', name: 'Durjoy Ghati', bn: 'দুর্জয় ঘাঁটি', kind: 'army', x: -150, z: -1900, R: 400, profile: 'flat', p: 4, seed: 79 },
+    { id: 'city', name: 'Chattogram', bn: 'চট্টগ্রাম', role: 'Capital: the biggest, densest city, Mustafa Group HQ, markets and the launch terminal', roleBn: 'রাজধানী: সবচেয়ে বড় শহর, মোস্তফা গ্রুপের সদর দপ্তর, বাজার আর লঞ্চ ঘাট', kind: 'city', x: 0, z: 0, R: 760, profile: 'flat', p: 5.5, seed: 11 },
+    { id: 'port', name: 'Khulna', bn: 'খুলনা', role: 'Container port, Sundarbans mangroves, Mustafa Cement Mill and ship yard, jetties', roleBn: 'কন্টেইনার বন্দর, সুন্দরবনের ম্যানগ্রোভ, মোস্তফা সিমেন্ট মিল ও শিপ ইয়ার্ড, জেটি', kind: 'port', x: 1290, z: 0, R: 400, profile: 'flat', p: 4.2, seed: 23 },
+    { id: 'airport', name: 'Dhaka', bn: 'ঢাকা', role: 'International airport', roleBn: 'আন্তর্জাতিক বিমানবন্দর', kind: 'airport', x: -1420, z: 0, R: 520, profile: 'flat', p: 4.8, seed: 37 },
+    { id: 'beach', name: 'Rajshahi', bn: 'রাজশাহী', role: 'Padma river sand banks, mango orchards and rice paddies', roleBn: 'পদ্মার চর, আমবাগান আর ধানক্ষেত', kind: 'beach', x: 0, z: 1330, R: 430, profile: 'dunes', p: 3, seed: 41 },
+    { id: 'jungle', name: 'Sylhet', bn: 'সিলেট', role: 'Tea-garden hills, waterfall, AERD space centre and Mustafa Agro Farm', roleBn: 'চা বাগানের পাহাড়, ঝর্ণা, এআরডি মহাকাশ কেন্দ্র আর মোস্তফা এগ্রো ফার্ম', kind: 'jungle', x: 1350, z: -1550, R: 740, profile: 'hills', p: 110, seed: 53 },
+    { id: 'village', name: 'Barishal', bn: 'বরিশাল', role: 'Rivers and boats, fishing village, launch terminal and floating market', roleBn: 'নদী আর নৌকা, জেলেপল্লী, লঞ্চ টার্মিনাল আর ভাসমান হাট', kind: 'village', x: -1250, z: -1400, R: 340, profile: 'flat', p: 2.6, seed: 67 },
+    { id: 'army', name: 'Rangpur', bn: 'রংপুর', role: 'Small town and countryside, cantonment with firing range, town bazaar and rail yard', roleBn: 'ছোট শহর আর গ্রাম, ফায়ারিং রেঞ্জসহ সেনানিবাস, শহরের বাজার আর রেল ইয়ার্ড', kind: 'army', x: -150, z: -1900, R: 400, profile: 'flat', p: 4, seed: 79 },
   ];
   // coastline wobble: a few low harmonics (seeded), keeps every island roughly round so bridges line up
   for (const isl of ISLANDS) {
@@ -195,25 +198,25 @@
   // ---------- zones ----------
   // [island, kind, local x (fraction of R), local z, radius m, English name, Bangla name]
   const ZDEF = [
-    ['city', 'city', 0, 0, 520, 'Nil Nagar downtown', 'নীল নগর কেন্দ্র'],
-    ['city', 'hospital', 0.28, -0.22, 40, 'Nil Nagar General Hospital', 'নীল নগর সাধারণ হাসপাতাল'],
+    ['city', 'city', 0, 0, 520, 'Chattogram downtown', 'চট্টগ্রাম কেন্দ্র'],
+    ['city', 'hospital', 0.28, -0.22, 40, 'Chattogram General Hospital', 'চট্টগ্রাম সাধারণ হাসপাতাল'],
     ['city', 'armory', -0.3, 0.26, 30, 'Shapla Arms Depot', 'শাপলা অস্ত্রাগার'],
     ['city', 'garage', -0.22, -0.3, 35, 'Kornofuli Motors', 'কর্ণফুলী মোটরস'],
     ['city', 'safehouse', 0.12, 0.34, 25, 'Safehouse, Lalbagh Lane', 'নিরাপদ ঘর'],
     ['city', 'helipad', 0.02, -0.05, 20, 'Tower helipad', 'হেলিপ্যাড'],
-    ['port', 'port', 0.05, 0, 260, 'Bandar Char container port', 'বন্দর চর কন্টেইনার বন্দর'],
+    ['port', 'port', 0.05, 0, 260, 'Khulna container port', 'খুলনা কন্টেইনার বন্দর'],
     ['port', 'garage', -0.35, 0.45, 25, 'Harbour boatyard', 'নৌকা ঘাট'],
-    ['airport', 'airport', 0, 0, 330, 'Megh Bandar airport', 'মেঘ বন্দর বিমানবন্দর'],
+    ['airport', 'airport', 0, 0, 330, 'Dhaka International Airport', 'ঢাকা আন্তর্জাতিক বিমানবন্দর'],
     ['airport', 'runway', -0.08, -0.33, 30, 'Runway 09', 'রানওয়ে'],
     ['airport', 'helipad', 0.35, 0.25, 20, 'Airport helipad', 'হেলিপ্যাড'],
-    ['beach', 'beach', 0, 0.1, 300, 'Sonali Saikat beach', 'সোনালি সৈকত'],
-    ['beach', 'safehouse', -0.3, -0.1, 25, 'Beach hut', 'সৈকত কুটির'],
-    ['jungle', 'jungle', 0.1, -0.1, 500, 'Sabuj Pahar hills', 'সবুজ পাহাড়'],
+    ['beach', 'beach', 0, 0.1, 300, 'Padma char, Rajshahi', 'পদ্মার চর, রাজশাহী'],
+    ['beach', 'safehouse', -0.3, -0.1, 25, 'Char hut', 'চরের কুটির'],
+    ['jungle', 'jungle', 0.1, -0.1, 500, 'Sylhet tea hills', 'সিলেটের চা পাহাড়'],
     ['jungle', 'launchpad', (LAUNCH.x - J.x) / J.R, (LAUNCH.z - J.z) / J.R, 60, 'AERD launch pad', 'এআরডি উৎক্ষেপণ মঞ্চ'],
     ['jungle', 'aerd', -300 / J.R, 470 / J.R, 70, 'AERD space centre', 'এআরডি মহাকাশ কেন্দ্র'],
-    ['village', 'village', 0, 0, 220, 'Jele Para fishing village', 'জেলে পাড়া'],
+    ['village', 'village', 0, 0, 220, 'Barishal fishing village', 'বরিশালের জেলেপল্লী'],
     ['village', 'garage', 0.45, 0.4, 25, 'Village ghat', 'গ্রামের ঘাট'],
-    ['army', 'army', 0, 0, 260, 'Durjoy Ghati army base', 'দুর্জয় ঘাঁটি সেনানিবাস'],
+    ['army', 'army', 0, 0, 260, 'Rangpur cantonment', 'রংপুর সেনানিবাস'],
     ['army', 'helipad', 0.3, 0.15, 20, 'Base helipad', 'হেলিপ্যাড'],
     ['army', 'armory', -0.25, 0.1, 25, 'Base armory', 'অস্ত্রাগার'],
     ['army', 'hospital', 0.1, -0.3, 25, 'Field hospital', 'ফিল্ড হাসপাতাল'],

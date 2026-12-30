@@ -183,7 +183,7 @@
       outro: { bn: 'শাবাশ! এই মাছ দিয়া আজ সবার পেট ভরব।', en: 'Well done! This catch feeds the whole lane tonight.' },
       steps: [
         { type: 'enter', by: 'boat', at: waterNear(Z.villageGhat.x, Z.villageGhat.z, 10), en: 'Take a boat at the village ghat', bn: 'গ্রামের ঘাট থেকে নৌকা নিন' },
-        { type: 'goto', by: 'boat', keep: true, time: 330, r: 45, at: waterNear(fishMarket[0], fishMarket[1]), en: 'Sail to the Bandar Char fish market jetty', bn: 'বন্দর চর মাছ বাজারের জেটিতে যান' },
+        { type: 'goto', by: 'boat', keep: true, time: 330, r: 45, at: waterNear(fishMarket[0], fishMarket[1]), en: 'Sail to the Khulna fish market jetty', bn: 'খুলনা মাছ বাজারের জেটিতে যান' },
         { type: 'use', at: fishMarket, label: 'Hand over the fish · মাছ দিন', time: 150, en: 'Hand the catch to the trader', bn: 'বেপারীকে মাছ দিন' },
       ],
     },
@@ -193,7 +193,7 @@
       intro: { bn: 'ভ্যাকসিনর ঠান্ডা বাক্স এয়ারপোর্টে পইড়া আছে। গাড়ি লও, তাড়াতাড়ি!', en: 'The vaccine cold box is sitting at the airport. Grab a car, quickly!' },
       outro: { bn: 'ঠিক সময়ে আইছ। বাক্স এখনো ঠান্ডা!', en: 'Right on time. The box is still cold!' },
       steps: [
-        { type: 'goto', by: 'land', time: 260, r: 12, at: dutyFree, en: 'Drive to the Megh Bandar duty free', bn: 'মেঘ বন্দর ডিউটি ফ্রি-তে যান' },
+        { type: 'goto', by: 'land', time: 260, r: 12, at: dutyFree, en: 'Drive to the Dhaka airport duty free', bn: 'ঢাকা বিমানবন্দরের ডিউটি ফ্রি-তে যান' },
         { type: 'use', at: dutyFree, label: 'Collect the cold box · ঠান্ডা বাক্স নিন', time: 90, en: 'Collect the cold box', bn: 'ঠান্ডা বাক্স নিন' },
         { type: 'goto', by: 'land', keep: true, time: 200, r: 14, at: hospitalKerb, en: 'Rush it back to the hospital', bn: 'হাসপাতালে ফিরে যান' },
       ],

@@ -1,5 +1,5 @@
 // Islands map and navigation (task 8): the full map (M), GPS routes along the road graph, the rotating minimap
-// that zooms out with speed, discovered-area fog and landmark discovery. Every place name is invented.
+// that zooms out with speed, discovered-area fog and landmark discovery. Islands carry Bangladesh division names; shops and markets are invented.
 //
 // Public (pure, also in node):
 //   VG.Islands.Map.graph() -> {xs, zs, adj, n}        road graph: road vertices, true crossings, T-junctions,
@@ -335,12 +335,12 @@
   M.ICON = ICON;
   const SHOPS = [ // [island, fx, fz, English, Bangla]
     ['city', 0.16, 0.1, 'Shapla Bazar', 'শাপলা বাজার'],
-    ['city', -0.14, -0.13, 'Nil Nagar New Market', 'নীল নগর নিউ মার্কেট'],
+    ['city', -0.14, -0.13, 'Chattogram New Market', 'চট্টগ্রাম নিউ মার্কেট'],
     ['city', 0.36, 0.3, 'Kathal Chattar tea stalls', 'কাঁঠাল চত্বর চায়ের দোকান'],
-    ['port', 0.3, -0.38, 'Bandar Char fish market', 'বন্দর চর মাছ বাজার'],
-    ['village', -0.22, 0.2, 'Jele Para haat', 'জেলে পাড়া হাট'],
-    ['beach', 0.24, -0.32, 'Saikat snack stalls', 'সৈকত খাবারের দোকান'],
-    ['airport', 0.12, 0.14, 'Megh Bandar duty free', 'মেঘ বন্দর ডিউটি ফ্রি'],
+    ['port', 0.3, -0.38, 'Khulna fish market', 'খুলনা মাছ বাজার'],
+    ['village', -0.22, 0.2, 'Barishal haat', 'বরিশাল হাট'],
+    ['beach', 0.24, -0.32, 'Padma ghat snack stalls', 'পদ্মা ঘাটের খাবারের দোকান'],
+    ['airport', 0.12, 0.14, 'Dhaka duty free', 'ঢাকা ডিউটি ফ্রি'],
   ];
   M.landmarks = [];
   M.addLandmark = function (l) {
@@ -874,7 +874,7 @@
         }
         for (const isl of I.ISLANDS) {
           const id = 'isl-' + isl.id;
-          if (!S.seen[id] && Math.hypot(isl.x - x, isl.z - z) < isl.R * 0.8) { S.seen[id] = 1; save(false); toast('দ্বীপ · ISLAND', isl.bn, isl.name); }
+          if (!S.seen[id] && Math.hypot(isl.x - x, isl.z - z) < isl.R * 0.8) { S.seen[id] = 1; save(false); toast('দ্বীপ · ISLAND', isl.bn + (isl.roleBn ? ' · ' + isl.roleBn : ''), isl.name + (isl.role ? ' · ' + isl.role : '')); }
         }
       }
       S.saveT += real; if (S.dirty && S.saveT > 6) save(true);
