@@ -30,6 +30,7 @@ test('the jets spawn parked: two on the Dhaka apron, one in a shelter at Rangpur
   assert.ok(r.strip && r.strip.len >= 240, 'a take-off run at Rangpur: ' + (r.strip && r.strip.len));
   assert.deepEqual(r.stripBlocked, [], 'nothing on the run or under the shelter but the shelter');
   assert.ok(r.shelterInside, 'the Rangpur jet sits inside its shelter');
+  assert.deepEqual(r.apronBlocked, [], 'the Dhaka jets can taxi straight out to the runway');
 });
 
 test('one jet draws at most 8 draw calls; effects are pooled', () => {
@@ -72,6 +73,12 @@ test('the air guard comes at trouble 4, and the ejection seat works', () => {
   assert.ok(r.eject.jetDown, 'the empty jet went down');
 });
 
+test('the SAM site at Rangpur fires at a Baaz nearby at trouble 4', () => {
+  const r = result();
+  assert.ok(r.sam && r.sam.site, 'SAM site built');
+  assert.ok(r.sam.fired, 'it fired at the jet');
+});
+
 test('rearm and repair at a base; CPU per frame while flying', () => {
   const r = result();
   assert.ok(r.rearm.full && r.rearm.repaired, 'rearmed and repaired on the apron: ' + JSON.stringify(r.rearm));
@@ -92,6 +99,15 @@ async function child() {
         const list = VG.Phys.query(v.pos.x - 6, v.pos.z - 8, v.pos.x + 6, v.pos.z + 8).filter(b => !b.dead && !b.jetShelter && !(b.vehicle === v) && b.y1 > y + 0.6 && b.y0 < y + 4.5);
         res.spawn.push({ base: v.home.opts.base, x: Math.round(v.pos.x), z: Math.round(v.pos.z), island: isl && isl.id, land: I.heightAt(v.pos.x, v.pos.z) > 0.5, clear: list.length === 0, onGround: v.onGround });
         if (v.home.opts.base === 'shelter' && S.shelter) res.shelterInside = Math.hypot(v.pos.x - S.shelter.x, v.pos.z - S.shelter.z) < 4;
+      }
+      // the apron jets face the runway: nothing in the way for 100 m
+      res.apronBlocked = [];
+      for (const v of A.list.filter(o => o.kind === 'fighter' && o.home.opts.base === 'apron')) {
+        for (let d = 8; d <= 100; d += 4) for (const o of [-5, 0, 5]) {
+          const x = v.pos.x + v.F[0] * d + v.R[0] * o, z = v.pos.z + v.F[2] * d + v.R[2] * o, h = I.groundAt(x, z);
+          const L = VG.Phys.query(x - 1, z - 1, x + 1, z + 1).filter(b => !b.dead && b.vehicle !== v && b.y1 > h + 0.6 && b.y0 < h + 5);
+          if (L.length) res.apronBlocked.push([Math.round(v.pos.x), d, o, L.map(b => (b.vehicle ? b.vehicle.kind : b.mat) + ' ' + [b.x0, b.x1, b.z0, b.z1, b.y0, b.y1].map(Math.round).join(','))]);
+        }
       }
       const st = S.strip; res.strip = st;
       if (st) {
@@ -171,6 +187,16 @@ async function child() {
       }
       jet.health = jet.spec.hp; // (keep flying for the test)
     }
+    // the SAM site at Rangpur fires at a Baaz that flies near it at trouble 4
+    if (k(44)) {
+      res.sam = { site: !!S.sam };
+      if (S.sam) {
+        VG.Life.setTrouble(4.5);
+        const sp = jet.speed; jet.pos.x = S.sam.x + 1300; jet.pos.y = S.sam.y + 500; jet.pos.z = S.sam.z;
+        J.Q.ypr(jet.q, Math.PI / 2, 0, 0); J.axes(jet); jet.vx = jet.F[0] * sp; jet.vy = 0; jet.vz = jet.F[2] * sp;
+      }
+    }
+    if (t > 44 && t < 50 && S.mun.msl.some(m => m.live && m.from === null && m.target && m.target.ref === jet)) res.sam.fired = true;
     // eject
     if (k(50)) { VG.Life.setTrouble(0); ej = { y: jet.pos.y }; inp.pressed.KeyE = true; }
     if (k(50.4) && A.chute) { res.eject.chute = G.driving === A.chute; res.eject.seat = !!A.chute.seat; res.eject.up = Math.round(A.chute.pos.y - ej.y); }

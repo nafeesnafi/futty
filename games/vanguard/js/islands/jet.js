@@ -550,6 +550,9 @@
   const Veh = () => VG.Vehicles;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const WUV = 0.996;
+  // particles to emit this frame for a rate per second (stochastic rounding; no closures in the per-frame loops)
+  const nEmit = (rate, dt) => { const n = rate * dt, w = Math.floor(n); return w + (Math.random() < n - w ? 1 : 0); };
+  const munGround = (x, z, y) => Math.max(AIR._k.groundTop(x, z, y, 0.5), -0.5);
   const gfx = () => +((VG.Game && VG.Game.settings && VG.Game.settings.gfx) || 0);
   const lite = () => !!(VG.Game && VG.Game.settings && VG.Game.settings.lite);
   let S = null; // runtime state while the Islands run
@@ -799,7 +802,7 @@
     return { x0, z0, cell, nx, nz, free, AR, pad };
   }
   function spawnShelter() {
-    const g = armyGrid(), z = I.zones.find(q => q.island === 'army' && q.kind === 'army') || g.AR;
+    const g = S.grid = armyGrid(), z = I.zones.find(q => q.island === 'army' && q.kind === 'army') || g.AR;
     const strip = findStrip(g, { cx: z.x, cz: z.z, minLen: 240, maxLen: 420, back: 34, width: 22, dirs: 16 });
     if (!strip) return null;
     const fx = -Math.sin(strip.yaw), fz = -Math.cos(strip.yaw);
@@ -844,6 +847,85 @@
     wall(x - fx * (L / 2 + 0.4), z - fz * (L / 2 + 0.4), 1, 2 * R + 1.5, 0, H);
     wall(x, z, L, 2 * R + 1.5, H - 0.4, H + 0.6);
     S.shelter = { x, y, z, yaw };
+  }
+
+  // on the map: where the Baaz jets wait
+  function landmarks() {
+    const M = I.Map;
+    if (!M || !M.addLandmark) return;
+    if (M.ICON && !M.ICON.jet) M.ICON.jet = ['#86ff9e', '✈'];
+    const ap = AIR.list.filter(v => isFighter(v) && v.home && v.home.opts.base === 'apron');
+    if (ap.length) M.addLandmark({ id: 'jet-apron', kind: 'jet', x: Math.round(ap[0].pos.x), z: Math.round(ap[0].pos.z), r: 30, name: 'Baaz fighter jets', bn: 'বাজ যুদ্ধবিমান', island: 'airport' });
+    if (S.shelter) M.addLandmark({ id: 'jet-shelter', kind: 'jet', x: Math.round(S.shelter.x), z: Math.round(S.shelter.z), r: 30, name: 'Baaz jet shelter', bn: 'বাজ বিমান আশ্রয়', island: 'army' });
+  }
+
+  // ---------- the SAM site at the Rangpur cantonment: at trouble 4-5 it fires at a Baaz that comes within range ----------
+  const SAM = { RANGE: 2600, MIN: 300, CEIL: 2600, RELOAD: 11, LOCK: 1.6 };
+  J.SAM = SAM;
+  function buildSam() {
+    const g = S.grid; if (!g) return;
+    // a free cell near the middle of the cantonment, off the take-off run and away from the shelter
+    const AR = g.AR, st = S.strip, sh = S.shelter;
+    let best = null, bd = 1e9;
+    for (let j = 1; j < g.nz - 1; j++) for (let i = 1; i < g.nx - 1; i++) {
+      let ok = true;
+      for (let a = -1; a <= 1 && ok; a++) for (let b = -1; b <= 1 && ok; b++) ok = g.free[(j + a) * g.nx + i + b] === 1;
+      if (!ok) continue;
+      const x = g.x0 + (i + 0.5) * g.cell, z = g.z0 + (j + 0.5) * g.cell;
+      if (sh && Math.hypot(x - sh.x, z - sh.z) < 50) continue;
+      if (st) { const fx = -Math.sin(st.yaw), fz = -Math.cos(st.yaw), along = (x - st.x) * fx + (z - st.z) * fz, across = Math.abs((x - st.x) * fz - (z - st.z) * fx); if (along > -40 && along < st.len + 20 && across < 30) continue; }
+      const d = Math.hypot(x - AR.x, z - AR.z);
+      if (d < bd) { bd = d; best = [x, z]; }
+    }
+    if (!best) return;
+    const k = K(), y = I.groundAt(best[0], best[1]), OL = 0x4d5a32, DK = 0x2b2f24, p = [];
+    p.push(k.box(3.2, 1.0, 5.2, 0, 0.5, 0, OL), k.box(2.6, 1.4, 1.8, 0, 1.6, -1.6, OL)); // truck bed and cab
+    for (const sx of [-1, 1]) for (const z of [-1.8, 0.2, 1.8]) p.push(k.cyl(0.45, 0.45, 0.35, sx * 1.55, 0.45, z, 0x161616, 'x', 10));
+    const turret = [];
+    turret.push(k.box(1.6, 0.5, 1.6, 0, 0.25, 0, DK));
+    for (const sx of [-0.45, 0.45]) for (const sy of [0.45, 0.95]) { const tb = k.cyl(0.22, 0.22, 3.6, sx, sy + 0.4, 0, 0xc9cbc4, 'z', 10); tb[0].rotateX(0.55); turret.push(tb); }
+    const base = k.mesh(k.mergeUV(p), 'isJetSam', jetMats('baaz', 0).paint), tur = k.mesh(k.mergeUV(turret), 'isJetSamTurret', jetMats('baaz', 0).paint);
+    const grp = new THREE.Group(); grp.name = 'isJetSamSite'; grp.position.set(best[0], y, best[1]); grp.add(base); tur.position.set(0, 1.1, 1.2); grp.add(tur);
+    S.scene.add(grp); S.own.push(base, tur); S.samGroup = grp;
+    S.sam = { x: best[0], y: y + 2.4, z: best[1], tur, t: 0, lockT: 0, reload: 4, alive: true, health: 160 };
+    S.boxes.push(VG.Phys.add({ x0: best[0] - 1.7, x1: best[0] + 1.7, z0: best[1] - 2.7, z1: best[1] + 2.7, y0: y, y1: y + 2.4, mat: 'metal',
+      onHit: (x, yy, z, dir, def) => hurtSam((def && def.dmg ? def.dmg : 20) * 0.4) }));
+  }
+  function hurtSam(dmg) {
+    const sm = S && S.sam; if (!sm || !sm.alive) return;
+    sm.health -= dmg;
+    if (sm.health > 0) return;
+    sm.alive = false; sm.tur.visible = false;
+    if (VG.IslandPhys && VG.IslandPhys.explode) VG.IslandPhys.explode(sm.x, sm.y - 1, sm.z, { radius: 8, power: 14, dmg: 120, fire: 2 }, VG.Game.player);
+    banner('SAM SITE DESTROYED', 'রংপুরের মিসাইল ঘাঁটি ধ্বংস');
+    lifeTrouble('killLaw');
+  }
+  function samTick(dt, G) {
+    const sm = S.sam; if (!sm || !sm.alive) return;
+    const me = isFighter(G.driving) ? G.driving : null, lv = guardWant(G).lv;
+    sm.reload -= dt;
+    if (!me || lv < 4 || me.onGround) { sm.lockT = 0; return; }
+    const dx = me.pos.x - sm.x, dy = me.pos.y - sm.y, dz = me.pos.z - sm.z, d = Math.hypot(dx, dy, dz);
+    // the turret turns toward the jet
+    const want = Math.atan2(dx, dz);
+    sm.tur.rotation.y += Math.atan2(Math.sin(want - sm.tur.rotation.y), Math.cos(want - sm.tur.rotation.y)) * Math.min(1, dt * 2);
+    if (d > SAM.RANGE || d < SAM.MIN || me.pos.y > SAM.CEIL) { sm.lockT = 0; return; }
+    if ((sm.losT = (sm.losT || 0) - dt) <= 0) { sm.losT = 0.5; sm.los = !VG.Phys.los || VG.Phys.los(sm.x, sm.y + 1, sm.z, me.pos.x, me.pos.y + 1, me.pos.z); }
+    if (!sm.los) { sm.lockT = 0; return; }
+    sm.lockT += dt;
+    if (sm.lockT > SAM.LOCK && sm.reload <= 0) {
+      sm.reload = SAM.RELOAD;
+      const m = S.mun.msl.find(q => !q.live);
+      if (!m) return;
+      m.pos.x = sm.x; m.pos.y = sm.y + 1; m.pos.z = sm.z;
+      const l = d || 1; m.vel.x = dx / l * 60; m.vel.y = Math.max(dy / l, 0.5) * 60; m.vel.z = dz / l * 60;
+      m.speed = Math.hypot(m.vel.x, m.vel.y, m.vel.z); m.t = 0; m.live = true; m.decoy = null; m.closest = 1e9;
+      m.target = proxyOf(me); m.owner = shooterAI; m.from = null; m.trail = 0;
+      S.warnT = 6;
+      if (VG.Audio && VG.Audio.shot) VG.Audio.shot('rpg', false, sm.x, sm.z);
+      if (S.parts) for (let i = 0; i < 14; i++) S.parts.smoke.emit(sm.x, sm.y, sm.z, rnd(-6, 6), rnd(0, 4), rnd(-6, 6), rnd(1.5, 3), 2, 7, 0.8, 0.78, 0.74, 0.7, 1, 0.3);
+      say('রংপুর থেকে মিসাইল উঠছে!', 'SAM launch from Rangpur!');
+    }
   }
 
   // ---------- weapons ----------
@@ -974,6 +1056,7 @@
   }
   function boomAt(x, y, z, o, src) {
     const X = VG.IslandPhys;
+    if (S && S.sam && S.sam.alive) { const d = Math.hypot(x - S.sam.x, y - S.sam.y, z - S.sam.z), R = (o && o.radius) || 8; if (d < R * 1.5) hurtSam((o.dmg || 100) * (1 - d / (R * 1.5)) * 1.5); }
     if (X && X.explode) X.explode(x, y, z, o, src);
     else if (VG.FX && VG.FX.explosion) VG.FX.explosion(x, y, z);
     // in the air explode() puts its fireball at the ground; the jets' own fire pool lights the sky where it is
@@ -986,7 +1069,7 @@
   }
   function stepMunitions(dt) {
     const G = VG.Game, sm = S.parts.smoke, fi = S.parts.fire, cam = G.camera.position;
-    const ground = (x, z, y) => Math.max(AIR._k.groundTop(x, z, y, 0.5), -0.5);
+    const ground = munGround;
     // flares: burn and fall for 3 s
     for (const f of S.mun.flares) {
       if (!f.alive) continue;
@@ -996,7 +1079,7 @@
       if (f.t > 3.2 || f.pos.y < ground(f.pos.x, f.pos.z, f.pos.y)) { f.alive = false; continue; }
       if (Math.hypot(f.pos.x - cam.x, f.pos.z - cam.z) < 2500) {
         fi.emit(f.pos.x, f.pos.y, f.pos.z, 0, 0, 0, 0.15, 3.2, 1.2, 1, 0.95, 0.8, 1, 0, 0);
-        K().emitN(18, dt, () => sm.emit(f.pos.x, f.pos.y, f.pos.z, rnd(-0.5, 0.5), rnd(-0.5, 0.5), rnd(-0.5, 0.5), rnd(1.5, 2.6), 0.8, 3.5, 0.92, 0.92, 0.9, 0.55, 0.3, 0.3));
+        for (let e = nEmit(18, dt); e > 0; e--) sm.emit(f.pos.x, f.pos.y, f.pos.z, rnd(-0.5, 0.5), rnd(-0.5, 0.5), rnd(-0.5, 0.5), rnd(1.5, 2.6), 0.8, 3.5, 0.92, 0.92, 0.9, 0.55, 0.3, 0.3);
       }
     }
     // missiles
@@ -1114,16 +1197,16 @@
   const isFighter = (v) => !!v && !!v.spec && !!v.spec.fighter;
   J.isFighter = isFighter;
   // keys (the internal codes the game translates bound keys to): see the header
-  function readJet(inp, touch) {
-    const d = inp.down, p = inp.pressed, st = inp.stick;
-    return {
-      x: clamp((d.KeyD ? 1 : 0) - (d.KeyA ? 1 : 0) + (st ? st.x : 0), -1, 1),
-      y: clamp((d.KeyW ? 1 : 0) - (d.KeyS ? 1 : 0) + (st ? -st.y : 0), -1, 1),
-      rud: (d.LeanR ? 1 : 0) - (d.LeanL ? 1 : 0),
-      shift: !!(d.ShiftLeft || d.ShiftRight), down: !!d.KeyC, brake: !!(d.Space || d.JetBrake), abHeld: !!d.JetAB,
-      gun: !!inp.mouse[0], msl: !!(p.Mouse2 || p.Digit2 || p.JetMsl), bomb: !!(p.KeyV || p.Digit3 || p.JetBomb), flare: !!(p.WheelKey || p.JetFlare),
-      gear: !!(p.KeyG || p.JetGear), flaps: !!(p.Pistol), view: !!(p.Melee || p.JetView), next: !!(p.Smoke), use: !!p.KeyE,
-    };
+  const RJ = { x: 0, y: 0, rud: 0, shift: false, down: false, brake: false, abHeld: false, gun: false, msl: false, bomb: false, flare: false, gear: false, flaps: false, view: false, next: false, use: false };
+  function readJet(inp) {
+    const d = inp.down, p = inp.pressed, st = inp.stick, o = RJ;
+    o.x = clamp((d.KeyD ? 1 : 0) - (d.KeyA ? 1 : 0) + (st ? st.x : 0), -1, 1);
+    o.y = clamp((d.KeyW ? 1 : 0) - (d.KeyS ? 1 : 0) + (st ? -st.y : 0), -1, 1);
+    o.rud = (d.LeanR ? 1 : 0) - (d.LeanL ? 1 : 0);
+    o.shift = !!(d.ShiftLeft || d.ShiftRight); o.down = !!d.KeyC; o.brake = !!(d.Space || d.JetBrake); o.abHeld = !!d.JetAB;
+    o.gun = !!inp.mouse[0]; o.msl = !!(p.Mouse2 || p.Digit2 || p.JetMsl); o.bomb = !!(p.KeyV || p.Digit3 || p.JetBomb); o.flare = !!(p.WheelKey || p.JetFlare);
+    o.gear = !!(p.KeyG || p.JetGear); o.flaps = !!p.Pistol; o.view = !!(p.Melee || p.JetView); o.next = !!p.Smoke; o.use = !!p.KeyE;
+    return o;
   }
   let rmbWas = false;
   function drive(dt, inp, v) {
@@ -1132,7 +1215,7 @@
     if (!S) return false;
     // the right mouse button is a held button in the game's input: make a fresh press of it a 'pressed' event
     const rmb = !!inp.mouse[2]; if (rmb && !rmbWas) inp.pressed.Mouse2 = true; rmbWas = rmb;
-    const c = readJet(inp, touch);
+    const c = readJet(inp);
     S.mine = v;
     // F: out (on the ground) or the ejection seat (in the air)
     if (c.use) {
@@ -1149,6 +1232,8 @@
       else if (c.y < 0) { pitch = v.speed > v.spec.vRot ? 1 : 0; if (v.speed <= v.spec.vRot) { thr = -1; brake = true; } }
     }
     if (touch && v.onGround && v.speed > v.spec.vRot && c.y > 0.3) pitch = 0.8;
+    // taxiing: steering hard holds it at taxi speed (so W and A/D turn it onto the runway without overshooting)
+    if (v.onGround && Math.abs(c.x) > 0.3 && v.speed > 14 && v.speed < v.spec.vRot * 0.8) { thr = -1; brake = true; }
     // the afterburner: SHIFT held at full throttle (touch: the AB button)
     const ab = touch ? c.abHeld : c.shift && v.thr > 0.98;
     if (c.gear) { if (v.onGround) banner('GEAR LOCKED DOWN', 'ON THE GROUND'); else { v.gearUp = !v.gearUp; banner(v.gearUp ? 'GEAR UP' : 'GEAR DOWN', 'চাকা ' + (v.gearUp ? 'ভিতরে' : 'নামানো')); } }
@@ -1160,7 +1245,8 @@
       if (v.gearAuto && v.gearUp && agl < 60 && v.vy < -1 && v.speed < 110) { v.gearUp = false; v.flapsOn = true; banner('GEAR DOWN', 'চাকা নামানো'); }
     } else v.gearAuto = false;
     if (c.view) { S.view = S.view === 'cockpit' ? 'chase' : 'cockpit'; S.lookYaw = S.lookPitch = 0; }
-    k.updateAir(v, dt, { pitch, roll, yaw: c.rud, thr, ab, brake });
+    const DI = S.drv; DI.pitch = pitch; DI.roll = roll; DI.yaw = c.rud; DI.thr = thr; DI.ab = ab; DI.brake = brake;
+    k.updateAir(v, dt, DI);
     if (G.driving !== v) { hudHide(); return true; } // crashed
     // weapons
     weapons(v, c, dt, p);
@@ -1204,7 +1290,8 @@
     if (!S.vSeek) S.vSeek = voice('seek');
     const ls = v.lock.state;
     voiceSet(S.vSeek, st.msl > 0 && ls !== 'none' ? (ls === 'locked' ? 0.07 : (Math.sin(S.t * 26) > 0 ? 0.05 : 0)) : 0, ls === 'locked' ? 1500 : 650);
-    const threat = S.mun.msl.some(m => m.live && m.target && m.target.ref === v && !m.decoy);
+    let threat = false;
+    for (let i = 0; i < S.mun.msl.length; i++) { const m = S.mun.msl[i]; if (m.live && m.target && m.target.ref === v && !m.decoy) { threat = true; break; } }
     if (threat) S.warnT = 0.3;
     if (!S.vWarn) S.vWarn = voice('warn');
     voiceSet(S.vWarn, S.warnT > 0 && threat && Math.sin(S.t * 30) > 0 ? 0.05 : 0, 0, 0.005);
@@ -1405,16 +1492,16 @@
     x.strokeRect(tx, ty, 8 * u, th); x.fillRect(tx, ty + th * (1 - v.thr), 8 * u, th * v.thr);
     if (v.ab > 0.02) { x.fillStyle = AMBER; x.fillRect(tx, ty - 14 * u * v.ab, 8 * u, 14 * u * v.ab); x.fillStyle = GREEN; }
     // warnings
-    const warn = [];
-    if (S.threat && Math.sin(S.t * 12) > -0.3) warn.push([RED, 'MISSILE · FLARES (' + (G.touch ? 'FLARE' : G.keyLabel('wheel')) + ')']);
-    if (v.stall && !v.onGround) warn.push([RED, 'STALL']);
-    if (!v.onGround && v.vy < -12 && agl < -v.vy * 4 && agl < 400) warn.push([RED, 'PULL UP']);
-    if (v.health < v.spec.hp * 0.35 && v.health > 0) warn.push([AMBER, v.health < v.spec.hp * 0.15 ? 'ENGINE FIRE · EJECT' : 'DAMAGE']);
-    if (v.edge && !v.onGround) warn.push([AMBER, 'TURN BACK · EDGE OF NIL SAGAR']);
-    if (S.rearm) warn.push([GREEN, S.rearm]);
-    else if (!J.storesFull(st) && (st.msl === 0 || st.gun < 60)) warn.push([AMBER, 'RTB · REARM AT DHAKA AIRPORT OR RANGPUR']);
+    const warn = S.warn; warn.length = 0;
+    if (S.threat && Math.sin(S.t * 12) > -0.3) warn.push(RED, 'MISSILE · FLARES (' + (G.touch ? 'FLARE' : G.keyLabel('wheel')) + ')');
+    if (v.stall && !v.onGround) warn.push(RED, 'STALL');
+    if (!v.onGround && v.vy < -12 && agl < -v.vy * 4 && agl < 400) warn.push(RED, 'PULL UP');
+    if (v.health < v.spec.hp * 0.35 && v.health > 0) warn.push(AMBER, v.health < v.spec.hp * 0.15 ? 'ENGINE FIRE · EJECT' : 'DAMAGE');
+    if (v.edge && !v.onGround) warn.push(AMBER, 'TURN BACK · EDGE OF NIL SAGAR');
+    if (S.rearm) warn.push(GREEN, S.rearm);
+    else if (!J.storesFull(st) && (st.msl === 0 || st.gun < 60)) warn.push(AMBER, 'RTB · REARM AT DHAKA AIRPORT OR RANGPUR');
     x.font = `700 ${Math.round(17 * u)}px Rajdhani, sans-serif`;
-    for (let i = 0; i < warn.length; i++) { x.fillStyle = warn[i][0]; x.fillText(warn[i][1], cx, H * (cock ? 0.2 : 0.17) + i * 22 * u); }
+    for (let i = 0; i < warn.length; i += 2) { x.fillStyle = warn[i]; x.fillText(warn[i + 1], cx, H * (cock ? 0.2 : 0.17) + i * 11 * u); }
     x.shadowBlur = 0;
     // high G: the edges grey out
     if (v.g > 7.5) { const a = clamp((v.g - 7.5) / 3, 0, 0.6); const gr = x.createRadialGradient(cx, cy, H * 0.25, cx, cy, H * 0.8); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${a})`); x.fillStyle = gr; x.fillRect(0, 0, W, H); }
@@ -1483,9 +1570,9 @@
     k.updateAir(v, dt, autopilot(v, tx, ty, tz, tvx, tvy, tvz, k.ENV, a.out));
     if (!me || want === 0) return;
     // guns: bursts when the player is in front and close
-    const o = a.out, losOk = () => !VG.Phys.los || VG.Phys.los(v.pos.x, v.pos.y, v.pos.z, me.pos.x, me.pos.y + 1, me.pos.z);
+    const o = a.out;
     a.gunT -= dt;
-    if (o.off < 0.045 && o.dist < 700 && a.gunT <= 0 && losOk()) { a.burst = 12; a.gunT = rnd(2.8, 4.2); }
+    if (o.off < 0.045 && o.dist < 700 && a.gunT <= 0 && (!VG.Phys.los || VG.Phys.los(v.pos.x, v.pos.y, v.pos.z, me.pos.x, me.pos.y + 1, me.pos.z))) { a.burst = 12; a.gunT = rnd(2.8, 4.2); }
     if (a.burst > 0) {
       a.acc = (a.acc || 0) + dt * GUN.RATE;
       while (a.acc >= 1 && a.burst > 0) { a.acc -= 1; a.burst--; shooterAI.pos.x = v.pos.x; shooterAI.pos.y = v.pos.y; shooterAI.pos.z = v.pos.z; gunRound(v, shooterAI, a.burst % 2 === 0); }
@@ -1501,9 +1588,11 @@
     }
     // flares when the player's missile comes for it
     a.flareT -= dt;
-    if (a.flareT <= 0 && S.mun.msl.some(m => m.live && m.target && m.target.ref === v && m.owner && m.owner.isPlayer && Math.hypot(m.pos.x - v.pos.x, m.pos.y - v.pos.y, m.pos.z - v.pos.z) < 900)) {
+    if (a.flareT <= 0) for (let i = 0; i < S.mun.msl.length; i++) {
+      const m = S.mun.msl[i];
+      if (!(m.live && m.target && m.target.ref === v && m.owner && m.owner.isPlayer && Math.hypot(m.pos.x - v.pos.x, m.pos.y - v.pos.y, m.pos.z - v.pos.z) < 900)) continue;
       if (Math.random() < 0.6) popFlares(v);
-      a.flareT = 2.5;
+      a.flareT = 2.5; break;
     }
   }
 
@@ -1532,7 +1621,7 @@
       while (v.trail > gap) {
         v.trail -= gap;
         const back = v.trail / Math.max(1, v.speed);
-        for (const sd of [-1, 1]) {
+        for (let sd = -1; sd <= 1; sd += 2) {
           const x = v.pos.x + v.R[0] * sd * 4.8 - v.vx * back, y = v.pos.y + 1.9 + v.R[1] * sd * 4.8 - v.vy * back, z = v.pos.z + v.R[2] * sd * 4.8 - v.vz * back;
           if (high) sm.emit(x, y, z, 0, 0, 0, rnd(5, 8), 0.8, rnd(5, 8), 0.97, 0.97, 0.99, 0.55, 0.05, 0);
           else sm.emit(x, y, z, v.vx * 0.1, v.vy * 0.1, v.vz * 0.1, rnd(0.25, 0.45), 0.4, 1.4, 0.95, 0.96, 0.98, 0.45, 1, 0);
@@ -1540,14 +1629,14 @@
       }
     }
     // the afterburner's sparks at night / close by
-    if (v.ab > 0.5 && near < 300 && !L) k.emitN(25 * v.ab, dt, () => fi.emit(v.pos.x - v.F[0] * 8, v.pos.y + 2 - v.F[1] * 8, v.pos.z - v.F[2] * 8, -v.F[0] * 30 + v.vx * 0.7 + rnd(-2, 2), -v.F[1] * 30 + v.vy * 0.7 + rnd(-2, 2), -v.F[2] * 30 + v.vz * 0.7 + rnd(-2, 2), rnd(0.1, 0.2), 0.8, 0.4, 1, 0.7, 0.4, 0.9, 0, 0));
+    if (v.ab > 0.5 && near < 300 && !L) for (let e = nEmit(25 * v.ab, dt); e > 0; e--) fi.emit(v.pos.x - v.F[0] * 8, v.pos.y + 2 - v.F[1] * 8, v.pos.z - v.F[2] * 8, -v.F[0] * 30 + v.vx * 0.7 + rnd(-2, 2), -v.F[1] * 30 + v.vy * 0.7 + rnd(-2, 2), -v.F[2] * 30 + v.vz * 0.7 + rnd(-2, 2), rnd(0.1, 0.2), 0.8, 0.4, 1, 0.7, 0.4, 0.9, 0, 0);
     // damage: grey smoke from the engine past half damage, black smoke and fire when it is going down
     if (hurt > 0.45) {
       const kk = clamp((hurt - 0.45) / 0.55, 0, 1), dead = v.health <= 0;
       const ex = v.pos.x - v.F[0] * 7.5, ey = v.pos.y + 2 - v.F[1] * 7.5, ez = v.pos.z - v.F[2] * 7.5;
-      k.emitN((L ? 10 : 22) + 30 * kk, dt, () => sm.emit(ex + rnd(-0.5, 0.5), ey + rnd(-0.5, 0.5), ez + rnd(-0.5, 0.5), v.vx * 0.15 + rnd(-1, 1), v.vy * 0.15 + rnd(0, 1.5), v.vz * 0.15 + rnd(-1, 1), rnd(2.5, 4.5), 1.2, 4 + 5 * kk,
-        0.45 - 0.35 * kk, 0.44 - 0.35 * kk, 0.43 - 0.34 * kk, 0.6 + 0.3 * kk, 0.2, 0.3));
-      if (hurt > 0.85 || dead) k.emitN(L ? 18 : 40, dt, () => fi.emit(ex + rnd(-0.6, 0.6), ey + rnd(-0.4, 0.4), ez + rnd(-0.6, 0.6), v.vx * 0.3 + rnd(-2, 2), v.vy * 0.3 + rnd(0, 3), v.vz * 0.3 + rnd(-2, 2), rnd(0.3, 0.6), 2, 4.5, 1, 0.6, 0.25, 0.95, 0.8, 0));
+      for (let e = nEmit((L ? 10 : 22) + 30 * kk, dt); e > 0; e--) sm.emit(ex + rnd(-0.5, 0.5), ey + rnd(-0.5, 0.5), ez + rnd(-0.5, 0.5), v.vx * 0.15 + rnd(-1, 1), v.vy * 0.15 + rnd(0, 1.5), v.vz * 0.15 + rnd(-1, 1), rnd(2.5, 4.5), 1.2, 4 + 5 * kk,
+        0.45 - 0.35 * kk, 0.44 - 0.35 * kk, 0.43 - 0.34 * kk, 0.6 + 0.3 * kk, 0.2, 0.3);
+      if (hurt > 0.85 || dead) for (let e = nEmit(L ? 18 : 40, dt); e > 0; e--) fi.emit(ex + rnd(-0.6, 0.6), ey + rnd(-0.4, 0.4), ez + rnd(-0.6, 0.6), v.vx * 0.3 + rnd(-2, 2), v.vy * 0.3 + rnd(0, 3), v.vz * 0.3 + rnd(-2, 2), rnd(0.3, 0.6), 2, 4.5, 1, 0.6, 0.25, 0.95, 0.8, 0);
     }
   }
 
@@ -1601,7 +1690,7 @@
     start(w) {
       if (!AIR._k) return;
       S = { world: w, scene: w.scene, t: 0, view: 'chase', own: [], boxes: [], cands: [], oneCand: [null], guards: [], guardT: 8, mine: null, warnT: 0, rearm: '',
-        candT: 0, bombN: 0, lookYaw: 0, lookPitch: 0, lookT: 0, hudOn: false, hintKey: '', touch: null, touchOn: false, strip: null, shelter: null, lastMe: null, flareRun: 0 };
+        candT: 0, bombN: 0, drv: { pitch: 0, roll: 0, yaw: 0, thr: 0, ab: false, brake: false }, warn: [], lookYaw: 0, lookPitch: 0, lookT: 0, hudOn: false, hintKey: '', touch: null, touchOn: false, strip: null, shelter: null, lastMe: null, flareRun: 0 };
       S.parts = pools(w.scene);
       S.mun = munitions(w.scene);
       S.spawnDue = true; // on the first tick: every hook has started by then (props, the firing range: their boxes count)
@@ -1614,6 +1703,7 @@
       for (const vc of [S.vGun, S.vSeek, S.vWarn]) voiceStop(vc);
       for (const v of S.guards) if (!v.removed && AIR.despawn) AIR.despawn(v);
       for (const m of S.own) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); }
+      if (S.samGroup && S.samGroup.parent) S.samGroup.parent.remove(S.samGroup);
       for (const b of S.boxes) VG.Phys.remove(b);
       if (S.parts) { S.parts.smoke.dispose(); S.parts.fire.dispose(); }
       for (const m of [S.mun.mm, S.mun.bm]) if (m.parent) m.parent.remove(m);
@@ -1627,7 +1717,11 @@
     },
     tick(dt, real, G) {
       if (!S) return;
-      if (S.spawnDue) { S.spawnDue = false; VG.safe('jet-spawn', () => spawnApron()); VG.safe('jet-shelter', () => spawnShelter()); }
+      if (S.spawnDue) {
+        S.spawnDue = false;
+        VG.safe('jet-spawn', () => spawnApron()); VG.safe('jet-shelter', () => spawnShelter()); VG.safe('jet-sam', () => buildSam());
+        VG.safe('jet-map', () => landmarks());
+      }
       S.t += dt;
       const cam = G.camera.position, mine = isFighter(G.driving) ? G.driving : null, k = AIR._k;
       if (!mine) { if (S.hudOn) hudHide(); S.mine = null; voiceSet(S.vGun, 0); voiceSet(S.vSeek, 0); voiceSet(S.vWarn, 0); }
@@ -1641,7 +1735,7 @@
         const v = AIR.list[i];
         if (!isFighter(v) || v.removed) continue;
         const near = Math.hypot(v.pos.x - cam.x, v.pos.z - cam.z);
-        if (v.ai) VG.safe('jet-ai', () => guardTick(v, dt, G));
+        if (v.ai) { try { guardTick(v, dt, G); } catch (e) { console.error('[jet-ai]', e); v.ai = null; } }
         else if (v !== G.driving && !v.driver && (!v.onGround || v.speed > 0.05)) {
           k.updateAir(v, dt, {});
           if (v.onGround && v.speed <= 0.05 && !v.park && v.health > 0) k.parkAir(v);
@@ -1661,10 +1755,12 @@
         const far = Math.hypot(v.pos.x - cam.x, v.pos.z - cam.z);
         if (v.health > 0 && v.ai && v.ai.leave > 35 && far > 1500) { AIR.despawn(v); S.guards.splice(i, 1); }
       }
-      const alive = S.guards.filter(v => v.health > 0).length;
+      let alive = 0;
+      for (let i = 0; i < S.guards.length; i++) if (S.guards[i].health > 0) alive++;
       S.guardT -= dt;
       if (want.n > alive && S.guardT <= 0 && S.guards.length < 4) { S.guardT = 14; VG.safe('jet-guard', () => spawnGuard(G)); }
       else if (want.n <= alive) S.guardT = Math.max(S.guardT, 4);
+      if (S.sam && S.sam.alive) samTick(dt, G);
       stepMunitions(dt);
       if (S.parts) {
         const scale = (G.renderer ? G.renderer.domElement.height : 720) / (2 * Math.tan(G.camera.fov * Math.PI / 360));
