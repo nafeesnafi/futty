@@ -270,7 +270,14 @@ Bots patrol, react to gunfire, strafe in fights and retreat to cover when they a
 Code: `games/vanguard/js/` (map, physics, nav, player, bots, weapons, fx, post, textures, hud, audio, game).
 
 ### Islands · Free roam
-Menu → **ISLANDS · FREE ROAM**: seven invented islands off Chattogram (the Nil Sagar islands) to explore and fight in.
+Menu → **ISLANDS · FREE ROAM**: seven islands named after Bangladesh's divisions (the Nil Sagar islands, as in Mustafa City; Mymensingh left out) to explore and fight in. Bridges join them all; every island has a bilingual welcome sign and its name on the map.
+- **Chattogram · চট্টগ্রাম** (capital): the big city, Mustafa Group HQ, markets, container terminal, launch terminal.
+- **Dhaka · ঢাকা**: the international airport and the AERD space centre (Amateur Experimental Rocketry Dhaka).
+- **Sylhet · সিলেট**: tea-garden hills, the Jhorna waterfall, a zipline, the Mustafa Agro Farm.
+- **Rajshahi · রাজশাহী**: rice paddies, a mango orchard, Padma sand banks and the river ghat.
+- **Khulna · খুলনা**: container port, Sundarbans-style mangroves, Mustafa Cement Mill and Ship Yard, jetties.
+- **Barishal · বরিশাল**: fishing village, launch terminal, floating market.
+- **Rangpur · রংপুর**: town bazaar, rail yard, the cantonment with its firing range.
 - **Get around:** F near a car, jeep, pickup, microbus, CNG, rickshaw, boat, plane or helicopter to use it. Driving: W/S/A/D, Space handbrake, R horn, N next radio station. Plane: Shift/C throttle, W/S pitch, A/D bank. Helicopter: Space/Shift up, C down. F or Space opens the parachute. M opens the map; click to set a GPS route.
 - **The city:** 12 towers to enter (stairs, lifts, rooftop helipads). The hospital heals, the arms counter sells ammo, garages give vehicles and the safehouse saves your spot.
 - **Living world:** traffic on the left, people on the streets, and a 0–5 trouble level that brings police, army jeeps and an attack helicopter.

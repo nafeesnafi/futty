@@ -31,7 +31,7 @@ islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
 ## Islands mode
 | # | System | Status |
 |---|---|---|
-| 1 | World: 7 islands, sea, roads, bridges, full airport, AERD space center | ✅ First version: terrain streaming, sea, 3 bridges, roads, runway, trees, radar, mode start/stop |
+| 1 | World: 7 islands, sea, roads, bridges, full airport, AERD space center | ✅ Islands named after the divisions as in Mustafa City: Chattogram (capital), Dhaka (airport + AERD), Sylhet (tea hills), Rajshahi (paddies, mango orchard), Khulna (port, mangroves, cement mill), Barishal (fishing village, floating market), Rangpur (bazaar, rail yard, cantonment); bridges to every island, bilingual welcome signs |
 | 2 | Vehicles: every car, jeep, CNG, rickshaw, microbus, pickup, boat drivable | ✅ First version: 8 kinds parked on every island, drift, slopes, bridges, flooding, crashes, chase camera |
 | 3 | Buildings: high-rises with lifts, hospital, armory, garage, safehouse, terminal, tower, hangars, AERD interiors | ✅ First version: 126 city buildings, 12 enterable towers (stairs, lifts, roofs), all functional buildings, port/airport/army/village/beach/AERD (AERD interiors simple) |
 | 4 | Audio: Bangla music, radio, place sounds, Chittagonian dialogue | ✅ First version: 4 procedural radio stations (N switches), place ambience, 25 Chittagonian lines with subtitles (need a native speaker check) |
@@ -46,6 +46,7 @@ islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
 ## Known issues
 - Islands: driven vehicles can't be shot yet; rickshaw can't climb steep hills; bullets don't pass windows; lift from a middle floor only goes down; speech is standard Bangla.
 - Voices speak standard Bangla (no Chittagonian accent available); record lines into `assets/voice/` to replace them.
+- Voice line 48 (boatman, recorded): still says the old port name "Bandar Char" (now Khulna); re-record it to rename. Five computer-voice lines that named old places now fall back to the system voice until `tools/gen-voices.js` is run again.
 - Cars and CNGs are fairly blocky; rain doubles drawing cost (reflections).
 - Mission 2 is heavy to draw; Mission 4 looks washed out toward the sun.
 
@@ -53,4 +54,4 @@ islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
 Say "continue the Gorilla Bahini plan". Every Islands system has a first version. Next: polish and playtesting (carrom, shared traffic online, native-speaker check of the Chittagonian lines).
 
 ## How to test Islands
-Menu → ISLANDS · FREE ROAM. F near a vehicle or door to use it, W/S/A/D drive, Space handbrake, R horn, N next radio station. Hospital heals, armory refills ammo, garage spawns a vehicle, safehouse saves your spot. Firing range with dummies at the army base (south island).
+Menu → ISLANDS · FREE ROAM. F near a vehicle or door to use it, W/S/A/D drive, Space handbrake, R horn, N next radio station. Hospital heals, armory refills ammo, garage spawns a vehicle, safehouse saves your spot. Firing range with dummies at the Rangpur cantonment (north island).

@@ -1,4 +1,4 @@
-// Islands buildings (task 3): Nil Nagar's downtown high-rises and the functional buildings of every island.
+// Islands buildings (task 3): Chattogram's downtown high-rises and the functional buildings of every island.
 //
 // Downtown fills the city blocks between the street grid (every 125 m) with towers of 4-20 floors. About a dozen
 // high-rises can be entered: a lobby with doors at street level, open-plan office floors, a switchback stairwell
@@ -602,7 +602,7 @@
     }
     const X = { R, zone, accept, tryPlace, decals, take };
 
-    // ---------------- Nil Nagar downtown ----------------
+    // ---------------- Chattogram downtown ----------------
     const LINES = [-500, -375, -250, -125, 0, 125, 250, 375, 500];
     const hw = (v) => (v === 0 ? 7 : 5) + 3.5; // half the street + the sidewalk
     const special = ['hospital', 'armory', 'garage', 'safehouse', 'helipad'].map(k => [k, zone('city', k)]).filter(e => e[1]);
@@ -797,7 +797,7 @@
   function airport(X) {
     const { R, tryPlace } = X, group = 'airport';
     const st = { wall: [0.62, 0.62, 0.60], pier: [0.5, 0.52, 0.55], glass: [0.06, 0.09, 0.12], mod: 4, win: 3.4, fin: true };
-    tryPlace(function terminal(cx, cz) { return shell({ cx, cz, W: 120, D: 30, q: 2, N: 3, R, st, kind: 'terminal', group, name: 'Megh Bandar Airport', bn: 'মেঘ বন্দর বিমানবন্দর', seed: 5 }); }, -1500, 88);
+    tryPlace(function terminal(cx, cz) { return shell({ cx, cz, W: 120, D: 30, q: 2, N: 3, R, st, kind: 'terminal', group, name: 'Dhaka International Airport', bn: 'ঢাকা আন্তর্জাতিক বিমানবন্দর', seed: 5 }); }, -1500, 88);
     tryPlace(function controlTower(cx, cz) {
       const [lo, hi] = groundRange(cx - 6, cz - 6, cx + 6, cz + 6);
       const y = hi + 0.2, b = structure({ cx, cz, y0: y, kind: 'atc', group, top: y + 34 });
@@ -894,10 +894,10 @@
 
   // ---------------- AERD space centre and the launch tower ----------------
   function aerd(X) {
-    const { R, tryPlace } = X, group = 'aerd', L = I.LAUNCH;
-    tryPlace(function assembly(cx, cz) { return blockHouse({ cx, cz, W: 34, D: 28, q: 1, H: 46, wall: [0.70, 0.70, 0.68], roofC: [0.5, 0.5, 0.5], bigDoor: 16, kind: 'assembly', group }); }, 1005, -1115);
-    tryPlace(function control(cx, cz) { return shell({ cx, cz, W: 30, D: 16, q: 0, N: 2, R, st: { wall: [0.62, 0.62, 0.60], pier: [0.5, 0.5, 0.5], glass: [0.05, 0.07, 0.10], mod: 3, win: 2.4 }, kind: 'control', group, name: 'AERD Mission Control', bn: 'এআরডি মিশন নিয়ন্ত্রণ', seed: 9 }); }, 1080, -1135);
-    tryPlace(function fuelTank(cx, cz) { return blockHouse({ cx, cz, W: 12, D: 12, q: 0, H: 14, wall: [0.78, 0.78, 0.76], kind: 'tank', group }); }, 1000, -1040);
+    const { R, tryPlace } = X, group = 'aerd', L = I.LAUNCH, Z = I.zones.find(z => z.kind === 'aerd');
+    tryPlace(function assembly(cx, cz) { return blockHouse({ cx, cz, W: 34, D: 28, q: 1, H: 46, wall: [0.70, 0.70, 0.68], roofC: [0.5, 0.5, 0.5], bigDoor: 16, kind: 'assembly', group }); }, Z.x - 45, Z.z - 35);
+    tryPlace(function control(cx, cz) { return shell({ cx, cz, W: 30, D: 16, q: 0, N: 2, R, st: { wall: [0.62, 0.62, 0.60], pier: [0.5, 0.5, 0.5], glass: [0.05, 0.07, 0.10], mod: 3, win: 2.4 }, kind: 'control', group, name: 'AERD Mission Control', bn: 'এআরডি মিশন নিয়ন্ত্রণ', seed: 9 }); }, Z.x + 30, Z.z - 55);
+    tryPlace(function fuelTank(cx, cz) { return blockHouse({ cx, cz, W: 12, D: 12, q: 0, H: 14, wall: [0.78, 0.78, 0.76], kind: 'tank', group }); }, Z.x - 50, Z.z + 40);
     tryPlace(function launchTower(cx, cz) { // beside the pad: the rocket stands at the pad centre
       const y = L.y, b = structure({ cx, cz, y0: y, kind: 'launchtower', group, top: y + 61 });
       const red = [0.55, 0.12, 0.06], grey = [0.45, 0.45, 0.46];

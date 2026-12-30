@@ -271,10 +271,10 @@
   const GHAT_N = { city: 4, port: 3, airport: 3, beach: 3, jungle: 3, village: 4, army: 2 };
   // the special berths first: [island, preferred angle, ghat kind, boats (port side, starboard side), English, Bangla]
   const SPECIAL = [
-    ['city', 0.75, 'terminal', ['launch', 'speedboat'], 'Nil Nagar launch terminal', 'নীল নগর লঞ্চ ঘাট'],
-    ['port', -1.75, 'berth', ['container', 'trawler'], 'Bandar Char south berth', 'বন্দর চর দক্ষিণ জেটি'],
-    ['beach', 0.9, 'ferry', ['ferry', 'speedboat'], 'Saikat ferry ghat', 'সৈকত ফেরি ঘাট'],
-    ['village', 2.6, 'ferry', ['ferry', 'nouka'], 'Jele Para ferry ghat', 'জেলে পাড়া ফেরি ঘাট'],
+    ['city', 0.75, 'terminal', ['launch', 'speedboat'], 'Chattogram launch terminal', 'চট্টগ্রাম লঞ্চ ঘাট'],
+    ['port', -1.75, 'berth', ['container', 'trawler'], 'Khulna south jetty', 'খুলনা দক্ষিণ জেটি'],
+    ['beach', 0.9, 'ferry', ['ferry', 'speedboat'], 'Rajshahi Padma ghat', 'রাজশাহী পদ্মা ঘাট'],
+    ['village', 2.6, 'ferry', ['ferry', 'nouka'], 'Barishal launch terminal', 'বরিশাল লঞ্চ টার্মিনাল'],
   ];
   const PAIRS = [['speedboat', 'trawler'], ['nouka', 'speedboat'], ['trawler', 'nouka'], ['speedboat', 'nouka']];
   const NO_GO = [[1540, -240, 1780, 150]]; // the container quay and its moored ship (dress.js)

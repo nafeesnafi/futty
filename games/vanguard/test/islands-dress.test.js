@@ -14,7 +14,7 @@ const I = globalThis.VG.Islands, B = globalThis.VG.Buildings, D = globalThis.VG.
 const rects = B.plan().buildings.map(b => b.rect).filter(Boolean);
 const PL = D.plan({ rects });
 const ALL = Object.values(PL.zones).flat();
-const FLAT = new Set(['quay', 'ship', 'sand', 'block', 'light', 'approach', 'taxi', 'stand', 'apronline', 'jetbridge', 'windsock', 'sign', 'cone', 'bollard', 'fender', 'sts', 'parade', 'piperack', 'mast', 'hesco', 'ptaxi', 'tsign', 'papi', 'ils', 'glide']);
+const FLAT = new Set(['quay', 'ship', 'sand', 'block', 'light', 'approach', 'taxi', 'stand', 'apronline', 'jetbridge', 'windsock', 'sign', 'cone', 'bollard', 'fender', 'sts', 'parade', 'piperack', 'mast', 'hesco', 'ptaxi', 'tsign', 'papi', 'ils', 'glide', 'mboat']); // mboat: floating market boats, on the water
 
 test('plan is deterministic', () => {
   assert.strictEqual(JSON.stringify(D.plan({ rects })), JSON.stringify(PL));

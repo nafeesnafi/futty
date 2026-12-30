@@ -51,7 +51,7 @@
       { id: 'chitoi', name: 'Chitoi pitha', bn: 'চিতই পিঠা', price: 25, heal: 15 },
       { id: 'daab', name: 'Green coconut', bn: 'ডাবের পানি', price: 60, heal: 30 },
     ] },
-    snacks: { name: 'Saikat Snack Point', bn: 'সৈকত স্ন্যাক পয়েন্ট', kind: 'food', greet: ['ভাজা মাছ, টাটকা!', 'Fried fish, fresh!'], items: [
+    snacks: { name: 'Padma Snack Point', bn: 'পদ্মা স্ন্যাক পয়েন্ট', kind: 'food', greet: ['ভাজা মাছ, টাটকা!', 'Fried fish, fresh!'], items: [
       { id: 'fried-fish', name: 'Fried pomfret', bn: 'রূপচাঁদা ভাজা', price: 180, heal: 55 },
       { id: 'kakra', name: 'Crab fry', bn: 'কাঁকড়া ভাজা', price: 220, heal: 60 },
       { id: 'daab2', name: 'Green coconut', bn: 'ডাবের পানি', price: 60, heal: 30 },
@@ -81,7 +81,7 @@
       { id: 'fatua', name: 'Block-print fatua', bn: 'ব্লক প্রিন্ট ফতুয়া', price: 600, outfit: 'fatua' },
       { id: 'leather', name: 'Black leather jacket', bn: 'কালো চামড়ার জ্যাকেট', price: 2500, outfit: 'leather', lock: true },
     ] },
-    dutyfree: { name: 'Megh Bandar Duty Free', bn: 'মেঘ বন্দর ডিউটি ফ্রি', kind: 'clothes', greet: ['বিদেশি জিনিস, দেশি দামে!', 'Foreign goods, local prices!'], items: [
+    dutyfree: { name: 'Dhaka Duty Free', bn: 'ঢাকা ডিউটি ফ্রি', kind: 'clothes', greet: ['বিদেশি জিনিস, দেশি দামে!', 'Foreign goods, local prices!'], items: [
       { id: 'jersey2', name: 'Green cricket jersey', bn: 'সবুজ ক্রিকেট জার্সি', price: 750, outfit: 'jersey' },
       { id: 'hawaii', name: 'Flower beach shirt', bn: 'ফুলেল সৈকত শার্ট', price: 800, outfit: 'hawaii' },
       { id: 'leather2', name: 'Black leather jacket', bn: 'কালো চামড়ার জ্যাকেট', price: 2800, outfit: 'leather', lock: true },
@@ -117,8 +117,8 @@
     { id: 'tea-stall', name: 'Kathal Chattar tea stall', bn: 'কাঁঠাল চত্বরের চায়ের দোকান', price: 5000, income: 120, interval: 60, cap: 1500 },
     { id: 'cng-garage', name: 'Lalbagh CNG garage', bn: 'লালবাগ সিএনজি গ্যারেজ', price: 15000, income: 400, interval: 90, cap: 4000 },
     { id: 'fish-boat', name: 'Fishing boat "Mayer Doa"', bn: 'মাছ ধরার নৌকা "মায়ের দোয়া"', price: 22000, income: 650, interval: 120, cap: 5000 },
-    { id: 'beach-hut', name: 'Saikat beach cottages', bn: 'সৈকত কটেজ', price: 40000, income: 1100, interval: 150, cap: 9000 },
-    { id: 'fish-depot', name: 'Bandar Char fish depot', bn: 'বন্দর চর মাছের আড়ত', price: 65000, income: 1600, interval: 150, cap: 14000 },
+    { id: 'beach-hut', name: 'Padma char cottages', bn: 'পদ্মার চর কটেজ', price: 40000, income: 1100, interval: 150, cap: 9000 },
+    { id: 'fish-depot', name: 'Khulna fish depot', bn: 'খুলনা মাছের আড়ত', price: 65000, income: 1600, interval: 150, cap: 14000 },
   ];
   const PROP = {}; for (const p of PROPS) PROP[p.id] = p;
 
