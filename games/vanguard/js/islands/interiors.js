@@ -13,7 +13,9 @@
 // for the building the player is in or next to and only the floors around the player's: one merged mesh per
 // material (furniture, lamps, wall pictures from one canvas atlas, lit screens, glass and nets) plus instanced
 // ceiling fans and clay pots. A few point lights follow the lit rooms near the player (none at gfx 0).
-// Use key: room lights, TVs, the school bell, the ATM wall, the vault (locked), sleep in your own bed.
+// Use key: room lights, TVs, the school bell, the ATM wall, the vault (locked), your own bed (sleep and save, the
+// wardrobe). The caretaker at an apartment tower's lobby desk rents (30 minutes of play) or sells flat 1A on floor 1;
+// once it is yours it is furnished as a home (lights on, the bed's panel) like the Lalbagh Lane safehouse.
 //
 // Public:
 //   VG.Interiors.onPlan(X)                 the buildings.js hook (pure)
@@ -355,7 +357,8 @@
     F.floorCover(f, FLOORC[Math.floor(R() * FLOORC.length)]);
     const dl = clamp(d * 0.42, 3.8, 6.5), ks = d >= 10.5 ? 3.0 : 0, pa = Math.max(2.2, w * 0.42), pb = pa + 1.2;
     const vB = dl + ks, hall = 1.1, vR = vB + hall;
-    const living = s.room('Living room', home || R() < 0.55, { flat: o.no });
+    const litL = R(); // every roll is drawn whether or not the flat is someone's home: the furniture stays put when it is rented
+    const living = s.room('Living room', home || litL < 0.55, { flat: o.no });
     // living room: sofa on the left wall, TV on the right wall, rug, coffee table, showcase
     F.sofa(f, 0.1, 1.3, 0.95, Math.min(dl - 0.5, 3.6), sofaC, 'u0');
     if (Math.min(3.4, pa - 0.3) - 1.7 > 1.2) F.sofa(f, 1.7, dl - 1.0, Math.min(3.4, pa - 0.3), dl - 0.15, sofaC, 'v1');
@@ -366,14 +369,14 @@
     const tvR = R(); if (tv && (home || tvR < 0.25)) tv.on = true;
     if (w > 7.5) { f.box(w - 0.5, 3.6, w - 0.05, Math.min(dl - 0.3, 5.0), 0, 1.9, C.teak, true); F.shelfWithThings(f, w - 0.45, 3.65, w - 0.1, Math.min(dl - 0.35, 4.95), 1.2, R, 'plates'); }
     f.decal('left', Math.min(dl - 0.4, 3.6) / 2 + 0.6, 1.75, 0.6, 0.85, 'cal' + (1 + Math.floor(R() * 2)));
-    f.decal('door', w * 0.6, 1.8, 0.7, 0.5, home ? 'photo' : R() < 0.5 ? 'photo' : 'calli');
+    const pic = R(); f.decal('door', w * 0.6, 1.8, 0.7, 0.5, home || pic < 0.5 ? 'photo' : 'calli');
     f.box(w - 0.4, 0.15, w - 0.05, 1.0, 0, 0.45, C.woodL, true); // shoe rack
     f.fan(w / 2, dl / 2, living); f.lamp(w / 2 - 1.2, dl / 2, living, true);
     f.use(0.6, 0.6, 1, lightUse(living));
     if (tv) f.use(w - 1.2, 2.3, 1, tvUse(living, tv));
     if (ks) {
       // kitchen (left of the passage) and bathroom (right)
-      const kit = s.room('Kitchen', home || R() < 0.4, { flat: o.no });
+      const litK = R(), kit = s.room('Kitchen', home || litK < 0.4, { flat: o.no });
       wallU(f, dl, 0, pa, paint, [[0.45, 1.45]]);
       wallV(f, pa, dl, vB, paint);
       wallV(f, pb, dl, vB, paint);
@@ -409,12 +412,12 @@
       const bal = rest > 6 ? 1.5 : 0;
       const beds = two ? [[0, um], [um, w]] : [[0, w]];
       beds.forEach(([a0, a1], i) => {
-        const br = s.room(i ? 'Bedroom 2' : 'Bedroom', home ? i === 0 : R() < 0.35, { flat: o.no });
+        const litB = R(), br = s.room(i ? 'Bedroom 2' : 'Bedroom', home ? i === 0 : litB < 0.35, { flat: o.no });
         const bw = a1 - a0, top = d - bal, mid = (a0 + a1) / 2;
         const dbl = i === 0 && bw > 3.2;
         const bu0 = dbl ? mid - 0.8 : a0 + 0.25, bu1 = dbl ? mid + 0.8 : a0 + 1.25;
         F.bed(f, bu0, top - 2.15, bu1, top - 0.1, SHEETS[Math.floor(R() * SHEETS.length)], R() < 0.5 ? 'down' : 'up', 'v1');
-        if (home && i === 0) f.use(mid, top - 2.5, 1, { label: 'Sleep · ঘুমান', fn: sleep });
+        if (home && i === 0) f.use(mid, top - 2.5, 1, { label: 'Bed · sleep, save, clothes · বিছানা', fn: (p) => bedPanel(s.b, p) });
         if (top - vR > 4.2) F.almirah(f, i ? a1 - 0.62 : a0 + 0.1, vR + 0.4, i ? a1 - 0.1 : a0 + 0.62, vR + 1.4, R() < 0.5 ? C.almirah : [0.45, 0.30, 0.25]);
         if (!dbl) { F.table(f, a1 - 1.3, top - 1.0, a1 - 0.2, top - 0.35, 0.74, C.woodL); F.chair(f, a1 - 0.75, top - 1.4, C.woodL, 'v-'); F.shelfWithThings(f, a1 - 1.3, top - 0.35, a1 - 0.2, top - 0.15, 1.2, R, 'books'); f.decal(i ? 'far' : 'far', a1 - 0.75, 1.7, 0.7, 0.95, bal ? 'poster' + (1 + Math.floor(R() * 4)) : 'poster3'); }
         else { f.box(a0 + 0.1, top - 1.2, a0 + 0.5, top - 0.4, 0, 0.8, C.teak, true); f.decal(i ? 'right' : 'left', top - 0.8, 1.45, 0.45, 0.75, 'mirror'); }
@@ -655,8 +658,9 @@
   }
   function apartmentFloor(s) {
     const b = s.b, k = s.k, R = rng(b.iseed + k * 131), D = b.D;
-    if (k === 0) { // lobby: mailboxes, a guard's chair, plants, the building's notice board
+    if (k === 0) { // lobby: mailboxes, a guard's chair, plants, the building's notice board, the caretaker's desk
       const g = ground(b), bd = bands(b), corr = s.room('Lobby', true);
+      if (!b.ihome) s.use(g.dx0 + 2, 1, g.dz0 + 1.6, { label: 'Caretaker · rent or buy a flat · কেয়ারটেকার', r: 2.2, fn: () => caretaker(b) });
       s.box(bd.xr + 0.5, 0.9, 0.02, bd.xr + 4.5, 1.9, 0.3, C.steelD, 'metal');
       for (let i = 0; i < 16; i++) s.box(bd.xr + 0.55 + (i % 8) * 0.49, 0.95 + Math.floor(i / 8) * 0.48, 0.3, bd.xr + 0.99 + (i % 8) * 0.49, 1.37 + Math.floor(i / 8) * 0.48, 0.32, C.steel);
       s.decal(bd.xr + 6.5, 1.8, 0.02, 0, 1, 1.4, 1.0, 'rules');
@@ -666,7 +670,7 @@
       return;
     }
     let no = 1;
-    const homeFloor = b.ihome && k === 1;
+    const homeFloor = k === 1 && (b.ihome || (s.mode === 'vis' && ownFlat(b))); // flat 1A: the safehouse's, or one you rent / own
     roomFloor(s, b.W > 30 ? 9.6 : 8.4, (f, i) => {
       const unit = String.fromCharCode(65 + i);
       flat(f, R, { no: k + unit, home: homeFloor && i === 0 });
@@ -857,7 +861,67 @@
   const tvOn = (tv) => (S && tv.key in S.tv ? S.tv[tv.key] : !!tv.on);
   function click() { if (VG.Audio && VG.Audio.ui) VG.Audio.ui(); }
   function banner(a, b) { if (VG.HUD && VG.HUD.banner) VG.HUD.banner(a, b); }
-  function sleep(p) { rest(p, 100); banner('ঘুম ভাঙল · RESTED', 'Home sweet home · নিজের বাসা'); }
+  function sleep(p) { rest(p, 100); savePlace(p); banner('ঘুম ভাঙল · RESTED', 'Saved: you will wake up here · এখানেই জাগবেন'); }
+  // the respawn point (VG.Islands.respawn reads it), as the safehouse desk does
+  function savePlace(p) {
+    const G = VG.Game;
+    if (!p || !p.pos || !G || !G.store || !I.saveKey) return;
+    const sv = G.store.get(I.saveKey, null) || {};
+    sv.safe = { x: +p.pos.x.toFixed(2), y: +p.pos.y.toFixed(2), z: +p.pos.z.toFixed(2), yaw: +(p.yaw || 0).toFixed(3) };
+    G.store.set(I.saveKey, sv);
+    if (I.Econ && I.Econ.save) VG.safe('econ-save', I.Econ.save);
+  }
+  // your bed: sleep (full health, saves the spot) and the clothes you own (the wardrobe)
+  function bedPanel(b, p) {
+    const E = I.Econ;
+    if (!E || !E.choose) { sleep(p); return; }
+    E.choose({
+      title: ['আমার বাসা · ' + (b.bn || ''), 'Home · ' + (b.name || '') + ' · Flat 1A'], verb: 'choose',
+      sub: 'Sleep to rest and save · পোশাক বদলান',
+      rows: () => [{ name: 'Sleep and save here', bn: 'ঘুমান ও সংরক্ষণ করুন', note: 'full health', act: () => { E.close(); sleep(p); return ''; } }]
+        .concat((E.outfitList ? E.outfitList() : []).map(o => ({
+          name: 'Wear: ' + o.name, bn: o.bn, cur: o.wearing, ok: !o.wearing, note: o.wearing ? 'Wearing · পরে আছেন' : 'Wardrobe · আলমারি',
+          act: () => { E.wear(o.id); return 'Changed · পোশাক বদলানো হলো'; },
+        }))),
+    });
+  }
+  // the caretaker at the lobby desk of an apartment tower: rent flat 1A for a while, buy it, sell it back
+  function ownFlat(b) { const E = I.Econ; return !!(b && b.itype === 'apartments' && !b.ihome && E && E.flat && E.flat(b.id)); }
+  function caretaker(b) {
+    const E = I.Econ;
+    if (!E || !E.choose || !E.HOME) { banner('কেয়ারটেকার নেই · NO ONE HERE', 'Come back later'); return; }
+    const H = E.HOME, fm = E.fmt || ((n) => '৳' + n);
+    E.choose({
+      title: ['কেয়ারটেকার · ' + (b.bn || ''), 'Caretaker · ' + (b.name || 'Apartments')], verb: 'pay',
+      rows: () => {
+        const h = E.flat(b.id), rows = [];
+        if (!h) {
+          rows.push({ name: 'Rent flat 1A, 30 minutes', bn: 'ফ্ল্যাট ১এ ভাড়া · ৩০ মিনিট', price: H.rent, note: 'bed, save, wardrobe',
+            act: () => (E.rentFlat(b.id) ? (moved(b, 'ফ্ল্যাট ভাড়া হলো · FLAT RENTED'), 'Flat 1A, floor 1 is yours for 30 minutes') : 'Not enough cash · টাকা নেই') });
+          rows.push({ name: 'Buy flat 1A', bn: 'ফ্ল্যাট ১এ কিনুন', price: H.buy, note: 'yours for good',
+            act: () => (E.buyFlat(b.id) ? (moved(b, 'ফ্ল্যাট কেনা হলো · FLAT BOUGHT'), 'Flat 1A, floor 1 is yours') : 'Not enough cash · টাকা নেই') });
+        } else if (h.own) {
+          rows.push({ name: 'Flat 1A is yours', bn: 'আপনার ফ্ল্যাট · ১ তলা', ok: false, note: 'Floor 1, the first door · ১ তলা' });
+          rows.push({ name: 'Sell it back', bn: 'বিক্রি করুন', note: '+' + fm(Math.round(H.buy * H.sellK)), act: () => { const a = E.sellFlat(b.id); return a ? 'Sold for ' + fm(a) : ''; } });
+        } else {
+          const left = Math.ceil(h.rent / 60), full = h.rent > H.rentSecs * 3;
+          rows.push({ name: 'Flat 1A rented, ' + left + ' min left', bn: 'ভাড়া · বাকি ' + left + ' মিনিট', ok: false, note: 'Floor 1 · ১ তলা' });
+          rows.push({ name: 'Pay 30 more minutes', bn: 'আরও ৩০ মিনিট', price: full ? undefined : H.rent, ok: !full, note: full ? 'Paid up for now' : '',
+            act: () => (E.rentFlat(b.id) ? 'Paid · ভাড়া দেওয়া হলো' : 'Not enough cash · টাকা নেই') });
+          rows.push({ name: 'Buy it instead', bn: 'কিনে নিন', price: H.buy, act: () => (E.buyFlat(b.id) ? 'Flat 1A is yours' : 'Not enough cash · টাকা নেই') });
+        }
+        return rows;
+      },
+    });
+  }
+  function moved(b, head) { banner(head, (b.name || '') + ': floor 1, flat 1A · ১ তলা'); }
+  // the lift panel's notes (buildings.js)
+  B.floorNote = function (b, k) {
+    if (k === 1 && b.itype === 'apartments' && (b.ihome || ownFlat(b))) return 'Your flat 1A · আপনার ফ্ল্যাট';
+    if (k === 0 && b.itype === 'apartments' && !b.ihome) return 'Caretaker · কেয়ারটেকার';
+    if (k === 0 && (b.itype === 'hospital' || b.itype === 'bank')) return b.itype === 'bank' ? 'Tellers, ATM · ব্যাংক' : 'Reception · অভ্যর্থনা';
+    return '';
+  };
   function rest(p, hp) { if (p) p.health = Math.min(100, Math.max(p.health || 0, Math.min(100, (p.health || 0) + hp))); banner('বিশ্রাম · RESTED', 'Health ' + Math.round(p && p.health || 0)); }
   function medicine(p) {
     const E = I.Econ;
@@ -1205,6 +1269,7 @@
     const gfx = world.gfx | 0;
     S = { gfx, scene: world.scene, t: 0, lit: {}, tv: {}, cur: null, key: '', acc: 1, typed: B.list.filter(b => b.itype), lights: [], bellAt: -1e9, atlas: null };
     S.school = S.typed.find(b => b.itype === 'school') || null;
+    if (I.Econ && I.Econ.onHome) S.offHome = I.Econ.onHome(() => { if (S) S.key = ''; }); // a flat rented, bought or given up: draw it again
     S.root = new THREE.Group(); S.root.name = 'isInteriors'; world.scene.add(S.root);
     const tex = atlas();
     S.M = {
@@ -1228,6 +1293,7 @@
   }
   function stop() {
     if (!S) return;
+    if (S.offHome) S.offHome();
     clearMeshes();
     if (S.root) { if (S.root.parent) S.root.parent.remove(S.root); }
     for (const k in (S.M || {})) S.M[k].dispose();

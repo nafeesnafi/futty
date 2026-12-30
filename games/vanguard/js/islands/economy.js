@@ -8,8 +8,11 @@
 //   onChange(fn) -> remover, fn(balance, delta, reason); unlock(itemId), isUnlocked(itemId);
 //   bank(), outfit(), state(); open(shopId) / close() the purchase menu; intercept(building, use, player) for
 //   buildings.js (hospital fee, arms counter menu, garage rental) -> true when handled.
+//   choose({title, rows, grid?}) a panel of choices in the same window (lift floors, the caretaker, your bed);
+//   openAt / useSite / siteLabel for the street counters of buildings.js; flat(id), rentFlat, buyFlat, sellFlat,
+//   onHome(fn) for flats; outfitList(), wear(id) for the wardrobe.
 // Pure (tests): newState, addMoney, spendMoney, accrue, collect, buyProp, sellProp, serialize, deserialize,
-//   deposit, withdraw, deathLoss, CATALOG, PROPS, SITES, findSpot, raceCourse, raceNew, raceStep, racePrize,
+//   deposit, withdraw, deathLoss, HOME, homeOf, rentHome, buyHome, sellHome, homeTick, repairCost, CATALOG, PROPS, SITES, findSpot, raceCourse, raceNew, raceStep, racePrize,
 //   cricketShot, cricketPrize.
 // Runtime: Islands hook 'economy' (stalls, shopkeepers, signs, use prompts, map landmarks, wallet HUD, menus,
 //   cash pickups, race buoys, cricket overlay). Saves to localStorage 'fsg.vanguard.islands.econ'.
@@ -107,6 +110,35 @@
       ,{ id: 'veh-dinghy', name: 'Rent a speedboat for a ride', bn: 'স্পিডবোট ভাড়া', price: 400, rent: 'speedboat' },
     ] },
     atm: { name: 'Padma Bank ATM', bn: 'পদ্মা ব্যাংক এটিএম', kind: 'atm', items: [] },
+    // street counters in the ground floors of the city blocks (buildings.js); each counter shows its own shop name
+    mudi: { name: 'Mudi Dokan', bn: 'মুদি দোকান', kind: 'food', counter: true, greet: ['কী লাগবে, ভাই?', 'What do you need, brother?'], items: [
+      { id: 'water', name: 'Bottle of water', bn: 'পানির বোতল', price: 20, heal: 8 },
+      { id: 'biscuit', name: 'Biscuits', bn: 'বিস্কুট', price: 15, heal: 6 },
+      { id: 'chanachur', name: 'Chanachur', bn: 'চানাচুর', price: 25, heal: 8 },
+      { id: 'kola', name: 'Bananas', bn: 'কলা', price: 40, heal: 15 },
+      { id: 'pauruti', name: 'Bread and egg', bn: 'পাউরুটি ডিম', price: 60, heal: 25 },
+      { id: 'cold-drink', name: 'Cold drink', bn: 'ঠান্ডা পানীয়', price: 40, heal: 12 },
+    ] },
+    mishti: { name: 'Mishti Ghor', bn: 'মিষ্টি ঘর', kind: 'food', counter: true, greet: ['টাটকা মিষ্টি, নিয়ে যান!', 'Fresh sweets, take some!'], items: [
+      { id: 'rosogolla', name: 'Rosogolla (2)', bn: 'রসগোল্লা', price: 40, heal: 15 },
+      { id: 'chomchom', name: 'Chomchom', bn: 'চমচম', price: 30, heal: 12 },
+      { id: 'kalojam', name: 'Kalojam', bn: 'কালোজাম', price: 30, heal: 12 },
+      { id: 'sandesh', name: 'Sandesh', bn: 'সন্দেশ', price: 50, heal: 18 },
+      { id: 'doi', name: 'Mishti doi', bn: 'মিষ্টি দই', price: 80, heal: 30 },
+    ] },
+    pharmacy: { name: 'Pharmacy', bn: 'ফার্মেসি', kind: 'pharmacy', counter: true, greet: ['প্রেসক্রিপশন আছে?', 'Do you have a prescription?'], items: [
+      { id: 'ors', name: 'Oral saline', bn: 'খাবার স্যালাইন', price: 15, heal: 10 },
+      { id: 'napa', name: 'Paracetamol', bn: 'প্যারাসিটামল', price: 25, heal: 15 },
+      { id: 'bandage', name: 'Bandage and antiseptic', bn: 'ব্যান্ডেজ ও স্যাভলন', price: 120, heal: 40 },
+      { id: 'firstaid', name: 'First-aid kit', bn: 'ফার্স্ট এইড কিট', price: 450, heal: 100 },
+    ] },
+    bhaat: { name: 'Bhaat Hotel', bn: 'ভাতের হোটেল', kind: 'restaurant', counter: true, greet: ['গরম ভাত আছে, বসেন!', 'Hot rice ready, sit down!'], items: [
+      { id: 'porota', name: 'Porota and dal', bn: 'পরোটা ডাল', price: 50, heal: 25 },
+      { id: 'khichuri', name: 'Khichuri', bn: 'খিচুড়ি', price: 120, heal: 50 },
+      { id: 'dim-bhaat', name: 'Egg curry and rice', bn: 'ডিম ভাত', price: 100, heal: 45 },
+      { id: 'mach-bhaat', name: 'Rice, dal and fish', bn: 'ভাত ডাল মাছ', price: 150, heal: 60 },
+      { id: 'tehari', name: 'Tehari', bn: 'তেহারি', price: 160, heal: 65 },
+    ] },
   };
   for (const id in CATALOG) { CATALOG[id].id = id; for (const it of CATALOG[id].items) it.shop = id; }
   if (VG.ARMORY_ITEMS) for (const it of VG.ARMORY_ITEMS) CATALOG.arms.items.push(it); // arsenal.js: guns, rockets, grenades
@@ -177,7 +209,7 @@
   // wallet, bank, property (pure)
   // =====================================================================================================
   function newState() {
-    return { v: 1, cash: E.START_CASH, bank: 0, props: {}, vehicles: {}, outfit: 'camo', outfits: { camo: 1 }, unlocked: {}, earned: 0, spent: 0, t: 0 };
+    return { v: 1, cash: E.START_CASH, bank: 0, props: {}, vehicles: {}, outfit: 'camo', outfits: { camo: 1 }, unlocked: {}, homes: {}, earned: 0, spent: 0, t: 0 };
   }
   function addMoney(st, amount) {
     if (!fin(amount) || amount <= 0) return st.cash;
@@ -203,6 +235,48 @@
     if (a <= 0) return 0;
     st.bank -= a; st.cash += a;
     return a;
+  }
+  // flats (apartment towers): rent for some minutes of play, or buy (sell back at 60%). homes[buildingId] =
+  // {own: 1} or {rent: seconds left}; a rent runs out while you play (homeTick) and can be extended
+  const HOME = { rent: 1500, rentSecs: 30 * 60, buy: 35000, sellK: 0.6 };
+  const homeId = (id) => typeof id === 'string' && /^[a-z]+-\d+$/.test(id);
+  function homeOf(st, id) { const h = st.homes && st.homes[id]; return h && (h.own || h.rent > 0) ? h : null; }
+  function rentHome(st, id) {
+    if (!homeId(id)) return false;
+    const h = st.homes[id];
+    if (h && h.own) return false;
+    if (!spendMoney(st, HOME.rent)) return false;
+    st.homes[id] = { rent: Math.min(HOME.rentSecs * 4, ((h && h.rent) || 0) + HOME.rentSecs) };
+    return true;
+  }
+  function buyHome(st, id) {
+    if (!homeId(id) || (st.homes[id] && st.homes[id].own)) return false;
+    if (!spendMoney(st, HOME.buy)) return false;
+    st.homes[id] = { own: 1 };
+    return true;
+  }
+  function sellHome(st, id) {
+    const h = st.homes[id];
+    if (!h || !h.own) return 0;
+    delete st.homes[id];
+    return addMoney(st, Math.round(HOME.buy * HOME.sellK)) && Math.round(HOME.buy * HOME.sellK);
+  }
+  function homeTick(st, dt) { // -> ids whose rent ran out now
+    const out = [];
+    if (!fin(dt) || dt <= 0) return out;
+    for (const id in st.homes) {
+      const h = st.homes[id];
+      if (h.own || !(h.rent > 0)) continue;
+      h.rent -= dt;
+      if (h.rent <= 0) { delete st.homes[id]; out.push(id); }
+    }
+    return out;
+  }
+  // the garage's repair bay: a price by how much of the vehicle's health is gone (nothing when it is whole)
+  function repairCost(health, hp) {
+    if (!fin(health) || !fin(hp) || hp <= 0 || health >= hp) return 0;
+    const lost = 1 - clamp(health, 0, hp) / hp;
+    return Math.max(50, Math.round(lost * 800 / 10) * 10);
   }
   // what a death costs in cash on hand (the bank is safe)
   const deathLoss = (cash) => Math.min(2000, Math.floor(Math.max(0, cash) * 0.1));
@@ -262,6 +336,12 @@
     }
     const flags = (src) => { const out = {}; if (src && typeof src === 'object') for (const k in src) if (src[k]) out[k] = 1; return out; };
     st.vehicles = flags(o.vehicles); st.unlocked = flags(o.unlocked);
+    if (o.homes && typeof o.homes === 'object') for (const id in o.homes) {
+      const h = o.homes[id];
+      if (!homeId(id) || !h || typeof h !== 'object') continue;
+      if (h.own) st.homes[id] = { own: 1 };
+      else if (fin(h.rent) && h.rent > 0) st.homes[id] = { rent: clamp(h.rent, 0, HOME.rentSecs * 4) };
+    }
     st.outfits = Object.assign({ camo: 1 }, flags(o.outfits));
     st.outfit = typeof o.outfit === 'string' && st.outfits[o.outfit] ? o.outfit : 'camo';
     if (fin(o.t) && fin(now) && now > o.t) accrue(st, Math.min(8 * 3600, (now - o.t) / 1000) * 0.5);
@@ -391,6 +471,7 @@
   Object.assign(E, {
     CATALOG, ITEMS, PROPS, PROP, SITES, properties: PROPS, UNLOCK_MAP, itemPrice, propPrice, unlockIn,
     newState, addMoney, spendMoney, deposit, withdraw, deathLoss, buyProp, sellProp, accrue, collect, serialize, deserialize,
+    HOME, homeOf, rentHome, buyHome, sellHome, homeTick, repairCost,
     roadNear, findSpot, raceCourse, raceNew, raceStep, racePrize, cricketShot, cricketPrize,
   });
 
@@ -444,6 +525,24 @@
   E.unlock = function (itemId) { const ok = unlockIn(st(), itemId); if (ok) dirty = true; return ok; };
   E.isUnlocked = (itemId) => { const it = ITEMS[itemId]; return !it || !it.lock || !!st().unlocked[itemId]; };
   E.outfit = () => st().outfit;
+  // flats: E.flat(buildingId) -> {own} | {rent: s} | null; rentFlat / buyFlat / sellFlat (wallet listeners and onHome hear it)
+  const homeListeners = [];
+  E.onHome = (fn) => { homeListeners.push(fn); return () => { const i = homeListeners.indexOf(fn); if (i >= 0) homeListeners.splice(i, 1); }; };
+  const homeChanged = (id) => { dirty = true; for (const f of homeListeners.slice()) { try { f(id); } catch (e) { console.error('[econ home]', e); } } };
+  E.flat = (id) => homeOf(st(), id);
+  E.rentFlat = (id) => { if (!rentHome(st(), id)) return false; changed(-HOME.rent, 'Rent · ভাড়া'); homeChanged(id); return true; };
+  E.buyFlat = (id) => { if (!buyHome(st(), id)) return false; changed(-HOME.buy, 'Flat · ফ্ল্যাট'); homeChanged(id); return true; };
+  E.sellFlat = (id) => { const a = sellHome(st(), id); if (a) { changed(a, 'Sold flat'); homeChanged(id); } return a; };
+  // the outfits you own, for the wardrobe at home: [{id, name, bn, wearing}]
+  E.outfitList = function () {
+    const s = st(), out = [];
+    for (const id in s.outfits) {
+      const it = Object.values(ITEMS).find(x => x.outfit === id);
+      out.push({ id, name: it ? it.name : id, bn: it ? it.bn : id, wearing: s.outfit === id });
+    }
+    return out;
+  };
+  E.wear = (id) => { const s = st(); if (!s.outfits[id]) return false; s.outfit = id; dirty = true; if (E.applyOutfit) VG.safe ? VG.safe('econ-wear', E.applyOutfit) : E.applyOutfit(); return true; };
   E.state = () => st();
   E.save = save;
   E._reset = function (s) { ST = s || newState(); dirty = true; }; // tests and screenshots
@@ -495,6 +594,12 @@ body.islands #ecoWallet{display:block}
 #ecoMenu li.dis .p{color:#ff8b7b}
 #ecoMenu .msg{padding:4px 18px;min-height:20px;font-size:15px;color:#ffd98a}
 #ecoMenu .ft{padding:8px 18px 12px;font-size:12px;color:#93a088;border-top:1px solid rgba(255,255,255,.08)}
+#ecoMenu.grid ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;padding:8px 12px}
+#ecoMenu.grid li{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:6px 4px;text-align:center;background:rgba(255,255,255,.05)}
+#ecoMenu.grid li i{width:auto;min-width:22px;padding:0 4px}
+#ecoMenu.grid li .n{flex:none;font-size:16px}
+#ecoMenu.grid li .p:empty{display:none}
+#ecoMenu.grid li.cur{background:rgba(255,217,138,.16);outline:1px solid rgba(255,217,138,.5)}
 #ecoRace{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:7;display:none;pointer-events:none;text-align:center;font-family:Rajdhani,system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #ecoRace.on{display:block}
 #ecoRace .big{font-size:30px;font-weight:700;color:#7fd0ff}
@@ -727,8 +832,8 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
       const ps = st().props[d.prop];
       return ps ? `Collect ${fmt(ps.pending)} · ${PROP[d.prop].name}` : `Buy ${PROP[d.prop].name}, ${fmt(propPrice(st(), PROP[d.prop]))} · কিনুন`;
     }
-    const shop = CATALOG[d.shop];
-    return (shop.kind === 'atm' ? 'Use ATM' : shop.kind === 'restaurant' ? 'Eat at ' + shop.name : 'Shop at ' + shop.name) + ' · ' + shop.bn;
+    const shop = CATALOG[d.shop], nm = site.title ? site.title[1] : shop.name, bn = site.title ? site.title[0] : shop.bn;
+    return (shop.kind === 'atm' ? 'Use ATM' : shop.kind === 'restaurant' ? 'Eat at ' + nm : 'Shop at ' + nm) + ' · ' + bn;
   }
   function useSite(site) {
     if (site.robbedT > 0) { say('পরে আসেন, দোকান বন্ধ!', 'Come back later, we are closed!'); return; }
@@ -759,7 +864,7 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   }
 
   // ---------- the purchase menu ----------
-  const menu = { el: null, rows: [], sel: 0, id: null, site: null, msg: '' };
+  const menu = { el: null, rows: [], sel: 0, id: null, site: null, msg: '', custom: null }; // custom: E.choose() panel
   function menuEl() {
     if (menu.el) return menu.el;
     const el = document.createElement('div'); el.id = 'ecoMenu';
@@ -775,6 +880,7 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   const row = (name, bn, price, act, o) => Object.assign({ name, bn, price, act, ok: price === null || price === undefined || E.canAfford(price) }, o || {});
   function buildRows() {
     const id = menu.id, s = st(), rows = [], p = VG.Game && VG.Game.player;
+    if (menu.custom) return menu.custom.rows().map(r => row(r.name, r.bn || '', r.price === undefined ? null : r.price, r.act || null, { ok: r.ok !== false && (r.price == null || E.canAfford(r.price)), note: r.note || '', key: r.key || '', cur: !!r.cur }));
     if (id.indexOf('prop:') === 0) {
       const def = PROP[id.slice(5)], ps = s.props[def.id];
       if (!ps) {
@@ -860,20 +966,24 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   function renderMenu() {
     const el = menuEl(), s = st();
     let title = ['', ''];
-    if (menu.id.indexOf('prop:') === 0) { const d = PROP[menu.id.slice(5)]; title = [d.bn, d.name]; }
+    if (menu.custom) title = menu.custom.title;
+    else if (menu.id.indexOf('prop:') === 0) { const d = PROP[menu.id.slice(5)]; title = [d.bn, d.name]; }
+    else if (menu.site && menu.site.title) title = menu.site.title;
     else { const sh = CATALOG[menu.id]; title = [sh.bn, sh.name]; }
     el.children[0].children[0].textContent = title[0];
     el.children[0].children[1].textContent = title[1];
-    el.children[1].textContent = `নগদ · Cash ${fmt(s.cash)}   ·   ব্যাংক · Bank ${fmt(s.bank)}`;
+    el.children[1].textContent = menu.custom && menu.custom.sub !== undefined ? menu.custom.sub : `নগদ · Cash ${fmt(s.cash)}   ·   ব্যাংক · Bank ${fmt(s.bank)}`;
+    el.classList.toggle('grid', !!(menu.custom && menu.custom.grid));
     menu.rows = buildRows();
-    menu.rows.push(row('Close', 'বন্ধ করুন', null, () => { close(); return ''; }));
+    menu.rows.push(row('Close', 'বন্ধ করুন', null, () => { close(); return ''; }, { key: menu.custom && menu.custom.grid ? 'Q' : '' }));
     menu.sel = clamp(menu.sel, 0, menu.rows.length - 1);
     const ol = el.children[2]; ol.innerHTML = '';
     menu.rows.forEach((r, i) => {
       const li = document.createElement('li'); li.dataset.i = i;
       if (i === menu.sel) li.classList.add('sel');
       if (!r.ok) li.classList.add('dis');
-      const n = document.createElement('i'); n.textContent = i < 9 ? String(i + 1) : '·'; li.appendChild(n);
+      if (r.cur) li.classList.add('cur');
+      const n = document.createElement('i'); n.textContent = r.key || (menu.custom && menu.custom.keyed ? '·' : i < 9 ? String(i + 1) : '·'); li.appendChild(n);
       const t = document.createElement('span'); t.className = 'n'; t.textContent = r.name;
       const sm = document.createElement('small'); sm.textContent = r.bn + (r.note ? ' · ' + r.note : ''); t.appendChild(sm); li.appendChild(t);
       const pr = document.createElement('span'); pr.className = 'p' + (r.price === 0 ? ' free' : '');
@@ -883,11 +993,13 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
     });
     el.children[3].textContent = menu.msg;
     const G = VG.Game, k = G && G.keyLabel ? G.keyLabel('use') : 'F';
-    el.children[4].textContent = G && G.touch ? 'Tap an item to buy · ESC/✕ closes' : `[1-9] or click: buy · [W/S, ↑/↓, wheel] choose · [${k}/Enter] select · [Q/Esc] close`;
+    const verb = menu.custom ? menu.custom.verb || 'choose' : 'buy';
+    el.children[4].textContent = G && G.touch ? `Tap to ${verb} · Close at the end` : `[${menu.custom && menu.custom.keyed ? 'keys shown' : '1-9'}] or click: ${verb} · [W/S, ↑/↓, wheel] move · [${k}/Enter] select · [Q/Esc] close`;
   }
   function activate(i) {
     const r = menu.rows[i];
     if (!r || !r.act) { menu.msg = r && r.locked ? 'Reach a higher level to unlock this · লেভেল বাড়ান' : ''; renderMenu(); return; }
+    if (menu.custom && !r.ok && !r.price) { menu.msg = r.note || ''; beep(); renderMenu(); return; }
     if (!r.ok && r.price) { menu.msg = 'Not enough cash · টাকা নেই'; beep(); renderMenu(); return; }
     const m = VG.safe('econ-buy', r.act);
     if (!menu.id) return; // closed by the action
@@ -897,7 +1009,10 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
     if (!menu.id) return;
     const G = VG.Game, use = G && G.binds ? G.binds.use : 'KeyF';
     let used = true;
-    if (/^Digit[1-9]$/.test(e.code)) { const i = +e.code[5] - 1; if (i < menu.rows.length) { menu.sel = i; activate(i); } }
+    const hot = menu.custom && menu.custom.keyed ? keyRow(e) : -1;
+    if (hot >= 0) { menu.sel = hot; if (!e.repeat) activate(hot); }
+    else if (menu.custom && menu.custom.keyed && /^(Digit|Numpad)\d$/.test(e.code)) { /* no such floor */ }
+    else if (/^Digit[1-9]$/.test(e.code)) { const i = +e.code[5] - 1; if (i < menu.rows.length) { menu.sel = i; activate(i); } }
     else if (e.code === 'ArrowUp' || e.code === 'KeyW') { menu.sel = (menu.sel - 1 + menu.rows.length) % menu.rows.length; renderMenu(); }
     else if (e.code === 'ArrowDown' || e.code === 'KeyS') { menu.sel = (menu.sel + 1) % menu.rows.length; renderMenu(); }
     else if (e.code === 'Enter' || e.code === 'Space' || e.code === use || e.code === 'KeyE') { if (!e.repeat) activate(menu.sel); }
@@ -905,6 +1020,12 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
     else if (e.code === 'KeyM' || e.code === 'Tab') { /* swallow while shopping */ }
     else used = false;
     if (used) { e.stopPropagation(); if (e.code !== 'Escape') e.preventDefault(); }
+  }
+  function keyRow(e) { // a custom panel's own key labels: digits (top row or keypad) and letters
+    const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code) || /^Key([A-Z])$/.exec(e.code);
+    if (!m) return -1;
+    for (let i = 0; i < menu.rows.length; i++) if (menu.rows[i].key === m[1]) return i;
+    return -1;
   }
   let wheelAcc = 0;
   function onWheel(e) {
@@ -930,7 +1051,8 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   function open(id, site) {
     if (!R || (!CATALOG[id] && !(typeof id === 'string' && id.indexOf('prop:') === 0 && PROP[id.slice(5)]))) return false;
     if (R.cricket || (R.race && R.race.state === 'run')) return false;
-    menu.id = id; menu.site = site || null; menu.sel = 0; menu.msg = '';
+    menu.id = id; menu.site = site || null; menu.sel = 0; menu.msg = ''; menu.custom = null;
+    if (site && R.extra.indexOf(site) < 0 && R.sites.indexOf(site) < 0) R.extra.push(site); // a building counter: its robbery cool-down ticks here
     freeze(true);
     renderMenu();
     menuEl().classList.add('open');
@@ -940,12 +1062,31 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   }
   function close() {
     if (!menu.id) return;
-    menu.id = null; menu.site = null;
-    if (menu.el) menu.el.classList.remove('open');
+    menu.id = null; menu.site = null; menu.custom = null;
+    if (menu.el) menu.el.classList.remove('open', 'grid');
     if (R) freeze(false);
   }
   E.open = (id, siteId) => open(id, R && siteId ? R.sites.find(s => s.def.id === siteId) : R && R.sites.find(s => s.def.shop === id));
   E.close = close;
+  // a shop counter that is not one of the stalls (buildings.js street counters): site {def: {id, shop}, robbedT}
+  E.openAt = (id, site) => open(id, site);
+  E.siteLabel = (site) => useLabel(site);
+  E.useSite = (site) => useSite(site);
+  // a panel of choices in the same window (keyboard, mouse and touch): lift floors, the wardrobe, the caretaker...
+  // o: {title: [bn, en], sub?, grid?, verb?, rows() -> [{name, bn?, note?, price?, key?, cur?, ok?, act() -> message}]}
+  // rows with `key` ('0'-'9', 'A'-'Z') are chosen with that key; act() may call E.close().
+  E.choose = function (o) {
+    if (!R || !o || typeof o.rows !== 'function') return false;
+    if (R.cricket || (R.race && R.race.state === 'run')) return false;
+    if (menu.id) close();
+    menu.id = 'choose'; menu.site = null; menu.sel = 0; menu.msg = ''; menu.custom = o;
+    o.keyed = o.rows().some(r => r.key);
+    freeze(true);
+    renderMenu();
+    if (o.sel !== undefined) { menu.sel = clamp(o.sel, 0, menu.rows.length - 1); renderMenu(); }
+    menuEl().classList.add('open');
+    return true;
+  };
   E.isOpen = () => !!menu.id;
 
   // ---------- buildings.js functional desks ----------
@@ -1265,7 +1406,7 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
     const G = world.G;
     R = {
       gfx: world.gfx, root: new THREE.Group(), sites: [], boxes: [], delivered: {}, t: 0, visT: 0, saveT: 0, boostT: 0, frozen: null,
-      sleeves: new Set(), outfitTex: {}, outfitT: 0, alive: true, race: null, raceShowT: 0, raceBoat: null, cricket: null,
+      sleeves: new Set(), outfitTex: {}, outfitT: 0, alive: true, race: null, raceShowT: 0, raceBoat: null, cricket: null, extra: [],
       mats: {
         body: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05 }),
         cash: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, emissive: 0x1d3a1d, emissiveIntensity: 0.6 }),
@@ -1329,6 +1470,9 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
     const s = st(), p = G.player;
     // income
     if (accrue(s, dt) > 0) dirty = true;
+    // rented flats: the time runs while you play
+    const gone = homeTick(s, dt);
+    if (gone.length) { dirty = true; banner('ভাড়া শেষ · RENT IS UP', 'Pay the caretaker again to keep the flat'); for (const id of gone) homeChanged(id); }
     // a death costs some of the cash you carry
     if (p) {
       if (R.alive && !p.alive) {
@@ -1347,6 +1491,7 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
       site.group.visible = Math.abs(site.x - cam.x) < far && Math.abs(site.z - cam.z) < far;
       if (site.robbedT > 0) site.robbedT -= dt;
     }
+    for (let i = R.extra.length - 1; i >= 0; i--) { const x = R.extra[i]; if (x.robbedT > 0) x.robbedT -= dt; else if (x !== menu.site) R.extra.splice(i, 1); }
     tickCash(dt, G);
     tickRace(dt, real, G);
     tickCricket(real, G);
@@ -1360,6 +1505,10 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   E.sites = () => (R ? R.sites : []);
   E.applyOutfit = () => applyOutfit();
   E._debug = () => R;
+  // tests (fake browser): the open window's rows and a key press as the keyboard handler gets it
+  E._menu = () => ({ id: menu.id, sel: menu.sel, msg: menu.msg, title: menu.el ? [menu.el.children[0].children[0].textContent, menu.el.children[0].children[1].textContent] : null, rows: menu.rows.map(r => ({ name: r.name, bn: r.bn, key: r.key || '', ok: r.ok, price: r.price })) });
+  E._key = (code) => onKey({ code, repeat: false, stopPropagation() {}, preventDefault() {} });
+  E._tap = (i) => { menu.sel = i; activate(i); }; // what a click or a tap on row i does
   E.startRace = (siteId) => { const s = R && R.sites.find(x => x.def.id === (siteId || 'race')); if (s) startRace(s); };
   E.startCricket = (siteId) => { const s = R && R.sites.find(x => x.def.id === (siteId || 'cricket')); if (s) startCricket(s); };
   I.hooks.push({ name: 'economy', start, stop, tick });

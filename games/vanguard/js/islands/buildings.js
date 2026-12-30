@@ -2,8 +2,9 @@
 //
 // Downtown fills the city blocks between the street grid (every 125 m) with towers of 4-20 floors. About a dozen
 // high-rises can be entered: a lobby with doors at street level, open-plan office floors, a switchback stairwell
-// (0.25 m steps, every floor and the roof), a working lift (call it from any floor with the use key, ride it to the
-// ground or the roof), rooftop housings, parapets and helipads. The rest are solid shells with the same facades.
+// (0.25 m steps, every floor and the roof), a working lift (call it from any floor with the use key; inside, a floor
+// panel takes you to any floor, up or down: keys G, 1-9, R or a tap), rooftop housings, parapets and helipads.
+// The rest are solid shells with the same facades.
 // Functional buildings stand at their zones: hospital (heal), armory (refill ammo), garage (spawn a car, or a
 // speedboat at the boatyard / village ghat) and safehouse (save the position used by VG.Islands.respawn).
 // The other islands get their character: port warehouses, gantry cranes and containers; the airport terminal,
@@ -16,6 +17,8 @@
 //   VG.Buildings.list                            buildings of the running world ({id, kind, name, rect, y0, top, N...})
 //   VG.Buildings.helipads -> [{x, y, z, r, zone}] rooftop and ground helipads (for air.js spawns)
 //   VG.Buildings.Lift(spec)                      lift logic (pure; runtime and tests)
+//   VG.Buildings.liftPanel(b, at, note?)         the lift's buttons [{k, key, name, bn, note, cur}] (pure)
+//   VG.Buildings.floorNote(b, k) -> ''          optional, set by interiors.js (your flat, wards...)
 // Registered as an I.hooks entry ('buildings'): start / stop / tick (LOD, interior colliders, lifts).
 // Draw calls: per city block one near mesh per material (solid, dark glass, clear glass) or one far mesh;
 // other islands one group each. Interior colliders only exist near the player (walls, ground and roof always),
@@ -666,6 +669,7 @@
     port(X); airport(X); army(X); village(X); beach(X); aerd(X);
     // [interiors hook] js/islands/interiors.js types and furnishes buildings, may add school and homes (own rng)
     if (VG.Interiors && VG.Interiors.onPlan) VG.Interiors.onPlan(Object.assign(X, { out, tower, hut, style, finish }));
+    streetCounters(out);
 
     const groups = {};
     for (const b of out) {
@@ -677,6 +681,56 @@
     for (const g of Object.values(groups)) { g.x = (g.x0 + g.x1) / 2; g.z = (g.z0 + g.z1) / 2; g.r = Math.hypot(g.x1 - g.x0, g.z1 - g.z0) / 2; }
     B.landmarks = landmarks;
     return { buildings: out, helipads, groups, decals, rejected, landmarks };
+  }
+
+  // street counters: the open shopfronts on the street side of the city shells sell over the counter (a grocery, a
+  // sweet shop, a pharmacy, a tea stall, a rice hotel). One counter per front, two on wide fronts, at the middle of a
+  // shop bay (the bays follow the facade dressing: 4.6 m). b.counters = [{x, y, z, fx, fz, shop, title, bay}] in
+  // world space; y is the prompt height (ground + 1), (fx, fz) points out of the facade. A counter whose bay the
+  // dressing draws shuttered is dropped at build time (markShut).
+  const COUNTER_SHOPS = [
+    ['mudi', 3, [['Maa Store', 'মা স্টোর'], ['Bhai Bhai Store', 'ভাই ভাই স্টোর'], ['Notun Bazar Store', 'নতুন বাজার স্টোর'], ['Shapla General Store', 'শাপলা জেনারেল স্টোর'], ['Amar Dokan', 'আমার দোকান']]],
+    ['mishti', 2, [['Moyra Mishti Ghor', 'ময়রা মিষ্টি ঘর'], ['Rosh Kadamba', 'রস কদম্ব'], ['Notun Mishtanno Bhandar', 'নতুন মিষ্টান্ন ভাণ্ডার']]],
+    ['pharmacy', 2, [['Shefa Pharmacy', 'শেফা ফার্মেসি'], ['Arogya Drug House', 'আরোগ্য ড্রাগ হাউস'], ['Jibon Medical Hall', 'জীবন মেডিকেল হল']]],
+    ['chaghor', 2, [['Tong Cha Dokan', 'টং চা দোকান'], ['Adda Tea Stall', 'আড্ডা টি স্টল'], ['Bhorer Cha', 'ভোরের চা']]],
+    ['bhaat', 2, [['Shahi Bhaat Ghor', 'শাহী ভাত ঘর'], ['Matir Hari Hotel', 'মাটির হাঁড়ি হোটেল'], ['Ghoroa Hotel', 'ঘরোয়া হোটেল']]],
+  ];
+  const BAY = 4.6;
+  function streetCounters(list) {
+    const total = COUNTER_SHOPS.reduce((a, c) => a + c[1], 0);
+    for (const b of list) {
+      if (b.kind !== 'shell' || !b.tiers || b.brand || String(b.group || '').indexOf('city') !== 0) continue;
+      const Lk = look(b);
+      if (!Lk.shopSides.f) continue;
+      const F = frame(b, b.tiers[0], 'f'), Lw = F.u1 - F.u0;
+      if (Lw <= 12) continue;
+      const n = Math.max(1, Math.floor(Lw / BAY)), bw = Lw / n, R = rng(hashStr('counter:' + b.id));
+      const bays = n >= 6 ? [Math.floor(n / 3), Math.floor(2 * n / 3)] : [Math.floor(n / 2)];
+      b.counters = [];
+      for (const i of bays) {
+        let roll = R() * total, kind = COUNTER_SHOPS[0];
+        for (const c of COUNTER_SHOPS) { if (roll < c[1]) { kind = c; break; } roll -= c[1]; }
+        const nm = kind[2][Math.floor(R() * kind[2].length)], u = F.u0 + (i + 0.5) * bw, p = Pt(F, u, 0, 0.9), g = I.groundAt(p[0], p[2]);
+        if (b.y0 - g > 1.3 || g - b.y0 > 0.4) continue; // the shop floor high above the street (a hillside plinth): no counter
+        b.counters.push({ x: p[0], z: p[2], y: g + 1, fx: F.nx, fz: F.nz, face: Pt(F, u, b.y0 + 1, 0), shop: kind[0], title: [nm[1], nm[0]], bay: i });
+      }
+    }
+  }
+  // drop the counters whose bay the dressing shuttered (the shutter quads of the group's 'h' buffer)
+  function markShut(g, h) {
+    const P2 = h && h.pos, nq = P2 ? P2.length / 12 : 0;
+    for (const b of g.list) for (const c of (b.counters || [])) {
+      c.shut = false;
+      const [x, y, z] = c.face;
+      for (let q = 0; q < nq && !c.shut; q++) {
+        let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
+        for (let v = 0; v < 4; v++) {
+          const o = q * 12 + v * 3, vx = P2[o], vy = P2[o + 1], vz = P2[o + 2];
+          if (vx < x0) x0 = vx; if (vx > x1) x1 = vx; if (vy < y0) y0 = vy; if (vy > y1) y1 = vy; if (vz < z0) z0 = vz; if (vz > z1) z1 = vz;
+        }
+        c.shut = x > x0 - 0.2 && x < x1 + 0.2 && z > z0 - 0.2 && z < z1 + 0.2 && y > y0 && y < y1;
+      }
+    }
   }
 
   // the Mustafa group: HQ (the tallest shell downtown, glass, a crown and rooftop signs), the corporate house next to
@@ -721,6 +775,7 @@
       solid(b, W - 1.3, y, D - 6, W - 0.5, y + 0.9, D - 5.2, C.red, 'metal');
       b.func = 'garage'; b.vehicle = 'car';
       b.uses.push({ x: W / 2, z: D + 2.5, y: y + 1, r: 4, label: 'Get a car · গাড়ি নিন', fn: 'garage' });
+      b.uses.push({ x: W / 2 + 8.5, z: D + 2, y: y + 1, r: 3, label: 'Repair · মেরামত', fn: 'repair', reach: 12 }); // the mechanic, beside the door: park the damaged vehicle on the forecourt
       b.spawnAt = { x: W / 2, z: D + 9 };
       return b;
     }
@@ -789,6 +844,7 @@
     const b = hut({ cx, cz, W: 14, D: 10, q: 0, H: 5, open: 8, gable: 2, wall: [0.42, 0.34, 0.24], roofC: C.rust, kind: 'garage', group, name: z.name, bn: z.bn, seed: 31 });
     b.func = 'garage'; b.vehicle = 'speedboat';
     b.uses.push({ x: b.W / 2, z: b.D + 1.5, y: b.y0 + 1, r: 3.5, label: 'Get a speedboat · স্পিডবোট নিন', fn: 'garage' });
+    b.uses.push({ x: b.W / 2 + 6.5, z: b.D + 0.8, y: b.y0 + 1, r: 2.5, label: 'Repair · মেরামত', fn: 'repair', reach: 14 }); // the mechanic at the corner: a boat moored in front
     b.spawnAt = { x: b.W / 2, z: b.D + 4 };
     return b;
   }
@@ -963,6 +1019,23 @@
       return dy;
     };
     return L;
+  }
+
+  // the lift's floor panel (pure; runtime and tests): one button per stop, with its key and Bangla/English name
+  // b: the building (N floors, helipad?), at: the floor the car stands at; note(b, k) -> extra line or ''
+  const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+  const bnNum = (n) => String(n).replace(/\d/g, (d) => BN_DIGITS[+d]);
+  function liftPanel(b, at, note) {
+    const out = [];
+    for (let k = 0; k <= b.N; k++) {
+      const roof = k === b.N, r = { k, cur: k === at };
+      if (k === 0) Object.assign(r, { key: 'G', name: 'Ground', bn: 'নিচতলা · লবি' });
+      else if (roof) Object.assign(r, { key: 'R', name: 'Roof', bn: b.helipad ? 'ছাদ · হেলিপ্যাড' : 'ছাদ' });
+      else Object.assign(r, { key: k <= 9 ? String(k) : '', name: 'Floor ' + k, bn: bnNum(k) + ' তলা' });
+      r.note = r.cur ? 'You are here · আপনি এখানে' : (note && note(b, k)) || '';
+      out.push(r);
+    }
+    return out;
   }
 
   // ======================================================================================================
@@ -1666,6 +1739,7 @@
     const supers = new Map(); // [perf] 2x2 city blocks share one far mesh per material while all four are far
     for (const g of Object.values(pl.groups)) {
       const { bs, fb, fc, ints, city } = groupBufs(g, gfx);
+      if (city) markShut(g, bs.h);
       const ij = city && /^city-(\d+)-(\d+)$/.exec(g.id);
       if (ij) {
         const k = (ij[1] >> 1) + '-' + (ij[2] >> 1);
@@ -1736,16 +1810,30 @@
         ok: () => !(L.floor === k && L.state === 'open') && b.innerOn,
         fn: () => { L.call(k); if (VG.Audio && VG.Audio.ui) VG.Audio.ui(); },
       })));
-      S.removers.push(I.use({
+      S.removers.push(I.use({ // inside the car: the floor panel (any floor, up or down)
         x: 0, y: 0, z: 0, r: 1.3, h: 1.4,
         at: () => [(L.shaft.x0 + L.shaft.x1) / 2, L.y + 1, (L.shaft.z0 + L.shaft.z1) / 2],
         ok: () => L.state === 'open' && b.innerOn,
-        get label() { return L.floor === 0 ? 'Lift ▲ roof · ছাদে যান' : 'Lift ▼ ground · নিচে যান'; },
-        fn: () => { L.call(L.floor === 0 ? L.ys.length - 1 : 0); if (VG.Audio && VG.Audio.ui) VG.Audio.ui(); },
+        label: 'Lift · choose floor · তলা বাছুন',
+        fn: (p) => liftChoose(L, p),
       }));
     }
     // functional prompts
-    if (I.use) for (const b of pl.buildings) for (const u of b.uses) S.removers.push(I.use({ x: u.x, y: u.y, z: u.z, r: u.r, h: 1.8, label: u.label, fn: (p) => useFn(b, u, p) }));
+    if (I.use) for (const b of pl.buildings) for (const u of b.uses) {
+      if (u.fn === 'repair') { S.removers.push(I.use(repairUse(b, u))); continue; }
+      S.removers.push(I.use({ x: u.x, y: u.y, z: u.z, r: u.r, h: 1.8, label: u.label, fn: (p) => useFn(b, u, p) }));
+    }
+    // street counters (sold through the economy's shop window)
+    if (I.use) for (const b of pl.buildings) for (const c of (b.counters || [])) {
+      if (c.shut) continue;
+      const site = { def: { id: 'counter-' + b.id + '-' + c.bay, kind: 'shop', shop: c.shop }, title: c.title, x: c.x, z: c.z, yaw: Math.atan2(c.fx, c.fz), robbedT: 0 };
+      S.removers.push(I.use({
+        x: c.x, y: c.y, z: c.z, r: 1.7, h: 1.8,
+        ok: () => !!(I.Econ && I.Econ.useSite),
+        get label() { return I.Econ && I.Econ.siteLabel ? I.Econ.siteLabel(site) : c.title[1]; },
+        fn: () => I.Econ.useSite(site),
+      }));
+    }
     // signs (canvas textures need the DOM)
     if (VG.Signs && VG.Signs.texture && root.document) {
       for (const b of pl.buildings) for (const s of b.signs) VG.safe('bld-sign', () => {
@@ -1772,6 +1860,21 @@
       I.radarExtra.unshift(S.radar);
     }
     return S;
+  }
+  // the panel inside the car: E.choose (keys G, 1-9, R; tap on touch), or without the economy's window the old
+  // two-stop behaviour (ground <-> roof)
+  function liftChoose(L, p) {
+    const E = I.Econ, b = L.b, beep = () => { if (VG.Audio && VG.Audio.ui) VG.Audio.ui(); };
+    const go = (k) => { L.call(k); L.rider = true; beep(); };
+    if (!E || !E.choose) { go(L.floor === 0 ? L.ys.length - 1 : 0); return; }
+    E.choose({
+      title: ['লিফট · ' + (b.bn || b.name || ''), 'Lift · ' + (b.name || 'Tower')], grid: true, verb: 'go', sel: L.floor === 0 ? b.N : 0,
+      sub: 'Choose a floor · তলা বাছুন  (' + (L.floor === 0 ? 'Ground' : L.floor === b.N ? 'Roof' : 'Floor ' + L.floor) + ')',
+      rows: () => liftPanel(b, L.floor, B.floorNote).map(r => ({
+        name: r.name, bn: r.bn, note: r.note, key: r.key, cur: r.cur, ok: !r.cur,
+        act: () => { E.close(); if (L.state === 'open' && L.onCar(p)) go(r.k); return ''; },
+      })),
+    });
   }
   // interior colliders on (player near) or off
   function setInner(b, on) {
@@ -1810,6 +1913,31 @@
     L.doorMtx(L.state === 'open' ? L.floor : -1);
     doors.computeBoundingSphere();
     return { cab, doors };
+  }
+  // the garage's repair bay: shown only while a damaged vehicle (yours or anyone's, not one being driven) stands
+  // within u.reach of the bay; the price follows the damage (Econ.repairCost), free without the economy
+  function damagedNear(b, u) {
+    const V = VG.Vehicles, at = b.spawnAt || u;
+    if (!V || !V.nearest) return null;
+    return V.nearest(at.x, at.z, u.reach || 8, (v) => !v.driver && !v.sunk && v.health > 0 && v.spec && v.health < v.spec.hp);
+  }
+  function repairUse(b, u) {
+    let seen = null;
+    const cost = (v) => (I.Econ && I.Econ.repairCost ? I.Econ.repairCost(v.health, v.spec.hp) : 0);
+    return {
+      x: u.x, y: u.y, z: u.z, r: u.r, h: 1.8,
+      ok: () => !!(seen = damagedNear(b, u)),
+      get label() { const v = seen; return v ? `Repair the ${(v.spec.name || 'vehicle').toLowerCase()}, ${(I.Econ && I.Econ.fmt ? I.Econ.fmt : (n) => '৳' + n)(cost(v))} · মেরামত` : u.label; },
+      fn: () => {
+        const v = damagedNear(b, u), H = VG.HUD;
+        if (!v) return;
+        const c = cost(v), E = I.Econ;
+        if (E && E.spend && c > 0 && !E.spend(c, 'Repair · মেরামত')) { if (H && H.banner) H.banner('টাকা নেই · NOT ENOUGH CASH', 'Repair ' + (E.fmt ? E.fmt(c) : c)); return; }
+        v.health = v.spec.hp;
+        if (H && H.banner) H.banner('মেরামত হয়েছে · REPAIRED', (v.spec.name || 'Vehicle') + ' · ' + (b.name || 'Garage'));
+        if (VG.Audio && VG.Audio.ui) VG.Audio.ui();
+      },
+    };
   }
   function useFn(b, u, p) {
     if (I.Econ && I.Econ.intercept && VG.safe('econ', () => I.Econ.intercept(b, u, p))) return; // prices: hospital fee, arms counter, garage rent
@@ -1876,7 +2004,14 @@
       const dy = L.update(dt, bodies);
       if (dy && riding) cam.y += dy; // the camera was placed before the lift moved this frame
       L.mesh.cab.position.y = L.y;
-      if (was !== L.state) L.doorMtx(L.state === 'open' ? L.floor : -1);
+      if (was !== L.state) {
+        L.doorMtx(L.state === 'open' ? L.floor : -1);
+        if (L.state === 'open' && L.rider) { // arrived: say where (only to someone who rode it)
+          L.rider = false;
+          if (riding && VG.HUD && VG.HUD.banner) { const r = liftPanel(L.b, L.floor)[L.floor]; VG.HUD.banner(r.name.toUpperCase() + ' · ' + r.bn, L.b.name || ''); }
+          if (VG.Audio && VG.Audio.ui) VG.Audio.ui();
+        }
+      }
     }
   }
   function stop() {
@@ -1897,7 +2032,8 @@
   Object.assign(B, {
     plan, build, Lift, stop, list: [], helipads: [], landmarks: [],
     FH, SL, RISE, NST, TREAD, LAND, RUN, FLW, DIV, WELL_W, SH, DOOR, CORE_W,
-    _test: { roadClear, bridgeClear, keepOut, groundRange, xf, groupStats, brandBoards },
+    liftPanel, bnNum, repairUse, damagedNear,
+    _test: { roadClear, bridgeClear, keepOut, groundRange, xf, groupStats, brandBoards, groupBufs, markShut, COUNTER_SHOPS },
     state: () => S,
   });
   I.hooks.push({ name: 'buildings', start(world) { build(world.scene, world.gfx); }, stop, tick });
