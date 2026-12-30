@@ -183,3 +183,37 @@ test('repair bay: price by damage, nothing for a whole vehicle', () => {
   assert.ok(E.repairCost(10, 140) > E.repairCost(70, 140));
   for (const bad of [NaN, undefined, 'x']) assert.strictEqual(E.repairCost(bad, 100), 0);
 });
+
+test('garages: a repair bay you can stand at; it fixes a damaged vehicle for the price, not a whole or driven one', () => {
+  physics();
+  const garages = PLAN.buildings.filter(b => b.func === 'garage');
+  assert.strictEqual(garages.length, 3, 'city garage, boatyard, village ghat');
+  const VG = globalThis.VG, oldV = VG.Vehicles;
+  try {
+    for (const b of garages) {
+      const u = b.uses.find(x => x.fn === 'repair');
+      assert.ok(u, b.id + ' has a repair bay');
+      const g = I.groundAt(u.x, u.z);
+      assert.ok(g > 0.3 && P.fits(u.x, Math.max(g, u.y - 1) + 0.05, u.z, 0.35, 1.8), b.id + ' room to stand at the bay');
+      assert.ok(Math.abs(Math.max(g, u.y - 1) + 1 - u.y) < 1.8, b.id + ' prompt height');
+      const at = b.spawnAt || u, spec = { name: 'Car', hp: 100 };
+      const v = { pos: { x: at.x + 1, y: 0, z: at.z }, spec, health: 40, driver: null, sunk: false, removed: false };
+      VG.Vehicles = { list: [v], nearest(x, z, r, f) { // as vehicles.js
+        let best = null, bd = r;
+        for (const w of this.list) { if (w.removed || (f && !f(w))) continue; const d = Math.hypot(w.pos.x - x, w.pos.z - z); if (d < bd) { bd = d; best = w; } }
+        return best;
+      } };
+      const use = B.repairUse(b, u), st = E.newState(); st.cash = 1000; E._reset(st);
+      assert.ok(use.ok(), b.id + ' damaged vehicle seen');
+      assert.match(use.label, /Repair the car, ৳480/);
+      use.fn();
+      assert.strictEqual(v.health, 100, 'repaired'); assert.strictEqual(E.balance(), 520, 'paid');
+      assert.ok(!use.ok(), 'whole now: no prompt');
+      v.health = 10; st.cash = 100;
+      use.fn(); assert.strictEqual(v.health, 10, 'not enough cash: not repaired'); assert.strictEqual(E.balance(), 100);
+      v.driver = {}; assert.ok(!use.ok(), 'not while someone drives it'); v.driver = null;
+      v.health = 0; assert.ok(!use.ok(), 'a wreck is past repair');
+      v.health = 50; v.pos.x = at.x + (u.reach || 8) + 2; assert.ok(!use.ok(), 'too far from the bay');
+    }
+  } finally { VG.Vehicles = oldV; E._reset(E.newState()); }
+});

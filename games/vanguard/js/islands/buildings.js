@@ -775,6 +775,7 @@
       solid(b, W - 1.3, y, D - 6, W - 0.5, y + 0.9, D - 5.2, C.red, 'metal');
       b.func = 'garage'; b.vehicle = 'car';
       b.uses.push({ x: W / 2, z: D + 2.5, y: y + 1, r: 4, label: 'Get a car · গাড়ি নিন', fn: 'garage' });
+      b.uses.push({ x: W / 2, z: D + 9, y: y + 1, r: 5, label: 'Repair · মেরামত', fn: 'repair', reach: 8 }); // the bay: bring a damaged vehicle
       b.spawnAt = { x: W / 2, z: D + 9 };
       return b;
     }
@@ -843,6 +844,7 @@
     const b = hut({ cx, cz, W: 14, D: 10, q: 0, H: 5, open: 8, gable: 2, wall: [0.42, 0.34, 0.24], roofC: C.rust, kind: 'garage', group, name: z.name, bn: z.bn, seed: 31 });
     b.func = 'garage'; b.vehicle = 'speedboat';
     b.uses.push({ x: b.W / 2, z: b.D + 1.5, y: b.y0 + 1, r: 3.5, label: 'Get a speedboat · স্পিডবোট নিন', fn: 'garage' });
+    b.uses.push({ x: b.W / 2 + 5, z: b.D + 1.5, y: b.y0 + 1, r: 3, label: 'Repair · মেরামত', fn: 'repair', reach: 14 }); // a boat moored in front
     b.spawnAt = { x: b.W / 2, z: b.D + 4 };
     return b;
   }
@@ -1758,7 +1760,10 @@
       }));
     }
     // functional prompts
-    if (I.use) for (const b of pl.buildings) for (const u of b.uses) S.removers.push(I.use({ x: u.x, y: u.y, z: u.z, r: u.r, h: 1.8, label: u.label, fn: (p) => useFn(b, u, p) }));
+    if (I.use) for (const b of pl.buildings) for (const u of b.uses) {
+      if (u.fn === 'repair') { S.removers.push(I.use(repairUse(b, u))); continue; }
+      S.removers.push(I.use({ x: u.x, y: u.y, z: u.z, r: u.r, h: 1.8, label: u.label, fn: (p) => useFn(b, u, p) }));
+    }
     // street counters (sold through the economy's shop window)
     if (I.use) for (const b of pl.buildings) for (const c of (b.counters || [])) {
       if (c.shut) continue;
@@ -1849,6 +1854,31 @@
     L.doorMtx(L.state === 'open' ? L.floor : -1);
     doors.computeBoundingSphere();
     return { cab, doors };
+  }
+  // the garage's repair bay: shown only while a damaged vehicle (yours or anyone's, not one being driven) stands
+  // within u.reach of the bay; the price follows the damage (Econ.repairCost), free without the economy
+  function damagedNear(b, u) {
+    const V = VG.Vehicles, at = b.spawnAt || u;
+    if (!V || !V.nearest) return null;
+    return V.nearest(at.x, at.z, u.reach || 8, (v) => !v.driver && !v.sunk && v.health > 0 && v.spec && v.health < v.spec.hp);
+  }
+  function repairUse(b, u) {
+    let seen = null;
+    const cost = (v) => (I.Econ && I.Econ.repairCost ? I.Econ.repairCost(v.health, v.spec.hp) : 0);
+    return {
+      x: u.x, y: u.y, z: u.z, r: u.r, h: 1.8,
+      ok: () => !!(seen = damagedNear(b, u)),
+      get label() { const v = seen; return v ? `Repair the ${(v.spec.name || 'vehicle').toLowerCase()}, ${(I.Econ && I.Econ.fmt ? I.Econ.fmt : (n) => '৳' + n)(cost(v))} · মেরামত` : u.label; },
+      fn: () => {
+        const v = damagedNear(b, u), H = VG.HUD;
+        if (!v) return;
+        const c = cost(v), E = I.Econ;
+        if (E && E.spend && c > 0 && !E.spend(c, 'Repair · মেরামত')) { if (H && H.banner) H.banner('টাকা নেই · NOT ENOUGH CASH', 'Repair ' + (E.fmt ? E.fmt(c) : c)); return; }
+        v.health = v.spec.hp;
+        if (H && H.banner) H.banner('মেরামত হয়েছে · REPAIRED', (v.spec.name || 'Vehicle') + ' · ' + (b.name || 'Garage'));
+        if (VG.Audio && VG.Audio.ui) VG.Audio.ui();
+      },
+    };
   }
   function useFn(b, u, p) {
     if (I.Econ && I.Econ.intercept && VG.safe('econ', () => I.Econ.intercept(b, u, p))) return; // prices: hospital fee, arms counter, garage rent
@@ -1943,7 +1973,7 @@
   Object.assign(B, {
     plan, build, Lift, stop, list: [], helipads: [], landmarks: [],
     FH, SL, RISE, NST, TREAD, LAND, RUN, FLW, DIV, WELL_W, SH, DOOR, CORE_W,
-    liftPanel, bnNum,
+    liftPanel, bnNum, repairUse, damagedNear,
     _test: { roadClear, bridgeClear, keepOut, groundRange, xf, groupStats, brandBoards, groupBufs, markShut, COUNTER_SHOPS },
     state: () => S,
   });
