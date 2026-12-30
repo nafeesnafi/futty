@@ -109,12 +109,13 @@ function makeCounter(THREE) {
   }
 
   // biggest contributors by name (calls, tris), for finding offenders
-  function top(objects, n, key) {
+  function top(objects, n, key, cat) {
     const by = new Map();
     for (const [o, c, t] of objects) {
       let nm = o.name || '', p = o.parent;
       while (!nm && p) { nm = p.name ? p.name + '>' : ''; p = p.parent; }
       nm = (nm || '(unnamed ' + o.type + ')').replace(/#\d+$/, '#');
+      if (cat) nm = nm.replace(/[-|#>].*$/, '');
       const e = by.get(nm) || { name: nm, calls: 0, tris: 0, n: 0 };
       e.calls += c; e.tris += t; e.n++; by.set(nm, e);
     }

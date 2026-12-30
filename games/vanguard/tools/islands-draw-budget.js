@@ -114,7 +114,7 @@ function measure(setting, opts) {
       sceneRenders: log.scenes.length, passes: log.passes.length, postTaps: +postMP.toFixed(1),
       scenePx: log.scenes.length && log.scenes[0].target !== 'screen' ? log.scenes[0].target : [Math.round(SCREEN.w * fr._pr), Math.round(SCREEN.h * fr._pr), 0],
     };
-    if (opts.top) { v.top = counter.top(f.objects, opts.top); v.topShadow = counter.top(f.shadowObjects, opts.top); v.topTris = counter.top(f.objects, opts.top, 'tris'); }
+    if (opts.top) { v.top = counter.top(f.objects, opts.top); v.topShadow = counter.top(f.shadowObjects, opts.top); v.topTris = counter.top(f.objects, opts.top, 'tris'); v.cats = counter.top(f.objects, opts.top, 'calls', true); }
     out.views.push(v);
   }
   return out;
@@ -144,6 +144,7 @@ if (require.main === module) {
     console.log(`# ${s}: built in ${m.buildMs} ms, view ${m.far} m${m.errors.length ? ', errors: ' + m.errors.map(e => e.split('\n')[0]).join(' / ') : ''}`);
     if (topN) for (const v of m.views) {
       console.log(`  ${v.id}: calls ${v.calls} tris ${fmtK(v.tris)} shadow ${v.shadowCalls}`);
+      console.log('    cats : ' + v.cats.map(t => `${t.name} ${t.calls}`).join(', '));
       console.log('    calls: ' + v.top.map(t => `${t.name} ${t.calls}`).join(', '));
       console.log('    tris : ' + v.topTris.map(t => `${t.name} ${fmtK(t.tris)}`).join(', '));
       console.log('    shadow: ' + v.topShadow.map(t => `${t.name} ${t.calls}`).join(', '));

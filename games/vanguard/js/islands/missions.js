@@ -675,9 +675,8 @@
     g.feet = new THREE.BoxGeometry(0.42, 0.08, 0.26); g.feet.translate(0, 0.04, -0.04);
     g.mark = new THREE.OctahedronGeometry(0.3); g.mark.scale(1, 1.45, 1);
     g.ring = new THREE.RingGeometry(0.85, 1.1, 40); g.ring.rotateX(-Math.PI / 2);
-    mt.skin = new THREE.MeshStandardMaterial({ color: 0x8d5a3b, roughness: 0.7 });
-    mt.lungi = new THREE.MeshStandardMaterial({ color: 0x24405e, roughness: 0.85 });
-    mt.hair = new THREE.MeshStandardMaterial({ color: 0x15110e, roughness: 0.9 });
+    mt.fig = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+    const col = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; }; // linear, as vertex colours are read
     mt.markNew = new THREE.MeshBasicMaterial({ color: 0xffb020 });
     mt.markDone = new THREE.MeshBasicMaterial({ color: 0x7fb8d6 });
     mt.markLock = new THREE.MeshBasicMaterial({ color: 0x8a8a8a });
@@ -685,12 +684,12 @@
     S.givers = [];
     for (const m of MISSIONS) {
       const grp = new THREE.Group(); grp.name = 'misGiver-' + m.id;
-      const shirt = new THREE.MeshStandardMaterial({ color: m.giver.color || 0x888888, roughness: 0.8 });
-      S.mats.push(shirt);
-      const fig = new THREE.Group();
-      fig.add(new THREE.Mesh(g.lungi, mt.lungi), new THREE.Mesh(g.body, shirt), new THREE.Mesh(g.head, mt.skin), new THREE.Mesh(g.hair, mt.hair), new THREE.Mesh(g.feet, mt.hair));
-      for (const sd of [-1, 1]) { const a = new THREE.Mesh(g.arm, shirt); a.position.set(sd * 0.29, 1.12, 0); a.rotation.z = sd * 0.12; fig.add(a); }
-      fig.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      // [perf] the figure is one vertex-coloured mesh (one draw call instead of seven)
+      const shirt = col(m.giver.color || 0x888888), arms = [-1, 1].map(sd => g.arm.clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(sd * 0.29, 1.12, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, sd * 0.12)), new THREE.Vector3(1, 1, 1))));
+      const fg = I.mergeColored([[g.lungi, col(0x24405e)], [g.body, shirt], [g.head, col(0x8d5a3b)], [g.hair, col(0x15110e)], [g.feet, col(0x15110e)], [arms[0], shirt], [arms[1], shirt]]);
+      for (const a of arms) a.dispose();
+      fg.computeBoundingSphere(); g['fig-' + m.id] = fg;
+      const fig = new THREE.Mesh(fg, mt.fig); fig.name = 'misGiverFig'; fig.castShadow = true;
       const mark = new THREE.Mesh(g.mark, mt.markNew); mark.position.y = 2.55;
       const ring = new THREE.Mesh(g.ring, mt.ring); ring.position.y = 0.06;
       const tag = nameTag(m); S.mats.push(tag.material); S.texs.push(tag.material.map);

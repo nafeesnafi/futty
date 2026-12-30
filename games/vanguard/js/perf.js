@@ -11,6 +11,8 @@
   const PF = VG.Perf = {};
   // piece size: small pieces cull more (good for weak GPUs), big pieces mean fewer draw calls (better on High)
   PF.cell = () => [300, 400, 800, 1000][Math.max(0, Math.min(3, +G.settings.gfx || 0))];
+  // road surfaces are cheap in triangles and seen from far: twice the piece size (half the draw calls)
+  PF.cellFor = (name) => (/^isRoads-/.test(name || '') ? 2 : 1) * PF.cell();
   const FAR = [600, 1000, 1500, 2600]; // Islands view distance per gfx level
   const FAR_LITE = 380;                 // Phone (lightest)
   const GFX_NAMES = ['Low', 'Medium', 'High', 'Ultra'];
@@ -37,7 +39,7 @@
     if (!pos || pos.isInterleavedBufferAttribute || (g.groups && g.groups.length > 1) || Array.isArray(mesh.material)) return 0;
     for (const k in g.attributes) if (g.attributes[k].isInterleavedBufferAttribute) return 0;
     if (g.morphAttributes && Object.keys(g.morphAttributes).length) return 0;
-    const idx = g.index ? g.index.array : null, triN = idx ? idx.length / 3 : pos.count / 3, C = PF.cell();
+    const idx = g.index ? g.index.array : null, triN = idx ? idx.length / 3 : pos.count / 3, C = PF.cellFor(mesh.name);
     const cells = new Map();
     for (let t = 0; t < triN; t++) {
       const a = idx ? idx[t * 3] : t * 3, b = idx ? idx[t * 3 + 1] : t * 3 + 1, c = idx ? idx[t * 3 + 2] : t * 3 + 2;
@@ -113,6 +115,8 @@
         if (g.boundingSphere && g.boundingSphere.radius > 300 && triCount(g) > 2000) cands.push(o);
       }
     });
+    // named small details that are not split (e.g. the brand plaques by building doors) join the detail list too
+    scene.traverse(o => { if ((o.isMesh || o.isSprite) && !o.userData.gbDetail && DETAIL_OF[o.name]) PF.addDetail(o); });
     for (const o of cands) {
       o.userData.gbSplit = true;
       try { split += o.isInstancedMesh ? splitInstanced(o) : splitMesh(o); } catch (e) { console.warn('[perf split]', o.name, e); }
@@ -134,7 +138,7 @@
     far: [260, 400, 640],   // surf foam along the shore (transparent: overdraw too)
   };
   const DETAIL_OF = { isKerbs: 'fine', isWeeds: 'fine', isCables: 'fine', isLampHeads: 'fine', isLampPools: 'fine',
-    isLamps: 'mid', isPoles: 'mid', isSidewalks: 'mid', isJetties: 'mid', isBridgePillars: 'mid', isSurf: 'far' };
+    isBldPlaque: 'fine', isLamps: 'mid', isPoles: 'mid', isSidewalks: 'mid', isJetties: 'mid', isBridgePillars: 'mid', isSurf: 'far' };
   PF.detailClass = (name) => DETAIL_OF[String(name || '').replace(/#\d+$/, '')] || null;
   // the distance for a class at the current setting (Infinity: no limit)
   PF.detailDist = function (cls) {
@@ -146,7 +150,7 @@
   PF.addDetail = function (o) {
     const cls = PF.detailClass(o.name);
     if (!cls || o.userData.gbDetail) return;
-    const s = o.isInstancedMesh ? (o.boundingSphere || (o.computeBoundingSphere(), o.boundingSphere)) : (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere));
+    const s = o.isSprite ? { center: new THREE.Vector3(), radius: Math.max(o.scale.x, o.scale.y) } : o.isInstancedMesh ? (o.boundingSphere || (o.computeBoundingSphere(), o.boundingSphere)) : (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere));
     if (!s) return;
     o.updateMatrixWorld(true);
     const c = s.center.clone().applyMatrix4(o.matrixWorld);

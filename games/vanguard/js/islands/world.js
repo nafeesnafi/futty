@@ -1292,9 +1292,10 @@
       lo.palm.push(gfx ? palmGeo(11 + v * 7, 0) : geos.palm[v]); lo.broad.push(gfx ? broadGeo(5 + v * 13, 0) : geos.broad[v]);
     }
     const mat = vegMaterial('isVeg');
-    const groups = [], cells = new Map();
+    // [perf] Low / Phone: 800 m cells (a quarter of the draw calls; the low-poly trees are cheap to over-draw)
+    const groups = [], cells = new Map(), TC = gfx === 0 ? 800 : 400;
     plan.forEach((t, i) => {
-      const k = t.type + (i % V) + '|' + Math.floor(t.x / 400) + ',' + Math.floor(t.z / 400);
+      const k = t.type + (i % V) + '|' + Math.floor(t.x / TC) + ',' + Math.floor(t.z / TC);
       let c = cells.get(k); if (!c) cells.set(k, c = { type: t.type, v: i % V, list: [] }); c.list.push(t);
     });
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
@@ -1305,7 +1306,7 @@
       im.computeBoundingSphere();
       scene.add(im);
       const cx = c.list.reduce((a, t) => a + t.x, 0) / c.list.length, cz = c.list.reduce((a, t) => a + t.z, 0) / c.list.length;
-      groups.push({ mesh: im, list: c.list, type: c.type, isl: { x: cx, z: cz, R: 330 }, hi: geos[c.type][c.v], lo: lo[c.type][c.v] });
+      groups.push({ mesh: im, list: c.list, type: c.type, isl: { x: cx, z: cz, R: TC * 0.825 }, hi: geos[c.type][c.v], lo: lo[c.type][c.v] });
       if (c.type !== 'shrub') for (const t of c.list) P.add({ x0: t.x - 0.3, x1: t.x + 0.3, z0: t.z - 0.3, z1: t.z + 0.3, y0: t.y - 1, y1: t.y + 5 * t.s, mat: 'wood', tree: true });
     }
     return groups;

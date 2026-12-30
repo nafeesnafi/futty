@@ -978,6 +978,11 @@
     [32, [0, 0, -1], [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]]],
   ];
   function buf() { return { pos: [], nor: [], col: [], uv: [], idx: [] }; }
+  function appendBuf(o, b) { // o += b (same layout; a buffer has uvs for all its vertices or none)
+    const base = o.pos.length / 3;
+    for (const k of ['pos', 'nor', 'col', 'uv']) for (let i = 0; i < b[k].length; i++) o[k].push(b[k][i]);
+    for (let i = 0; i < b.idx.length; i++) o.idx.push(b.idx[i] + base);
+  }
   // world-planar uv (metres / us), or p.uvFn(normal, x, y, z) -> [u, v]
   function writeBox(o, p) {
     const x = [p.x0, p.x1], y = [p.y0, p.y1], z = [p.z0, p.z1], mask = p.mask || 0, us = p.us || 2.5;
@@ -1599,8 +1604,15 @@
       if (b.hasInner) { S.enter.push(b); b.innerOn = null; setInner(b, false); }
     }
     // meshes per group: near (walls, glass, windows, signs, curtain glass), deco close by, and for city blocks a far LOD
+    const supers = new Map(); // [perf] 2x2 city blocks share one far mesh per material while all four are far
     for (const g of Object.values(pl.groups)) {
       const { bs, fb, fc, ints, city } = groupBufs(g, gfx);
+      const ij = city && /^city-(\d+)-(\d+)$/.exec(g.id);
+      if (ij) {
+        const k = (ij[1] >> 1) + '-' + (ij[2] >> 1);
+        let sg = supers.get(k); if (!sg) supers.set(k, sg = { id: 'city-' + k, members: [], fb: buf(), fc: buf() });
+        appendBuf(sg.fb, fb); appendBuf(sg.fc, fc);
+      }
       for (const { b, ib } of ints) if (ib.pos.length) { // interior detail: drawn only with the camera close by
         const m = new THREE.Mesh(toGeo(ib), M.s); m.name = 'isBldInt-' + b.id; m.matrixAutoUpdate = false; m.visible = false;
         m.receiveShadow = true; grp.add(m); S.interiors.push({ m, b });
@@ -1621,6 +1633,18 @@
         m.receiveShadow = true; grp.add(m); G.far.push(m);
       }
       S.groups.push(G);
+      if (ij) supers.get((ij[1] >> 1) + '-' + (ij[2] >> 1)).members.push(G);
+    }
+    S.supers = [];
+    for (const sg of supers.values()) {
+      if (sg.members.length < 2) continue;
+      const far = [];
+      for (const [o, mat] of [[sg.fb, M.f], [sg.fc, M.fc]]) {
+        if (!o.pos.length) continue;
+        const m = new THREE.Mesh(toGeo(o), mat); m.name = 'isBldFar2-' + sg.id; m.matrixAutoUpdate = false; m.visible = false;
+        m.receiveShadow = true; grp.add(m); far.push(m);
+      }
+      if (far.length) S.supers.push({ members: sg.members, far });
     }
     // the Mustafa group's boards (always drawn: the HQ's crown signs read across the city)
     S.brandMats = [];
@@ -1631,7 +1655,7 @@
         const t = ctex(c, true); if (VG.Signs && VG.Signs.ready && VG.Signs.ready.then) VG.Signs.ready.then(() => { drawBrand(c, o); t.needsUpdate = true; }, () => 0);
         const mat = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(0.12, 0.12, 0.12), roughness: plq ? 0.35 : 0.5, metalness: plq ? 0.6 : 0, side: THREE.DoubleSide });
         const m = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.h), mat);
-        m.position.set(s.x, s.y, s.z); m.rotation.y = s.yaw; m.name = 'isBldBrand-' + b.brand; m.updateMatrix(); m.matrixAutoUpdate = false;
+        m.position.set(s.x, s.y, s.z); m.rotation.y = s.yaw; m.name = plq ? 'isBldPlaque' : 'isBldBrand-' + b.brand; m.updateMatrix(); m.matrixAutoUpdate = false; // [perf] plaques: dropped beyond a distance on lighter settings (perf.js)
         grp.add(m); if (!plq) S.brandMats.push(mat);
       }
     });
@@ -1764,7 +1788,13 @@
       const showNear = g.city ? d < near : d < view;
       for (const m of g.near) m.visible = showNear;
       for (const m of g.deco) m.visible = showNear && d < deco;
-      for (const m of g.far) m.visible = !showNear && d < view;
+      g.farOn = !showNear && d < view;
+      for (const m of g.far) m.visible = g.farOn;
+    }
+    for (const sg of S.supers) { // a block of four all far: one merged mesh per material instead of four
+      const all = sg.members.every(g => g.farOn);
+      for (const m of sg.far) m.visible = all;
+      if (all) for (const g of sg.members) for (const m of g.far) m.visible = false;
     }
     const nt = isNight(); if (nt !== S.night) { S.night = nt; setNight(S.M, nt); }
     for (const s of S.signs) s.m.visible = Math.hypot(s.m.position.x - cam.x, s.m.position.z - cam.z) < near * 0.8;

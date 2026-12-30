@@ -119,6 +119,8 @@ function build(gfx, lite, opts) {
     __timeouts: [],
   });
   sandbox.window = sandbox; sandbox.self = sandbox;
+  // deterministic runs (traffic, people, weather picks): a seeded Math.random in the sandbox
+  vm.runInContext(`(function () { let a = ${(opts.seed >>> 0) || 12345}; Math.random = function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();`, sandbox);
   vm.runInContext(fs.readFileSync(THREE_SRC, 'utf8'), sandbox, { filename: 'three.min.js' });
   const THREE = sandbox.THREE;
   const VG = sandbox.VG = {};
