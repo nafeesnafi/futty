@@ -1,10 +1,12 @@
-// Performance guard: keeps the game smooth on PCs and light enough not to crash phones.
-// - Splits huge merged meshes (whole-map kerbs, poles, lamps, cables, port dressing...) into 250 m pieces
-//   so the camera only draws what is near and in view (Islands mode).
+// Performance guard: keeps the game smooth on PCs and light enough not to crash phones (target: a steady 60 fps).
+// - Splits huge merged meshes (whole-map kerbs, poles, lamps, cables, port dressing...) into 300-1000 m pieces
+//   (roads twice that) so the camera only draws what is near and in view (Islands mode).
+// - Detail distance (Phone, Low, Medium): small split pieces (kerbs, cables, lamp heads, poles, surf...) drop out
+//   of the draw list beyond a distance per setting. tools/islands-draw-budget.js counts the result per setting.
 // - View distance and fog per graphics level in Islands (Phone 380 m, Low 600 m ... Ultra 2.6 km).
-// - Phones: graphics capped at Medium, Low by default; small or low-memory phones start on Phone (lightest).
-// - Auto quality: if the frame rate stays low, the graphics level steps down by itself (with a short notice),
-//   from Low to Phone (lightest) last.
+// - First visit: PCs start on Medium, phones on Low; small or low-memory phones on Phone (lightest).
+// - Auto quality: dynamic resolution (render.js) first; when it is at its floor and the frame rate still stays
+//   under 48 fps, the graphics level steps down by itself (with a short notice), Phone (lightest) last.
 (function () {
   const VG = window.VG = window.VG || {};
   const G = VG.Game;
