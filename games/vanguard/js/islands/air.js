@@ -25,6 +25,9 @@
 //          boxes(x0, z0, x1, z1) -> [{x0, x1, y0, y1, z0, z1}], bounds {x0, x1, z0, z1}}
 //   runtime: VG.Air.list, spawn(kind, x, y, z, yaw, opts), chute (active parachute or null), startChute(player, o),
 //   Islands hook 'air' (spawns 3 planes at the airport, 3 helicopters on helipads, the rocket on the AERD pad).
+//   The Baaz fighter jet (jet.js, kind 'fighter': air 'plane', fighter: true) is spawned, parked, placed, crashed and
+//   ejected from here; its state, flight model, model, cockpit, HUD and weapons come from VG.Air.Jet. AIR._k hands
+//   jet.js the shared helpers (geometry, particle pools, sound, getting in and out); AIR.damage(v, amount, why).
 (function (root) {
   const VG = root.VG = root.VG || {};
   const AIR = VG.Air = VG.Air || {};
