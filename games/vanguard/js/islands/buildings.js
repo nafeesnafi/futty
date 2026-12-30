@@ -775,7 +775,7 @@
       solid(b, W - 1.3, y, D - 6, W - 0.5, y + 0.9, D - 5.2, C.red, 'metal');
       b.func = 'garage'; b.vehicle = 'car';
       b.uses.push({ x: W / 2, z: D + 2.5, y: y + 1, r: 4, label: 'Get a car · গাড়ি নিন', fn: 'garage' });
-      b.uses.push({ x: W / 2, z: D + 9, y: y + 1, r: 5, label: 'Repair · মেরামত', fn: 'repair', reach: 8 }); // the bay: bring a damaged vehicle
+      b.uses.push({ x: W / 2 + 8.5, z: D + 2, y: y + 1, r: 3, label: 'Repair · মেরামত', fn: 'repair', reach: 12 }); // the mechanic, beside the door: park the damaged vehicle on the forecourt
       b.spawnAt = { x: W / 2, z: D + 9 };
       return b;
     }
@@ -844,7 +844,7 @@
     const b = hut({ cx, cz, W: 14, D: 10, q: 0, H: 5, open: 8, gable: 2, wall: [0.42, 0.34, 0.24], roofC: C.rust, kind: 'garage', group, name: z.name, bn: z.bn, seed: 31 });
     b.func = 'garage'; b.vehicle = 'speedboat';
     b.uses.push({ x: b.W / 2, z: b.D + 1.5, y: b.y0 + 1, r: 3.5, label: 'Get a speedboat · স্পিডবোট নিন', fn: 'garage' });
-    b.uses.push({ x: b.W / 2 + 5, z: b.D + 1.5, y: b.y0 + 1, r: 3, label: 'Repair · মেরামত', fn: 'repair', reach: 14 }); // a boat moored in front
+    b.uses.push({ x: b.W / 2 + 6.5, z: b.D + 0.8, y: b.y0 + 1, r: 2.5, label: 'Repair · মেরামত', fn: 'repair', reach: 14 }); // the mechanic at the corner: a boat moored in front
     b.spawnAt = { x: b.W / 2, z: b.D + 4 };
     return b;
   }

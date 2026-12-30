@@ -44,7 +44,7 @@ islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
 | 11 | Online sync for vehicles; integration and budgets | ✅ First version: online Islands free roam for 2–4 players, driver-owned vehicle sync; traffic, people and money stay per player |
 
 ## Known issues
-- Islands: driven vehicles can't be shot yet; rickshaw can't climb steep hills; bullets don't pass windows; lift from a middle floor only goes down; speech is standard Bangla.
+- Islands: driven vehicles can't be shot yet; rickshaw can't climb steep hills; bullets don't pass windows; speech is standard Bangla.
 - Voices speak standard Bangla (no Chittagonian accent available); record lines into `assets/voice/` to replace them.
 - Voice line 48 (boatman, recorded): still says the old port name "Bandar Char" (now Khulna); re-record it to rename. Five computer-voice lines that named old places now fall back to the system voice until `tools/gen-voices.js` is run again.
 - Cars and CNGs are fairly blocky; rain doubles drawing cost (reflections).
@@ -54,4 +54,4 @@ islands `docs/superpowers/plans/2026-12-21-gorilla-bahini-islands.md`
 Say "continue the Gorilla Bahini plan". Every Islands system has a first version. Next: polish and playtesting (carrom, shared traffic online, native-speaker check of the Chittagonian lines).
 
 ## How to test Islands
-Menu → ISLANDS · FREE ROAM. F near a vehicle or door to use it, W/S/A/D drive, Space handbrake, R horn, N next radio station. Hospital heals, armory refills ammo, garage spawns a vehicle, safehouse saves your spot. Firing range with dummies at the Rangpur cantonment (north island).
+Menu → ISLANDS · FREE ROAM. F near a vehicle or door to use it, W/S/A/D drive, Space handbrake, R horn, N next radio station. Hospital heals, armory refills ammo, garage spawns a vehicle and repairs a damaged one parked in front (mechanic beside the door), safehouse saves your spot. In a tower's lift, F opens the floor panel: G, 1-9, R or tap a floor. Downtown shopfronts sell over the counter (grocery, sweets, pharmacy, tea, rice hotel). An apartment tower's caretaker (lobby desk) rents flat 1A for 30 minutes or sells it; its bed sleeps, saves your spot and opens the wardrobe. Firing range with dummies at the Rangpur cantonment (north island).

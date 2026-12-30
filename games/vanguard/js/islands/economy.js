@@ -8,6 +8,9 @@
 //   onChange(fn) -> remover, fn(balance, delta, reason); unlock(itemId), isUnlocked(itemId);
 //   bank(), outfit(), state(); open(shopId) / close() the purchase menu; intercept(building, use, player) for
 //   buildings.js (hospital fee, arms counter menu, garage rental) -> true when handled.
+//   choose({title, rows, grid?}) a panel of choices in the same window (lift floors, the caretaker, your bed);
+//   openAt / useSite / siteLabel for the street counters of buildings.js; flat(id), rentFlat, buyFlat, sellFlat,
+//   onHome(fn) for flats; outfitList(), wear(id) for the wardrobe.
 // Pure (tests): newState, addMoney, spendMoney, accrue, collect, buyProp, sellProp, serialize, deserialize,
 //   deposit, withdraw, deathLoss, HOME, homeOf, rentHome, buyHome, sellHome, homeTick, repairCost, CATALOG, PROPS, SITES, findSpot, raceCourse, raceNew, raceStep, racePrize,
 //   cricketShot, cricketPrize.
@@ -1502,6 +1505,10 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   E.sites = () => (R ? R.sites : []);
   E.applyOutfit = () => applyOutfit();
   E._debug = () => R;
+  // tests (fake browser): the open window's rows and a key press as the keyboard handler gets it
+  E._menu = () => ({ id: menu.id, sel: menu.sel, msg: menu.msg, title: menu.el ? [menu.el.children[0].children[0].textContent, menu.el.children[0].children[1].textContent] : null, rows: menu.rows.map(r => ({ name: r.name, bn: r.bn, key: r.key || '', ok: r.ok, price: r.price })) });
+  E._key = (code) => onKey({ code, repeat: false, stopPropagation() {}, preventDefault() {} });
+  E._tap = (i) => { menu.sel = i; activate(i); }; // what a click or a tap on row i does
   E.startRace = (siteId) => { const s = R && R.sites.find(x => x.def.id === (siteId || 'race')); if (s) startRace(s); };
   E.startCricket = (siteId) => { const s = R && R.sites.find(x => x.def.id === (siteId || 'cricket')); if (s) startCricket(s); };
   I.hooks.push({ name: 'economy', start, stop, tick });

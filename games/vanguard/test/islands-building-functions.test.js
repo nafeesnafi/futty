@@ -196,6 +196,9 @@ test('garages: a repair bay you can stand at; it fixes a damaged vehicle for the
       const g = I.groundAt(u.x, u.z);
       assert.ok(g > 0.3 && P.fits(u.x, Math.max(g, u.y - 1) + 0.05, u.z, 0.35, 1.8), b.id + ' room to stand at the bay');
       assert.ok(Math.abs(Math.max(g, u.y - 1) + 1 - u.y) < 1.8, b.id + ' prompt height');
+      const sp = b.spawnAt, get = b.uses.find(x => x.fn === 'garage');
+      assert.ok(Math.hypot(u.x - sp.x, u.z - sp.z) > 4.5, b.id + ' away from where the vehicle stands (its own Drive prompt)');
+      assert.ok(Math.hypot(u.x - get.x, u.z - get.z) >= u.r + 2, b.id + ' apart from the garage desk');
       const at = b.spawnAt || u, spec = { name: 'Car', hp: 100 };
       const v = { pos: { x: at.x + 1, y: 0, z: at.z }, spec, health: 40, driver: null, sunk: false, removed: false };
       VG.Vehicles = { list: [v], nearest(x, z, r, f) { // as vehicles.js
