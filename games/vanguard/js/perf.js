@@ -116,8 +116,54 @@
     for (const o of cands) {
       o.userData.gbSplit = true;
       try { split += o.isInstancedMesh ? splitInstanced(o) : splitMesh(o); } catch (e) { console.warn('[perf split]', o.name, e); }
+      PF.addDetail(o);
+      for (const c of o.children) if (c.userData.gbChunk) PF.addDetail(c);
     }
     return split;
+  };
+
+  // ---------- detail distance (Phone, Low, Medium) ----------
+  // Split pieces of small street furniture drop out of the draw list beyond a distance: kerbs, weeds, cables and lamp
+  // heads are a pixel or two that far out, yet each 300 m piece is a draw call. A piece is hidden by clearing its
+  // layer mask, not .visible: the first piece is the parent of the others (three still walks a parent's children
+  // when only the parent's layers miss the camera). High and Ultra keep everything.
+  //   class: [Phone, Low, Medium] metres from the camera to the piece's bounding sphere
+  PF.DETAIL = {
+    fine: [140, 200, 320],  // kerbs, weeds, cables, lamp heads and night light pools
+    mid: [240, 320, 480],   // lamp posts, power poles, sidewalks, jetties, bridge pillars
+    far: [260, 400, 640],   // surf foam along the shore (transparent: overdraw too)
+  };
+  const DETAIL_OF = { isKerbs: 'fine', isWeeds: 'fine', isCables: 'fine', isLampHeads: 'fine', isLampPools: 'fine',
+    isLamps: 'mid', isPoles: 'mid', isSidewalks: 'mid', isJetties: 'mid', isBridgePillars: 'mid', isSurf: 'far' };
+  PF.detailClass = (name) => DETAIL_OF[String(name || '').replace(/#\d+$/, '')] || null;
+  // the distance for a class at the current setting (Infinity: no limit)
+  PF.detailDist = function (cls) {
+    const row = PF.DETAIL[cls]; if (!row) return Infinity;
+    const g = +G.settings.gfx || 0;
+    return lite() ? row[0] : g <= 2 ? (row[g + 1] != null ? row[g + 1] : Infinity) : Infinity;
+  };
+  PF.detail = [];
+  PF.addDetail = function (o) {
+    const cls = PF.detailClass(o.name);
+    if (!cls || o.userData.gbDetail) return;
+    const s = o.isInstancedMesh ? (o.boundingSphere || (o.computeBoundingSphere(), o.boundingSphere)) : (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere));
+    if (!s) return;
+    o.updateMatrixWorld(true);
+    const c = s.center.clone().applyMatrix4(o.matrixWorld);
+    o.userData.gbDetail = { cls, x: c.x, y: c.y, z: c.z, r: s.radius, mask: o.layers.mask || 1, hidden: false };
+    PF.detail.push(o);
+  };
+  // show / hide the pieces for a camera position (cheap: a few hundred distance checks, a few times a second)
+  PF.updateDetail = function (cam) {
+    let hidden = 0;
+    const lim = { fine: PF.detailDist('fine'), mid: PF.detailDist('mid'), far: PF.detailDist('far') };
+    for (const o of PF.detail) {
+      const d = o.userData.gbDetail;
+      const far = Math.hypot(d.x - cam.x, d.y - cam.y, d.z - cam.z) - d.r > lim[d.cls];
+      if (far !== d.hidden) { d.hidden = far; o.layers.mask = far ? 0 : d.mask; }
+      if (far) hidden++;
+    }
+    return hidden;
   };
 
   // ---------- Low graphics: shrink big textures (phones run out of GPU memory); Phone (lightest): to 256 px ----------
@@ -154,7 +200,7 @@
     if (!iw || !G.camera) return;
     G.camera.far = PF.far(); G.camera.updateProjectionMatrix();
   }
-  let scanT = 0;
+  let scanT = 0, detailT = 0;
   function islandsTick(dt) {
     if (!iw) return;
     scanT += dt;
@@ -162,12 +208,14 @@
       scans.shift(); const n = PF.splitScene(iw.scene); if (n) PF.lastSplit = (PF.lastSplit || 0) + n;
       if (+G.settings.gfx === 0) PF.shrunk = (PF.shrunk || 0) + PF.shrinkTextures(iw.scene, PF.texMax());
     }
+    detailT -= dt;
+    if (detailT <= 0 && PF.detail.length && G.camera) { detailT = 0.2; PF.updateDetail(G.camera.position); }
     // fog thick enough that the view-distance edge never shows
     const f = iw.scene.fog, far = G.camera.far;
     if (f && f.isFogExp2) { const need = 1.6 / far; if (f.density < need) f.density = need; }
     else if (f && f.isFog && f.far > far * 0.95) { f.far = far * 0.95; f.near = Math.min(f.near, far * 0.3); }
   }
-  function islandsStop() { iw = null; scans = []; scanT = 0; }
+  function islandsStop() { iw = null; scans = []; scanT = 0; PF.detail = []; }
   const I = VG.Islands = VG.Islands || {};
   I.hooks = I.hooks || [];
   I.hooks.push({ name: 'perf', start: islandsStart, stop: islandsStop, tick: islandsTick });
