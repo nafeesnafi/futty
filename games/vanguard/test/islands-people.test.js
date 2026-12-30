@@ -59,6 +59,15 @@ test('crowd: near people capped per gfx, the rest in two instanced meshes; ragdo
     let left = 0; scene.traverse(o => { if (o.isMesh) left++; });
     assert.strictEqual(left, 0);
   }
+  // Phone (lightest): one skinned person, everyone else instanced
+  const scene = new THREE.Scene(), C = P.crowd(scene, 0, 12, true), peds = [];
+  for (let i = 0; i < 12; i++) peds.push({ id: 'p' + i, mode: 'walk', t: 5, pos: new THREE.Vector3(i * 1.5, 0, 2), vel: new THREE.Vector3(1.3, 0, 0), yaw: 0, acc: 0 });
+  for (let f = 0; f < 6; f++) C.draw(peds, { x: 0, z: 0 }, 50);
+  const sl = C.stats();
+  assert.strictEqual(sl.near, P.NEAR_LITE);
+  assert.ok(P.NEAR_LITE < P.NEAR[0] && P.NEAR_D_LITE < P.NEAR_D[0]);
+  assert.strictEqual(sl.near + sl.mid + sl.far, 12);
+  C.dispose();
   const ss = P.superStats();
   assert.ok(ss.verts < 12000, JSON.stringify(ss));
 });

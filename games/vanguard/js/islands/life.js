@@ -2,14 +2,14 @@
 // security / army response. Original designs; every name is invented.
 //
 // Pure part (also runs in node, see test/islands-life.test.js):
-//   VG.Life.CAPS, capsFor(gfx)                         hard caps per graphics preset (traffic, peds, responders)
+//   VG.Life.CAPS, capsFor(gfx, lite)                   hard caps per graphics preset (traffic, peds, responders)
 //   VG.Life.makeLane(pts, o), pointAt(lane, s), project(lane, x, z), laneTarget(lane, s, dir, look, out)
 //   VG.Life.lateral(x, z, ax, az, tx, tz)             signed offset to the LEFT of a travel direction
 //   VG.Life.steerTo(yaw, x, z, tx, tz) -> -1..1, gapAhead(x, z, yaw, half, myLen, others, maxD),
 //   VG.Life.followSpeed(cruise, gap), throttleFor(speed, target) -> {throttle, handbrake}
 //   VG.Life.buildNet(roads, bridges) -> lanes with crossings (junc) and end links (Bangladesh: keep LEFT)
 //   VG.Life.newTrouble(), troubleEvent(t, kind, now, x, z), troubleTick(t, dt, now, seen), troubleLevel(t)
-//   VG.Life.RESPONSE, response(level, gfx) -> {police, army, heli}; ringOk(...), pickRing(...)
+//   VG.Life.RESPONSE, response(level, gfx, lite) -> {police, army, heli}; ringOk(...), pickRing(...)
 // Runtime (browser, Islands hook "life"):
 //   AI traffic (car, CNG, rickshaw, microbus, pickup) spawned and removed in a ring out of sight; drives on the
 //   left, follows at a gap, stops and honks, turns at crossings, crosses bridges. Taking a traffic car (use key)
@@ -39,7 +39,9 @@
     { traffic: 26, peds: 34, resp: 10, pedView: 110 },
     { traffic: 34, peds: 40, resp: 12, pedView: 130 },
   ];
-  const capsFor = (gfx) => CAPS[clamp(Math.round(+gfx || 0), 0, 3)];
+  // Phone (lightest): gfx 0 + settings.lite
+  const CAPS_LITE = { traffic: 5, peds: 8, resp: 4, pedView: 50 };
+  const capsFor = (gfx, lite) => (lite ? CAPS_LITE : CAPS[clamp(Math.round(+gfx || 0), 0, 3)]);
 
   // ---------- lanes: a road polyline with arc length ----------
   function makeLane(pts, o) {
@@ -225,8 +227,8 @@
     { police: 2, army: 8, heli: 1 },
   ];
   // units on foot per level, within the preset's cap (the army keeps at least one squad from level 4)
-  function response(level, gfx) {
-    const r = Object.assign({}, RESPONSE[clamp(level | 0, 0, 5)]), cap = capsFor(gfx).resp;
+  function response(level, gfx, lite) {
+    const r = Object.assign({}, RESPONSE[clamp(level | 0, 0, 5)]), cap = capsFor(gfx, lite).resp;
     while (r.police + r.army > cap) { if (r.police > 0 && (level >= 4 || r.army === 0)) r.police--; else r.army--; }
     return r;
   }
@@ -246,7 +248,7 @@
   }
 
   Object.assign(L, {
-    CAPS, capsFor, makeLane, pointAt, project, lateral, laneTarget, steerTo, gapAhead, followSpeed, throttleFor, buildNet, segAt,
+    CAPS, CAPS_LITE, capsFor, makeLane, pointAt, project, lateral, laneTarget, steerTo, gapAhead, followSpeed, throttleFor, buildNet, segAt,
     newTrouble, troubleEvent, troubleTick, troubleLevel, troubleReset, troubleGrace, T_GAIN, T_CAP, T_FADE, RESPONSE, response, SQUAD, ringOk, pickRing,
   });
 
@@ -1117,7 +1119,7 @@
     }
   }
   function lawTick(dt) {
-    const G = S.G, p = G.player, lv = troubleLevel(S.trouble), want = response(lv, S.gfx);
+    const G = S.G, p = G.player, lv = troubleLevel(S.trouble), want = response(lv, S.gfx, S.lite);
     const count = { police: 0, army: 0 };
     let seen = false;
     for (const b of S.law.slice()) {
@@ -1295,14 +1297,14 @@
   // =====================================================================================================
   function start(world) {
     stop();
-    const G = world.G, gfx = +world.gfx || 0;
+    const G = world.G, gfx = +world.gfx || 0, lite = gfx === 0 && !!(G && G.settings && G.settings.lite);
     S = {
-      G, scene: world.scene, gfx, caps: capsFor(gfx), net: buildNet(I.roads, I.BRIDGES), traffic: [], peds: [], law: [], lawCars: [], wrecks: [],
+      G, scene: world.scene, gfx, lite, caps: capsFor(gfx, lite), net: buildNet(I.roads, I.BRIDGES), traffic: [], peds: [], law: [], lawCars: [], wrecks: [],
       oldMats: [], obs: [], trouble: newTrouble(), t: 0, trafficT: 0, pedT: 0, dispatchT: 0, heliT: 0, chatT: 5, scaredT: 0, barkT: 0,
       filled: false, lastFired: -99, wasAlive: true, known: { x: 0, z: 0 }, at: { x: 0, z: 0 }, cam: { x: 0, z: 0, fx: 0, fz: -1 }, heli: null, flashT: 0, hudKey: '',
     };
     S.pm = pedMeshes(world.scene, S.caps.peds + 2);
-    if (VG.People && VG.People.crowd) { S.people = VG.People.crowd(world.scene, gfx, S.caps.peds + 2); for (const k of ['torso', 'head', 'leg', 'arm']) S.pm[k].visible = false; } // [people] people.js draws the crowd
+    if (VG.People && VG.People.crowd) { S.people = VG.People.crowd(world.scene, gfx, S.caps.peds + 2, lite); for (const k of ['torso', 'head', 'leg', 'arm']) S.pm[k].visible = false; } // [people] people.js draws the crowd
     hookIn(G);
     // radar: responders as red dots, their cars blinking blue, the helicopter
     I.radarExtra = (I.radarExtra || []).filter(f => !f.life);

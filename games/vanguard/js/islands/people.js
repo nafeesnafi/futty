@@ -7,7 +7,7 @@
 //       one SkinnedMesh, 17 bones in the bots.js BONES layout (identity bind rotations, so props.js ragdolls it),
 //       two material groups: cloth (pattern atlas: lungi checks, saree prints with borders, pinstripes, florals)
 //       and skin (material.userData.sss = 'skin'); states walk | run | idle | talk | flee | panic
-//   VG.People.crowd(scene, gfx, cap)        -> {draw(peds, cam, view), ragActor(pd), stats, dispose}
+//   VG.People.crowd(scene, gfx, cap, lite)  -> {draw(peds, cam, view), ragActor(pd), stats, dispose}
 //       LOD: the nearest few = skinned people (2 calls + 2 shadow calls each, count capped per gfx), the rest
 //       one shared superset geometry drawn as two InstancedMeshes (mid casts shadows, far does not) whose vertex
 //       shader masks the garments each instance wears and animates the limbs: 3 calls for any number of people.
@@ -680,6 +680,7 @@ void pRig(inout vec3 p, inout vec3 n) {
   P.NEAR = [3, 6, 10, 14];     // skinned people per gfx (2 calls + 2 shadow calls each)
   P.NEAR_D = [16, 22, 28, 34];  // ... within this distance (m)
   P.MID_D = [0, 35, 45, 55];    // instanced people within this distance cast shadows
+  P.NEAR_LITE = 1; P.NEAR_D_LITE = 12; // Phone (lightest): one skinned person, close by
   const SUPER = [null, null];
   function superGeo(lo) {
     if (SUPER[lo ? 1 : 0]) return SUPER[lo ? 1 : 0];
@@ -692,7 +693,7 @@ void pRig(inout vec3 p, inout vec3 n) {
   }
   P.superStats = (lo) => { const g = superGeo(lo); return { tris: g.index.count / 3, verts: g.attributes.position.count }; };
   function maskOf(L) { let lo = 0, hi = 0; for (const k in L.bits) { const b = +k; if (b < 16) lo += Math.pow(2, b); else hi += Math.pow(2, b - 16); } return [lo, hi]; }
-  function crowd(scene, gfx, cap) {
+  function crowd(scene, gfx, cap, lite) {
     gfx = clamp(+gfx || 0, 0, 3); cap = Math.max(4, cap | 0);
     const M = mats();
     const mkIM = (shadow, name, lo) => {
@@ -713,7 +714,7 @@ void pRig(inout vec3 p, inout vec3 n) {
     };
     const mid = mkIM(gfx > 0, 'isLifePed', gfx === 0), far = mkIM(false, 'isLifePedFar', true); // far: the lighter superset
     const near = new Map(); // ped id -> person
-    const C = { near, mid, far, built: 0, nearN: P.NEAR[gfx], nearD: P.NEAR_D[gfx], midD: P.MID_D[gfx], last: 0, list: [] };
+    const C = { near, mid, far, built: 0, nearN: lite ? P.NEAR_LITE : P.NEAR[gfx], nearD: lite ? P.NEAR_D_LITE : P.NEAR_D[gfx], midD: P.MID_D[gfx], last: 0, list: [] };
     const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
     const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
     function lookOf(pd) {

@@ -175,6 +175,21 @@ test('caps per preset: gfx 2 at most 26 traffic, 34 pedestrians, 10 responders; 
   assert.strictEqual(L.capsFor(undefined), L.capsFor(0));
 });
 
+test('Phone (lightest) caps: below Low on every count, responses fit, lite ignored above gfx 0 by start()', () => {
+  const lo = L.capsFor(0, true), low = L.capsFor(0);
+  assert.strictEqual(lo, L.CAPS_LITE);
+  for (const k of ['traffic', 'peds', 'resp', 'pedView']) assert.ok(lo[k] < low[k], k);
+  assert.ok(lo.traffic <= 5 && lo.peds <= 8 && lo.resp <= 4 && lo.pedView <= 50);
+  assert.strictEqual(L.capsFor(0, false), low);
+  for (let lv = 0; lv <= 5; lv++) {
+    const r = L.response(lv, 0, true);
+    assert.ok(r.police + r.army <= lo.resp, `level ${lv}`);
+    if (lv >= 1) assert.ok(r.police + r.army > 0, 'someone still answers');
+    if (lv >= 4) assert.ok(r.army >= 4, 'one army squad at 4+');
+    assert.strictEqual(r.heli, lv === 5 ? 1 : 0);
+  }
+});
+
 test('spawn ring never picks a point in view or near the player', () => {
   const R = I.rng(77);
   const o = { minR: 110, maxR: 250, cosView: 0.25 };
