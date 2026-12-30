@@ -211,6 +211,7 @@
   let active = null, tickAdded = false, time = 0, rescanT = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const gfxNow = () => (VG.Game && VG.Game.settings ? +VG.Game.settings.gfx : 2);
+  const liteNow = () => !!(VG.Game && VG.Game.settings && VG.Game.settings.lite); // Phone (lightest)
   const rendererNow = () => {
     const G = VG.Game;
     if (G && !G.renderer && G.setupRenderer) G.setupRenderer();
@@ -301,7 +302,8 @@
     if (e.loading || e.failed) return e;
     e.loading = true;
     const D = derive(name), dir = BASE + name + '/';
-    if (THREE.RGBELoader) {
+    // Phone (lightest): no 1.2-1.4 MB HDRI download and no PMREM bake; the procedural stand-in lights the scene
+    if (THREE.RGBELoader && !liteNow()) {
       new THREE.RGBELoader().load(dir + 'sky_1k.hdr', (tex) => {
         const r = rendererNow();
         try { if (r) e.env = bakeEnv(r, tex, D); } catch (err) { console.warn('[sky] environment bake failed', err); }
@@ -410,7 +412,7 @@
     u.yaw.value = p.yaw; u.decode.value = D.scale / p.encK; u.hasBg.value = 0; u.tBg.value = null;
     // rain
     if (p.rain) {
-      if (!ctx.rain) { ctx.rain = makeRain([1200, 2400, 4000, 5000][ctx.gfx] || 3000); ctx.scene.add(ctx.rain); }
+      if (!ctx.rain) { ctx.rain = makeRain(liteNow() ? 500 : [1200, 2400, 4000, 5000][ctx.gfx] || 3000); ctx.scene.add(ctx.rain); }
       ctx.rain.visible = true;
       ctx.rain.material.uniforms.col.value.fromArray(D.fog).multiplyScalar(1.15);
     } else if (ctx.rain) ctx.rain.visible = false;

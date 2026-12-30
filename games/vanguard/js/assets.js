@@ -193,12 +193,28 @@
     return p ? p.maps.indexOf('ao') >= 0 : true;
   }
 
+  // Phone (lightest): only the colour map is downloaded; normal / roughness / AO become 1x1 neutral textures
+  // (flat normal, roughness and AO factor 1), so every material keeps the same shape and shader.
+  const lite = () => !!(VG.Game && VG.Game.settings && VG.Game.settings.lite);
+  function flat(rgb, repeat) {
+    const t = new THREE.DataTexture(new Uint8Array([rgb[0], rgb[1], rgb[2], 255]), 1, 1, THREE.RGBAFormat);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true;
+    if (Array.isArray(repeat)) t.repeat.set(repeat[0], repeat[1]); else t.repeat.set(repeat, repeat);
+    return t;
+  }
+
   function pbr(set, repeat) {
     if (repeat == null) repeat = 1;
-    const key = set + '|' + repeat;
+    const lo = lite();
+    const key = set + '|' + repeat + (lo ? '|lite' : '');
     if (pbrCache[key]) return pbrCache[key];
     const dir = 'assets/pbr/' + set + '/';
-    const out = {
+    const out = lo ? {
+      map: tex(dir + 'diff.jpg', true, repeat),
+      normalMap: flat([128, 128, 255], repeat),
+      roughnessMap: flat([255, 255, 255], repeat),
+      aoMap: hasAO(set) ? flat([255, 255, 255], repeat) : null,
+    } : {
       map: tex(dir + 'diff.jpg', true, repeat),
       normalMap: tex(dir + 'nor_gl.jpg', false, repeat),
       roughnessMap: tex(dir + 'rough.jpg', false, repeat),
