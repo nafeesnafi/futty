@@ -21,10 +21,10 @@
     { name: 'Medium', pr: 1.25, post: true, shadowSize: 2048, shadowFollow: false, shadowExtent: 64, pcss: false, reflect: false,
       msaa: 2, aoSamples: 7, aoStr: 1.3, bloomHalf: false, fog: true, shafts: true, shaftSamples: 20, ae: true, mb: 0, sharpen: 0,
       sss: true, caustics: true, detail: false, aoBilateral: false, vol: false, volSteps: 0, volDiv: 0, volFar: 0, bloomMips: 0, lensDirt: false, aerial: true, ssr: 0, ssrDiv: 0 },
-    { name: 'High', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 56, pcss: false, reflect: true,
+    { name: 'High', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 64, pcss: false, reflect: true,
       msaa: 4, aoSamples: 12, aoStr: 1.6, bloomHalf: false, fog: true, shafts: true, shaftSamples: 28, ae: true, mb: 8, sharpen: 0.18,
       sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 8, volDiv: 4, volFar: 56, bloomMips: 4, lensDirt: false, aerial: true, ssr: 12, ssrDiv: 2 },
-    { name: 'Ultra', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 44, pcss: true, reflect: true,
+    { name: 'Ultra', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 60, pcss: true, reflect: true,
       msaa: 4, aoSamples: 16, aoStr: 1.7, bloomHalf: true, fog: true, shafts: true, shaftSamples: 40, ae: true, mb: 12, sharpen: 0.26,
       sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 16, volDiv: 2, volFar: 64, bloomMips: 5, lensDirt: true, aerial: true, ssr: 16, ssrDiv: 2 },
   ];
@@ -166,12 +166,12 @@
 
   // ---- PCSS: replaces three's 17-tap PCF in getShadow() (only reached when shadowMap.type = PCFShadowMap,
   // which only Ultra uses). Blocker search -> penumbra from receiver/blocker depth gap -> wide or tight PCF.
-  // Tuned for the Ultra frustum (88 m wide, ~260 m deep): a sun disc ~1 degree across.
+  // Tuned for the Ultra frustum (120 m wide, ~260 m deep): a sun disc ~1 degree across.
   const PCSS_FN = `
-    #define PCSS_K 0.05
-    #define PCSS_SEARCH 0.0035
+    #define PCSS_K 0.037
+    #define PCSS_SEARCH 0.0026
     #define PCSS_MIN 0.00028
-    #define PCSS_MAX 0.0035
+    #define PCSS_MAX 0.0026
     float pcssIGN(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
     vec2 pcssVogel(float i, float n, float phi) { float r = sqrt((i + 0.5) / n); float t = i * 2.39996323 + phi; return r * vec2(cos(t), sin(t)); }
     float PCSS(sampler2D sm, vec4 sc) {
