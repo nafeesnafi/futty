@@ -200,8 +200,8 @@
     const s = v.spec, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
     const r = s.wid * 0.5, off = Math.max(0, s.len / 2 - r), KS = discs(s);
     let worst = 0;
-    for (const k of KS) {
-      const cx = v.pos.x + fx * off * k, cz = v.pos.z + fz * off * k;
+    for (let ki = 0; ki < KS.length; ki++) {
+      const k = KS[ki], cx = v.pos.x + fx * off * k, cz = v.pos.z + fz * off * k;
       const list = env.boxes ? env.boxes(cx - r, cz - r, cx + r, cz + r) : tmpHits;
       for (let i = 0; i < list.length; i++) {
         const b = list[i];
@@ -209,7 +209,7 @@
         // curbs and steps are driven over; things above the roof are passed under
         if (b.y1 < v.pos.y + 0.45 || b.y0 > v.pos.y + s.hgt) continue;
         const nx = clamp(cx, b.x0, b.x1), nz = clamp(cz, b.z0, b.z1);
-        let dx = cx - nx, dz = cz - nz, d = Math.hypot(dx, dz);
+        let dx = cx - nx, dz = cz - nz, d = Math.sqrt(dx * dx + dz * dz); // (no Math.hypot call in this hot loop)
         if (d >= r) continue;
         if (d < 1e-4) { // centre inside the box: push out the short way
           const ex = Math.min(cx - b.x0, b.x1 - cx), ez = Math.min(cz - b.z0, b.z1 - cz);
@@ -225,18 +225,20 @@
       }
     }
     // other vehicles: three discs each along the length (push this one out, share the momentum by mass)
-    const vs = env.vehicles;
+    // (the cheap distance test comes first: this runs for every pair of moving and nearby vehicles each frame)
+    const vs = env.vehicles, halfLen = s.len / 2 + 0.5;
     if (vs) for (let j = 0; j < vs.length; j++) {
       const o = vs[j];
       if (o === v || o.removed || o.ghost) continue;
-      const os = o.spec, or = os.wid * 0.5, reach = s.len / 2 + os.len / 2 + 0.5, OK = discs(os);
-      const ddx = v.pos.x - o.pos.x, ddz = v.pos.z - o.pos.z;
+      const os = o.spec, ddx = v.pos.x - o.pos.x, ddz = v.pos.z - o.pos.z, reach = halfLen + os.len / 2;
       if (ddx * ddx + ddz * ddz > reach * reach || Math.abs(v.pos.y - o.pos.y) > Math.max(s.hgt, os.hgt)) continue;
+      const or = os.wid * 0.5, OK = discs(os);
       const ofx = -Math.sin(o.yaw), ofz = -Math.cos(o.yaw), ooff = Math.max(0, os.len / 2 - or);
       let bx = 0, bz = 0, bd = 0;
-      for (const k of KS) for (const q of OK) {
+      for (let ki = 0; ki < KS.length; ki++) for (let qi = 0; qi < OK.length; qi++) {
+        const k = KS[ki], q = OK[qi];
         const ax = v.pos.x + fx * off * k, az = v.pos.z + fz * off * k, cx = o.pos.x + ofx * ooff * q, cz = o.pos.z + ofz * ooff * q;
-        const dx = ax - cx, dz = az - cz, d = Math.hypot(dx, dz), pen = r + or - d;
+        const dx = ax - cx, dz = az - cz, d = Math.sqrt(dx * dx + dz * dz), pen = r + or - d;
         if (pen > bd && d > 1e-4) { bd = pen; bx = dx / d; bz = dz / d; }
       }
       if (bd <= 0) continue;
@@ -1296,6 +1298,18 @@
     return { body: scGeo(B), glass: null, lights: L.p.length ? scGeo(L) : null, decal: D.p.length ? scGeo(D) : null, decalMat: 'art', rider: lcRiderGeo(ride, hi), wheels, mat: SC_CFG[kind].mat, morph: false };
   }
   const scCache = {};
+  // Every supercar palette's design, built at the start (behind the loading banner): traffic spawns them in any
+  // palette, and a design is 5-15 ms of geometry in node (several times that on a phone) in the frame the car
+  // first appears.
+  function warmDesigns(gfx) {
+    for (const kind in SC_PAL) {
+      if (!KINDS[kind] || !KINDS[kind].supercar) continue;
+      for (let i = 0; i < SC_PAL[kind].length; i++) {
+        const key = kind + ':' + i + ':' + (gfx >= 1 ? 1 : 0);
+        if (!scCache[key]) scCache[key] = scDesign(kind, i, gfx);
+      }
+    }
+  }
   function scBuild(kind, seed) {
     const gfx = world && world.gfx != null ? world.gfx : 2, n = SC_PAL[kind].length;
     const key = kind + ':' + (seed % n) + ':' + (gfx >= 1 ? 1 : 0);
@@ -1883,15 +1897,18 @@
       }
       buildGhats(w.scene);
       wakeInit(w.scene);
+      VG.safe('vehicle-designs', () => warmDesigns(w.gfx != null ? w.gfx : 2));
       seaNet = null; traffic.length = 0;
       const cap = BOAT_CAP[Math.max(0, Math.min(3, +VG.Game.settings.gfx || 0))];
       for (let i = 0; i < cap; i++) VG.safe('boat-traffic', () => spawnBoatTraffic(true));
       // show vehicles on the radar
       I.radarExtra = (I.radarExtra || []).filter(f => !f.vehicles);
       const dots = (c, G, k) => {
+        const p = G.driving ? G.driving.pos : G.player.pos, reach = 150 / k; // the minimap shows 100 / k metres to the rim
         for (const v of V.list) {
           if (v === G.driving) continue;
           const x = v.pos.x, z = v.pos.z;
+          if (Math.abs(x - p.x) > reach || Math.abs(z - p.z) > reach) continue;
           if (v.spec.boat) { // a little hull pointing the way it faces
             const sz = (v.spec.ship ? 7 : 5) / k, fx = -Math.sin(v.yaw) * sz, fz = -Math.cos(v.yaw) * sz, rx = -fz * 0.45, rz = fx * 0.45;
             c.fillStyle = '#7fd0ff'; c.beginPath(); c.moveTo(x + fx, z + fz); c.lineTo(x - fx + rx, z - fz + rz); c.lineTo(x - fx - rx, z - fz - rz); c.closePath(); c.fill();
@@ -1928,11 +1945,11 @@
       for (let li = 0; li < V.list.length; li++) {
         const v = V.list[li];
         // simulate vehicles that are moving or afloat; parked cars sleep
-        const near = Math.hypot(v.pos.x - cam.x, v.pos.z - cam.z);
+        const ndx = v.pos.x - cam.x, ndz = v.pos.z - cam.z, near = Math.sqrt(ndx * ndx + ndz * ndz); // (Math.hypot is a slow call)
         v.group.visible = near < (v.spec.ship ? 1800 : v.spec.boat ? 800 : 600);
         if (v.boatAI && v !== G.driving) { VG.safe('boat-ai', () => boatAITick(v, dt, near)); continue; }
         // a moored boat that nobody touched only bobs on the swell (close by), no full step
-        if (v.spec.boat && v !== G.driving && !v.driver && Math.hypot(v.vx, v.vz) < 0.05 && !v.knock) {
+        if (v.spec.boat && v !== G.driving && !v.driver && v.vx * v.vx + v.vz * v.vz < 0.0025 && !v.knock) {
           if (near < 260 && v.group.visible) { envo = envo || env(); floatOn(v, dt, envo); place(v); }
           continue;
         }
@@ -1947,7 +1964,7 @@
             v.vx += (fx * along * 0.85 - v.vx) * k; v.vz += (fz * along * 0.85 - v.vz) * k; v.asleep = false;
           }
         }
-        const moving = Math.hypot(v.vx, v.vz) > 0.05 || !v.onGround || (v.spec.boat && near < 400);
+        const moving = v.vx * v.vx + v.vz * v.vz > 0.0025 || !v.onGround || (v.spec.boat && near < 400);
         if (moving && near < 700) {
           if (v.park) { VG.Phys.remove(v.park); v.park = null; }
           v.update(dt, {});

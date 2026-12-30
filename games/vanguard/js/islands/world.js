@@ -74,7 +74,8 @@
 
   function shapeR(isl, ang) {
     let k = 1;
-    for (const [n, a, ph] of isl.harm) k += a * Math.sin(n * ang + ph);
+    const hm = isl.harm;
+    for (let i = 0; i < hm.length; i++) { const h = hm[i]; k += h[1] * Math.sin(h[0] * ang + h[2]); }
     return isl.R * k;
   }
   // terrain of one island without pads (flattened areas); null if far away
@@ -97,8 +98,12 @@
   }
   // flattened areas: {x, z, r} circles or {x0, z0, x1, z1} rectangles, y = height, b = blend width (m)
   function padWeight(pd, x, z) {
-    if (pd.r) return 1 - sstep(pd.r, pd.r + pd.b, Math.hypot(x - pd.x, z - pd.z));
+    if (pd.r) {
+      const e = pd.r + pd.b; if (x - pd.x >= e || pd.x - x >= e || z - pd.z >= e || pd.z - z >= e) return 0; // outside the blend: 1 - sstep(..) = 0
+      return 1 - sstep(pd.r, e, Math.hypot(x - pd.x, z - pd.z));
+    }
     const ox = Math.max(pd.x0 - x, 0, x - pd.x1), oz = Math.max(pd.z0 - z, 0, z - pd.z1);
+    if (ox >= pd.b || oz >= pd.b) return 0;
     return 1 - sstep(0, pd.b, Math.hypot(ox, oz));
   }
   function islandHeight(isl, x, z) {
@@ -181,9 +186,10 @@
     return [(along - br.a) / (br.b - br.a), across - br.c];
   }
   function deckY(br, t) { return lerp(br.yA, br.yB, t) + br.rise * Math.sin(Math.PI * clamp(t, 0, 1)); }
-  function deckAt(x, z) {
-    for (const br of BRIDGES) {
-      const [t, u] = bridgeLocal(br, x, z);
+  function deckAt(x, z) { // (bridgeLocal inlined: no array per bridge per call, this runs hundreds of times a frame)
+    for (let i = 0; i < BRIDGES.length; i++) {
+      const br = BRIDGES[i], x1 = br.axis === 'x';
+      const t = ((x1 ? x : z) - br.a) / (br.b - br.a), u = (x1 ? z : x) - br.c;
       if (t >= 0 && t <= 1 && Math.abs(u) <= br.w / 2) return deckY(br, t);
     }
     return null;
@@ -469,22 +475,38 @@
     m.userData.isTerrain = true;
     return (terrainMats[lite] = m);
   }
-  function buildChunk(cx, cz, seg) {
-    const x0 = cx * CH, z0 = cz * CH, step = CH / seg, n = seg + 1;
-    const skirt = 4 * seg + 1, count = n * n + skirt * 2;
-    const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), tin = new Float32Array(count * 3), spl = new Float32Array(count * 4);
+  // A chunk is built in steps so that driving into new ground never stalls a frame: chunkJob() sets it up,
+  // chunkRows() fills vertex rows until a time limit (a fine chunk is ~20k height samples), chunkMesh() makes the
+  // mesh. buildChunk() does all three at once.
+  function buildChunk(cx, cz, seg) { const J = chunkJob(cx, cz, seg); chunkRows(J, Infinity); return chunkMesh(J); }
+  function chunkJob(cx, cz, seg) {
+    const n = seg + 1, skirt = 4 * seg + 1, count = n * n + skirt * 2;
+    return { cx, cz, seg, x0: cx * CH, z0: cz * CH, step: CH / seg, n, row: 0,
+      pos: new Float32Array(count * 3), nor: new Float32Array(count * 3), tin: new Float32Array(count * 3), spl: new Float32Array(count * 4) };
+  }
+  function chunkRows(J, until) { // true when every row is done
+    const x0 = J.x0, z0 = J.z0, step = J.step, n = J.n, pos = J.pos, nor = J.nor, tin = J.tin, spl = J.spl;
     const e = 1.5;
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const k = j * n + i, x = x0 + i * step, z = z0 + j * step, h = heightAt(x, z);
-      pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
-      const hx = heightAt(x + e, z) - heightAt(x - e, z), hz = heightAt(x, z + e) - heightAt(x, z - e);
-      const nl = Math.hypot(hx, 2 * e, hz);
-      nor[k * 3] = -hx / nl; nor[k * 3 + 1] = 2 * e / nl; nor[k * 3 + 2] = -hz / nl;
-      const L = groundLayers(x, z, h, tmpL);
-      tintAt(x, z, L.lush, tmpT);
-      tin[k * 3] = tmpT[0]; tin[k * 3 + 1] = tmpT[1]; tin[k * 3 + 2] = tmpT[2];
-      spl[k * 4] = L.pave; spl[k * 4 + 1] = L.mud; spl[k * 4 + 2] = L.sand; spl[k * 4 + 3] = L.lush;
+    while (J.row < n) {
+      const j = J.row;
+      for (let i = 0; i < n; i++) {
+        const k = j * n + i, x = x0 + i * step, z = z0 + j * step, h = heightAt(x, z);
+        pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
+        const hx = heightAt(x + e, z) - heightAt(x - e, z), hz = heightAt(x, z + e) - heightAt(x, z - e);
+        const nl = Math.hypot(hx, 2 * e, hz);
+        nor[k * 3] = -hx / nl; nor[k * 3 + 1] = 2 * e / nl; nor[k * 3 + 2] = -hz / nl;
+        const L = groundLayers(x, z, h, tmpL);
+        tintAt(x, z, L.lush, tmpT);
+        tin[k * 3] = tmpT[0]; tin[k * 3 + 1] = tmpT[1]; tin[k * 3 + 2] = tmpT[2];
+        spl[k * 4] = L.pave; spl[k * 4 + 1] = L.mud; spl[k * 4 + 2] = L.sand; spl[k * 4 + 3] = L.lush;
+      }
+      J.row++;
+      if (until !== Infinity && performance.now() >= until) break;
     }
+    return J.row >= n;
+  }
+  function chunkMesh(J) {
+    const seg = J.seg, n = J.n, pos = J.pos, nor = J.nor, tin = J.tin, spl = J.spl;
     const idx = [];
     for (let j = 0; j < seg; j++) for (let i = 0; i < seg; i++) {
       const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
@@ -532,23 +554,36 @@
     }
     return out;
   }
-  function updateTerrain(cam, budget) {
+  // maxChunks: how many chunks may be finished this call; ms: time for building (Infinity at the start). A chunk
+  // that doesn't fit carries on next frame (W.job); its coarse version (or the fine one) shows meanwhile.
+  function updateTerrain(cam, maxChunks, ms) {
     const view = VIEW[W.gfx] || 900;
     let built = 0;
-    const wants = [];
+    const wants = W.wants || (W.wants = []);
+    wants.length = 0;
     for (const c of W.chunks) {
-      const d = Math.max(0, Math.hypot(cam.x - c.x, cam.z - c.z) - CH * 0.7);
+      const cdx = cam.x - c.x, cdz = cam.z - c.z, d = Math.max(0, Math.sqrt(cdx * cdx + cdz * cdz) - CH * 0.7);
       let want = d > view ? -1 : d < NEAR ? 0 : d < NEAR_OUT && c.showing === 0 ? 0 : 1;
       if (W.gfx === 0 && want === 0 && d > 150) want = 1;
       c.d = d; c.want = want;
       if (want >= 0 && !c.lod[want]) wants.push(c);
     }
-    wants.sort((a, b) => a.d - b.d);
-    for (const c of wants) {
-      if (built >= budget) break;
-      const seg = c.want === 0 ? (W.gfx === 0 ? 32 : 64) : 16;
-      const m = buildChunk(c.cx, c.cz, seg); m.visible = false; m.updateMatrix();
-      W.group.add(m); c.lod[c.want] = m; built++;
+    if (wants.length > 1) wants.sort((a, b) => a.d - b.d);
+    const until = ms === undefined || ms === Infinity ? Infinity : performance.now() + ms;
+    // the chunk being built: keep at it while it's still wanted, else drop it
+    let job = W.job;
+    if (job && (job.c.want !== job.want || job.c.lod[job.want])) job = W.job = null;
+    for (let w = 0; built < maxChunks && (job || w < wants.length); ) {
+      if (!job) {
+        const c = wants[w++];
+        if (c.lod[c.want]) continue;
+        job = W.job = { c, want: c.want, J: chunkJob(c.cx, c.cz, c.want === 0 ? (W.gfx === 0 ? 32 : 64) : 16) };
+      }
+      if (!chunkRows(job.J, until)) break; // out of time: next frame
+      const m = chunkMesh(job.J); m.visible = false; m.updateMatrix();
+      W.group.add(m); job.c.lod[job.want] = m; built++;
+      job = W.job = null;
+      if (performance.now() >= until) break;
     }
     for (const c of W.chunks) {
       let show = c.want;
@@ -1416,21 +1451,39 @@
     W.uses.push(item);
     return () => { const i = W ? W.uses.indexOf(item) : -1; if (i >= 0) W.uses.splice(i, 1); };
   };
-  function updateUse(G) {
-    const p = G.player, hint = $('useHint'), btn = $('tUse');
+  // The search walks every prompt in the world (vehicles, doors, shops, activities: hundreds), so it runs at
+  // ~15 Hz and on the frame the use key is pressed (the action always uses a fresh result); prompts at a fixed
+  // spot are tested by distance before their ok().
+  function findUse(G) {
+    const p = G.player;
     let best = null, bd = 1e9;
     if (p.alive && !G.driving && !G.cinematic) {
-      const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
-      for (const it of W.uses) {
-        if (it.ok && !it.ok()) continue;
-        const at = it.at ? it.at() : [it.x, it.y, it.z];
-        const dx = at[0] - p.pos.x, dz = at[2] - p.pos.z, d = Math.hypot(dx, dz);
-        if (d > (it.r || 2.5) || Math.abs(at[1] - (p.pos.y + 1)) > (it.h || 2.4)) continue;
+      const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), px = p.pos.x, py = p.pos.y + 1, pz = p.pos.z;
+      for (let i = 0; i < W.uses.length; i++) {
+        const it = W.uses[i], r = it.r || 2.5;
+        let ax, ay, az;
+        if (it.at) {
+          if (it.ok && !it.ok()) continue;
+          const at = it.at(); ax = at[0]; ay = at[1]; az = at[2];
+        } else {
+          ax = it.x; ay = it.y; az = it.z;
+          if (Math.abs(ax - px) > r || Math.abs(az - pz) > r) continue;
+          if (it.ok && !it.ok()) continue;
+        }
+        const dx = ax - px, dz = az - pz, d = Math.sqrt(dx * dx + dz * dz);
+        if (d > r || Math.abs(ay - py) > (it.h || 2.4)) continue;
         const facing = d < 1.2 ? 1 : (dx * fx + dz * fz) / d;
         const score = d - facing * 1.5;
         if (facing > -0.2 && score < bd) { bd = score; best = it; }
       }
     }
+    return best;
+  }
+  function updateUse(G) {
+    const p = G.player, hint = $('useHint'), btn = $('tUse');
+    const press = !!G.input.pressed.KeyE;
+    if (press || !(--W.useN > 0)) { W.useN = 4; W.useBest = findUse(G); }
+    const best = W.useBest;
     const key = G.touch ? 'USE' : G.keyLabel('use');
     const label = G.driving ? (W.driveHint || '').replace('{use}', key) : best ? `[${key}] ${best.label}` : '';
     if (hint && hint.textContent !== label) hint.textContent = label;
@@ -1452,6 +1505,8 @@
   I.panel = { place: '', speed: '', radio: '', bar: -1 };
   let lastPanel = '';
   function updatePanel(G) {
+    if (--W.panelN > 0) return; // 10 Hz: the place name needs islandAt() (terrain of every island) and the zones
+    W.panelN = 6;
     const p = G.player, at = G.driving ? G.driving.pos : p.pos, isl = islandAt(at.x, at.z);
     let place = isl ? `${isl.bn} · ${isl.name.toUpperCase()}` : 'বঙ্গোপসাগর · BAY OF BENGAL';
     for (const z of ZONES) if (z.kind !== z.island && Math.hypot(z.x - at.x, z.z - at.z) < z.r + 15) { place = `${z.bn} · ${z.name.toUpperCase()}`; break; }
@@ -1559,6 +1614,114 @@
     if (sky.sun && sky.sun.shadow && gfx >= 1) { sky.sun.shadow.bias = -0.0004; sky.sun.shadow.normalBias = 0.03; }
   }
 
+  // ---------- matrices: dirty-checked update (CPU) ----------
+  // three.js recomputes every object's local and world matrix on every render (the scene's own auto-updated matrix
+  // forces the whole tree). Islands holds ~3500 objects and most of them (parked vehicles, props, signs, markers)
+  // don't move, so its scene gets a dirty-checked update instead:
+  //   1. a flat list of the tree's objects is checked for changed position / rotation / scale; a changed one gets
+  //      updateMatrix(), as three.js would. Added objects join the list on the next update; after removals the list
+  //      is rebuilt now and then (a removed object left in it is harmless meanwhile);
+  //   2. objects whose world matrix needs an update (changed, added, or updateMatrix() called by game code) mark
+  //      their ancestors, and a walk that only enters marked branches recomputes them and everything below them;
+  //   3. objects with their own updateMatrixWorld (cameras, skinned meshes) get three.js's update for their
+  //      subtree every frame.
+  // (three.js does all of it for every object every frame; while driving, getWorldPosition() calls even re-flag the
+  // scene itself, which forces the whole tree)
+  // The results are the same as three.js's (test/islands-cpu-budget.test.js compares every matrix each frame).
+  const O3 = THREE.Object3D.prototype, baseUMW = O3.updateMatrixWorld;
+  const mxAdded = []; let mxRemoved = 0, mxOverflow = false;
+  for (const k of ['add', 'remove', 'clear', 'removeFromParent']) {
+    const f = O3[k];
+    if (typeof f !== 'function' || f._mx) continue;
+    const w = k === 'add'
+      ? function () { for (let i = 0; i < arguments.length; i++) if (arguments[i] !== this) mxAdded.push(arguments[i]); if (mxAdded.length > 4000) { mxAdded.length = 0; mxOverflow = true; } return f.apply(this, arguments); }
+      : function () { mxRemoved++; return f.apply(this, arguments); };
+    w._mx = true; O3[k] = w;
+  }
+  function mxRec(o) {
+    return o._mxr || (o._mxr = { o, p: o.position, q: o.quaternion, k: o.scale, s: new Float64Array(10).fill(NaN), stamp: 0 });
+  }
+  function mxCollect(st, o) {
+    const c = o.children;
+    for (let i = 0, n = c.length; i < n; i++) {
+      const ch = c[i], r = mxRec(ch);
+      // new in the tree, back in it, or under another parent: its world matrix (and its subtree's) is recomputed
+      if (r.parent !== o || r.lg !== st.lg - 1) ch.matrixWorldNeedsUpdate = true;
+      r.parent = o; r.lg = st.lg;
+      if (ch.updateMatrixWorld !== baseUMW) { st.customs.push(ch); continue; } // three.js updates its subtree
+      st.recs.push(r);
+      mxCollect(st, ch);
+    }
+  }
+  function mxAddTree(st, o) { // o was just added (or moved): it and its subtree join the list, its world is recomputed
+    const r = mxRec(o);
+    o.matrixWorldNeedsUpdate = true; r.parent = o.parent;
+    const custom = o.updateMatrixWorld !== baseUMW;
+    if (r.lg !== st.lg) { r.lg = st.lg; (custom ? st.customs : st.recs).push(custom ? o : r); }
+    if (custom) return;
+    const c = o.children;
+    for (let i = 0, n = c.length; i < n; i++) mxAddTree(st, c[i]);
+  }
+  function mxMark(o, stamp) { // o and its ancestors lie on a branch that needs the walk
+    while (o) { const r = o._mxr; if (!r || r.stamp === stamp) return; r.stamp = stamp; o = o.parent; }
+  }
+  // the flag can come from getWorldPosition() & co. (updateWorldMatrix() recomposes every ancestor, the scene too,
+  // which would force the whole tree): with an unchanged transform, recompose and keep the flag only when the
+  // world matrix really differs
+  const mxTmp = new THREE.Matrix4();
+  function mxSameWorld(o) {
+    o.updateMatrix();
+    if (o.parent === null) mxTmp.copy(o.matrix); else mxTmp.multiplyMatrices(o.parent.matrixWorld, o.matrix);
+    const a = mxTmp.elements, b = o.matrixWorld.elements;
+    for (let i = 0; i < 16; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function mxWalk(o, force, stamp) {
+    if (force || o.matrixWorldNeedsUpdate) {
+      if (o.parent === null) o.matrixWorld.copy(o.matrix); else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix);
+      o.matrixWorldNeedsUpdate = false; force = true;
+    }
+    const c = o.children;
+    for (let i = 0, n = c.length; i < n; i++) {
+      const ch = c[i], r = ch._mxr;
+      if (ch.updateMatrixWorld !== baseUMW) { if (force || ch.matrixWorldNeedsUpdate) { ch.updateMatrixWorld(true); if (r) r.done = stamp; } continue; }
+      if (force || (r && r.stamp === stamp && ch.matrixWorldAutoUpdate === true)) mxWalk(ch, force, stamp);
+    }
+  }
+  function dirtyUpdate(force) { // this = the scene
+    const st = this._mx || (this._mx = { recs: [], customs: [], stamp: 0, lg: 0, removed: -1, built: -1e9 });
+    const full = !!force;
+    if (st.removed === -1 || mxOverflow || (st.removed !== mxRemoved && st.stamp - st.built > 120)) {
+      // the first update, or removals since the last list (every ~2 s at most): a new list
+      st.removed = mxRemoved; st.built = st.stamp; mxOverflow = false; mxAdded.length = 0;
+      st.recs.length = 0; st.customs.length = 0; st.lg++;
+      st.recs.push(mxRec(this)); mxCollect(st, this); st.rebuilds = (st.rebuilds || 0) + 1;
+    } else if (mxAdded.length) {
+      for (let i = 0; i < mxAdded.length; i++) {
+        const o = mxAdded[i];
+        let top = o; while (top.parent) top = top.parent;
+        if (top === this) mxAddTree(st, o); // (added to something not in this scene: joins with its parent later)
+      }
+      mxAdded.length = 0;
+    }
+    const stamp = ++st.stamp, recs = st.recs;
+    for (let i = 0, n = recs.length; i < n; i++) {
+      const r = recs[i], o = r.o;
+      if (o.matrixAutoUpdate) {
+        const p = r.p, q = r.q, k = r.k, s = r.s;
+        if (s[0] !== p.x || s[1] !== p.y || s[2] !== p.z || s[3] !== q._x || s[4] !== q._y || s[5] !== q._z || s[6] !== q._w || s[7] !== k.x || s[8] !== k.y || s[9] !== k.z) {
+          s[0] = p.x; s[1] = p.y; s[2] = p.z; s[3] = q._x; s[4] = q._y; s[5] = q._z; s[6] = q._w; s[7] = k.x; s[8] = k.y; s[9] = k.z;
+          o.updateMatrix();
+        } else if (o.matrixWorldNeedsUpdate && mxSameWorld(o)) o.matrixWorldNeedsUpdate = false;
+      }
+      if (o.matrixWorldNeedsUpdate) mxMark(o, stamp);
+    }
+    if (full || recs[0].stamp === stamp) mxWalk(this, full, stamp);
+    for (let i = 0, cs = st.customs, n = cs.length; i < n; i++) { const c = cs[i]; if (c._mxr.done !== stamp && c.matrixWorldAutoUpdate === true) c.updateMatrixWorld(c.matrixWorldNeedsUpdate); }
+  }
+  I.dirtyMatrices = (scene) => { scene.updateMatrixWorld = dirtyUpdate; return scene; };
+  I._baseMatrices = baseUMW;
+
   // ---------- mode start / stop ----------
   I.start = function () {
     const G = VG.Game;
@@ -1585,7 +1748,7 @@
     G.buildCore();
     if (!G.player) G.player = new VG.Player(G);
     const gfx = +G.settings.gfx || 0;
-    const scene = G.scene = new THREE.Scene();
+    const scene = G.scene = I.dirtyMatrices(new THREE.Scene());
     P.reset();
     P.groundAt = (x, z, y) => Math.max(groundAt(x, z, y), -1.35); // deep water: you tread water at the surface
     P.surfaceAt = (x, z, y) => Math.max(groundAt(x, z, y), I.SEA);
@@ -1671,12 +1834,12 @@
     if (!I.active || G.mode !== 'islands' || !W) return;
     W.t += dt;
     const cam = G.camera.position;
-    updateTerrain(cam, 3);
+    updateTerrain(cam, 3, 2); // at most ~2 ms of terrain building a frame
     W.sea.update(dt, cam);
     surfU.uT.value = W.t;
     const view = VIEW[W.gfx] || 900;
     for (const t of W.trees) { // far cells: low-detail palms and trees; shrubs only near
-      const d = Math.hypot(t.isl.x - cam.x, t.isl.z - cam.z);
+      const tdx = t.isl.x - cam.x, tdz = t.isl.z - cam.z, d = Math.sqrt(tdx * tdx + tdz * tdz);
       t.mesh.visible = d < (t.type === 'shrub' ? 480 : t.isl.R * 1.3 + view * 0.8);
       if (t.lo) { const g = d > 400 ? t.lo : t.hi; if (t.mesh.geometry !== g) t.mesh.geometry = g; }
     }

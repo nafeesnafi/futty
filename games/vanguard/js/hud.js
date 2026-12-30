@@ -8,7 +8,7 @@
   const HEAD_SVG = '<svg viewBox="0 0 16 16"><circle cx="8" cy="7" r="5" fill="none" stroke="#ff4b3e" stroke-width="1.6"/><path d="M8 0v4M8 10v6M0 7h4M12 7h4" stroke="#ff4b3e" stroke-width="1.6"/></svg>';
 
   H.init = function (g) {
-    game = g; last = {};
+    game = g; last = {}; H._compH = NaN;
     el = {};
     for (const id of ['hud', 'blood', 'vignette', 'dmgDirs', 'scope', 'breath', 'uavTag', 'sbYou', 'sbLead', 'sbYouLbl', 'sbLeadLbl', 'timer', 'goal',
       'killfeed', 'crosshair', 'hitmarker', 'aimName', 'banner', 'bannerMain', 'bannerSub', 'popups', 'hint', 'ksUav', 'ksAir', 'streakFill', 'streakNum',
@@ -212,8 +212,8 @@
     const s = p.streak;
     el.streakFill.style.width = Math.min(100, s / 5 * 100) + '%';
     set('streak', s, (v) => { el.streakNum.textContent = `STREAK ${v}`; });
-    el.ksUav.className = 'streakRow' + (g.uavReady ? ' ready' : g.uavT > 0 ? ' active' : '');
-    el.ksAir.className = 'streakRow' + (g.airReady ? ' ready' : g.airPending ? ' active' : '');
+    set('ksUav', g.uavReady ? ' ready' : g.uavT > 0 ? ' active' : '', (v) => { el.ksUav.className = 'streakRow' + v; });
+    set('ksAir', g.airReady ? ' ready' : g.airPending ? ' active' : '', (v) => { el.ksAir.className = 'streakRow' + v; });
     el.uavTag.classList.toggle('on', g.uavT > 0);
 
     // score / timer
@@ -284,8 +284,15 @@
 
   function drawCompass(now) {
     const c = compCtx, W = 460, Hh = 38, g = game, p = g.player;
-    c.clearRect(0, 0, W, Hh);
     const heading = ((-p.yaw * 180 / Math.PI) % 360 + 360) % 360;
+    if ((H._f = (H._f || 0) + 1) % 15 === 0 && g.showFps) el.fps.textContent = Math.round(g.fps) + ' FPS';
+    if (!g.showFps && el.fps.textContent) el.fps.textContent = '';
+    // ~100 canvas calls: drawn again only when the heading moved (0.05 deg) or an enemy fire marker is showing
+    let firing = false;
+    for (const e of g.actors) if (blipVisible(e, now) === 1) { firing = true; break; }
+    if (!firing && !H._compFire && Math.abs(heading - H._compH) < 0.05) return;
+    H._compH = heading; H._compFire = firing;
+    c.clearRect(0, 0, W, Hh);
     const pxPerDeg = W / 180;
     const grd = c.createLinearGradient(0, 0, W, 0);
     grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(0.15, 'rgba(0,0,0,.45)'); grd.addColorStop(0.85, 'rgba(0,0,0,.45)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
@@ -319,7 +326,5 @@
     }
     c.globalAlpha = 1;
     c.fillStyle = '#ffcc4d'; c.fillRect(W / 2 - 1, 2, 2, 6);
-    if ((H._f = (H._f || 0) + 1) % 15 === 0 && g.showFps) el.fps.textContent = Math.round(g.fps) + ' FPS';
-    if (!g.showFps) el.fps.textContent = '';
   }
 })();

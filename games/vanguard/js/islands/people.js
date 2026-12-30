@@ -714,7 +714,7 @@ void pRig(inout vec3 p, inout vec3 n) {
     };
     const mid = mkIM(gfx > 0, 'isLifePed', gfx === 0), far = mkIM(false, 'isLifePedFar', true); // far: the lighter superset
     const near = new Map(); // ped id -> person
-    const C = { near, mid, far, built: 0, nearN: lite ? P.NEAR_LITE : P.NEAR[gfx], nearD: lite ? P.NEAR_D_LITE : P.NEAR_D[gfx], midD: P.MID_D[gfx], last: 0, list: [] };
+    const C = { near, mid, far, built: 0, nearN: lite ? P.NEAR_LITE : P.NEAR[gfx], nearD: lite ? P.NEAR_D_LITE : P.NEAR_D[gfx], midD: P.MID_D[gfx], last: 0, list: [], warmQ: [], warmOn: false, gone: false };
     const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
     const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
     function lookOf(pd) {
@@ -736,6 +736,10 @@ void pRig(inout vec3 p, inout vec3 n) {
       return 'idle';
     }
     function release(id) { const per = near.get(id); if (!per) return; per.dispose(); near.delete(id); }
+    function warmIdle(deadline) {
+      C.warmOn = false;
+      while (C.warmQ.length && !C.gone && (!deadline || deadline.timeRemaining() > 6)) { const L = C.warmQ.shift(); if (!GEO.has(L.key)) geoFor(L); }
+    }
     C.draw = function (peds, cam, view) {
       const t = now(), dt = C.last ? clamp(t - C.last, 0, 0.1) : 0; C.last = t;
       const list = C.list; list.length = 0;
@@ -753,13 +757,31 @@ void pRig(inout vec3 p, inout vec3 n) {
         list.push({ pd, L, x, z, d, sp });
       }
       list.sort((a, b) => a.d - b.d);
-      // near set: the closest N within range (a little hysteresis), at most 2 new models a frame
+      // near set: the closest N within range (a little hysteresis), at most 2 new models a frame, and at most one
+      // new body shape every third frame (a shape is ~1-3 ms of geometry in node, several times that on a phone;
+      // until then the person is drawn instanced)
       const want = new Set();
       let builds = 0;
+      if (C.geoCool > 0) C.geoCool--;
+      // shapes of people walking towards the near range are built ahead in the browser's idle time after a frame
+      // (requestIdleCallback), so that they are mostly ready when the person gets close
+      C.warmQ.length = 0;
+      for (let i = 0; i < list.length && i < C.nearN + 4; i++) {
+        const e = list[i];
+        if (e.d > C.nearD + 18) break;
+        if (!near.has(e.pd.id) && !GEO.has(e.L.key) && C.warmQ.indexOf(e.L) < 0) C.warmQ.push(e.L);
+      }
+      if (C.warmQ.length && !C.warmOn && root.requestIdleCallback) { C.warmOn = true; root.requestIdleCallback(warmIdle); }
       for (let i = 0; i < list.length && want.size < C.nearN; i++) {
         const e = list[i], has = near.has(e.pd.id);
         if (e.d > C.nearD + (has ? 3 : 0)) break;
-        if (!has) { if (builds >= 2) continue; builds++; C.built++; const per = create(e.L.kind, e.L.seed, gfx, e.L); scene.add(per.object3D); near.set(e.pd.id, per); }
+        if (!has) {
+          if (builds >= 2) continue;
+          const shape = !GEO.has(e.L.key);
+          if (shape && C.geoCool > 0) continue;
+          if (shape) C.geoCool = 3;
+          builds++; C.built++; const per = create(e.L.kind, e.L.seed, gfx, e.L); scene.add(per.object3D); near.set(e.pd.id, per);
+        }
         want.add(e.pd.id);
       }
       for (const id of Array.from(near.keys())) if (!want.has(id)) release(id);
@@ -804,6 +826,7 @@ void pRig(inout vec3 p, inout vec3 n) {
     };
     C.stats = () => ({ near: near.size, mid: mid.n, far: far.n, built: C.built, drawCalls: near.size * 2 + (mid.n ? 1 : 0) + (far.n ? 1 : 0) });
     C.dispose = function () {
+      C.gone = true; C.warmQ.length = 0;
       for (const id of Array.from(near.keys())) release(id);
       for (const B2 of [mid, far]) { if (B2.im.parent) B2.im.parent.remove(B2.im); B2.ig.dispose(); }
     };

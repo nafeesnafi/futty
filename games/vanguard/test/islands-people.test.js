@@ -47,7 +47,10 @@ test('crowd: near people capped per gfx, the rest in two instanced meshes; ragdo
     const C = P.crowd(scene, gfx, 40);
     const peds = [];
     for (let i = 0; i < 40; i++) peds.push({ id: 'ped' + i, mode: i % 5 === 0 ? 'idle' : 'walk', t: 5, pos: new THREE.Vector3(i * 2.2, 0, 3), vel: new THREE.Vector3(1.3, 0, 0), yaw: 0, acc: 0 });
-    for (let f = 0; f < 8; f++) C.draw(peds, { x: 0, z: 0 }, 110); // at most 2 new models a frame
+    // at most 2 new models a frame, a new body shape every third frame (the rest stay instanced meanwhile)
+    let f8 = null;
+    for (let f = 0; f < 40; f++) { C.draw(peds, { x: 0, z: 0 }, 110); if (f === 7) f8 = C.stats().near; }
+    assert.ok(f8 >= 3 && f8 < P.NEAR[gfx] + 1, 'models after 8 frames: ' + f8);
     const st = C.stats();
     assert.strictEqual(st.near, P.NEAR[gfx]);
     assert.strictEqual(st.near + st.mid + st.far, 40);
