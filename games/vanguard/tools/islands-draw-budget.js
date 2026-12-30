@@ -11,13 +11,18 @@ const { makeCounter } = require('./draw-count.js');
 // screen used for the post numbers: 1920x1080 CSS pixels at devicePixelRatio 1 (a common PC)
 const SCREEN = { w: 1920, h: 1080, dpr: 1 };
 
-// budgets for 60 fps (see README note in the report): per setting, in view at the heaviest viewpoints
+// budgets for a steady 60 fps, per setting, at every viewpoint (what one frame draws in view at the view distance):
+//   calls / tris: main camera; shadowCalls: sun shadow pass; passes / taps: post-processing passes and their shader
+//   work in 1080p screens (render-target pixels x samples / 1920x1080). Phone and Low draw no shadows and no post.
+//   Phone: weak phones (WebGL draw calls cost ~2-4x a PC's CPU time; ~120-150 calls is a safe 60 fps ceiling there).
+//   Low: bigger phones and old PCs; the one view over the limit for phones is the whole capital seen from the air.
+//   Medium: integrated GPUs (MSAA 2, 13 cheap passes). High / Ultra: discrete GPUs (MSAA 4, AO, volumetrics).
 const BUDGET = {
-  lite: { calls: 150, tris: 300e3, shadowCalls: 0, post: 0 },
-  0: { calls: 150, tris: 300e3, shadowCalls: 0, post: 0 },
-  1: { calls: 300, tris: 700e3, shadowCalls: 150, post: 30 },
-  2: { calls: 500, tris: 1.5e6, shadowCalls: 300, post: 60 },
-  3: { calls: 700, tris: 2.5e6, shadowCalls: 450, post: 90 },
+  lite: { calls: 130, tris: 300e3, shadowCalls: 0, passes: 0, taps: 0 },
+  0: { calls: 180, tris: 300e3, shadowCalls: 0, passes: 0, taps: 0 },
+  1: { calls: 300, tris: 700e3, shadowCalls: 150, passes: 14, taps: 6 },
+  2: { calls: 500, tris: 1.5e6, shadowCalls: 300, passes: 20, taps: 16 },
+  3: { calls: 650, tris: 2.0e6, shadowCalls: 400, passes: 24, taps: 26 },
 };
 
 function viewpoints(r) {
