@@ -19,6 +19,11 @@
     running: false, paused: false, ended: false, built: false, showFps: false, fps: 60,
     killGoal: 30, timeScale: 1, now: 0,
   };
+  // first visit: nothing saved yet (the menu binding below saves the settings straight away)
+  G.firstRun = store.get('fsg.vanguard.settings', null) === null;
+  // gfx stays 0..3 everywhere; "Phone (lightest)" is gfx 0 + settings.lite (VG.Render.gfxSettings cleans old/bad saves)
+  if (VG.Render && VG.Render.gfxSettings) Object.assign(G.settings, VG.Render.gfxSettings(G.settings));
+  else G.settings.lite = false;
 
   // ---------- renderer & scenes ----------
   const canvas = $('view');
@@ -31,7 +36,9 @@
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, pre ? pre.pr : [1, 1.25, 2, 2][gfx] || 1));
+    // Phone (lightest): render at most 0.75 pixels per CSS pixel (render.js dynamic resolution keeps it in 0.5..0.75)
+    const prCap = G.settings.lite ? (R && R.LITE_PR) || 0.75 : pre ? pre.pr : [1, 1.25, 2, 2][gfx] || 1;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, prCap));
     document.body.classList.toggle('lowfx', gfx === 0);
     renderer.setSize(innerWidth, innerHeight);
     const sh = gfx > 0;
@@ -114,7 +121,14 @@
   const input = G.input = { down: {}, pressed: {}, mouse: [false, false, false], wheel: 0, stick: null };
   // phones / tablets: no pointer lock, touch overlay (touch.js) drives the same input object
   G.touch = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && !matchMedia('(pointer: fine)').matches);
-  if (G.touch) { G.noLock = true; if (store.get('fsg.vanguard.settings', null) === null) G.settings.gfx = 0; }
+  if (G.touch) {
+    G.noLock = true;
+    if (G.firstRun) {
+      // phones start on Low; small or low-memory phones on Phone (lightest)
+      const mem = navigator.deviceMemory, small = Math.min(screen.width || 9999, screen.height || 9999) <= 500;
+      G.settings.gfx = 0; G.settings.lite = mem ? mem <= 4 : small;
+    }
+  }
 
   // ---------- key bindings ----------
   // The game logic reads fixed internal codes (KeyW, Mouse0, KeyE for examine, LeanL...). A bound key is translated
@@ -814,7 +828,19 @@
     e.addEventListener('input', sync); e.addEventListener('change', sync); sync();
   }
   bindOpt('optMode', 'mode'); bindOpt('optBots', 'bots'); bindOpt('optDiff', 'diff');
-  bindOpt('optSens', 'sens', 'sensOut'); bindOpt('optFov', 'fov', 'fovOut'); bindOpt('optGfx', 'gfx'); bindOpt('optWx', 'wx');
+  bindOpt('optSens', 'sens', 'sensOut'); bindOpt('optFov', 'fov', 'fovOut'); bindGfx(); bindOpt('optWx', 'wx');
+  // graphics: -1 in the menu = "Phone (lightest)" -> gfx 0 + lite; any preset turns lite off
+  function bindGfx() {
+    const e = $('optGfx'), R = VG.Render;
+    const choice = (v) => (R && R.gfxChoice ? R.gfxChoice(v) : { gfx: Math.max(0, Math.min(3, +v || 0)), lite: false });
+    e.value = R && R.gfxSelectValue ? R.gfxSelectValue(G.settings) : String(G.settings.gfx);
+    const sync = () => {
+      const c = choice(e.value);
+      G.settings.gfx = c.gfx; G.settings.lite = c.lite;
+      store.set('fsg.vanguard.settings', G.settings);
+    };
+    e.addEventListener('input', sync); e.addEventListener('change', sync); sync();
+  }
 
   function showRecord() {
     const r = store.get('fsg.vanguard', null);

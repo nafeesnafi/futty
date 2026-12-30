@@ -27,6 +27,32 @@ test('dynamic resolution range: preset max capped by the display, min = 75%', ()
   assert.equal(R.dynResRange(0, 1).max, 1);
 });
 
+test('Phone (lightest): render scale capped at 0.75, down to 0.5, never above the display', () => {
+  assert.deepEqual(R.dynResRange(0, 3, true), { min: 0.5, max: 0.75 });
+  assert.deepEqual(R.dynResRange(0, 1, true), { min: 0.5, max: 0.75 });
+  assert.deepEqual(R.dynResRange(3, 2, true), { min: 0.5, max: 0.75 }, 'lite wins over the preset');
+  assert.deepEqual(R.dynResRange(0, 0.6, true), { min: 0.5, max: 0.6 });
+  assert.deepEqual(R.dynResRange(0, 3, false), R.dynResRange(0, 3), 'without lite: unchanged');
+  assert.ok(R.dynResRange(0, 2, true).max < R.dynResRange(0, 2).max);
+});
+
+test('graphics menu mapping: -1 = Low + lite, presets clear lite, gfx never -1 or NaN', () => {
+  assert.deepEqual(R.gfxChoice('-1'), { gfx: 0, lite: true });
+  assert.deepEqual(R.gfxChoice(-1), { gfx: 0, lite: true });
+  for (const v of ['0', '1', '2', '3']) assert.deepEqual(R.gfxChoice(v), { gfx: +v, lite: false });
+  assert.deepEqual(R.gfxChoice('junk'), { gfx: 1, lite: false });
+  assert.deepEqual(R.gfxChoice(9), { gfx: 3, lite: false });
+  assert.deepEqual(R.gfxSettings({ gfx: 0, lite: true }), { gfx: 0, lite: true });
+  assert.deepEqual(R.gfxSettings({ gfx: 2, lite: true }), { gfx: 2, lite: false }, 'lite only on top of Low');
+  assert.deepEqual(R.gfxSettings({ gfx: -1 }), { gfx: 0, lite: true }, 'a stray -1 becomes Phone');
+  assert.deepEqual(R.gfxSettings({ gfx: 'x' }), { gfx: 1, lite: false });
+  assert.deepEqual(R.gfxSettings({ gfx: 0 }), { gfx: 0, lite: false }, 'old saves: no lite');
+  assert.equal(R.gfxSelectValue({ gfx: 0, lite: true }), '-1');
+  assert.equal(R.gfxSelectValue({ gfx: 0, lite: false }), '0');
+  assert.equal(R.gfxSelectValue({ gfx: 3, lite: true }), '3');
+  for (const v of ['-1', '0', '1', '2', '3']) assert.equal(R.gfxSelectValue(R.gfxChoice(v)), v, 'round trip ' + v);
+});
+
 function state(o) { return Object.assign({ ratio: 2, min: 1.5, max: 2, fps: 60, sinceChange: 0, goodFor: 0 }, o); }
 // returns the list of ratio changes
 function run(st, secs, fps, dt = 1 / 30) { const out = []; let last = st.ratio; for (let t = 0; t < secs; t += dt) { st.fps = fps; const r = R.dynResStep(st, dt); if (r !== last) out.push(last = r); } return out; }

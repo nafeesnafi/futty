@@ -28,11 +28,28 @@
   ];
   function preset(gfx) { return PRESETS[Math.max(0, Math.min(3, Math.round(+gfx || 0)))]; }
 
-  // dynamic resolution: pixel ratio range for a preset on a display
-  function dynResRange(gfx, dpr) {
+  // dynamic resolution: pixel ratio range for a preset on a display.
+  // lite ("Phone (lightest)", a flag on top of Low): at most 0.75 render scale, down to 0.5
+  const LITE_PR = 0.75, LITE_MIN = 0.5;
+  function dynResRange(gfx, dpr, lite) {
+    if (lite) { const max = Math.min(dpr || 1, LITE_PR); return { min: Math.min(LITE_MIN, max), max }; }
     const max = Math.min(dpr || 1, preset(gfx).pr);
     return { min: Math.max(0.5, +(max * 0.75).toFixed(3)), max };
   }
+  // graphics menu <select>: values 3..0 are the presets, -1 is "Phone (lightest)" = Low + the lite flag.
+  // Settings always keep gfx in 0..3 (many modules index tables by it); lite is a separate boolean.
+  function gfxChoice(value) {
+    const v = Math.round(+value);
+    if (v === -1) return { gfx: 0, lite: true };
+    return { gfx: Number.isFinite(v) ? Math.max(0, Math.min(3, v)) : 1, lite: false };
+  }
+  // settings -> clean {gfx, lite} (old saves, bad values, a stray gfx -1) and the <select> value to show
+  function gfxSettings(s) {
+    s = s || {};
+    const c = gfxChoice(s.gfx == null ? 1 : s.gfx);
+    return { gfx: c.gfx, lite: c.lite || (s.lite === true && c.gfx === 0) };
+  }
+  const gfxSelectValue = (s) => { const c = gfxSettings(s); return c.lite ? '-1' : String(c.gfx); };
   // one controller step. st = { ratio, min, max, fps (smoothed), sinceChange, goodFor }
   // Lower 12% when below 52 fps, raise 6% after 3 s steadily above 58 fps (dead band between = hysteresis);
   // never more often than every 2 s. Returns the (possibly new) ratio.
@@ -72,7 +89,7 @@
     return [camPos[0] + camFwd[0] / h * k, 0, camPos[2] + camFwd[2] / h * k];
   }
 
-  const api = { PRESETS, preset, dynResRange, dynResStep, DR, lightBasis, snapShadowCenter, followCenter };
+  const api = { PRESETS, preset, dynResRange, LITE_PR, gfxChoice, gfxSettings, gfxSelectValue, dynResStep, DR, lightBasis, snapShadowCenter, followCenter };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window === 'undefined' || typeof THREE === 'undefined') return;
 
@@ -126,7 +143,7 @@
   // called from setupRenderer() every match / settings change
   R.init = function (r, g, G) {
     renderer = r; gfx = +g || 0; P = preset(gfx);
-    const range = dynResRange(gfx, window.devicePixelRatio || 1);
+    const range = dynResRange(gfx, window.devicePixelRatio || 1, !!(G && G.settings && G.settings.lite));
     dyn.min = range.min; dyn.max = range.max; dyn.ratio = range.max; dyn.fps = 60; dyn.sinceChange = 0; dyn.goodFor = 0;
     if (!P.reflect) freeRefl();
     const U = VG.MatFX && VG.MatFX.U;
