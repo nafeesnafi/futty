@@ -68,6 +68,7 @@ async function runOne(o) {
   // while the player is still on the loading banner)
   for (let i = 0; i < 400 && I.Map && I.Map.state && !I.Map.state.baseReady; i++) await sleep(20);
   G.setPaused(false);
+  if (o.baseMatrices && I._baseMatrices) G.scene.updateMatrixWorld = I._baseMatrices; // A/B: three.js's own update
 
   // ---------- timing wrappers ----------
   const acc = new Map(); // label -> ms this frame (alloc pass: bytes)
@@ -157,10 +158,11 @@ async function runOne(o) {
       if (car) V.enter(car, p);
     }
   }
-  let dir = 1;
+  let dir = 1, driven = 0, lastX = car ? car.pos.x : 0, lastZ = car ? car.pos.z : 0;
   const input = G.input;
   function drive() {
     if (!car || !lane || car.removed) return;
+    driven += Math.hypot(car.pos.x - lastX, car.pos.z - lastZ); lastX = car.pos.x; lastZ = car.pos.z;
     const pr = L.project(lane, car.pos.x, car.pos.z);
     if (!lane.closed && (pr.s > lane.len - 40 || pr.s < 10)) dir = pr.s > lane.len / 2 ? -1 : 1;
     const tg = L.laneTarget(lane, pr.s, dir, 12);
@@ -242,6 +244,7 @@ async function runOne(o) {
   const per = new Map(), totals = [], dom = [], c2d = [], aud = [], cvs = [];
   let heapPos = 0, heapN = 0;
   gcOn = true; cnt.clear();
+  const rebuilds0 = G.scene._mx ? G.scene._mx.rebuilds || 0 : 0;
   const between = []; let tEnd = performance.now();
   for (let i = 0; i < N; i++) {
     await tick(); between.push(performance.now() - tEnd);
@@ -276,10 +279,11 @@ async function runOne(o) {
     setting: o.label || ('gfx ' + o.gfx + (o.lite ? ' lite' : '')), scenario: o.scenario || 'stand', frames: N, buildMs: Math.round(buildMs),
     total: stats(totals), modules: mod, gc: { count: gcs.length, ms: gcs.reduce((a, b) => a + b, 0), max: gcs.length ? Math.max(...gcs) : 0, kinds: gcKinds }, heapGrowMB: +heapGrowMB.toFixed(2),
     heapMB: +(process.memoryUsage().heapUsed / 1048576).toFixed(0),
+    matrixRebuilds: G.scene._mx ? (G.scene._mx.rebuilds || 0) - rebuilds0 : null,
     between: stats(between), heapPerFrameKB: heapN ? heapPos / heapN / 1024 : 0,
     domWrites: stats(dom).mean, ctx2dCalls: stats(c2d).mean, audioNodes: stats(aud).mean, canvasesMade: cvs.reduce((a, b) => a + b, 0),
     draws, shadowDraws, objects, perModule: Object.fromEntries([...cnt].map(([k, r]) => [k, { dom: +(r[0] / N).toFixed(1), ctx2d: +(r[1] / N).toFixed(0) }])), errors: [...new Set(errors)].slice(0, 8),
-    state: VG.Life && VG.Life.state ? VG.Life.state() : null, driving: !!G.driving,
+    state: VG.Life && VG.Life.state ? VG.Life.state() : null, driving: !!G.driving, drivenM: Math.round(driven),
     allocKB: allocPer ? Object.fromEntries([...allocPer].sort((a, b) => b[1] - a[1]).filter(([, v]) => v > 512).map(([k, v]) => [k, +(v / 1024).toFixed(1)])) : undefined,
   };
   console.error = cerr; console.warn = cwarn; console.log = clog;
@@ -343,8 +347,8 @@ function fmt(r) {
   lines.push(`  frame CPU  mean ${f(r.total.mean)}  p95 ${f(r.total.p95)}  max ${f(r.total.max)} ms   GC ${r.gc.count}x ${f(r.gc.ms)} ms (max ${f(r.gc.max)})   heap +${r.heapPerFrameKB.toFixed(0)} KB/frame, live ${r.heapMB} MB, kept +${r.heapGrowMB} MB`);
   lines.push(`  between frames (timers, promises): mean ${f(r.between.mean)} max ${f(r.between.max)} ms`);
   lines.push('  gc by kind [count, ms, max]: ' + JSON.stringify(r.gc.kinds));
-  lines.push(`  per frame: DOM writes ${r.domWrites.toFixed(1)}  2D canvas calls ${r.ctx2dCalls.toFixed(0)}  audio nodes ${r.audioNodes.toFixed(2)}  canvases made ${r.canvasesMade}   objects ${r.objects} draws ~${r.draws} shadow ~${r.shadowDraws}`);
-  if (r.state) lines.push('  life: ' + JSON.stringify(r.state));
+  lines.push(`  per frame: DOM writes ${r.domWrites.toFixed(1)}  2D canvas calls ${r.ctx2dCalls.toFixed(0)}  audio nodes ${r.audioNodes.toFixed(2)}  canvases made ${r.canvasesMade}   objects ${r.objects} draws ~${r.draws} shadow ~${r.shadowDraws}  matrix list rebuilds ${r.matrixRebuilds}`);
+  if (r.state) lines.push('  life: ' + JSON.stringify(r.state) + (r.scenario === 'drive' ? '  driven ' + r.drivenM + ' m' : ''));
   for (const m of r.modules.slice(0, 14)) lines.push(`    ${m.name.padEnd(24)} mean ${f(m.mean).padStart(6)}  p95 ${f(m.p95).padStart(6)}  max ${f(m.max).padStart(6)}`);
   if (r.perModule) lines.push('  DOM writes / 2D calls per frame by module (incl. nested): ' + Object.entries(r.perModule).map(([k, v]) => k + ' ' + v.dom + '/' + v.ctx2d).join(', '));
   if (r.allocKB) lines.push('  alloc KB/frame: ' + JSON.stringify(r.allocKB));
@@ -372,7 +376,7 @@ if (require.main === module) {
       process.exit(0);
     }
     const gfx = +opt('gfx', '0'), lite = flag('lite');
-    const r = await runOne({ gfx, lite, scenario: opt('scenario', 'stand'), frames: +opt('frames', '600'), warm: +opt('warm', '180'), alloc: flag('alloc'), verbose: flag('verbose'), sites: flag('sites'), census: flag('census'), freezeAll: flag('freeze-all'), top: +opt('top', '30') });
+    const r = await runOne({ gfx, lite, scenario: opt('scenario', 'stand'), frames: +opt('frames', '600'), warm: +opt('warm', '180'), alloc: flag('alloc'), verbose: flag('verbose'), sites: flag('sites'), census: flag('census'), baseMatrices: flag('base-matrices'), freezeAll: flag('freeze-all'), top: +opt('top', '30') });
     if (flag('json')) process.stdout.write(JSON.stringify(r) + '\n'); else console.log(fmt(r));
     process.exit(0);
   })().catch((e) => { console.error(e); process.exit(1); });

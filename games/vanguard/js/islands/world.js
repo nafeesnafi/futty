@@ -1603,6 +1603,8 @@
   //      ancestors, and a walk that only enters marked branches recomputes them and everything below them;
   //   3. objects with their own updateMatrixWorld (cameras, skinned meshes) get three.js's update for their
   //      subtree every frame.
+  // (three.js does all of it for every object every frame; while driving, getWorldPosition() calls even re-flag the
+  // scene itself, which forces the whole tree)
   // The results are the same as three.js's (test/islands-cpu-budget.test.js compares every matrix each frame).
   const O3 = THREE.Object3D.prototype, baseUMW = O3.updateMatrixWorld;
   let treeGen = 0;
@@ -1616,14 +1618,28 @@
   function mxCollect(st, o) {
     const c = o.children;
     for (let i = 0, n = c.length; i < n; i++) {
-      const ch = c[i];
-      if (ch.updateMatrixWorld !== baseUMW) { st.customs.push(ch); mxRec(ch); continue; } // three.js updates its subtree
-      st.recs.push(mxRec(ch));
+      const ch = c[i], r = mxRec(ch);
+      // new in the tree, back in it, or under another parent: its world matrix (and its subtree's) is recomputed
+      if (r.parent !== o || r.lg !== st.lg - 1) { r.parent = o; ch.matrixWorldNeedsUpdate = true; }
+      r.lg = st.lg;
+      if (ch.updateMatrixWorld !== baseUMW) { st.customs.push(ch); r.custom = true; continue; } // three.js updates its subtree
+      st.recs.push(r);
       mxCollect(st, ch);
     }
   }
   function mxMark(o, stamp) { // o and its ancestors lie on a branch that needs the walk
     while (o) { const r = o._mxr; if (!r || r.stamp === stamp) return; r.stamp = stamp; o = o.parent; }
+  }
+  // the flag can come from getWorldPosition() & co. (updateWorldMatrix() recomposes every ancestor, the scene too,
+  // which would force the whole tree): with an unchanged transform, recompose and keep the flag only when the
+  // world matrix really differs
+  const mxTmp = new THREE.Matrix4();
+  function mxSameWorld(o) {
+    o.updateMatrix();
+    if (o.parent === null) mxTmp.copy(o.matrix); else mxTmp.multiplyMatrices(o.parent.matrixWorld, o.matrix);
+    const a = mxTmp.elements, b = o.matrixWorld.elements;
+    for (let i = 0; i < 16; i++) if (a[i] !== b[i]) return false;
+    return true;
   }
   function mxWalk(o, force, stamp) {
     if (force || o.matrixWorldNeedsUpdate) {
@@ -1633,16 +1649,16 @@
     const c = o.children;
     for (let i = 0, n = c.length; i < n; i++) {
       const ch = c[i], r = ch._mxr;
-      if (ch.updateMatrixWorld !== baseUMW) { if (force) { ch.updateMatrixWorld(true); if (r) r.done = stamp; } continue; }
+      if (ch.updateMatrixWorld !== baseUMW) { if (force || ch.matrixWorldNeedsUpdate) { ch.updateMatrixWorld(true); if (r) r.done = stamp; } continue; }
       if (force || (r && r.stamp === stamp && ch.matrixWorldAutoUpdate === true)) mxWalk(ch, force, stamp);
     }
   }
   function dirtyUpdate(force) { // this = the scene
-    const st = this._mx || (this._mx = { gen: -1, recs: [], customs: [], stamp: 0 });
-    let full = !!force;
-    if (st.gen !== treeGen) { // something was added or removed: new list, and one full update (re-parented objects)
-      st.gen = treeGen; st.recs.length = 0; st.customs.length = 0;
-      st.recs.push(mxRec(this)); mxCollect(st, this); full = true; st.rebuilds = (st.rebuilds || 0) + 1;
+    const st = this._mx || (this._mx = { gen: -1, recs: [], customs: [], stamp: 0, lg: 0 });
+    const full = !!force;
+    if (st.gen !== treeGen) { // something was added or removed somewhere: a new list
+      st.gen = treeGen; st.recs.length = 0; st.customs.length = 0; st.lg++;
+      st.recs.push(mxRec(this)); mxCollect(st, this); st.rebuilds = (st.rebuilds || 0) + 1;
     }
     const stamp = ++st.stamp, recs = st.recs;
     for (let i = 0, n = recs.length; i < n; i++) {
@@ -1652,12 +1668,12 @@
         if (s[0] !== p.x || s[1] !== p.y || s[2] !== p.z || s[3] !== q._x || s[4] !== q._y || s[5] !== q._z || s[6] !== q._w || s[7] !== k.x || s[8] !== k.y || s[9] !== k.z) {
           s[0] = p.x; s[1] = p.y; s[2] = p.z; s[3] = q._x; s[4] = q._y; s[5] = q._z; s[6] = q._w; s[7] = k.x; s[8] = k.y; s[9] = k.z;
           o.updateMatrix();
-        }
+        } else if (o.matrixWorldNeedsUpdate && mxSameWorld(o)) o.matrixWorldNeedsUpdate = false;
       }
       if (o.matrixWorldNeedsUpdate) mxMark(o, stamp);
     }
     if (full || recs[0].stamp === stamp) mxWalk(this, full, stamp);
-    for (let i = 0, cs = st.customs, n = cs.length; i < n; i++) { const c = cs[i]; if (c._mxr.done !== stamp && c.matrixWorldAutoUpdate === true) c.updateMatrixWorld(false); }
+    for (let i = 0, cs = st.customs, n = cs.length; i < n; i++) { const c = cs[i]; if (c._mxr.done !== stamp && c.matrixWorldAutoUpdate === true) c.updateMatrixWorld(c.matrixWorldNeedsUpdate); }
   }
   I.dirtyMatrices = (scene) => { scene.updateMatrixWorld = dirtyUpdate; return scene; };
   I._baseMatrices = baseUMW;
