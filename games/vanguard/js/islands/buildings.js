@@ -669,6 +669,7 @@
     port(X); airport(X); army(X); village(X); beach(X); aerd(X);
     // [interiors hook] js/islands/interiors.js types and furnishes buildings, may add school and homes (own rng)
     if (VG.Interiors && VG.Interiors.onPlan) VG.Interiors.onPlan(Object.assign(X, { out, tower, hut, style, finish }));
+    streetCounters(out);
 
     const groups = {};
     for (const b of out) {
@@ -680,6 +681,56 @@
     for (const g of Object.values(groups)) { g.x = (g.x0 + g.x1) / 2; g.z = (g.z0 + g.z1) / 2; g.r = Math.hypot(g.x1 - g.x0, g.z1 - g.z0) / 2; }
     B.landmarks = landmarks;
     return { buildings: out, helipads, groups, decals, rejected, landmarks };
+  }
+
+  // street counters: the open shopfronts on the street side of the city shells sell over the counter (a grocery, a
+  // sweet shop, a pharmacy, a tea stall, a rice hotel). One counter per front, two on wide fronts, at the middle of a
+  // shop bay (the bays follow the facade dressing: 4.6 m). b.counters = [{x, y, z, fx, fz, shop, title, bay}] in
+  // world space; y is the prompt height (ground + 1), (fx, fz) points out of the facade. A counter whose bay the
+  // dressing draws shuttered is dropped at build time (markShut).
+  const COUNTER_SHOPS = [
+    ['mudi', 3, [['Maa Store', 'মা স্টোর'], ['Bhai Bhai Store', 'ভাই ভাই স্টোর'], ['Notun Bazar Store', 'নতুন বাজার স্টোর'], ['Shapla General Store', 'শাপলা জেনারেল স্টোর'], ['Amar Dokan', 'আমার দোকান']]],
+    ['mishti', 2, [['Moyra Mishti Ghor', 'ময়রা মিষ্টি ঘর'], ['Rosh Kadamba', 'রস কদম্ব'], ['Notun Mishtanno Bhandar', 'নতুন মিষ্টান্ন ভাণ্ডার']]],
+    ['pharmacy', 2, [['Shefa Pharmacy', 'শেফা ফার্মেসি'], ['Arogya Drug House', 'আরোগ্য ড্রাগ হাউস'], ['Jibon Medical Hall', 'জীবন মেডিকেল হল']]],
+    ['chaghor', 2, [['Tong Cha Dokan', 'টং চা দোকান'], ['Adda Tea Stall', 'আড্ডা টি স্টল'], ['Bhorer Cha', 'ভোরের চা']]],
+    ['bhaat', 2, [['Shahi Bhaat Ghor', 'শাহী ভাত ঘর'], ['Matir Hari Hotel', 'মাটির হাঁড়ি হোটেল'], ['Ghoroa Hotel', 'ঘরোয়া হোটেল']]],
+  ];
+  const BAY = 4.6;
+  function streetCounters(list) {
+    const total = COUNTER_SHOPS.reduce((a, c) => a + c[1], 0);
+    for (const b of list) {
+      if (b.kind !== 'shell' || !b.tiers || b.brand || String(b.group || '').indexOf('city') !== 0) continue;
+      const Lk = look(b);
+      if (!Lk.shopSides.f) continue;
+      const F = frame(b, b.tiers[0], 'f'), Lw = F.u1 - F.u0;
+      if (Lw <= 12) continue;
+      const n = Math.max(1, Math.floor(Lw / BAY)), bw = Lw / n, R = rng(hashStr('counter:' + b.id));
+      const bays = n >= 6 ? [Math.floor(n / 3), Math.floor(2 * n / 3)] : [Math.floor(n / 2)];
+      b.counters = [];
+      for (const i of bays) {
+        let roll = R() * total, kind = COUNTER_SHOPS[0];
+        for (const c of COUNTER_SHOPS) { if (roll < c[1]) { kind = c; break; } roll -= c[1]; }
+        const nm = kind[2][Math.floor(R() * kind[2].length)], u = F.u0 + (i + 0.5) * bw, p = Pt(F, u, 0, 0.9), g = I.groundAt(p[0], p[2]);
+        if (b.y0 - g > 1.3 || g - b.y0 > 0.4) continue; // the shop floor high above the street (a hillside plinth): no counter
+        b.counters.push({ x: p[0], z: p[2], y: g + 1, fx: F.nx, fz: F.nz, face: Pt(F, u, b.y0 + 1, 0), shop: kind[0], title: [nm[1], nm[0]], bay: i });
+      }
+    }
+  }
+  // drop the counters whose bay the dressing shuttered (the shutter quads of the group's 'h' buffer)
+  function markShut(g, h) {
+    const P2 = h && h.pos, nq = P2 ? P2.length / 12 : 0;
+    for (const b of g.list) for (const c of (b.counters || [])) {
+      c.shut = false;
+      const [x, y, z] = c.face;
+      for (let q = 0; q < nq && !c.shut; q++) {
+        let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
+        for (let v = 0; v < 4; v++) {
+          const o = q * 12 + v * 3, vx = P2[o], vy = P2[o + 1], vz = P2[o + 2];
+          if (vx < x0) x0 = vx; if (vx > x1) x1 = vx; if (vy < y0) y0 = vy; if (vy > y1) y1 = vy; if (vz < z0) z0 = vz; if (vz > z1) z1 = vz;
+        }
+        c.shut = x > x0 - 0.2 && x < x1 + 0.2 && z > z0 - 0.2 && z < z1 + 0.2 && y > y0 && y < y1;
+      }
+    }
   }
 
   // the Mustafa group: HQ (the tallest shell downtown, glass, a crown and rooftop signs), the corporate house next to
@@ -1627,6 +1678,7 @@
     const supers = new Map(); // [perf] 2x2 city blocks share one far mesh per material while all four are far
     for (const g of Object.values(pl.groups)) {
       const { bs, fb, fc, ints, city } = groupBufs(g, gfx);
+      if (city) markShut(g, bs.h);
       const ij = city && /^city-(\d+)-(\d+)$/.exec(g.id);
       if (ij) {
         const k = (ij[1] >> 1) + '-' + (ij[2] >> 1);
@@ -1707,6 +1759,17 @@
     }
     // functional prompts
     if (I.use) for (const b of pl.buildings) for (const u of b.uses) S.removers.push(I.use({ x: u.x, y: u.y, z: u.z, r: u.r, h: 1.8, label: u.label, fn: (p) => useFn(b, u, p) }));
+    // street counters (sold through the economy's shop window)
+    if (I.use) for (const b of pl.buildings) for (const c of (b.counters || [])) {
+      if (c.shut) continue;
+      const site = { def: { id: 'counter-' + b.id + '-' + c.bay, kind: 'shop', shop: c.shop }, title: c.title, x: c.x, z: c.z, yaw: Math.atan2(c.fx, c.fz), robbedT: 0 };
+      S.removers.push(I.use({
+        x: c.x, y: c.y, z: c.z, r: 1.7, h: 1.8,
+        ok: () => !!(I.Econ && I.Econ.useSite),
+        get label() { return I.Econ && I.Econ.siteLabel ? I.Econ.siteLabel(site) : c.title[1]; },
+        fn: () => I.Econ.useSite(site),
+      }));
+    }
     // signs (canvas textures need the DOM)
     if (VG.Signs && VG.Signs.texture && root.document) {
       for (const b of pl.buildings) for (const s of b.signs) VG.safe('bld-sign', () => {
@@ -1881,7 +1944,7 @@
     plan, build, Lift, stop, list: [], helipads: [], landmarks: [],
     FH, SL, RISE, NST, TREAD, LAND, RUN, FLW, DIV, WELL_W, SH, DOOR, CORE_W,
     liftPanel, bnNum,
-    _test: { roadClear, bridgeClear, keepOut, groundRange, xf, groupStats, brandBoards },
+    _test: { roadClear, bridgeClear, keepOut, groundRange, xf, groupStats, brandBoards, groupBufs, markShut, COUNTER_SHOPS },
     state: () => S,
   });
   I.hooks.push({ name: 'buildings', start(world) { build(world.scene, world.gfx); }, stop, tick });

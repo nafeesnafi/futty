@@ -9,7 +9,7 @@
 //   bank(), outfit(), state(); open(shopId) / close() the purchase menu; intercept(building, use, player) for
 //   buildings.js (hospital fee, arms counter menu, garage rental) -> true when handled.
 // Pure (tests): newState, addMoney, spendMoney, accrue, collect, buyProp, sellProp, serialize, deserialize,
-//   deposit, withdraw, deathLoss, CATALOG, PROPS, SITES, findSpot, raceCourse, raceNew, raceStep, racePrize,
+//   deposit, withdraw, deathLoss, HOME, homeOf, rentHome, buyHome, sellHome, homeTick, repairCost, CATALOG, PROPS, SITES, findSpot, raceCourse, raceNew, raceStep, racePrize,
 //   cricketShot, cricketPrize.
 // Runtime: Islands hook 'economy' (stalls, shopkeepers, signs, use prompts, map landmarks, wallet HUD, menus,
 //   cash pickups, race buoys, cricket overlay). Saves to localStorage 'fsg.vanguard.islands.econ'.
@@ -107,6 +107,35 @@
       ,{ id: 'veh-dinghy', name: 'Rent a speedboat for a ride', bn: 'স্পিডবোট ভাড়া', price: 400, rent: 'speedboat' },
     ] },
     atm: { name: 'Padma Bank ATM', bn: 'পদ্মা ব্যাংক এটিএম', kind: 'atm', items: [] },
+    // street counters in the ground floors of the city blocks (buildings.js); each counter shows its own shop name
+    mudi: { name: 'Mudi Dokan', bn: 'মুদি দোকান', kind: 'food', counter: true, greet: ['কী লাগবে, ভাই?', 'What do you need, brother?'], items: [
+      { id: 'water', name: 'Bottle of water', bn: 'পানির বোতল', price: 20, heal: 8 },
+      { id: 'biscuit', name: 'Biscuits', bn: 'বিস্কুট', price: 15, heal: 6 },
+      { id: 'chanachur', name: 'Chanachur', bn: 'চানাচুর', price: 25, heal: 8 },
+      { id: 'kola', name: 'Bananas', bn: 'কলা', price: 40, heal: 15 },
+      { id: 'pauruti', name: 'Bread and egg', bn: 'পাউরুটি ডিম', price: 60, heal: 25 },
+      { id: 'cold-drink', name: 'Cold drink', bn: 'ঠান্ডা পানীয়', price: 40, heal: 12 },
+    ] },
+    mishti: { name: 'Mishti Ghor', bn: 'মিষ্টি ঘর', kind: 'food', counter: true, greet: ['টাটকা মিষ্টি, নিয়ে যান!', 'Fresh sweets, take some!'], items: [
+      { id: 'rosogolla', name: 'Rosogolla (2)', bn: 'রসগোল্লা', price: 40, heal: 15 },
+      { id: 'chomchom', name: 'Chomchom', bn: 'চমচম', price: 30, heal: 12 },
+      { id: 'kalojam', name: 'Kalojam', bn: 'কালোজাম', price: 30, heal: 12 },
+      { id: 'sandesh', name: 'Sandesh', bn: 'সন্দেশ', price: 50, heal: 18 },
+      { id: 'doi', name: 'Mishti doi', bn: 'মিষ্টি দই', price: 80, heal: 30 },
+    ] },
+    pharmacy: { name: 'Pharmacy', bn: 'ফার্মেসি', kind: 'pharmacy', counter: true, greet: ['প্রেসক্রিপশন আছে?', 'Do you have a prescription?'], items: [
+      { id: 'ors', name: 'Oral saline', bn: 'খাবার স্যালাইন', price: 15, heal: 10 },
+      { id: 'napa', name: 'Paracetamol', bn: 'প্যারাসিটামল', price: 25, heal: 15 },
+      { id: 'bandage', name: 'Bandage and antiseptic', bn: 'ব্যান্ডেজ ও স্যাভলন', price: 120, heal: 40 },
+      { id: 'firstaid', name: 'First-aid kit', bn: 'ফার্স্ট এইড কিট', price: 450, heal: 100 },
+    ] },
+    bhaat: { name: 'Bhaat Hotel', bn: 'ভাতের হোটেল', kind: 'restaurant', counter: true, greet: ['গরম ভাত আছে, বসেন!', 'Hot rice ready, sit down!'], items: [
+      { id: 'porota', name: 'Porota and dal', bn: 'পরোটা ডাল', price: 50, heal: 25 },
+      { id: 'khichuri', name: 'Khichuri', bn: 'খিচুড়ি', price: 120, heal: 50 },
+      { id: 'dim-bhaat', name: 'Egg curry and rice', bn: 'ডিম ভাত', price: 100, heal: 45 },
+      { id: 'mach-bhaat', name: 'Rice, dal and fish', bn: 'ভাত ডাল মাছ', price: 150, heal: 60 },
+      { id: 'tehari', name: 'Tehari', bn: 'তেহারি', price: 160, heal: 65 },
+    ] },
   };
   for (const id in CATALOG) { CATALOG[id].id = id; for (const it of CATALOG[id].items) it.shop = id; }
   if (VG.ARMORY_ITEMS) for (const it of VG.ARMORY_ITEMS) CATALOG.arms.items.push(it); // arsenal.js: guns, rockets, grenades
@@ -177,7 +206,7 @@
   // wallet, bank, property (pure)
   // =====================================================================================================
   function newState() {
-    return { v: 1, cash: E.START_CASH, bank: 0, props: {}, vehicles: {}, outfit: 'camo', outfits: { camo: 1 }, unlocked: {}, earned: 0, spent: 0, t: 0 };
+    return { v: 1, cash: E.START_CASH, bank: 0, props: {}, vehicles: {}, outfit: 'camo', outfits: { camo: 1 }, unlocked: {}, homes: {}, earned: 0, spent: 0, t: 0 };
   }
   function addMoney(st, amount) {
     if (!fin(amount) || amount <= 0) return st.cash;
@@ -203,6 +232,48 @@
     if (a <= 0) return 0;
     st.bank -= a; st.cash += a;
     return a;
+  }
+  // flats (apartment towers): rent for some minutes of play, or buy (sell back at 60%). homes[buildingId] =
+  // {own: 1} or {rent: seconds left}; a rent runs out while you play (homeTick) and can be extended
+  const HOME = { rent: 1500, rentSecs: 30 * 60, buy: 35000, sellK: 0.6 };
+  const homeId = (id) => typeof id === 'string' && /^[a-z]+-\d+$/.test(id);
+  function homeOf(st, id) { const h = st.homes && st.homes[id]; return h && (h.own || h.rent > 0) ? h : null; }
+  function rentHome(st, id) {
+    if (!homeId(id)) return false;
+    const h = st.homes[id];
+    if (h && h.own) return false;
+    if (!spendMoney(st, HOME.rent)) return false;
+    st.homes[id] = { rent: Math.min(HOME.rentSecs * 4, ((h && h.rent) || 0) + HOME.rentSecs) };
+    return true;
+  }
+  function buyHome(st, id) {
+    if (!homeId(id) || (st.homes[id] && st.homes[id].own)) return false;
+    if (!spendMoney(st, HOME.buy)) return false;
+    st.homes[id] = { own: 1 };
+    return true;
+  }
+  function sellHome(st, id) {
+    const h = st.homes[id];
+    if (!h || !h.own) return 0;
+    delete st.homes[id];
+    return addMoney(st, Math.round(HOME.buy * HOME.sellK)) && Math.round(HOME.buy * HOME.sellK);
+  }
+  function homeTick(st, dt) { // -> ids whose rent ran out now
+    const out = [];
+    if (!fin(dt) || dt <= 0) return out;
+    for (const id in st.homes) {
+      const h = st.homes[id];
+      if (h.own || !(h.rent > 0)) continue;
+      h.rent -= dt;
+      if (h.rent <= 0) { delete st.homes[id]; out.push(id); }
+    }
+    return out;
+  }
+  // the garage's repair bay: a price by how much of the vehicle's health is gone (nothing when it is whole)
+  function repairCost(health, hp) {
+    if (!fin(health) || !fin(hp) || hp <= 0 || health >= hp) return 0;
+    const lost = 1 - clamp(health, 0, hp) / hp;
+    return Math.max(50, Math.round(lost * 800 / 10) * 10);
   }
   // what a death costs in cash on hand (the bank is safe)
   const deathLoss = (cash) => Math.min(2000, Math.floor(Math.max(0, cash) * 0.1));
@@ -262,6 +333,12 @@
     }
     const flags = (src) => { const out = {}; if (src && typeof src === 'object') for (const k in src) if (src[k]) out[k] = 1; return out; };
     st.vehicles = flags(o.vehicles); st.unlocked = flags(o.unlocked);
+    if (o.homes && typeof o.homes === 'object') for (const id in o.homes) {
+      const h = o.homes[id];
+      if (!homeId(id) || !h || typeof h !== 'object') continue;
+      if (h.own) st.homes[id] = { own: 1 };
+      else if (fin(h.rent) && h.rent > 0) st.homes[id] = { rent: clamp(h.rent, 0, HOME.rentSecs * 4) };
+    }
     st.outfits = Object.assign({ camo: 1 }, flags(o.outfits));
     st.outfit = typeof o.outfit === 'string' && st.outfits[o.outfit] ? o.outfit : 'camo';
     if (fin(o.t) && fin(now) && now > o.t) accrue(st, Math.min(8 * 3600, (now - o.t) / 1000) * 0.5);
@@ -391,6 +468,7 @@
   Object.assign(E, {
     CATALOG, ITEMS, PROPS, PROP, SITES, properties: PROPS, UNLOCK_MAP, itemPrice, propPrice, unlockIn,
     newState, addMoney, spendMoney, deposit, withdraw, deathLoss, buyProp, sellProp, accrue, collect, serialize, deserialize,
+    HOME, homeOf, rentHome, buyHome, sellHome, homeTick, repairCost,
     roadNear, findSpot, raceCourse, raceNew, raceStep, racePrize, cricketShot, cricketPrize,
   });
 
@@ -444,6 +522,24 @@
   E.unlock = function (itemId) { const ok = unlockIn(st(), itemId); if (ok) dirty = true; return ok; };
   E.isUnlocked = (itemId) => { const it = ITEMS[itemId]; return !it || !it.lock || !!st().unlocked[itemId]; };
   E.outfit = () => st().outfit;
+  // flats: E.flat(buildingId) -> {own} | {rent: s} | null; rentFlat / buyFlat / sellFlat (wallet listeners and onHome hear it)
+  const homeListeners = [];
+  E.onHome = (fn) => { homeListeners.push(fn); return () => { const i = homeListeners.indexOf(fn); if (i >= 0) homeListeners.splice(i, 1); }; };
+  const homeChanged = (id) => { dirty = true; for (const f of homeListeners.slice()) { try { f(id); } catch (e) { console.error('[econ home]', e); } } };
+  E.flat = (id) => homeOf(st(), id);
+  E.rentFlat = (id) => { if (!rentHome(st(), id)) return false; changed(-HOME.rent, 'Rent · ভাড়া'); homeChanged(id); return true; };
+  E.buyFlat = (id) => { if (!buyHome(st(), id)) return false; changed(-HOME.buy, 'Flat · ফ্ল্যাট'); homeChanged(id); return true; };
+  E.sellFlat = (id) => { const a = sellHome(st(), id); if (a) { changed(a, 'Sold flat'); homeChanged(id); } return a; };
+  // the outfits you own, for the wardrobe at home: [{id, name, bn, wearing}]
+  E.outfitList = function () {
+    const s = st(), out = [];
+    for (const id in s.outfits) {
+      const it = Object.values(ITEMS).find(x => x.outfit === id);
+      out.push({ id, name: it ? it.name : id, bn: it ? it.bn : id, wearing: s.outfit === id });
+    }
+    return out;
+  };
+  E.wear = (id) => { const s = st(); if (!s.outfits[id]) return false; s.outfit = id; dirty = true; if (E.applyOutfit) VG.safe ? VG.safe('econ-wear', E.applyOutfit) : E.applyOutfit(); return true; };
   E.state = () => st();
   E.save = save;
   E._reset = function (s) { ST = s || newState(); dirty = true; }; // tests and screenshots
@@ -733,8 +829,8 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
       const ps = st().props[d.prop];
       return ps ? `Collect ${fmt(ps.pending)} · ${PROP[d.prop].name}` : `Buy ${PROP[d.prop].name}, ${fmt(propPrice(st(), PROP[d.prop]))} · কিনুন`;
     }
-    const shop = CATALOG[d.shop];
-    return (shop.kind === 'atm' ? 'Use ATM' : shop.kind === 'restaurant' ? 'Eat at ' + shop.name : 'Shop at ' + shop.name) + ' · ' + shop.bn;
+    const shop = CATALOG[d.shop], nm = site.title ? site.title[1] : shop.name, bn = site.title ? site.title[0] : shop.bn;
+    return (shop.kind === 'atm' ? 'Use ATM' : shop.kind === 'restaurant' ? 'Eat at ' + nm : 'Shop at ' + nm) + ' · ' + bn;
   }
   function useSite(site) {
     if (site.robbedT > 0) { say('পরে আসেন, দোকান বন্ধ!', 'Come back later, we are closed!'); return; }
@@ -869,6 +965,7 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
     let title = ['', ''];
     if (menu.custom) title = menu.custom.title;
     else if (menu.id.indexOf('prop:') === 0) { const d = PROP[menu.id.slice(5)]; title = [d.bn, d.name]; }
+    else if (menu.site && menu.site.title) title = menu.site.title;
     else { const sh = CATALOG[menu.id]; title = [sh.bn, sh.name]; }
     el.children[0].children[0].textContent = title[0];
     el.children[0].children[1].textContent = title[1];
@@ -1370,6 +1467,9 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
     const s = st(), p = G.player;
     // income
     if (accrue(s, dt) > 0) dirty = true;
+    // rented flats: the time runs while you play
+    const gone = homeTick(s, dt);
+    if (gone.length) { dirty = true; banner('ভাড়া শেষ · RENT IS UP', 'Pay the caretaker again to keep the flat'); for (const id of gone) homeChanged(id); }
     // a death costs some of the cash you carry
     if (p) {
       if (R.alive && !p.alive) {
