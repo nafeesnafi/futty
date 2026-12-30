@@ -588,8 +588,9 @@
     c.setTransform(1, 0, 0, 1, 0, 0);
     const co = Math.cos(yaw), si = Math.sin(yaw);
     const sx = (x, z) => R + ((x - cx) * co - (z - cz) * si) * k, sy = (x, z) => R + ((x - cx) * si + (z - cz) * co) * k;
+    const lim2 = S.range * 1.15 * S.range * 1.15;
     for (const l of M.landmarks) {
-      if (Math.hypot(l.x - cx, l.z - cz) > S.range * 1.15 || l.major) continue;
+      if ((l.x - cx) * (l.x - cx) + (l.z - cz) * (l.z - cz) > lim2 || l.major) continue;
       const sp = iconSprite(l.kind, 7, !S.seen[l.id]);
       c.drawImage(sp, sx(l.x, l.z) - sp.half, sy(l.x, l.z) - sp.half, sp.half * 2, sp.half * 2);
     }

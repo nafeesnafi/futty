@@ -562,7 +562,7 @@
     const wants = W.wants || (W.wants = []);
     wants.length = 0;
     for (const c of W.chunks) {
-      const d = Math.max(0, Math.hypot(cam.x - c.x, cam.z - c.z) - CH * 0.7);
+      const cdx = cam.x - c.x, cdz = cam.z - c.z, d = Math.max(0, Math.sqrt(cdx * cdx + cdz * cdz) - CH * 0.7);
       let want = d > view ? -1 : d < NEAR ? 0 : d < NEAR_OUT && c.showing === 0 ? 0 : 1;
       if (W.gfx === 0 && want === 0 && d > 150) want = 1;
       c.d = d; c.want = want;
@@ -1450,21 +1450,39 @@
     W.uses.push(item);
     return () => { const i = W ? W.uses.indexOf(item) : -1; if (i >= 0) W.uses.splice(i, 1); };
   };
-  function updateUse(G) {
-    const p = G.player, hint = $('useHint'), btn = $('tUse');
+  // The search walks every prompt in the world (vehicles, doors, shops, activities: hundreds), so it runs at
+  // ~15 Hz and on the frame the use key is pressed (the action always uses a fresh result); prompts at a fixed
+  // spot are tested by distance before their ok().
+  function findUse(G) {
+    const p = G.player;
     let best = null, bd = 1e9;
     if (p.alive && !G.driving && !G.cinematic) {
-      const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
-      for (const it of W.uses) {
-        if (it.ok && !it.ok()) continue;
-        const at = it.at ? it.at() : [it.x, it.y, it.z];
-        const dx = at[0] - p.pos.x, dz = at[2] - p.pos.z, d = Math.hypot(dx, dz);
-        if (d > (it.r || 2.5) || Math.abs(at[1] - (p.pos.y + 1)) > (it.h || 2.4)) continue;
+      const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), px = p.pos.x, py = p.pos.y + 1, pz = p.pos.z;
+      for (let i = 0; i < W.uses.length; i++) {
+        const it = W.uses[i], r = it.r || 2.5;
+        let ax, ay, az;
+        if (it.at) {
+          if (it.ok && !it.ok()) continue;
+          const at = it.at(); ax = at[0]; ay = at[1]; az = at[2];
+        } else {
+          ax = it.x; ay = it.y; az = it.z;
+          if (Math.abs(ax - px) > r || Math.abs(az - pz) > r) continue;
+          if (it.ok && !it.ok()) continue;
+        }
+        const dx = ax - px, dz = az - pz, d = Math.sqrt(dx * dx + dz * dz);
+        if (d > r || Math.abs(ay - py) > (it.h || 2.4)) continue;
         const facing = d < 1.2 ? 1 : (dx * fx + dz * fz) / d;
         const score = d - facing * 1.5;
         if (facing > -0.2 && score < bd) { bd = score; best = it; }
       }
     }
+    return best;
+  }
+  function updateUse(G) {
+    const p = G.player, hint = $('useHint'), btn = $('tUse');
+    const press = !!G.input.pressed.KeyE;
+    if (press || !(--W.useN > 0)) { W.useN = 4; W.useBest = findUse(G); }
+    const best = W.useBest;
     const key = G.touch ? 'USE' : G.keyLabel('use');
     const label = G.driving ? (W.driveHint || '').replace('{use}', key) : best ? `[${key}] ${best.label}` : '';
     if (hint && hint.textContent !== label) hint.textContent = label;
@@ -1486,6 +1504,8 @@
   I.panel = { place: '', speed: '', radio: '', bar: -1 };
   let lastPanel = '';
   function updatePanel(G) {
+    if (--W.panelN > 0) return; // 10 Hz: the place name needs islandAt() (terrain of every island) and the zones
+    W.panelN = 6;
     const p = G.player, at = G.driving ? G.driving.pos : p.pos, isl = islandAt(at.x, at.z);
     let place = isl ? `${isl.bn} · ${isl.name.toUpperCase()}` : 'বঙ্গোপসাগর · BAY OF BENGAL';
     for (const z of ZONES) if (z.kind !== z.island && Math.hypot(z.x - at.x, z.z - at.z) < z.r + 15) { place = `${z.bn} · ${z.name.toUpperCase()}`; break; }
@@ -1795,7 +1815,7 @@
     surfU.uT.value = W.t;
     const view = VIEW[W.gfx] || 900;
     for (const t of W.trees) { // far cells: low-detail palms and trees; shrubs only near
-      const d = Math.hypot(t.isl.x - cam.x, t.isl.z - cam.z);
+      const tdx = t.isl.x - cam.x, tdz = t.isl.z - cam.z, d = Math.sqrt(tdx * tdx + tdz * tdz);
       t.mesh.visible = d < (t.type === 'shrub' ? 480 : t.isl.R * 1.3 + view * 0.8);
       if (t.lo) { const g = d > 400 ? t.lo : t.hi; if (t.mesh.geometry !== g) t.mesh.geometry = g; }
     }

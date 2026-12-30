@@ -1253,7 +1253,7 @@
     VG.FX.impact(x, v.pos.y + 0.6, z, fx * sgn, 0.3, fz * sgn, 'metal', false);
   }
   function vehicleTick(v, dt, cam) {
-    const s = vs(v), sp = v.spec, d = Math.hypot(v.pos.x - cam.x, v.pos.z - cam.z);
+    const s = vs(v), sp = v.spec, ddx = v.pos.x - cam.x, ddz = v.pos.z - cam.z, d = Math.sqrt(ddx * ddx + ddz * ddz);
     if (d > 300) { s.y = v.pos.y; return; }
     const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), ratio = v.health / (sp.hp || 100);
     // engine smoke when badly damaged (cars: the bonnet; boats: the stern)
@@ -1292,7 +1292,7 @@
   }
   // moving vehicles knock props out of the way just before they hit them (no dead stop on a jerrycan)
   function vehiclePushProps(v) {
-    const spd = Math.hypot(v.vx, v.vz);
+    const spd = Math.sqrt(v.vx * v.vx + v.vz * v.vz); // (every vehicle, every frame: no Math.hypot call)
     if (spd < 1.2 || v.removed) return;
     const sp = v.spec, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), r = sp.wid * 0.5, off = Math.max(0, sp.len / 2 - r), look = spd * 0.06;
     for (const g of W.zgroups) {

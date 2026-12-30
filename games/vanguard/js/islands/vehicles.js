@@ -1932,11 +1932,11 @@
       for (let li = 0; li < V.list.length; li++) {
         const v = V.list[li];
         // simulate vehicles that are moving or afloat; parked cars sleep
-        const near = Math.hypot(v.pos.x - cam.x, v.pos.z - cam.z);
+        const ndx = v.pos.x - cam.x, ndz = v.pos.z - cam.z, near = Math.sqrt(ndx * ndx + ndz * ndz); // (Math.hypot is a slow call)
         v.group.visible = near < (v.spec.ship ? 1800 : v.spec.boat ? 800 : 600);
         if (v.boatAI && v !== G.driving) { VG.safe('boat-ai', () => boatAITick(v, dt, near)); continue; }
         // a moored boat that nobody touched only bobs on the swell (close by), no full step
-        if (v.spec.boat && v !== G.driving && !v.driver && Math.hypot(v.vx, v.vz) < 0.05 && !v.knock) {
+        if (v.spec.boat && v !== G.driving && !v.driver && v.vx * v.vx + v.vz * v.vz < 0.0025 && !v.knock) {
           if (near < 260 && v.group.visible) { envo = envo || env(); floatOn(v, dt, envo); place(v); }
           continue;
         }
@@ -1951,7 +1951,7 @@
             v.vx += (fx * along * 0.85 - v.vx) * k; v.vz += (fz * along * 0.85 - v.vz) * k; v.asleep = false;
           }
         }
-        const moving = Math.hypot(v.vx, v.vz) > 0.05 || !v.onGround || (v.spec.boat && near < 400);
+        const moving = v.vx * v.vx + v.vz * v.vz > 0.0025 || !v.onGround || (v.spec.boat && near < 400);
         if (moving && near < 700) {
           if (v.park) { VG.Phys.remove(v.park); v.park = null; }
           v.update(dt, {});

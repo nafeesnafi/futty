@@ -348,17 +348,28 @@
   // traffic
   // =====================================================================================================
   // obstacles every driver looks at this frame: vehicles, the player, pedestrians, responders on foot
+  // (pooled entries, refilled every frame: nothing keeps one past the frame; sp = the vehicle's speed, set by
+  // pedsTick once for all pedestrians)
+  function obstacle(i, x, z, r, v, player, ped) {
+    const P = S.obsPool;
+    let o = P[i];
+    if (!o) o = P[i] = { x: 0, z: 0, r: 0, v: null, player: false, ped: null, sp: 0 };
+    o.x = x; o.z = z; o.r = r; o.v = v; o.player = player; o.ped = ped; o.sp = 0;
+    S.obs.push(o);
+  }
   function buildObstacles() {
     const out = S.obs; out.length = 0;
+    if (!S.obsPool) S.obsPool = [];
     const V = VG.Vehicles, G = S.G, p = G.player, ax = S.at.x, az = S.at.z;
+    let n = 0;
     for (const v of V.list) {
       if (v.removed || v.spec.boat || v.aiPilot || (v.spec.air && !v.onGround)) continue;
       if (Math.abs(v.pos.x - ax) > 360 || Math.abs(v.pos.z - az) > 360) continue;
-      out.push({ x: v.pos.x, z: v.pos.z, r: (v.spec.len + v.spec.wid) / 4 + 0.3, v, player: v === G.driving });
+      obstacle(n++, v.pos.x, v.pos.z, (v.spec.len + v.spec.wid) / 4 + 0.3, v, v === G.driving, null);
     }
-    if (p.alive && !G.driving) out.push({ x: p.pos.x, z: p.pos.z, r: 0.6, player: true });
-    for (const pd of S.peds) if (pd.mode !== 'dead' && pd.near) out.push({ x: pd.pos.x, z: pd.pos.z, r: 0.45, ped: pd });
-    for (const b of S.law) if (b.alive) out.push({ x: b.pos.x, z: b.pos.z, r: 0.5 });
+    if (p.alive && !G.driving) obstacle(n++, p.pos.x, p.pos.z, 0.6, null, true, null);
+    for (const pd of S.peds) if (pd.mode !== 'dead' && pd.near) obstacle(n++, pd.pos.x, pd.pos.z, 0.45, null, false, pd);
+    for (const b of S.law) if (b.alive) obstacle(n++, b.pos.x, b.pos.z, 0.5, null, false, null);
     return out;
   }
   function pickKind(isl) {
@@ -489,7 +500,9 @@
     cruise = Math.max(Math.min(cruise, 16 - Math.abs(steer) * 10), 2.5);
     // following: anything in the corridor ahead
     if (ai.ignoreCars > 0) ai.ignoreCars -= dt;
-    const list = S.obs.filter(o => o.v !== v && !(ai.ignoreCars > 0 && o.v));
+    const list = S.obsTmp || (S.obsTmp = []), ign = ai.ignoreCars > 0; // (one array for every driver: no garbage)
+    list.length = 0;
+    for (let i = 0; i < S.obs.length; i++) { const o = S.obs[i]; if (o.v !== v && !(ign && o.v)) list.push(o); }
     const gap = gapAhead(v.pos.x, v.pos.z, v.yaw, v.spec.wid / 2 + 0.25, v.spec.len, list, 40);
     const who = L.gapWho;
     let target = followSpeed(cruise, gap);
@@ -511,7 +524,9 @@
   }
   function trafficTick(dt) {
     const G = S.G, cap = S.caps.traffic;
-    for (const ai of S.traffic.slice()) {
+    const all = S.trafficTmp || (S.trafficTmp = []); // a copy (drivers drop out of S.traffic on the way), no garbage
+    all.length = 0; for (let i = 0; i < S.traffic.length; i++) all.push(S.traffic[i]);
+    for (const ai of all) {
       const v = ai.v;
       if (!v || v.removed) { dropTraffic(ai, false); continue; }
       if (v.driver || v === G.driving) { dropTraffic(ai, false); continue; } // the player took it
@@ -718,7 +733,7 @@
     for (const o of S.obs) {
       const v = o.v;
       if (!v) continue;
-      const sp = Math.hypot(v.vx, v.vz);
+      const sp = o.sp;
       if (sp < 2.5) continue;
       const dx = p.x - v.pos.x, dz = p.z - v.pos.z;
       if (Math.abs(dx) > 25 || Math.abs(dz) > 25) continue;
@@ -781,6 +796,7 @@
   }
   function pedsTick(dt) {
     const cap = S.caps.peds;
+    for (let i = 0; i < S.obs.length; i++) { const o = S.obs[i]; if (o.v) o.sp = Math.hypot(o.v.vx, o.v.vz); } // after the traffic moved
     for (let i = S.peds.length - 1; i >= 0; i--) {
       const pd = S.peds[i];
       if (pd.mode === 'dead') { S.peds.splice(i, 1); continue; }
