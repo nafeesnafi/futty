@@ -11,7 +11,10 @@
 //   beach    sand blanket over the shore, umbrellas and loungers, tea stalls, fishing boats on the sand, nets, palms
 //   village  drying-fish racks, boats on the shore, bamboo fences, haystacks, palms, small bamboo/tin huts
 //   army     sandbag walls and gun pits, HESCO lines, trucks and jeeps, flagpole, water tower, parade ground lines
-//   aerd     propellant tanks and spheres, pipe racks to the pad, floodlight / lightning masts
+//   aerd     propellant tanks and spheres, pipe racks to the pad, floodlight / lightning masts (on Dhaka)
+//   division the islands as Bangladesh's divisions: welcome signs at every bridge end, place signs, Chattogram
+//            container terminal, Sylhet tea gardens, Rajshahi paddies and mango orchard, Khulna mangroves,
+//            Barishal floating market, Rangpur town bazaar and rail yard
 //
 // Public:
 //   VG.IslandDress.plan({rects}) -> {zones: {port: [item], ...}, cols: [aabb]}   pure, deterministic
@@ -200,6 +203,11 @@
     zones.army = armyPlan(rects, cols);
     zones.aerd = aerdPlan(rects, cols);
     Object.assign(zones, mustafaPlan(cols));
+    // division dressing: one zone per island (culled with it) and one for all the signs (a few triangles)
+    for (const it of divisionPlan(rects, cols)) {
+      const isl = it.t === 'isign' ? null : I.islandAt(it.x, it.z), zid = isl ? 'div-' + isl.id : 'div-signs';
+      (zones[zid] = zones[zid] || []).push(it);
+    }
     return { zones, cols, landmarks };
   }
 
@@ -420,7 +428,7 @@
   // builders: item -> geometry. Buffers per material: s (standard), m (metal), b (containers, atlas), g (glow),
   // c (cloth, double sided), k (markings), sand (vertex alpha blanket)
   // ======================================================================================================
-  function newBufs() { return { s: buf(), m: buf(), b: buf(), g: buf(), c: buf(), k: buf(), sand: buf(), sg: buf(), gl: buf() }; }
+  function newBufs() { return { s: buf(), m: buf(), b: buf(), g: buf(), c: buf(), k: buf(), sand: buf(), sg: buf(), gl: buf(), isg: buf() }; }
   const BUILD = {};
 
   // ---------- port ----------
@@ -447,7 +455,7 @@
     if (l === 0 || dirt > 0.7) for (const sx of [-1, 1]) for (const sz of [-1, 1]) bx(Z.m, F, sx * (L / 2 - 0.09), 0, sz * 1.13, 0.2, 0.2, 0.2, C.dsteel);
   }
   BUILD.block = (Z, it) => {
-    const F = frame(it.x, 4.2, it.z, 0);
+    const F = frame(it.x, it.y0 !== undefined ? it.y0 : 4.2, it.z, 0);
     for (const c of it.cells) {
       const x = -6.25 + c.i * 12.5, z = -9.1 + c.j * 2.6;
       c.stack.forEach((s, l) => container(Z, sub(F, x, l * 2.6, z, c.i ? PI : 0), s.row, l, s.tint, s.rust, s.dirt));
@@ -983,7 +991,7 @@
   function geometry(pl, gfx) {
     const out = {};
     for (const zid in pl.zones) {
-      const Z = newBufs();
+      const Z = newBufs(); Object.defineProperty(Z, 'gfx', { value: gfx }); // builders may thin out on Low
       for (const it of pl.zones[zid]) {
         if (gfx < 1 && DETAIL[it.t]) continue;
         const f = BUILD[it.t]; if (f) f(Z, it);
@@ -1598,9 +1606,44 @@
     if (root.document.fonts && root.document.fonts.load) Promise.all([root.document.fonts.load('600 78px "Noto Sans Bengali"', 'মোস্তফা'), root.document.fonts.load('bold 92px Rajdhani')]).then(() => { draw(); t.needsUpdate = true; }).catch(() => {});
     return t;
   }
+  // island sign atlas: green welcome boards (a red disc as on the flag), brown place boards; Bangla on top, English below
+  function islandSignAtlas(THREE, gfx) {
+    const W = gfx >= 1 ? 1024 : 512, H = W * 2, cv = root.document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), rh = H / IROWS, rows = signRows();
+    function draw() {
+      g.clearRect(0, 0, W, H);
+      rows.forEach((r, i) => {
+        const y0 = i * rh, welcome = r.style === 'welcome';
+        g.fillStyle = welcome ? '#006a4e' : '#5a2e12'; g.fillRect(0, y0, W, rh);
+        g.strokeStyle = '#f4f1e8'; g.lineWidth = rh * 0.05; g.strokeRect(rh * 0.06, y0 + rh * 0.06, W - rh * 0.12, rh - rh * 0.12);
+        let tx = rh * 0.3;
+        if (welcome) { g.fillStyle = '#f42a41'; g.beginPath(); g.arc(rh * 0.62, y0 + rh / 2, rh * 0.28, 0, 7); g.fill(); tx = rh * 1.12; }
+        g.fillStyle = '#ffffff'; g.textBaseline = 'middle';
+        g.font = '600 ' + Math.round(rh * 0.42) + 'px "Noto Sans Bengali", "Noto Sans", sans-serif'; g.fillText(r.bn, tx, y0 + rh * 0.36, W - tx - rh * 0.2);
+        g.fillStyle = welcome ? '#e8f2ec' : '#f3dcc0';
+        g.font = 'bold ' + Math.round(rh * 0.27) + 'px Rajdhani, "Segoe UI", sans-serif'; g.fillText(r.en.toUpperCase(), tx, y0 + rh * 0.75, W - tx - rh * 0.2);
+      });
+    }
+    draw();
+    const t = new THREE.CanvasTexture(cv);
+    if ('colorSpace' in t && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace; else if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = gfx >= 1 ? 4 : 1;
+    if (root.document.fonts && root.document.fonts.load) root.document.fonts.load('600 40px "Noto Sans Bengali"', 'স্বাগতম').then(() => { draw(); t.needsUpdate = true; }).catch(() => {});
+    return t;
+  }
+  // map landmarks for the division places (one per place sign)
+  function placeLandmarks(pl) {
+    const keys = Object.keys(PLACE_ROW), out = [];
+    for (const it of (pl.zones['div-signs'] || [])) {
+      if (it.t !== 'isign' || it.row < 7) continue;
+      const k = keys.find(q => PLACE_ROW[q] === it.row);
+      out.push({ id: 'div-' + k, kind: 'place', x: Math.round(it.x), z: Math.round(it.z), r: 60, name: PLACES[k][0], bn: PLACES[k][1], island: it.island });
+    }
+    return out;
+  }
   // hide jungle/port trees standing inside the sites (instances scaled to zero, colliders off)
   function clearTrees(scene, P) {
-    const rs = siteRects().concat([{ x0: 1240, z0: 372, x1: 1300, z1: 450 }]);
+    const rs = siteRects().concat([{ x0: 1240, z0: 372, x1: 1300, z1: 450 }], DIV_RECTS);
     const inside = (x, z) => rs.some(r => x > r.x0 - 3 && x < r.x1 + 3 && z > r.z0 - 3 && z < r.z1 + 3);
     const M = new root.THREE.Matrix4(), zero = new root.THREE.Matrix4().makeScale(0, 0, 0), p = new root.THREE.Vector3();
     scene.traverse((o) => {
@@ -1611,6 +1654,299 @@
     });
     if (P && P.query) for (const r of rs) for (const b of P.query(r.x0 - 3, r.z0 - 3, r.x1 + 3, r.z1 + 3)) if (b.tree && inside((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2)) b.dead = true;
   }
+
+  // ======================================================================================================
+  // Divisions: the islands carry Bangladesh's division names, as in Mustafa City. A green welcome sign at
+  // every bridge end and brown place signs (English + Bangla, own atlas), Sylhet tea-garden rows on the south
+  // hill slopes, Rajshahi rice paddies and a mango orchard, Khulna mangroves (Sundarbans style) on the west
+  // shore, Barishal's floating market, Rangpur's town bazaar and rail yard, Chattogram's container terminal.
+  // Zones 'div-<island>' (culled with their island) and 'div-signs'; the tea rows and the orchard thin out on Low.
+  // ======================================================================================================
+  const PLACES = {
+    ctg: ['Chattogram Container Terminal', 'চট্টগ্রাম কন্টেইনার টার্মিনাল'],
+    tea: ['Sylhet Tea Estate', 'সিলেট চা বাগান'],
+    mango: ['Rajshahi Mango Orchard', 'রাজশাহী আমবাগান'],
+    paddy: ['Rajshahi Rice Paddies', 'রাজশাহী ধানক্ষেত'],
+    mangrove: ['Sundarbans Mangroves', 'সুন্দরবন ম্যানগ্রোভ'],
+    market: ['Barishal Floating Market', 'বরিশাল ভাসমান হাট'],
+    bazaar: ['Rangpur Town Bazaar', 'রংপুর শহর বাজার'],
+    rail: ['Rangpur Rail Yard', 'রংপুর রেল ইয়ার্ড'],
+  };
+  // island sign atlas rows: 0..6 the welcome signs (I.ISLANDS order), then the place signs
+  const IROWS = 16, PLACE_ROW = {};
+  Object.keys(PLACES).forEach((k, i) => { PLACE_ROW[k] = 7 + i; });
+  const isignUV = (row) => [0, 1 - (row + 1) / IROWS, 1, 1 - row / IROWS];
+  // "Welcome to ..." in Bangla takes the locative ending of each name
+  const WELCOME_BN = { city: 'চট্টগ্রামে স্বাগতম', port: 'খুলনায় স্বাগতম', airport: 'ঢাকায় স্বাগতম', beach: 'রাজশাহীতে স্বাগতম', jungle: 'সিলেটে স্বাগতম', village: 'বরিশালে স্বাগতম', army: 'রংপুরে স্বাগতম' };
+  const signRows = () => I.ISLANDS.map(i => ({ en: 'WELCOME TO ' + i.name.toUpperCase(), bn: WELCOME_BN[i.id] || (i.bn + ' · স্বাগতম'), style: 'welcome' }))
+    .concat(Object.keys(PLACES).map(k => ({ en: PLACES[k][0], bn: PLACES[k][1], style: 'place' })));
+  // places the plan keeps clear of (economy stalls and fun sites load after this module): [x, z, r]
+  const DIV_AVOID = [[129, 1063, 26], [215, 1124, 26], [21, 1020, 30], [-181, 1093, 24], [290, 1100, 30], [-10, 1300, 40], [860, -1150, 40], [938, 255, 30],
+    [980, 250, 6], [1040, -260, 6], [-180, 1120, 6], [250, 1250, 6], [900, -1000, 6], [-1100, -1650, 6], [-450, -1650, 6]]; // ... and golden mangoes
+  const TEA_BOX = { x0: 880, x1: 1330, z0: -1330, z1: -1070 }; // the south slopes of the Sylhet hills (where AERD used to be)
+  const PADDY_BOX = { x0: -330, x1: -120, z0: 1055, z1: 1225 };
+  const MANGO_BOX = { x0: 55, x1: 300, z0: 1055, z1: 1235 };
+  const RAIL = { x0: -290, x1: -146, zs: [-1722, -1716.5, -1711] };
+  const CTG_YARD = { x0: 535, x1: 700, z0: 135, z1: 238 }; // Chattogram's container terminal, east of the last avenue, by the launch terminal
+  const TEA_MAX = 6; // patches (about 200 bushes each)
+  let DIV_RECTS = []; // where the islands' own trees give way (tea, orchard, paddies, rail yard)
+
+  function avoided(x, z, r) { for (const [ax, az, ar] of DIV_AVOID) if (Math.hypot(ax - x, az - z) < ar + r) return true; return false; }
+  // the boat ghats (vehicles.js, loaded before this module in the game): jetties and their moored boats stay clear
+  let GHATS = null;
+  function nearGhat(x, z, r) {
+    if (!GHATS) { try { GHATS = VG.Vehicles && VG.Vehicles.ghats ? VG.Vehicles.ghats() || [] : []; } catch (e) { GHATS = []; } }
+    for (const g of GHATS) {
+      if (segDist(x, z, [g.x0, g.z0, g.x1, g.z1]) < r + 10) return true;
+      for (const b of g.boats || []) if (Math.hypot(b.x - x, b.z - z) < r + 12) return true;
+    }
+    return false;
+  }
+  // a sign beside the nearest road of an island, between that road and (x, z), facing the road
+  function roadSign(S, island, x, z, row, w) {
+    const near = [];
+    for (const r of I.roads) if (r.island === island) for (const p of r.pts) near.push([Math.hypot(p[0] - x, p[1] - z), p]);
+    near.sort((p, q) => p[0] - q[0]);
+    for (const [, best] of near.slice(0, 40)) { // the nearest road vertices first
+      const dx = x - best[0], dz = z - best[1], l = Math.hypot(dx, dz) || 1;
+      for (const d of [10, 13, 16, 20, 25]) {
+        for (const s of [0, 6, -6]) {
+          const px = best[0] + dx / l * d - dz / l * s, pz = best[1] + dz / l * d + dx / l * s;
+          if (avoided(px, pz, w / 2)) continue;
+          const it = S.try('isign', px, pz, Math.atan2(best[0] - px, best[1] - pz), w / 2 + 0.5, { minH: 0.8 }, { row, w, h: w / 8, post: 2.6, island });
+          if (it) return it;
+        }
+      }
+    }
+    return null;
+  }
+  function divisionPlan(rects, cols) {
+    const sites = [], keep = (Sx) => { sites.push(Sx); return Sx; }, items = { some: (f) => sites.some(q => q.items.some(f)) };
+    DIV_RECTS = [];
+    let S = keep(site(0, 0, 3200, rects)); // welcome signs: every bridge end
+    // ---- welcome signs: at both ends of every bridge, on the left of the traffic coming off it, facing it
+    for (const br of I.BRIDGES) for (const end of ['a', 'b']) {
+      const isl = I.byId[end === 'a' ? br.from : br.to], row = I.ISLANDS.indexOf(isl);
+      const along = end === 'a' ? br.a : br.b, inl = end === 'a' ? -br.s : br.s;
+      const dX = br.axis === 'x' ? inl : 0, dZ = br.axis === 'z' ? inl : 0, lX = dZ, lZ = -dX;
+      let done = null;
+      for (const back of [14, 22, 30, 42, 56]) {
+        for (const side of [15, 18, 22, 27]) {
+          const ax = br.axis === 'x' ? along + inl * back : br.c, az = br.axis === 'z' ? along + inl * back : br.c;
+          done = S.try('isign', ax + lX * side, az + lZ * side, Math.atan2(-dX, -dZ), 6.5, { minH: 0.8 }, { row, w: 12, h: 1.5, post: 3.2, island: isl.id, bridge: br.id });
+          if (done) break;
+        }
+        if (done) break;
+      }
+    }
+    // ---- Chattogram: a container terminal on the east shore (stacks, reach stackers, terminal trucks, floodlights)
+    S = keep(site((CTG_YARD.x0 + CTG_YARD.x1) / 2, (CTG_YARD.z0 + CTG_YARD.z1) / 2, 160, rects));
+    const RC = rng(5151); let nBlocks = 0;
+    roadSign(S, 'city', CTG_YARD.x0 + 20, (CTG_YARD.z0 + CTG_YARD.z1) / 2, PLACE_ROW.ctg, 10);
+    for (let czk = CTG_YARD.z0 + 18; czk < CTG_YARD.z1 - 12; czk += 30) for (let cxk = CTG_YARD.x0 + 24; cxk < CTG_YARD.x1 - 12; cxk += 34) {
+      if (nBlocks >= 6 || !S.ok(cxk, czk, 13, { minH: 2.5 })) continue;
+      nBlocks++;
+      let y0 = -1e9; for (const [ox, oz] of [[-12, -10], [12, -10], [-12, 10], [12, 10], [0, 0]]) y0 = Math.max(y0, I.heightAt(cxk + ox, czk + oz));
+      const hmax = 1 + Math.floor(RC() * 3), cells = [];
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 8; j++) {
+        if (RC() < 0.1) continue;
+        const h = Math.max(1, Math.min(4, hmax - (RC() < 0.35 ? 1 : 0)));
+        const stack = [];
+        for (let l = 0; l < h; l++) stack.push({ row: Math.floor(RC() * ROWS), rust: RC(), tint: 0.8 + RC() * 0.25, dirt: RC() });
+        cells.push({ i, j, stack });
+      }
+      S.put('block', cxk, czk, 0, 13.5, { cells, y0: Math.round(y0 * 100) / 100 });
+      for (const c of cells) {
+        const x = cxk - 6.25 + c.i * 12.5, z = czk - 9.1 + c.j * 2.6;
+        cols.push({ x0: x - 6.1, y0: y0 - 0.7, z0: z - 1.22, x1: x + 6.1, y1: y0 + c.stack.length * 2.6, z1: z + 1.22, mat: 'metal' });
+      }
+    }
+    for (let i = 0, tries = 0; i < 5 && tries < 200; tries++) {
+      const x = CTG_YARD.x0 + RC() * (CTG_YARD.x1 - CTG_YARD.x0), z = CTG_YARD.z0 + RC() * (CTG_YARD.z1 - CTG_YARD.z0), t = ['stacker', 'truck', 'mast', 'stacker', 'mast'][i];
+      if (S.try(t, x, z, Math.floor(RC() * 4) * PI / 2, t === 'mast' ? 2 : 6, { minH: 2.5 }, { k: Math.floor(RC() * 1000), h: 26 })) i++;
+    }
+    DIV_RECTS.push({ x0: CTG_YARD.x0, z0: CTG_YARD.z0, x1: CTG_YARD.x1, z1: CTG_YARD.z1 });
+    // ---- Sylhet: tea-garden rows along the contours, a few shade trees, the estate sign
+    const R = rng(4242), teaAt = [];
+    S = keep(site((TEA_BOX.x0 + TEA_BOX.x1) / 2, (TEA_BOX.z0 + TEA_BOX.z1) / 2, 320, rects));
+    for (let cz = TEA_BOX.z0 + 30; cz <= TEA_BOX.z1 - 30; cz += 62) for (let cx = TEA_BOX.x0 + 30; cx <= TEA_BOX.x1 - 30; cx += 62) {
+      if (teaAt.length >= TEA_MAX || I.islandAt(cx, cz) !== I.byId.jungle || avoided(cx, cz, 34)) continue;
+      const h = I.heightAt(cx, cz); if (h < 7 || h > 60) continue;
+      const gx = (I.heightAt(cx + 6, cz) - I.heightAt(cx - 6, cz)) / 12, gz = (I.heightAt(cx, cz + 6) - I.heightAt(cx, cz - 6)) / 12, g = Math.hypot(gx, gz);
+      if (g < 0.04 || g > 0.75) continue;
+      const nx = gx / g, nz = gz / g, tx = -nz, tz = nx, yaw = Math.atan2(-tz, tx), segs = [];
+      for (let k = -9; k <= 9; k++) for (let j = -6; j <= 6; j++) {
+        const x = cx + nx * k * 3.2 + tx * j * 5, z = cz + nz * k * 3.2 + tz * j * 5;
+        if (Math.abs(x - cx) > 31 || Math.abs(z - cz) > 31 || !S.ok(x, z, 1.9, { minH: 4 })) continue;
+        segs.push([Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(I.heightAt(x, z) * 100) / 100, k & 1]);
+      }
+      if (segs.length < 60) continue;
+      const trees = [];
+      for (let i = 0; i < 5; i++) { const x = cx + (R() - 0.5) * 52, z = cz + (R() - 0.5) * 52; if (S.ok(x, z, 1, { minH: 4 })) trees.push([Math.round(x), Math.round(z), Math.round(I.heightAt(x, z) * 100) / 100]); }
+      S.put('teapatch', cx, cz, yaw, 34, { segs, trees });
+      teaAt.push([cx, cz]); DIV_RECTS.push({ x0: cx - 33, z0: cz - 33, x1: cx + 33, z1: cz + 33 });
+    }
+    if (teaAt.length) {
+      const m = teaAt.reduce((a, p) => [a[0] + p[0] / teaAt.length, a[1] + p[1] / teaAt.length], [0, 0]);
+      roadSign(S, 'jungle', m[0], m[1], PLACE_ROW.tea, 9);
+    }
+    // ---- Rajshahi: rice paddies (green and ripening), a mango orchard in rows
+    S = keep(site(0, 1140, 420, rects));
+    for (let z = PADDY_BOX.z0 + 9; z < PADDY_BOX.z1 - 9; z += 19) for (let x = PADDY_BOX.x0 + 12; x < PADDY_BOX.x1 - 12; x += 25) {
+      if (avoided(x, z, 14)) continue;
+      let lo = 1e9, hi = -1e9;
+      for (const [ox, oz] of [[-12, -9], [12, -9], [-12, 9], [12, 9], [0, 0]]) { const h = I.heightAt(x + ox, z + oz); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+      if (hi - lo > 1.6 || lo < 1.2) continue;
+      if (!S.ok(x, z, 13, { minH: 1.2 })) continue;
+      S.put('paddy', x, z, 0, 13, { w: 24, d: 18, k: Math.floor(R() * 1000) });
+    }
+    if (items.some(i => i.t === 'paddy')) { DIV_RECTS.push({ x0: PADDY_BOX.x0, z0: PADDY_BOX.z0, x1: PADDY_BOX.x1, z1: PADDY_BOX.z1 }); roadSign(S, 'beach', (PADDY_BOX.x0 + PADDY_BOX.x1) / 2, (PADDY_BOX.z0 + PADDY_BOX.z1) / 2, PLACE_ROW.paddy, 8); }
+    let mangos = 0;
+    const mangoSign = roadSign(S, 'beach', (MANGO_BOX.x0 + MANGO_BOX.x1) / 2, (MANGO_BOX.z0 + MANGO_BOX.z1) / 2, PLACE_ROW.mango, 9);
+    for (let z = MANGO_BOX.z0 + 7; z < MANGO_BOX.z1 - 4; z += 15) for (let x = MANGO_BOX.x0 + 7; x < MANGO_BOX.x1 - 4; x += 15) {
+      const px = x + (R() - 0.5) * 1.6, pz = z + (R() - 0.5) * 1.6;
+      if (avoided(px, pz, 4) || I.heightAt(px, pz) < 1.5) continue;
+      if (S.try('mango', px, pz, R() * PI * 2, 3.6, { minH: 1.5 }, { k: Math.floor(R() * 1000), h: 0.85 + R() * 0.35 })) mangos++;
+    }
+    if (mangos) DIV_RECTS.push({ x0: MANGO_BOX.x0, z0: MANGO_BOX.z0, x1: MANGO_BOX.x1, z1: MANGO_BOX.z1 });
+    else if (mangoSign) mangoSign.row = -1; // (never: the orchard always has trees)
+    // ---- Khulna: mangroves along the west shore (clear of the bridge, the quay and the fishing ghat)
+    const PO = I.byId.port; let mg = null, nm = 0;
+    S = keep(site(PO.x - 300, PO.z, 360, rects));
+    shoreWalk('port', null, 0, 2, (px, pz, nx, nz) => {
+      if (px > PO.x - 230 || pz < PO.z - 330 || pz > PO.z + 290 || Math.abs(pz - PO.z) < 40) return;
+      for (const d of [3 + R() * 4, 10 + R() * 5]) {
+        const x = px + nx * d + (R() - 0.5) * 3, z = pz + nz * d + (R() - 0.5) * 3;
+        if (avoided(x, z, 3) || nearGhat(x, z, 3)) continue;
+        if (S.try('mangrove', x, z, R() * PI * 2, 2.6, { minH: 0.4, maxH: 2.6 }, { k: Math.floor(R() * 1000), s: 0.8 + R() * 0.5 })) { nm++; if (!mg) mg = [x, z]; }
+      }
+    });
+    if (nm) roadSign(S, 'port', mg[0] + 40, mg[1], PLACE_ROW.mangrove, 9);
+    // ---- Barishal: the floating market, boats of fruit and vegetables off the north shore
+    const vc = I.coast('village', 180).reduce((a, p) => (p[1] < a[1] ? p : a));
+    let nb = 0;
+    S = keep(site(vc[0], vc[1], 160, rects));
+    for (let i = 0, tries = 0; i < 14 && tries < 400; tries++) {
+      const x = vc[0] + (R() - 0.5) * 90, z = vc[1] - 16 - R() * 44;
+      if (nearGhat(x, z, 4)) continue;
+      if (S.try('mboat', x, z, (R() < 0.5 ? 0 : PI) + (R() - 0.5) * 0.7, 4.2, { minH: -9, maxH: -0.6 }, { k: Math.floor(R() * 1000) })) { i++; nb++; }
+    }
+    if (nb) roadSign(S, 'village', vc[0], vc[1] + 4, PLACE_ROW.market, 9);
+    // ---- Rangpur: a town bazaar along the south ring road, a rail yard between it and the cantonment wall
+    const AR = I.byId.army, ring = I.roads.find(r => r.island === 'army' && r.kind === 'ring');
+    let lastB = null, nbz = 0;
+    S = keep(site(AR.x, AR.z + 230, 260, rects));
+    if (ring) for (let i = 0; i + 1 < ring.pts.length; i++) {
+      const a = ring.pts[i], b = ring.pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (let t = 0; t < L; t += 9) {
+        const x = a[0] + (b[0] - a[0]) * t / L, z = a[1] + (b[1] - a[1]) * t / L;
+        if (z < AR.z + 240 || x < AR.x - 135 || x > AR.x + 90) continue; // the bottom of the south arc
+        if (lastB && Math.hypot(lastB[0] - x, lastB[1] - z) < 9) continue;
+        const nx = AR.x - x, nz = AR.z - z, l = Math.hypot(nx, nz), sx = x + nx / l * 9.5, sz = z + nz / l * 9.5;
+        if (S.try('stall', sx, sz, Math.atan2(x - sx, z - sz), 3.4, { minH: 1.5 }, { k: Math.floor(R() * 1000) })) { lastB = [x, z]; nbz++; }
+      }
+    }
+    if (nbz) roadSign(S, 'army', AR.x - 20, AR.z + 270, PLACE_ROW.bazaar, 9);
+    let nt = 0;
+    for (const zt of RAIL.zs) for (let x = RAIL.x0; x < RAIL.x1; x += 12) if (S.try('track', x + 6, zt, 0, 0, { minH: 1.5, overlap: true }, { len: 12 })) nt++;
+    if (nt) {
+      DIV_RECTS.push({ x0: RAIL.x0 - 4, z0: RAIL.zs[0] - 6, x1: RAIL.x1 + 4, z1: RAIL.zs[2] + 10 });
+      S.put('wagon', RAIL.x0 + 30, RAIL.zs[0], 0, 0, { k: 1 }); S.put('wagon', RAIL.x0 + 41, RAIL.zs[0], 0, 0, { k: 2 });
+      S.put('wagon', RAIL.x0 + 70, RAIL.zs[1], 0, 0, { k: 3 }); S.put('wagon', RAIL.x0 + 81, RAIL.zs[1], 0, 0, { k: 4 }); S.put('wagon', RAIL.x0 + 92, RAIL.zs[1], 0, 0, { k: 5 });
+      for (const [x, z, n] of [[RAIL.x0 + 30, RAIL.zs[0], 2], [RAIL.x0 + 70, RAIL.zs[1], 3]]) {
+        const y = I.heightAt(x, z) + 0.35;
+        cols.push({ x0: x - 5.6, z0: z - 1.5, x1: x - 5.6 + n * 11, z1: z + 1.5, y0: y, y1: y + 3.6, mat: 'metal' });
+      }
+      const st = S.try('station', RAIL.x1 - 6, RAIL.zs[2] + 4.4, 0, 0, { minH: 1.5, overlap: true }, { len: 22 });
+      if (st) cols.push({ x0: st.x - 11, z0: st.z - 2.2, x1: st.x + 11, z1: st.z + 2.2, y0: st.y - 1, y1: st.y + 0.75, mat: 'concrete' });
+      S.try('isign', RAIL.x1 - 6, RAIL.zs[2] + 7.8, 0, 0, { minH: 1.5, overlap: true }, { row: PLACE_ROW.rail, w: 9, h: 9 / 8, post: 3.6, island: 'army' });
+    }
+    return [].concat(...sites.map(q => q.items));
+  }
+
+  // ---------- builders ----------
+  BUILD.isign = (Z, it) => { // a road sign: two posts, a board with its atlas row front and back
+    const F = frame(it.x, it.y, it.z, it.yaw), w = it.w, h = it.h, uv = isignUV(it.row), green = it.row < 7;
+    for (const s of [-1, 1]) cyl(Z.m, sub(F, s * w * 0.38, -0.4, 0), 0.09, it.post + h + 0.4, 6, C.steel);
+    bx(Z.s, F, 0, it.post - 0.06, -0.08, w + 0.12, h + 0.12, 0.06, green ? [0.85, 0.85, 0.82] : [0.30, 0.16, 0.06]);
+    box(Z.isg, sub(F, 0, it.post, 0), w, h, 0.1, [1, 1, 1], { pz: uv, nz: uv });
+  };
+  BUILD.teapatch = (Z, it) => { // tea bushes: low clipped hedges in rows, shade trees above them
+    const R = rng(it.k || 7), thin = Z.gfx !== undefined && Z.gfx < 1;
+    const tea = [[0.09, 0.26, 0.05], [0.12, 0.30, 0.06], [0.07, 0.22, 0.05]];
+    for (const [x, z, y, odd] of it.segs) {
+      if (thin && odd) continue;
+      const col = tea[Math.floor(R() * 3)], F = frame(x, y - 0.25, z, it.yaw + (R() - 0.5) * 0.06);
+      box(Z.s, F, 5.2, 1.15 + R() * 0.15, 1.25, col, null, true);
+    }
+    for (const [x, z, y] of it.trees) { // albizia shade trees: tall thin trunk, a flat wide crown
+      const F = frame(x, y - 0.2, z, R() * PI), h = 8 + R() * 3;
+      cyl(Z.s, F, 0.22, h, 6, C.trunk, 0.14, false);
+      cyl(Z.s, sub(F, 0, h - 0.4, 0), 2.5, 0.9, 8, [0.12, 0.28, 0.07], 4.2);
+      cyl(Z.s, sub(F, 0, h + 0.5, 0), 4.2, 0.5, 8, [0.14, 0.31, 0.08], 2.4);
+    }
+  };
+  BUILD.paddy = (Z, it) => { // a flooded or ripening rice field following the ground, mud bunds round it
+    const R = rng(it.k + 13), w = it.w, d = it.d, ripe = it.k % 3 === 0, water = it.k % 3 === 1;
+    const hAt = (lx, lz) => I.heightAt(it.x + lx, it.z + lz);
+    const corner = (lx, lz, lift) => [it.x + lx, hAt(lx, lz) + lift, it.z + lz];
+    const ID = frame(0, 0, 0), base = water ? [0.20, 0.26, 0.22] : [0.22, 0.18, 0.10];
+    const q = (x0, z0, x1, z1, lift, col) => quad(Z.k, ID, corner(x0, z1, lift), corner(x1, z1, lift), corner(x1, z0, lift), corner(x0, z0, lift), [0, 1, 0], col);
+    q(-w / 2, -d / 2, w / 2, d / 2, 0.08, base);
+    const rice = ripe ? [0.55, 0.48, 0.12] : [0.20, 0.46, 0.07];
+    for (let z = -d / 2 + 1.2; z < d / 2 - 0.8; z += 1.1) q(-w / 2 + 1, z, w / 2 - 1, z + 0.55, 0.22 + R() * 0.04, mix(rice, [0.3, 0.5, 0.1], R() * 0.25));
+    const mud = [0.30, 0.22, 0.12];
+    for (const [lx, lz, sx, sz] of [[0, -d / 2, w + 0.6, 0.6], [0, d / 2, w + 0.6, 0.6], [-w / 2, 0, 0.6, d], [w / 2, 0, 0.6, d]]) { // bunds at their own ground height
+      const y = (hAt(lx - sx / 2, lz - sz / 2) + hAt(lx + sx / 2, lz + sz / 2)) / 2;
+      bx(Z.s, frame(it.x, y - 0.35, it.z, 0), lx, 0, lz, sx, 0.75, sz, mud);
+    }
+  };
+  BUILD.mango = (Z, it) => { // a mango tree: short trunk, a dense dark dome, a few fruit
+    if (Z.gfx !== undefined && Z.gfx < 1 && it.k % 2) return; // Low: every other tree
+    const y = I.heightAt(it.x, it.z), R = rng(it.k + 17), k = it.h || 1, F = frame(it.x, y - 0.1, it.z, it.yaw);
+    cyl(Z.s, F, 0.28 * k, 2.3 * k, 5, C.trunk, 0.2 * k, false);
+    const leaf = mix([0.07, 0.20, 0.05], [0.12, 0.27, 0.06], R());
+    cyl(Z.s, sub(F, 0, 1.9 * k, 0), 2.3 * k, 1.3 * k, 6, leaf, 3.4 * k, false);
+    cyl(Z.s, sub(F, 0, 3.2 * k, 0), 3.4 * k, 1.5 * k, 6, sc(leaf, 1.1), 2.3 * k, false);
+    cyl(Z.s, sub(F, 0, 4.7 * k, 0), 2.3 * k, 1.0 * k, 6, sc(leaf, 1.2), 0.2, true);
+    if (Z.gfx === undefined || Z.gfx >= 1) for (let i = 0; i < 2; i++) { const a = R() * PI * 2; bx(Z.s, F, Math.cos(a) * 3.1 * k, 2.4 * k, Math.sin(a) * 3.1 * k, 0.28, 0.4, 0.28, [0.62, 0.55, 0.08]); } // ripe mangoes
+  };
+  BUILD.mangrove = (Z, it) => { // Sundarbans mangrove: arching stilt roots, a crooked trunk, a low leathery crown
+    const y = I.heightAt(it.x, it.z), R = rng(it.k + 19), s = it.s || 1, F = frame(it.x, y - 0.5, it.z, it.yaw);
+    for (let i = 0; i < 4; i++) { const a = i / 4 * 2 * PI + R() * 0.5, r = (1.2 + R() * 0.6) * s; beam(Z.s, F, [Math.cos(a) * r, 0, Math.sin(a) * r], [Math.cos(a) * 0.25, 1.5 * s, Math.sin(a) * 0.25], 0.09 * s, [0.24, 0.19, 0.13]); }
+    beam(Z.s, F, [0, 1.4 * s, 0], [(R() - 0.5) * 0.8, 3.6 * s, (R() - 0.5) * 0.8], 0.2 * s, [0.28, 0.22, 0.15]);
+    for (let i = 0; i < 2; i++) { const G = sub(F, (R() - 0.5) * 1.6 * s, (3.2 + i * 0.9) * s, (R() - 0.5) * 1.6 * s); cyl(Z.s, G, (1.6 - i * 0.4) * s, 0.8 * s, 7, [0.10, 0.22, 0.10], (2.4 - i * 0.6) * s, false); cyl(Z.s, sub(G, 0, 0.8 * s, 0), (2.4 - i * 0.6) * s, 0.6 * s, 7, [0.12, 0.25, 0.11], 0.6 * s, true); }
+  };
+  BUILD.mboat = (Z, it) => { // a floating market boat: a small nouka loaded with produce, a canopy on some
+    const R = rng(it.k + 23), L = 6 + R() * 2, W = 1.7 + R() * 0.4, F = frame(it.x, -0.45, it.z, it.yaw);
+    boatHull(Z, F, L, W, BOAT[it.k % BOAT.length], it.k);
+    const PRODUCE = [[0.20, 0.45, 0.10], [0.75, 0.62, 0.10], [0.80, 0.35, 0.05], [0.60, 0.10, 0.06], [0.35, 0.50, 0.12]];
+    for (let i = 0; i < 6; i++) { const c = PRODUCE[Math.floor(R() * PRODUCE.length)]; bx(Z.s, F, -L * 0.3 + i * L * 0.11, 0.95, (R() - 0.5) * W * 0.4, L * 0.1, 0.3 + R() * 0.35, W * 0.55, c); }
+    if (R() < 0.45) { const T = sub(F, -L * 0.15, 0.95, 0); for (const s of [-1, 1]) beam(Z.c, T, [-0.8, 0, s * W * 0.4], [-0.8, 1.6, s * W * 0.4], 0.05, C.bamboo); bx(Z.c, T, -0.8, 1.6, 0, 1.6, 0.05, W * 1.1, UMB[it.k % UMB.length]); }
+    bx(Z.s, F, L * 0.32, 0.95, 0, 0.45, 0.9, 0.45, [0.55, 0.40, 0.30]); bx(Z.s, F, L * 0.32, 1.85, 0, 0.35, 0.35, 0.35, [0.35, 0.22, 0.14]); // the seller
+  };
+  BUILD.track = (Z, it) => { // a straight railway piece: ballast, sleepers, two rails (length along x)
+    const y = I.heightAt(it.x, it.z), F = frame(it.x, y - 0.25, it.z, it.yaw), L = it.len;
+    bx(Z.s, F, 0, 0, 0, L, 0.42, 3.0, [0.30, 0.28, 0.26]);
+    for (let x = -L / 2 + 0.4; x < L / 2; x += 0.75) flat(Z.k, F, x, 0, 0.25, 2.5, [0.22, 0.15, 0.09], 0, 0.44);
+    for (const s of [-0.72, 0.72]) bx(Z.m, F, 0, 0.44, s, L, 0.16, 0.08, [0.30, 0.27, 0.25]);
+  };
+  BUILD.wagon = (Z, it) => { // a goods wagon (Bangladesh Railway brown) on its bogies
+    const y = I.heightAt(it.x, it.z), F = frame(it.x, y + 0.35, it.z, 0), col = it.k % 2 ? [0.35, 0.12, 0.06] : [0.22, 0.24, 0.20];
+    bx(Z.m, F, 0, 0.55, 0, 10.4, 0.25, 2.5, C.dsteel);
+    bx(Z.s, F, 0, 0.8, 0, 10, 2.6, 2.8, col);
+    bx(Z.s, F, 0, 3.4, 0, 10.2, 0.25, 3.0, sc(col, 0.8));
+    for (const s of [-1, 1]) bx(Z.k, F, 0, 1.2, s * 1.42, 3.0, 1.8, 0.02, sc(col, 0.7)); // sliding doors
+    for (const x of [-3.6, -2.4, 2.4, 3.6]) for (const s of [-0.72, 0.72]) hcyl(Z.m, F, x, 0.45, s, 0.45, 0.12, 8, C.dsteel, PI / 2);
+  };
+  BUILD.station = (Z, it) => { // a small station platform with a tin roof on posts
+    const y = I.heightAt(it.x, it.z), F = frame(it.x, y, it.z, it.yaw), L = it.len;
+    bx(Z.s, F, 0, -1, 0, L, 1.75, 4.4, C.concrete);
+    flat(Z.k, F, 0, -1.9, L, 0.25, C.yellow, 0, 0.77);
+    for (let x = -L / 2 + 1.5; x < L / 2; x += 4.5) cyl(Z.m, sub(F, x, 0.75, 0.6), 0.08, 3.3, 6, C.steel);
+    bx(Z.s, sub(F, 0, 4.0, 0.2, 0, -0.08), 0, 0, 0, L + 0.6, 0.08, 5.2, C.tin);
+    for (let x = -L / 2 + 3; x < L / 2 - 2; x += 5) bx(Z.s, F, x, 0.75, 1.4, 1.8, 0.45, 0.45, C.wood); // benches
+  };
 
   // ======================================================================================================
   // runtime
@@ -1652,8 +1988,9 @@
     t.anisotropy = 4; t.needsUpdate = true;
     return t;
   }
-  function mats(THREE, tex, sgTex) {
+  function mats(THREE, tex, sgTex, isgTex) {
     return {
+      isg: new THREE.MeshStandardMaterial({ vertexColors: true, map: isgTex, roughness: 0.6, metalness: 0, emissive: 0xffffff, emissiveMap: isgTex, emissiveIntensity: 0.18 }),
       s: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.02 }),
       m: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.45 }),
       b: new THREE.MeshStandardMaterial({ vertexColors: true, map: tex, roughness: 0.7, metalness: 0.3 }),
@@ -1671,10 +2008,10 @@
     g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, B.alpha ? 4 : 3));
-    if (key === 'b' || key === 'sg') g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
+    if (key === 'b' || key === 'sg' || key === 'isg') g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2));
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat); m.name = name;
-    m.castShadow = gfx >= 2 && (key === 's' || key === 'm' || key === 'b' || key === 'c' || key === 'sg');
+    m.castShadow = gfx >= 2 && (key === 's' || key === 'm' || key === 'b' || key === 'c' || key === 'sg' || key === 'isg');
     m.receiveShadow = key !== 'g';
     if (key === 'sand') m.renderOrder = -1;
     m.matrixAutoUpdate = false; m.updateMatrix();
@@ -1687,9 +2024,9 @@
     const pl = plan({ rects });
     if (gfx === undefined) gfx = 2;
     const geo = geometry(pl, gfx);
-    const tex = atlas(THREE), sgTex = signAtlas(THREE), M = mats(THREE, tex, sgTex);
+    const tex = atlas(THREE), sgTex = signAtlas(THREE), isgTex = islandSignAtlas(THREE, gfx), M = mats(THREE, tex, sgTex, isgTex);
     const grp = new THREE.Group(); grp.name = 'isDress'; scene.add(grp);
-    S = { scene, grp, M, tex, sgTex, cols: [], P, plan: pl, tris: 0, calls: 0 };
+    S = { scene, grp, M, tex, sgTex, isgTex, cols: [], P, plan: pl, tris: 0, calls: 0 };
     for (const zid in geo) for (const key in geo[zid]) {
       const B = geo[zid][key];
       const m = toMesh(THREE, B, M[key], 'isDress-' + zid + '-' + key, gfx, key);
@@ -1710,6 +2047,10 @@
     S.herd = VG.safe('dress-herd', () => herdRuntime(THREE, scene, gfx));
     S.sparks = VG.safe('dress-sparks', () => sparksRuntime(THREE, scene));
     if (I.Map && I.Map.addLandmark) for (const l of landmarks) VG.safe('dress-landmark', () => I.Map.addLandmark(Object.assign({}, l)));
+    if (I.Map && I.Map.addLandmark) VG.safe('dress-places', () => { // the division places (tea estate, orchard, market...) on the map
+      if (I.Map.ICON && !I.Map.ICON.place) I.Map.ICON.place = ['#9fd86a', '✿'];
+      for (const l of placeLandmarks(pl)) I.Map.addLandmark(l);
+    });
     D.stats = { tris: S.tris, calls: S.calls };
     return S;
   }
@@ -1719,7 +2060,7 @@
     S.grp.traverse((o) => { if (o.isMesh && o.name.indexOf('isDress-') === 0) o.geometry.dispose(); });
     if (S.grp.parent) S.grp.parent.remove(S.grp);
     for (const k in S.M) S.M[k].dispose();
-    S.tex.dispose(); S.sgTex.dispose();
+    S.tex.dispose(); S.sgTex.dispose(); if (S.isgTex) S.isgTex.dispose();
     if (S.herd) { S.scene.remove(S.herd.im); S.herd.geo.dispose(); S.herd.mat.dispose(); S.herd.im.dispose && S.herd.im.dispose(); }
     if (S.sparks) S.sparks.dispose();
     S = null;
@@ -1733,7 +2074,7 @@
     if (S.herd && near(658, -1520, 700)) { S.herd.H.step(dt, (c) => moo(c.x, c.z, c.bull)); S.herd.pose(); }
     if (S.sparks && near(1270, 360, 900)) S.sparks.tick(dt);
   }
-  Object.assign(D, { plan, geometry, build, stop, tick, BUILD, QUAY, SHIP, SITES, PASTURE, Herd, landmarks, _test: { frame, sub, ap, box, buf } });
+  Object.assign(D, { plan, geometry, build, stop, tick, BUILD, QUAY, SHIP, SITES, PASTURE, Herd, landmarks, PLACES, PLACE_ROW, signRows, placeLandmarks, divisionRects: () => DIV_RECTS.slice(), _test: { frame, sub, ap, box, buf } });
   VG.Dress = D;
   if (typeof root.THREE !== 'undefined' && root.document) {
     I.hooks.push({ name: 'dress', start(world) { build(world.scene, world.gfx, world.P || VG.Phys); }, stop, tick });
