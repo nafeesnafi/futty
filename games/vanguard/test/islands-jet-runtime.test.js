@@ -49,6 +49,8 @@ test('flying it: take-off with the keys, gear comes up, afterburner, supersonic'
   assert.ok(f.topKmh > 1200, 'top speed ' + f.topKmh + ' km/h (sonic boom ' + f.boom + ')');
   assert.ok(f.boom, 'sonic boom');
   assert.ok(f.cockpit, 'the cockpit view');
+  assert.ok(f.gunChase[2] && Math.abs(f.gunChase[0]) < 0.3 && Math.abs(f.gunChase[1]) < 0.4, 'chase view looks ahead of the jet: ' + f.gunChase);
+  assert.ok(f.gunCockpit[2] && Math.abs(f.gunCockpit[0]) < 0.05 && Math.abs(f.gunCockpit[1]) < 0.12, 'cockpit view looks down the gun line: ' + f.gunCockpit);
   assert.ok(f.hud, 'HUD canvas shown while flying');
 });
 
@@ -144,8 +146,11 @@ async function child() {
     f.topKmh = Math.max(f.topKmh || 0, Math.round(jet.speed * 3.6));
     if (jet.supersonic) f.boom = true;
     if (S.hudOn) f.hud = true;
+    // where the cannon points, on screen: ahead of the jet in the chase view, dead centre in the cockpit
+    const onScreen = () => { const q = new globalThis.THREE.Vector3(jet.pos.x + jet.F[0] * 600, jet.pos.y + 2.3 + jet.F[1] * 600, jet.pos.z + jet.F[2] * 600).project(G.camera); return [+q.x.toFixed(3), +q.y.toFixed(3), q.z < 1]; };
+    if (k(13.9)) f.gunChase = onScreen();
     if (k(14)) inp.pressed.Melee = true;
-    if (k(14.5)) f.cockpit = S.view === 'cockpit';
+    if (k(14.5)) { f.cockpit = S.view === 'cockpit'; f.gunCockpit = onScreen(); }
     if (k(15)) inp.pressed.Melee = true;
     // out over the open middle of the map, heading east at 900 m (room for the weapons runs before the edge turns it)
     if (k(15.5)) {

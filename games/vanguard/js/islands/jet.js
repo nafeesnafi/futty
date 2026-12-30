@@ -1231,7 +1231,6 @@
       if (c.y > 0) { v.wHold = true; thr = 1; pitch = v.speed > v.spec.vRot ? 0.8 : 0; }
       else if (c.y < 0) { pitch = v.speed > v.spec.vRot ? 1 : 0; if (v.speed <= v.spec.vRot) { thr = -1; brake = true; } }
     }
-    if (touch && v.onGround && v.speed > v.spec.vRot && c.y > 0.3) pitch = 0.8;
     // taxiing: steering hard holds it at taxi speed (so W and A/D turn it onto the runway without overshooting)
     if (v.onGround && Math.abs(c.x) > 0.3 && v.speed > 14 && v.speed < v.spec.vRot * 0.8) { thr = -1; brake = true; }
     // the afterburner: SHIFT held at full throttle (touch: the AB button)
@@ -1351,8 +1350,11 @@
       // behind and above along the jet's own axes, smoothed (so the jet visibly pitches and rolls inside the frame)
       const dist = v.spec.cam + Math.min(10, v.speed * 0.025), up = 3.4;
       Q.rot(v.q, 0, 0, 1, _t); // backward
-      _cu.set(v.U[0], v.U[1], v.U[2]);
-      // the up vector drifts toward the jet's up (rolls follow, a little late), world up when slow on the ground
+      // the up vector drifts toward the jet's up, leaning to the world's up (banks show, the horizon stays readable);
+      // world up on the ground
+      _cu.set(v.U[0], v.U[1] + 0.6, v.U[2]);
+      if (_cu.lengthSq() < 0.04) _cu.set(v.U[0], v.U[1], v.U[2]);
+      _cu.normalize();
       const wantUp = v.onGround ? _up : _cu;
       if (!S.camUp) S.camUp = new THREE.Vector3(0, 1, 0);
       S.camUp.lerp(wantUp, Math.min(1, dt * (v.onGround ? 4 : 2.2))).normalize();
@@ -1472,6 +1474,9 @@
       x.fillText(String(Math.round(hd)).padStart(3, '0'), cx, H * 0.035);
       // the waterline (where the nose points)
       x.beginPath(); x.moveTo(cx - 22 * u, cy); x.lineTo(cx - 9 * u, cy); x.lineTo(cx - 4 * u, cy + 6 * u); x.lineTo(cx, cy); x.lineTo(cx + 4 * u, cy + 6 * u); x.lineTo(cx + 9 * u, cy); x.lineTo(cx + 22 * u, cy); x.stroke();
+    } else {
+      const hd = ((-v.yaw * 180 / Math.PI) % 360 + 360) % 360;
+      x.textAlign = 'center'; x.fillText('HDG ' + String(Math.round(hd) % 360).padStart(3, '0'), cx, H * 0.1);
     }
     // numbers: speed left, altitude right, the rest along the bottom
     const kmh = Math.round(v.speed * 3.6);
@@ -1666,23 +1671,27 @@
     if (!G.touch || S.touch) return;
     const rootEl = document.getElementById('touch');
     if (!rootEl) return;
-    const box = document.createElement('div'); box.id = 'jetTouch';
-    box.style.cssText = 'position:absolute;right:calc(130px + env(safe-area-inset-right));bottom:34px;display:none;flex-wrap:wrap;gap:8px;width:230px;justify-content:flex-end;z-index:4';
-    const inp = G.input, mk = (label, down, up) => {
+    // left of FIRE (clear of USE above it): AB and BRK held under the thumb, MSL and FLARE above them; BOMB, GEAR, VIEW
+    // along the top right
+    const near = document.createElement('div'), top = document.createElement('div');
+    near.id = 'jetTouch'; top.id = 'jetTouchTop';
+    near.style.cssText = 'position:absolute;right:calc(128px + env(safe-area-inset-right));bottom:30px;display:none;flex-wrap:wrap-reverse;gap:8px;width:144px;z-index:4';
+    top.style.cssText = 'position:absolute;right:calc(12px + env(safe-area-inset-right));top:54px;display:none;gap:8px;z-index:4';
+    const inp = G.input, mk = (box, label, down, up, w) => {
       const b = document.createElement('button'); b.className = 'tb'; b.textContent = label;
-      b.style.cssText = 'position:static;width:64px;height:48px;font-size:13px;border-radius:10px;display:flex;align-items:center;justify-content:center';
+      b.style.cssText = `position:static;width:${w || 64}px;height:50px;font-size:13px;border-radius:10px;display:flex;align-items:center;justify-content:center`;
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); b.classList.add('held'); down(); });
-      const rel = (e) => { b.classList.remove('held'); if (up) up(); };
+      const rel = () => { b.classList.remove('held'); if (up) up(); };
       b.addEventListener('pointerup', rel); b.addEventListener('pointercancel', rel);
       box.appendChild(b); return b;
     };
-    mk('MSL', () => { inp.pressed.JetMsl = true; }); mk('BOMB', () => { inp.pressed.JetBomb = true; }); mk('FLARE', () => { inp.pressed.JetFlare = true; });
-    mk('AB', () => { inp.down.JetAB = true; }, () => { inp.down.JetAB = false; }); mk('BRK', () => { inp.down.JetBrake = true; }, () => { inp.down.JetBrake = false; });
-    mk('GEAR', () => { inp.pressed.JetGear = true; }); mk('VIEW', () => { inp.pressed.JetView = true; });
-    rootEl.appendChild(box);
-    S.touch = box;
+    mk(near, 'AB', () => { inp.down.JetAB = true; }, () => { inp.down.JetAB = false; }); mk(near, 'BRK', () => { inp.down.JetBrake = true; }, () => { inp.down.JetBrake = false; });
+    mk(near, 'MSL', () => { inp.pressed.JetMsl = true; }); mk(near, 'FLARE', () => { inp.pressed.JetFlare = true; });
+    mk(top, 'BOMB', () => { inp.pressed.JetBomb = true; }, null, 58); mk(top, 'GEAR', () => { inp.pressed.JetGear = true; }, null, 58); mk(top, 'VIEW', () => { inp.pressed.JetView = true; }, null, 58);
+    rootEl.appendChild(near); rootEl.appendChild(top);
+    S.touch = [near, top];
   }
-  function touchShow(on) { if (S.touch && S.touchOn !== on) { S.touchOn = on; S.touch.style.display = on ? 'flex' : 'none'; } }
+  function touchShow(on) { if (S.touch && S.touchOn !== on) { S.touchOn = on; for (const el of S.touch) el.style.display = on ? 'flex' : 'none'; } }
 
   // ---------- the hook ----------
   I.hooks.push({
@@ -1707,7 +1716,7 @@
       for (const b of S.boxes) VG.Phys.remove(b);
       if (S.parts) { S.parts.smoke.dispose(); S.parts.fire.dispose(); }
       for (const m of [S.mun.mm, S.mun.bm]) if (m.parent) m.parent.remove(m);
-      if (S.touch && S.touch.parentNode) S.touch.parentNode.removeChild(S.touch);
+      if (S.touch) for (const el of S.touch) if (el.parentNode) el.parentNode.removeChild(el);
       for (const k in MATS) { const m = MATS[k]; m.paint.dispose(); m.map.dispose(); delete MATS[k]; }
       for (const k in GEO) { if (GEO[k] && GEO[k].dispose) GEO[k].dispose(); else if (GEO[k]) for (const n in GEO[k]) if (GEO[k][n] && GEO[k][n].dispose) GEO[k][n].dispose(); delete GEO[k]; }
       for (const m of [flameMat, hazeMat, storeMat, navMat, shelterMat]) if (m) m.dispose();
