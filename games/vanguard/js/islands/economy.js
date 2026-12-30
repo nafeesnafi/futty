@@ -51,7 +51,7 @@
       { id: 'chitoi', name: 'Chitoi pitha', bn: 'চিতই পিঠা', price: 25, heal: 15 },
       { id: 'daab', name: 'Green coconut', bn: 'ডাবের পানি', price: 60, heal: 30 },
     ] },
-    snacks: { name: 'Saikat Snack Point', bn: 'সৈকত স্ন্যাক পয়েন্ট', kind: 'food', greet: ['ভাজা মাছ, টাটকা!', 'Fried fish, fresh!'], items: [
+    snacks: { name: 'Padma Snack Point', bn: 'পদ্মা স্ন্যাক পয়েন্ট', kind: 'food', greet: ['ভাজা মাছ, টাটকা!', 'Fried fish, fresh!'], items: [
       { id: 'fried-fish', name: 'Fried pomfret', bn: 'রূপচাঁদা ভাজা', price: 180, heal: 55 },
       { id: 'kakra', name: 'Crab fry', bn: 'কাঁকড়া ভাজা', price: 220, heal: 60 },
       { id: 'daab2', name: 'Green coconut', bn: 'ডাবের পানি', price: 60, heal: 30 },

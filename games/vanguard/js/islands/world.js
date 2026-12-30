@@ -56,9 +56,9 @@
   const ISLANDS = [
     { id: 'city', name: 'Chattogram', bn: 'চট্টগ্রাম', role: 'Capital: the biggest, densest city, Mustafa Group HQ, markets and the launch terminal', roleBn: 'রাজধানী: সবচেয়ে বড় শহর, মোস্তফা গ্রুপের সদর দপ্তর, বাজার আর লঞ্চ ঘাট', kind: 'city', x: 0, z: 0, R: 760, profile: 'flat', p: 5.5, seed: 11 },
     { id: 'port', name: 'Khulna', bn: 'খুলনা', role: 'Container port, Sundarbans mangroves, Mustafa Cement Mill and ship yard, jetties', roleBn: 'কন্টেইনার বন্দর, সুন্দরবনের ম্যানগ্রোভ, মোস্তফা সিমেন্ট মিল ও শিপ ইয়ার্ড, জেটি', kind: 'port', x: 1290, z: 0, R: 400, profile: 'flat', p: 4.2, seed: 23 },
-    { id: 'airport', name: 'Dhaka', bn: 'ঢাকা', role: 'International airport', roleBn: 'আন্তর্জাতিক বিমানবন্দর', kind: 'airport', x: -1420, z: 0, R: 520, profile: 'flat', p: 4.8, seed: 37 },
+    { id: 'airport', name: 'Dhaka', bn: 'ঢাকা', role: 'International airport and the AERD space centre (Amateur Experimental Rocketry Dhaka)', roleBn: 'আন্তর্জাতিক বিমানবন্দর আর এআরডি মহাকাশ কেন্দ্র', kind: 'airport', x: -1420, z: 0, R: 520, profile: 'flat', p: 4.8, seed: 37 },
     { id: 'beach', name: 'Rajshahi', bn: 'রাজশাহী', role: 'Padma river sand banks, mango orchards and rice paddies', roleBn: 'পদ্মার চর, আমবাগান আর ধানক্ষেত', kind: 'beach', x: 0, z: 1330, R: 430, profile: 'dunes', p: 3, seed: 41 },
-    { id: 'jungle', name: 'Sylhet', bn: 'সিলেট', role: 'Tea-garden hills, waterfall, AERD space centre and Mustafa Agro Farm', roleBn: 'চা বাগানের পাহাড়, ঝর্ণা, এআরডি মহাকাশ কেন্দ্র আর মোস্তফা এগ্রো ফার্ম', kind: 'jungle', x: 1350, z: -1550, R: 740, profile: 'hills', p: 110, seed: 53 },
+    { id: 'jungle', name: 'Sylhet', bn: 'সিলেট', role: 'Tea-garden hills, waterfall, zipline and Mustafa Agro Farm', roleBn: 'চা বাগানের পাহাড়, ঝর্ণা, জিপলাইন আর মোস্তফা এগ্রো ফার্ম', kind: 'jungle', x: 1350, z: -1550, R: 740, profile: 'hills', p: 110, seed: 53 },
     { id: 'village', name: 'Barishal', bn: 'বরিশাল', role: 'Rivers and boats, fishing village, launch terminal and floating market', roleBn: 'নদী আর নৌকা, জেলেপল্লী, লঞ্চ টার্মিনাল আর ভাসমান হাট', kind: 'village', x: -1250, z: -1400, R: 340, profile: 'flat', p: 2.6, seed: 67 },
     { id: 'army', name: 'Rangpur', bn: 'রংপুর', role: 'Small town and countryside, cantonment with firing range, town bazaar and rail yard', roleBn: 'ছোট শহর আর গ্রাম, ফায়ারিং রেঞ্জসহ সেনানিবাস, শহরের বাজার আর রেল ইয়ার্ড', kind: 'army', x: -150, z: -1900, R: 400, profile: 'flat', p: 4, seed: 79 },
   ];
@@ -136,9 +136,11 @@
   const RUNWAY = { x0: A.x - 420, x1: A.x + 380, z0: A.z - 170 - 24, z1: A.z - 170 + 24, y: 4.8 };
   addPad(A, { x0: RUNWAY.x0 - 20, z0: RUNWAY.z0 - 15, x1: RUNWAY.x1 + 20, z1: RUNWAY.z1 + 15, y: 4.8, b: 60, paint: 'runway' });
   addPad(A, { x0: A.x - 260, z0: A.z - 90, x1: A.x + 200, z1: A.z + 60, y: 4.8, b: 40, paint: 'concrete' }); // apron
-  const LAUNCH = { x: J.x - 120, z: J.z + 470, r: 60, y: 18 };
-  addPad(J, { x: LAUNCH.x, z: LAUNCH.z, r: 70, y: 18, b: 70, paint: 'concrete' });
-  addPad(J, { x: J.x - 300, z: J.z + 470, r: 80, y: 18, b: 60, paint: 'concrete' }); // space centre campus, same level
+  // AERD (Amateur Experimental Rocketry Dhaka): on Dhaka, between the terminal and the south ring road
+  const LAUNCH = { x: A.x + 170, z: A.z + 225, r: 60, y: 4.8 };
+  const AERD = { x: A.x - 5, z: A.z + 225 }; // space centre campus, 175 m west of the pad (east of the stunt park)
+  addPad(A, { x: LAUNCH.x, z: LAUNCH.z, r: 70, y: 4.8, b: 50, paint: 'concrete' });
+  addPad(A, { x: AERD.x, z: AERD.z, r: 70, y: 4.8, b: 50, paint: 'concrete' });
   addPad(PO, { x0: PO.x - 180, z0: PO.z - 200, x1: PO.x + 250, z1: PO.z + 220, y: 4.2, b: 30, paint: 'concrete' });
   addPad(AR, { x0: AR.x - 230, z0: AR.z - 200, x1: AR.x + 230, z1: AR.z + 180, y: 4, b: 40, paint: 'concrete' });
   addPad(CI, { x: CI.x, z: CI.z, r: 560, y: 5.5, b: 90, paint: 'city' });
@@ -212,8 +214,8 @@
     ['beach', 'beach', 0, 0.1, 300, 'Padma char, Rajshahi', 'পদ্মার চর, রাজশাহী'],
     ['beach', 'safehouse', -0.3, -0.1, 25, 'Char hut', 'চরের কুটির'],
     ['jungle', 'jungle', 0.1, -0.1, 500, 'Sylhet tea hills', 'সিলেটের চা পাহাড়'],
-    ['jungle', 'launchpad', (LAUNCH.x - J.x) / J.R, (LAUNCH.z - J.z) / J.R, 60, 'AERD launch pad', 'এআরডি উৎক্ষেপণ মঞ্চ'],
-    ['jungle', 'aerd', -300 / J.R, 470 / J.R, 70, 'AERD space centre', 'এআরডি মহাকাশ কেন্দ্র'],
+    ['airport', 'launchpad', (LAUNCH.x - A.x) / A.R, (LAUNCH.z - A.z) / A.R, 60, 'AERD launch pad', 'এআরডি উৎক্ষেপণ মঞ্চ'],
+    ['airport', 'aerd', (AERD.x - A.x) / A.R, (AERD.z - A.z) / A.R, 70, 'AERD space centre, Dhaka', 'এআরডি মহাকাশ কেন্দ্র, ঢাকা'],
     ['village', 'village', 0, 0, 220, 'Barishal fishing village', 'বরিশালের জেলেপল্লী'],
     ['village', 'garage', 0.45, 0.4, 25, 'Village ghat', 'গ্রামের ঘাট'],
     ['army', 'army', 0, 0, 260, 'Rangpur cantonment', 'রংপুর সেনানিবাস'],

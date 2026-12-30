@@ -12,7 +12,8 @@ const DIVISIONS = {
   port: ['Khulna', 'খুলনা'], village: ['Barishal', 'বরিশাল'], army: ['Rangpur', 'রংপুর'],
 };
 const OLD = ['Nil Nagar', 'Bandar Char', 'Megh Bandar', 'Sonali Saikat', 'Sabuj Pahar', 'Jele Para', 'Durjoy Ghati',
-  'নীল নগর', 'বন্দর চর', 'মেঘ বন্দর', 'সোনালি সৈকত', 'সবুজ পাহাড়', 'জেলে পাড়া', 'দুর্জয় ঘাঁটি'];
+  'নীল নগর', 'বন্দর চর', 'মেঘ বন্দর', 'সোনালি সৈকত', 'সবুজ পাহাড়', 'জেলে পাড়া', 'দুর্জয় ঘাঁটি',
+  'Durjoy', 'দুর্জয়', 'Megh Stunt', 'মেঘ স্টান্ট', 'Saikat Snack', 'Saikat ferry'];
 // a line Montasir recorded himself (assets/voice/recorded, id 65b200c8): its text is the key of the recording,
 // so it keeps the old name until it is recorded again
 const RECORDED_KEEP = ['নৌকাত উডন, বন্দর চর যাইবান না?', 'Climb aboard, going to Bandar Char?'];
@@ -53,4 +54,15 @@ test('no old island name is left in the game', () => {
     for (const k of RECORDED_KEEP) t = t.split(k).join('');
     for (const o of OLD) assert.ok(t.indexOf(o) < 0, `${f} still says ${o}`);
   }
+});
+
+test('AERD (Amateur Experimental Rocketry Dhaka) stands on Dhaka', () => {
+  for (const k of ['aerd', 'launchpad']) {
+    const z = I.zones.find(q => q.kind === k);
+    assert.strictEqual(z.island, 'airport', k + ' zone on Dhaka');
+    assert.strictEqual(I.islandAt(z.x, z.z).id, 'airport', k + ' on Dhaka land');
+  }
+  assert.strictEqual(I.islandAt(I.LAUNCH.x, I.LAUNCH.z).id, 'airport');
+  const rw = I.RUNWAY, L = I.LAUNCH;
+  assert.ok(L.z - L.r > rw.z1 + 150, 'the pad is well clear of the runway');
 });

@@ -394,7 +394,7 @@
   function aerdPlan(rects, cols) {
     const R = rng(9606), L = I.LAUNCH, Z = I.zones.find(z => z.kind === 'aerd'), S = site(Z.x, Z.z, 260, rects);
     const tank = (t, x, z, r, h) => {
-      const it = S.try(t, x, z, 0, r + 1, { minH: 10 }, { r, h });
+      const it = S.try(t, x, z, 0, r + 1, { minH: L.y - 2 }, { r, h });
       if (it) cols.push({ x0: x - r, y0: it.y - 0.5, z0: z - r, x1: x + r, y1: it.y + h, z1: z + r, mat: 'metal' });
       return it;
     };
@@ -402,16 +402,16 @@
     tank('sphere', L.x - 70, L.z + 50, 6, 13); tank('sphere', L.x - 55, L.z + 54, 6, 13);
     tank('vtank', Z.x + 10, Z.z + 55, 4, 12); tank('vtank', Z.x + 22, Z.z + 55, 4, 12); tank('vtank', Z.x + 34, Z.z + 55, 4, 12);
     // pipe rack from the tank farm to the pad
-    for (let x = L.x - 50; x < L.x - 18; x += 6) S.try('piperack', x, L.z - 30, 0, 0, { minH: 10, road: true, overlap: true }, { len: 6 });
-    for (let x = Z.x + 40; x < L.x - 50; x += 6) S.try('piperack', x, L.z - 30, 0, 0, { minH: 10, road: true, overlap: true }, { len: 6 });
-    for (const [dx, dz] of [[-52, -52], [52, -52], [-52, 52], [52, 52]]) S.try('mast', L.x + dx, L.z + dz, Math.atan2(-dx, -dz), 2, { minH: 10, overlap: true }, { h: 70, lightning: true });
+    for (let x = L.x - 50; x < L.x - 18; x += 6) S.try('piperack', x, L.z - 30, 0, 0, { minH: L.y - 2, road: true, overlap: true }, { len: 6 });
+    for (let x = Z.x + 40; x < L.x - 50; x += 6) S.try('piperack', x, L.z - 30, 0, 0, { minH: L.y - 2, road: true, overlap: true }, { len: 6 });
+    for (const [dx, dz] of [[-52, -52], [52, -52], [-52, 52], [52, 52]]) S.try('mast', L.x + dx, L.z + dz, Math.atan2(-dx, -dz), 2, { minH: L.y - 2, overlap: true }, { h: 70, lightning: true });
     for (let i = 0, tries = 0; i < 5 && tries < 200; tries++) {
       const x = Z.x - 70 + R() * 140, z = Z.z - 70 + R() * 140;
-      if (S.try('mast', x, z, R() * PI * 2, 2, { minH: 10 }, { h: 22 })) i++;
+      if (S.try('mast', x, z, R() * PI * 2, 2, { minH: L.y - 2 }, { h: 22 })) i++;
     }
     for (let i = 0, tries = 0; i < 6 && tries < 300; tries++) {
       const x = Z.x - 70 + R() * 160, z = Z.z - 70 + R() * 140;
-      if (S.try(i % 2 ? 'fuel' : 'cabin', x, z, Math.floor(R() * 4) * PI / 2, 6, { minH: 10 }, { k: Math.floor(R() * 1000) })) i++;
+      if (S.try(i % 2 ? 'fuel' : 'cabin', x, z, Math.floor(R() * 4) * PI / 2, 6, { minH: L.y - 2 }, { k: Math.floor(R() * 1000) })) i++;
     }
     return S.items;
   }

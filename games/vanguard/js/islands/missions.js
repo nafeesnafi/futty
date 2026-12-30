@@ -56,7 +56,7 @@
     5: [{ id: 'heli-license', en: 'Helicopter licence', bn: 'হেলিকপ্টার লাইসেন্স' }],
     6: [{ id: 'armory-discount', en: '10% off at the armory', bn: 'অস্ত্রাগারে ১০% ছাড়' }],
     7: [{ id: 'plane-license', en: 'Pilot licence', bn: 'পাইলট লাইসেন্স' }],
-    8: [{ id: 'safehouse-beach', en: 'Beach hut safehouse', bn: 'সৈকত কুটির নিরাপদ ঘর' }],
+    8: [{ id: 'safehouse-beach', en: 'Char hut safehouse', bn: 'চরের কুটির নিরাপদ ঘর' }],
     10: [{ id: 'rocket-pass', en: 'AERD launch pass', bn: 'এআরডি উৎক্ষেপণ পাস' }],
     12: [{ id: 'jeep-army', en: 'Army jeep at the garage', bn: 'গ্যারেজে আর্মি জিপ' }],
     14: [{ id: 'property-discount', en: '15% off property', bn: 'সম্পত্তিতে ১৫% ছাড়' }],
@@ -160,7 +160,7 @@
   // =====================================================================================================
   const Z = {
     villageGhat: zone('village', 'garage'), village: zone('village', 'village'), hospital: zone('city', 'hospital'),
-    airportHeli: zone('airport', 'helipad'), aerd: zone('jungle', 'aerd'), beachHut: zone('beach', 'safehouse'),
+    airportHeli: zone('airport', 'helipad'), aerd: zone('airport', 'aerd'), beachHut: zone('beach', 'safehouse'),
     beach: zone('beach', 'beach'), armyArmory: zone('army', 'armory'), army: zone('army', 'army'), port: zone('port', 'port'),
     cityHeli: zone('city', 'helipad'),
   };

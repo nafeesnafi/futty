@@ -894,10 +894,10 @@
 
   // ---------------- AERD space centre and the launch tower ----------------
   function aerd(X) {
-    const { R, tryPlace } = X, group = 'aerd', L = I.LAUNCH;
-    tryPlace(function assembly(cx, cz) { return blockHouse({ cx, cz, W: 34, D: 28, q: 1, H: 46, wall: [0.70, 0.70, 0.68], roofC: [0.5, 0.5, 0.5], bigDoor: 16, kind: 'assembly', group }); }, 1005, -1115);
-    tryPlace(function control(cx, cz) { return shell({ cx, cz, W: 30, D: 16, q: 0, N: 2, R, st: { wall: [0.62, 0.62, 0.60], pier: [0.5, 0.5, 0.5], glass: [0.05, 0.07, 0.10], mod: 3, win: 2.4 }, kind: 'control', group, name: 'AERD Mission Control', bn: 'এআরডি মিশন নিয়ন্ত্রণ', seed: 9 }); }, 1080, -1135);
-    tryPlace(function fuelTank(cx, cz) { return blockHouse({ cx, cz, W: 12, D: 12, q: 0, H: 14, wall: [0.78, 0.78, 0.76], kind: 'tank', group }); }, 1000, -1040);
+    const { R, tryPlace } = X, group = 'aerd', L = I.LAUNCH, Z = I.zones.find(z => z.kind === 'aerd');
+    tryPlace(function assembly(cx, cz) { return blockHouse({ cx, cz, W: 34, D: 28, q: 1, H: 46, wall: [0.70, 0.70, 0.68], roofC: [0.5, 0.5, 0.5], bigDoor: 16, kind: 'assembly', group }); }, Z.x - 45, Z.z - 35);
+    tryPlace(function control(cx, cz) { return shell({ cx, cz, W: 30, D: 16, q: 0, N: 2, R, st: { wall: [0.62, 0.62, 0.60], pier: [0.5, 0.5, 0.5], glass: [0.05, 0.07, 0.10], mod: 3, win: 2.4 }, kind: 'control', group, name: 'AERD Mission Control', bn: 'এআরডি মিশন নিয়ন্ত্রণ', seed: 9 }); }, Z.x + 30, Z.z - 55);
+    tryPlace(function fuelTank(cx, cz) { return blockHouse({ cx, cz, W: 12, D: 12, q: 0, H: 14, wall: [0.78, 0.78, 0.76], kind: 'tank', group }); }, Z.x - 50, Z.z + 40);
     tryPlace(function launchTower(cx, cz) { // beside the pad: the rocket stands at the pad centre
       const y = L.y, b = structure({ cx, cz, y0: y, kind: 'launchtower', group, top: y + 61 });
       const red = [0.55, 0.12, 0.06], grey = [0.45, 0.45, 0.46];

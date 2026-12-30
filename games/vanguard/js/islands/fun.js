@@ -4,14 +4,14 @@
 //
 //   city     Boishakhi Mela: nagordola (ferris wheel, catch the sky lanterns), chorki (carousel, grab the ring),
 //            bonduk khela (shooting gallery)
-//   airport  Megh stunt park (ramps, a table-top, a hoop; airtime score in a 4x4) and the CNG race track (3 laps
+//   airport  Dhaka stunt park (ramps, a table-top, a hoop; airtime score in a 4x4) and the CNG race track (3 laps
 //            against three CNGs)
 //   beach    Fanush hot-air balloon (burner up, vent down, steer through rings over the islands), Baatighar
 //            lighthouse (climb race up the outside ladder), picnic with a kite (ghuri) fight
 //   jungle   hilltop zipline and rope lift, Jhorna waterfall trail run to the viewpoint, picnic and kite fight
 //   village  Futty football ground (penalty shootout), a fishing ghat
 //   port     fishing ghat, picnic and kite fight
-//   army     Durjoy jump tower (skydive, land on the target), sniper challenge (steel plates at 120-330 m)
+//   army     Rangpur jump tower (skydive, land on the target), sniper challenge (steel plates at 120-330 m)
 //   all      24 golden mangoes hidden in the empty corners
 //
 // Public: VG.Fun (= VG.Islands.Fun)
@@ -37,7 +37,7 @@
   // =====================================================================================================
   const SITES = [
     { id: 'mela', kind: 'mela', island: 'city', x: -662, z: 300, yaw: PI / 2, r: 44, name: 'Boishakhi Mela', bn: 'বৈশাখী মেলা' },
-    { id: 'stunt', kind: 'stunt', island: 'airport', x: -1570, z: 291, yaw: 0, r: 70, name: 'Megh Stunt Park', bn: 'মেঘ স্টান্ট পার্ক' },
+    { id: 'stunt', kind: 'stunt', island: 'airport', x: -1570, z: 291, yaw: 0, r: 70, name: 'Dhaka Stunt Park', bn: 'ঢাকা স্টান্ট পার্ক' },
     { id: 'kart', kind: 'kart', island: 'airport', x: -1780, z: 160, yaw: PI / 2, r: 95, name: 'CNG Race Track', bn: 'সিএনজি রেস ট্র্যাক' },
     { id: 'balloon', kind: 'balloon', island: 'beach', x: -10, z: 1300, yaw: 0, r: 22, name: 'Fanush Balloon Field', bn: 'ফানুস বেলুন মাঠ' },
     { id: 'light', kind: 'light', island: 'beach', x: -150, z: 1655, yaw: 0, r: 10, name: 'Baatighar Lighthouse', bn: 'বাতিঘর' },
@@ -49,7 +49,7 @@
     { id: 'ghat-village', kind: 'fish', island: 'village', x: -1590, z: -1287, yaw: 0, r: 10, name: 'Barishal fishing ghat', bn: 'বরিশাল মাছ ধরার ঘাট' },
     { id: 'ghat-port', kind: 'fish', island: 'port', x: 938, z: 255, yaw: 0, r: 10, name: 'Khulna fishing ghat', bn: 'খুলনা মাছ ধরার ঘাট' },
     { id: 'picnic-port', kind: 'picnic', island: 'port', x: 1560, z: -230, yaw: 0, r: 14, name: 'Kornofuli picnic spot', bn: 'কর্ণফুলী পিকনিক স্পট' },
-    { id: 'jump', kind: 'jump', island: 'army', x: 110, z: -2040, yaw: 0, r: 30, name: 'Durjoy jump tower', bn: 'দুর্জয় জাম্প টাওয়ার' },
+    { id: 'jump', kind: 'jump', island: 'army', x: 110, z: -2040, yaw: 0, r: 30, name: 'Rangpur jump tower', bn: 'রংপুর জাম্প টাওয়ার' },
     { id: 'sniper', kind: 'sniper', island: 'army', x: -400, z: -1740, yaw: 0, r: 12, name: 'Sniper challenge', bn: 'স্নাইপার চ্যালেঞ্জ' },
   ];
   const byId = {}; for (const s of SITES) byId[s.id] = s;
