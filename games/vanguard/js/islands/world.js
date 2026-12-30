@@ -1590,14 +1590,8 @@
   }
 
   // ---------- islands look: clearer air, firmer sun, a filmic grade per time of day ----------
-  const GRADE = {
-    golden: { temperature: -0.02, tint: 0, saturation: 1.05, contrast: 1.1, lift: [0.0, 0.002, 0.008], gain: [1.0, 1.0, 1.0] },
-    morning: { temperature: 0.0, saturation: 1.06, contrast: 1.1, lift: [0, 0.002, 0.006], gain: [1, 1, 1] },
-    noon: { temperature: 0.02, saturation: 1.08, contrast: 1.1, lift: [0, 0.002, 0.006], gain: [1, 1, 0.99] },
-    overcast: { temperature: -0.02, saturation: 1.05, contrast: 1.1, lift: [-0.006, -0.004, 0], gain: [1, 1, 1] },
-    rain: { temperature: -0.04, saturation: 0.98, contrast: 1.1, lift: [-0.004, -0.002, 0.002], gain: [0.98, 1, 1.02] },
-    night: { temperature: -0.03, saturation: 1.05, contrast: 1.12, lift: [-0.004, -0.004, 0], gain: [1, 1, 1] },
-  };
+  // the per-weather grade (tone curve, split toning, white balance) lives in render.js: VG.Render.GRADES
+  const GRADE = (VG.Render && VG.Render.GRADES) || {};
   const FOG_K = { golden: 0.5, morning: 0.55, noon: 0.75, overcast: 0.85, rain: 0.9, night: 0.8 };
   function islandLight(sky, wx, gfx) {
     const ctx = sky.ctx, scene = W.scene;
@@ -1787,7 +1781,7 @@
     for (const h of I.hooks) if (h.start) VG.safe(h.name || 'islands-hook', () => h.start(I.world));
     if (VG.Sky && VG.Sky.patchScene) VG.safe('sky', () => VG.Sky.patchScene(scene));
     G.setupRenderer();
-    if (VG.Post && VG.Post.setGrade) VG.Post.setGrade(GRADE[wx] || GRADE.golden);
+    if (VG.Post && VG.Post.setGrade) VG.Post.setGrade(GRADE[wx] || GRADE.golden || null);
     const p = G.player;
     p.team = 0; p.name = 'You'; p.id = 'me'; p.cur = 'ar';
     p.kills = p.deaths = p.score = p.headshots = p.shots = p.hits = p.bestStreak = 0; p.nemesis = null;

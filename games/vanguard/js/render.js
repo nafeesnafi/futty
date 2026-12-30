@@ -12,19 +12,21 @@
   //   sss / caustics (material ALU, Medium+), detail (close-range detail normals, High+), aoBilateral (depth-aware
   //   AO upsample), vol / volSteps / volDiv / volFar (raymarched fog with shadowed sun light and lamp cones, at
   //   1/volDiv resolution, blended over time), bloomMips (dual-filter mip bloom levels), lensDirt.
+  // Graphics pass 2: aerial (distance desaturation toward the sky's hue, Medium+, ALU only), ssr / ssrDiv
+  //   (screen-space reflections on water: ray steps, at 1/ssrDiv resolution; High/Ultra, one pass).
   const PRESETS = [
     { name: 'Low', pr: 1, post: false, shadowSize: 2048, shadowFollow: false, shadowExtent: 64, pcss: false, reflect: false,
       msaa: 0, aoSamples: 0, aoStr: 0, bloomHalf: false, fog: false, shafts: false, shaftSamples: 0, ae: false, mb: 0, sharpen: 0,
-      sss: false, caustics: false, detail: false, aoBilateral: false, vol: false, volSteps: 0, volDiv: 0, volFar: 0, bloomMips: 0, lensDirt: false },
+      sss: false, caustics: false, detail: false, aoBilateral: false, vol: false, volSteps: 0, volDiv: 0, volFar: 0, bloomMips: 0, lensDirt: false, aerial: false, ssr: 0, ssrDiv: 0 },
     { name: 'Medium', pr: 1.25, post: true, shadowSize: 2048, shadowFollow: false, shadowExtent: 64, pcss: false, reflect: false,
       msaa: 2, aoSamples: 7, aoStr: 1.3, bloomHalf: false, fog: true, shafts: true, shaftSamples: 20, ae: true, mb: 0, sharpen: 0,
-      sss: true, caustics: true, detail: false, aoBilateral: false, vol: false, volSteps: 0, volDiv: 0, volFar: 0, bloomMips: 0, lensDirt: false },
+      sss: true, caustics: true, detail: false, aoBilateral: false, vol: false, volSteps: 0, volDiv: 0, volFar: 0, bloomMips: 0, lensDirt: false, aerial: true, ssr: 0, ssrDiv: 0 },
     { name: 'High', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 56, pcss: false, reflect: true,
       msaa: 4, aoSamples: 12, aoStr: 1.6, bloomHalf: false, fog: true, shafts: true, shaftSamples: 28, ae: true, mb: 8, sharpen: 0.18,
-      sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 8, volDiv: 4, volFar: 56, bloomMips: 4, lensDirt: false },
+      sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 8, volDiv: 4, volFar: 56, bloomMips: 4, lensDirt: false, aerial: true, ssr: 12, ssrDiv: 2 },
     { name: 'Ultra', pr: 2, post: true, shadowSize: 4096, shadowFollow: true, shadowExtent: 44, pcss: true, reflect: true,
       msaa: 4, aoSamples: 16, aoStr: 1.7, bloomHalf: true, fog: true, shafts: true, shaftSamples: 40, ae: true, mb: 12, sharpen: 0.26,
-      sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 16, volDiv: 2, volFar: 64, bloomMips: 5, lensDirt: true },
+      sss: true, caustics: true, detail: true, aoBilateral: true, vol: true, volSteps: 16, volDiv: 2, volFar: 64, bloomMips: 5, lensDirt: true, aerial: true, ssr: 16, ssrDiv: 2 },
   ];
   function preset(gfx) { return PRESETS[Math.max(0, Math.min(3, Math.round(+gfx || 0)))]; }
 
@@ -105,7 +107,51 @@
     return [camPos[0] + camFwd[0] / h * k, 0, camPos[2] + camFwd[2] / h * k];
   }
 
-  const api = { PRESETS, preset, dynResRange, LITE_PR, gfxChoice, gfxSettings, gfxSelectValue, dynResStep, DR, AQ, aqStep, lightBasis, snapShadowCenter, followCenter };
+  // ---------- colour grade per time of day (graphics pass 2; post.js FINAL mirrors these in GLSL) ----------
+  // Medium/High/Ultra only (Low draws straight to the canvas with three's tone mapping). Zero extra passes: a few
+  // instructions in the final pass. temperature/tint -1..1, saturation/contrast around 1, lift/gain per channel;
+  // shadows/highlights: split toning, a colour multiplied into the dark / bright end (normalised to luminance 1 by
+  // gradeTint, so they shift hue, not brightness). hue: share of the hue-keeping tone curve (0 = plain per-channel
+  // ACES, which turns bright saturated colours yellow/pink; 1 = the curve on the brightest channel, hue and
+  // saturation kept, only hot lights roll off to white).
+  const LUMA = [0.2126, 0.7152, 0.0722];
+  const luma = (c) => LUMA[0] * c[0] + LUMA[1] * c[1] + LUMA[2] * c[2];
+  const GRADES = {
+    golden: { temperature: 0.03, tint: 0.01, saturation: 1.07, contrast: 1.1, lift: [0.0, 0.002, 0.008], gain: [1.0, 0.99, 0.96],
+      shadows: [0.92, 1.0, 1.1], highlights: [1.1, 0.99, 0.84], hue: 0.5 },
+    morning: { temperature: 0.01, saturation: 1.06, contrast: 1.08, lift: [0, 0.002, 0.006], gain: [1, 1, 0.99],
+      shadows: [0.95, 0.99, 1.08], highlights: [1.06, 0.99, 0.92], hue: 0.4 },
+    noon: { temperature: 0.02, saturation: 1.08, contrast: 1.1, lift: [0, 0.002, 0.006], gain: [1, 1, 0.99],
+      shadows: [0.97, 1.0, 1.05], highlights: [1.03, 1.0, 0.97], hue: 0.35 },
+    overcast: { temperature: -0.02, saturation: 1.03, contrast: 1.1, lift: [-0.006, -0.004, 0], gain: [1, 1, 1],
+      shadows: [0.97, 1.0, 1.04], highlights: [1.0, 1.0, 1.0], hue: 0.3 },
+    rain: { temperature: -0.04, saturation: 0.96, contrast: 1.1, lift: [-0.004, -0.002, 0.002], gain: [0.98, 1, 1.02],
+      shadows: [0.94, 1.0, 1.08], highlights: [0.99, 1.0, 1.01], hue: 0.3 },
+    night: { temperature: -0.05, saturation: 1.04, contrast: 1.14, lift: [-0.006, -0.004, 0.002], gain: [1, 1, 1.02],
+      shadows: [0.86, 0.97, 1.22], highlights: [1.04, 1.0, 0.94], hue: 0.45 },
+  };
+  const gradeFor = (wx) => GRADES[wx] || GRADES.golden;
+  // a split-tone colour with luminance 1 (only the hue and strength of the shift remain)
+  function gradeTint(c) { c = c || [1, 1, 1]; const l = luma(c) || 1; return [c[0] / l, c[1] / l, c[2] / l]; }
+  // Narkowicz ACES fit (what post.js used alone before), per channel
+  function acesCurve(x) { x = Math.max(0, x); return Math.min(1, Math.max(0, (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14))); }
+  // the tone curve of the final pass: per-channel ACES blended with the same curve applied to the brightest channel
+  // and the colour scaled by it, which keeps hue and saturation (a sunset stays orange instead of turning yellow);
+  // past 2x over-exposure that branch whitens (fully white by 16x), like film, so hot lights still bloom to white
+  function toneMap(c, hue) {
+    const x = c.map(v => Math.max(0, v)), a = x.map(acesCurve), m = Math.max(x[0], x[1], x[2], 1e-5), tm = acesCurve(m);
+    const t = Math.min(1, Math.max(0, (m - 2) / 14)), w = t * t * (3 - 2 * t);
+    const b = x.map(v => v * tm / m + (tm - v * tm / m) * w);
+    const k = hue == null ? 0.5 : hue;
+    return a.map((v, i) => Math.min(1, Math.max(0, v + (b[i] - v) * k)));
+  }
+  // split toning on a display-referred colour: the shadow tint fades into the highlight tint with luminance
+  function splitTone(c, sh, hi) {
+    const s = gradeTint(sh), h = gradeTint(hi), l = luma(c), t = Math.min(1, Math.max(0, (l - 0.05) / 0.7)), k = t * t * (3 - 2 * t);
+    return c.map((v, i) => v * (s[i] + (h[i] - s[i]) * k));
+  }
+
+  const api = { PRESETS, preset, dynResRange, GRADES, gradeFor, gradeTint, acesCurve, toneMap, splitTone, LUMA, LITE_PR, gfxChoice, gfxSettings, gfxSelectValue, dynResStep, DR, AQ, aqStep, lightBasis, snapShadowCenter, followCenter };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window === 'undefined' || typeof THREE === 'undefined') return;
 
@@ -154,6 +200,20 @@
       pcssReady = true;
     } catch (e) { console.warn('[render] PCSS patch skipped', e); }
   })();
+  // ---- shadow edge fade (every preset with shadows): the sun's shadow map covers a box around the camera; at its
+  // border shadows used to stop on a hard line that slid along the street. They now fade out over the last 7%.
+  (function patchShadowEdge() {
+    try {
+      const C = THREE.ShaderChunk, s = C.shadowmap_pars_fragment;
+      const i = s.indexOf('float getShadow('), j = s.indexOf('return shadow;', i), k = s.indexOf('vec2 cubeToUV', i);
+      if (i < 0 || j < 0 || (k > 0 && j > k)) return;
+      const FN = 'float vgShadowEdge( float s, vec2 uv ) { vec2 e = abs( uv - 0.5 ) * 2.0; return mix( s, 1.0, smoothstep( 0.86, 1.0, max( e.x, e.y ) ) ); }\n';
+      let out = s.slice(0, i) + FN + s.slice(i, j) + 'return vgShadowEdge( shadow, shadowCoord.xy );' + s.slice(j + 'return shadow;'.length);
+      out = out.replace('return PCSS( shadowMap, shadowCoord );', 'return vgShadowEdge( PCSS( shadowMap, shadowCoord ), shadowCoord.xy );');
+      C.shadowmap_pars_fragment = out;
+      R.shadowEdge = true;
+    } catch (e) { console.warn('[render] shadow edge patch skipped', e); }
+  })();
   R.shadowType = function (g) { return preset(g).pcss && pcssReady ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; };
 
   // called from setupRenderer() every match / settings change
@@ -184,6 +244,9 @@
   const waterShore = new THREE.Vector3(0, 0, 1e4);
   // shore: (nx, nz, c) with dot(xz, n) + c = distance from the shore line (> 0 over water); shift moves it
   R.waterSeen = function (y, shore, shift) { waterT = performance.now(); waterY = y; if (shore) waterShore.set(shore.x, shore.y, shore.z + (shift || 0)); else waterShore.set(0, 0, 1e4); };
+  // post.js water reflections: the water level while some water surface reported in the last 0.6 s, else null
+  const waterNow = { y: 0 };
+  R.waterNow = function () { if (!(waterT > 0) || performance.now() - waterT > 600) return null; waterNow.y = waterY; return waterNow; };
   function updateCaustics() {
     const U = VG.MatFX && VG.MatFX.U;
     if (!U) return;

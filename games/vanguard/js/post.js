@@ -5,7 +5,10 @@
 //   depth  -> rtAO    (half res, depth-plane SSAO)
 //   vol    -> rtVol   (High 1/4, Ultra 1/2 res): raymarched fog lit by the sun through the shadow map, plus light
 //             cones of street lamps / spot lights; blue-noise jittered and blended with last frame (reprojected)
+//   ssr    -> rtSSR   (High/Ultra, half res): screen-space reflections on water (the sea marks its pixels with
+//             alpha 0.5 in rtScene); a ray from each water pixel marched through the depth buffer
 //   atmos  -> rtWorld (full res): AO (depth-aware upsample on High+), wet-street reflection (render.js mirror),
+//             water reflections (ssr), aerial perspective (distance desaturation, Medium+),
 //             volumetric light, height fog with sun inscatter
 //   lum    -> 64² -> 16² -> 4² -> 1² log luminance, adapted over time (auto exposure, eye adaptation)
 //   bloom  -> soft-knee bright pass, then Medium: separable blur (quarter res); High/Ultra: dual-filter mip chain
@@ -17,7 +20,7 @@
 (function () {
   const VG = window.VG = window.VG || {};
   const PP = VG.Post = { active: false };
-  let renderer = null, rtScene, rtVM, rtAO, rtWorld, rtBright, rtBlurA, rtBlurB, rtWideA, rtWideB, rtShA, rtShB, rtL = [], rtAd = [], rtMip = [], rtUp = [], rtVol = [], volPing = 0, volHist = false, frameN = 0, dirtTex = null,
+  let renderer = null, rtScene, rtVM, rtAO, rtWorld, rtBright, rtBlurA, rtBlurB, rtWideA, rtWideB, rtShA, rtShB, rtL = [], rtAd = [], rtMip = [], rtUp = [], rtVol = [], rtSSR = null, volPing = 0, volHist = false, frameN = 0, dirtTex = null,
     quad, cam, mats = {}, quality = -1, Q = null, adPing = 0, aeReset = true, lastT = 0, lastScene = null, errLogged = false;
   const size = new THREE.Vector2();
 
@@ -63,9 +66,9 @@
   // analytically along the view ray; inscatter = fog colour + sun colour shaped by a Henyey-Greenstein lobe,
   // so the haze glows warm toward the sun and is thickest near the ground.
   const ATMOS = COMMON + `
-    uniform sampler2D tScene, tDepth, tAO, tRefl, tVol; uniform vec2 aoTexel; uniform float useVol, cNear, cFar;
+    uniform sampler2D tScene, tDepth, tAO, tRefl, tVol, tSSR; uniform vec2 aoTexel; uniform float useVol, useSSR, cNear, cFar;
     uniform mat4 invVP, reflVP; uniform vec3 camPos, fogCol, sunDir, sunCol;
-    uniform float useAO, fogA, fogF, fogSky, linNear, linFar, linGlow, sunGlow, useRefl, groundY, wet, time;
+    uniform float useAO, fogA, fogF, fogSky, linNear, linFar, linGlow, sunGlow, useRefl, groundY, wet, time, apK, apAmt;
     float linZ(float d) { return cNear * cFar / (cFar - d * (cFar - cNear)); }
     float aoAt(vec2 uv) {
       if (useAO < 0.5) return 1.0;
@@ -96,6 +99,7 @@
       vec3 dir = V / max(dist, 1e-4);
       bool sky = d >= 0.99999;
       if (!sky) col *= aoAt(vUv);
+      if (useSSR > 0.5 && !sky) { vec4 r = texture2D(tSSR, vUv); col = col * (1.0 - r.a) + r.rgb; }
       if (useVol > 0.5) col += texture2D(tVol, vUv).rgb;
       // wet street: mirror image where the depth buffer says "ground plane"
       if (useRefl > 0.5 && !sky && abs(P.y - groundY) < 0.035 && dist < 160.0) {
@@ -110,6 +114,13 @@
           vec3 r = texture2D(tRefl, ruv).rgb;
           col = mix(col, r, k);
         }
+      }
+      // aerial perspective: far surfaces lose saturation toward the sky's hue before the haze covers them (depth
+      // reads even in clear air: green hills turn blue-grey, a sunset city turns amber)
+      if (apAmt > 0.0 && !sky) {
+        float ap = (1.0 - exp(-dist * apK)) * apAmt;
+        vec3 lw = vec3(0.2126, 0.7152, 0.0722);
+        col = mix(col, dot(col, lw) * fogCol / max(dot(fogCol, lw), 1e-4), ap);
       }
       float cosT = dot(dir, sunDir);
       float hg = 0.0144 / pow(1.0 + 0.7225 - 1.7 * cosT, 1.5); // HG g=0.85, scaled (peak ~1.6)
@@ -192,6 +203,66 @@
         }
       }
       gl_FragColor = vec4(acc, 1.0);
+    }`;
+
+  // Screen-space reflections on water (High/Ultra, half resolution). Water pixels carry alpha 0.5 in the scene
+  // target (VG.Water writes it while PP.ssr is on); a ray reflected off a gently rippled up-normal is marched in
+  // growing world-space steps, each step projected to the screen and compared with the depth buffer, then refined
+  // by bisection. Output is premultiplied: rgb = reflected colour x weight, a = weight (Fresnel, confidence, fades).
+  const SSR = COMMON + `
+    uniform sampler2D tScene, tDepth, tNoise; uniform mat4 invVP, VP;
+    uniform vec3 camPos; uniform float cNear, cFar, waterY, time, grow, strength;
+    float linZ(float d) { return cNear * cFar / (cFar - d * (cFar - cNear)); }
+    float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+    void main() {
+      vec4 sc = texture2D(tScene, vUv);
+      float wm = 1.0 - smoothstep(0.55, 0.85, sc.a);
+      float d = texture2D(tDepth, vUv).x;
+      gl_FragColor = vec4(0.0);
+      if (wm < 0.01 || d >= 0.99999) return;
+      vec4 wp = invVP * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+      vec3 P = wp.xyz / wp.w;
+      if (abs(P.y - waterY) > 1.5) return;
+      vec3 V = P - camPos;
+      float dist = length(V);
+      V /= max(dist, 1e-4);
+      if (V.y > -0.002) return; // looking at the surface from below
+      vec2 n = texture2D(tNoise, P.xz * 0.045 + time * vec2(0.013, 0.008)).rg - 0.5;
+      n += (texture2D(tNoise, P.xz * 0.19 - time * vec2(0.011, 0.021)).ba - 0.5) * 0.6;
+      float rip = 0.07 * (1.0 - 0.6 * smoothstep(30.0, 250.0, dist));
+      vec3 N = normalize(vec3(n.x * rip, 1.0, n.y * rip));
+      vec3 R = reflect(V, N);
+      R.y = max(R.y, 0.002);
+      float t = (0.5 + dist * 0.008) * (1.0 + 0.35 * ign(gl_FragCoord.xy)), t0 = 0.0;
+      vec2 huv = vec2(0.0); float hit = 0.0;
+      for (int i = 0; i < STEPS; i++) {
+        vec4 c = VP * vec4(P + R * t, 1.0);
+        if (c.w <= cNear) break;
+        vec2 uv = c.xy / c.w * 0.5 + 0.5;
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) break;
+        float diff = c.w - linZ(texture2D(tDepth, uv).x);
+        if (diff > 0.0 && diff < (t - t0) * 1.6 + 0.4) {
+          float a = t0, b = t; // bisection between the last step in front and this one behind
+          for (int k = 0; k < 4; k++) {
+            float m = 0.5 * (a + b);
+            vec4 cm = VP * vec4(P + R * m, 1.0);
+            vec2 um = cm.xy / cm.w * 0.5 + 0.5;
+            if (cm.w - linZ(texture2D(tDepth, um).x) > 0.0) { b = m; uv = um; } else a = m;
+          }
+          huv = uv; hit = 1.0; t = b;
+          break;
+        }
+        t0 = t; t *= grow;
+      }
+      if (hit < 0.5) return;
+      float hd = texture2D(tDepth, huv).x;
+      if (hd >= 0.99999) return;
+      vec2 e = smoothstep(0.0, 0.08, huv) * (1.0 - smoothstep(0.92, 1.0, huv));
+      float cosV = clamp(dot(-V, N), 0.0, 1.0);
+      float F = 0.02 + 0.98 * pow(1.0 - cosV, 5.0);
+      float w = wm * e.x * e.y * (1.0 - smoothstep(120.0, 260.0, t)) * clamp(F * 1.6, 0.0, 1.0) * strength;
+      vec3 rc = min(texture2D(tScene, huv).rgb, vec3(30.0));
+      gl_FragColor = vec4(rc * w, w);
     }`;
 
   // dual-filter (Kawase) bloom: 5-tap down, 8-tap tent up added to the level above
@@ -295,11 +366,21 @@
     uniform float bloomStr, bloom2Str, exposure, time, ads, sat, sepia, contrast, bright, vig, ca, grain, aspect, debugAO;
     uniform float mbScale, mbMax, sharpen, shaftStr;
     uniform vec3 shaftCol, wb, lift, gain; uniform vec2 sunUV;
-    uniform float gSat, gCon;
+    uniform float gSat, gCon, hueKeep;
+    uniform vec3 shTint, hiTint;
     uniform mat4 invVP, prevVP;
+    const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
     vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
-    vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
-    vec3 comp(vec2 uv) { vec4 v = texture2D(tVM, uv); return texture2D(tScene, uv).rgb * (1.0 - v.a) + v.rgb; }
+    // tone curve (VG.Render.toneMap is the same in JS, tested): per-channel ACES blended with the curve applied to
+    // the brightest channel (hue and saturation kept: a sunset stays orange, tail lights stay red); that branch
+    // whitens past 2x over-exposure so hot lights still bloom to white
+    vec3 tone(vec3 x) {
+      x = max(x, 0.0);
+      vec3 a = aces(x);
+      float m = max(max(x.r, x.g), max(x.b, 1e-5)), tm = aces(vec3(m)).x;
+      vec3 b = mix(x * (tm / m), vec3(tm), smoothstep(2.0, 16.0, m));
+      return clamp(mix(a, b, hueKeep), 0.0, 1.0);
+    }
     void main() {
       vec2 uv = vUv, d = uv - 0.5;
       vec3 world = texture2D(tScene, uv).rgb;
@@ -343,10 +424,11 @@
       if (dirtStr > 0.0) col += texture2D(tBloom2, uv).rgb * texture2D(tDirt, uv).rgb * dirtStr;
       if (shaftStr > 0.0) col += shaftCol * texture2D(tShaft, uv).r * shaftStr;
       col *= wb;
-      col = aces(col * exposure * eye());
-      // filmic grade (per scene, VG.Post.setGrade): lift / gain, saturation, contrast
+      col = tone(col * exposure * eye());
+      // filmic grade (per scene, VG.Post.setGrade): split toning, lift / gain, saturation, contrast
+      col *= mix(shTint, hiTint, smoothstep(0.05, 0.75, dot(col, LUMA)));
       col = col * gain + lift * (1.0 - col);
-      float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      float l = dot(col, LUMA);
       col = mix(vec3(l), col, gSat * sat);
       col = mix(col, vec3(l) * vec3(1.07, 0.95, 0.78), sepia);
       col = (col - 0.5) * contrast * gCon + 0.5;
@@ -388,7 +470,13 @@
   // ---------- grade hooks: VG.Post.setGrade({ temperature, tint, saturation, contrast, lift, gain }) ----------
   // temperature/tint -1..1 (warm/cool, magenta/green), lift/gain: number or [r, g, b]. Partial updates merge;
   // setGrade(null) restores the default look. Campaign uniforms (PP.u.sat/sepia/contrast/bright) stack on top.
-  const GRADE0 = { temperature: 0.04, tint: 0, saturation: 1.02, contrast: 1.04, lift: [0.006, 0.008, 0.013], gain: [1.0, 0.995, 0.975] };
+  // shadows / highlights: split-tone colours (normalised to luminance 1), hue: share of the hue-keeping tone curve
+  const GRADE0 = { temperature: 0.04, tint: 0, saturation: 1.02, contrast: 1.04, lift: [0.006, 0.008, 0.013], gain: [1.0, 0.995, 0.975],
+    shadows: [1, 1, 1], highlights: [1, 1, 1], hue: 0.3 };
+  const normTint = (c) => {
+    if (VG.Render && VG.Render.gradeTint) return VG.Render.gradeTint(c);
+    c = c || [1, 1, 1]; const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] || 1; return [c[0] / l, c[1] / l, c[2] / l];
+  };
   PP.grade = Object.assign({}, GRADE0);
   function applyGrade() {
     if (!mats.final) return;
@@ -398,6 +486,8 @@
     u.gSat.value = g.saturation == null ? 1 : g.saturation;
     u.gCon.value = g.contrast == null ? 1 : g.contrast;
     u.lift.value.fromArray(v3(g.lift || 0)); u.gain.value.fromArray(v3(g.gain == null ? 1 : g.gain));
+    u.shTint.value.fromArray(normTint(g.shadows)); u.hiTint.value.fromArray(normTint(g.highlights));
+    u.hueKeep.value = g.hue == null ? GRADE0.hue : Math.max(0, Math.min(1, g.hue));
   }
   PP.setGrade = function (o) { PP.grade = o ? Object.assign(PP.grade, o) : Object.assign({}, GRADE0); applyGrade(); return PP.grade; };
 
@@ -424,6 +514,8 @@
     rtL = [rt(64, 64), rt(16, 16, nearest), rt(4, 4, nearest), rt(1, 1, nearest)];
     rtAd = [rt(1, 1, nearest), rt(1, 1, nearest)];
     if (Q.vol) rtVol = [rt(1, 1), rt(1, 1)];
+    if (Q.ssr) rtSSR = rt(1, 1);
+    PP.ssr = !!Q.ssr; // VG.Water marks its pixels for the SSR pass only while this is on
     for (let i = 0; i < (Q.bloomMips || 0); i++) { rtMip.push(rt(1, 1)); if (i < Q.bloomMips - 1) rtUp.push(rt(1, 1)); }
     if (Q.lensDirt) dirtTex = makeDirt();
     aeReset = true; volHist = false;
@@ -431,8 +523,9 @@
     mats.atmos = mat(ATMOS, {
       tScene: U(null), tDepth: U(null), tAO: U(null), tRefl: U(null), aoTexel: U(new THREE.Vector2()), invVP: U(new THREE.Matrix4()), reflVP: U(new THREE.Matrix4()),
       camPos: U(new THREE.Vector3()), fogCol: U(new THREE.Color()), sunDir: U(new THREE.Vector3(0, 1, 0)), sunCol: U(new THREE.Color()),
-      tVol: U(null), useVol: U(0), cNear: U(0.1), cFar: U(900),
+      tVol: U(null), useVol: U(0), tSSR: U(null), useSSR: U(0), cNear: U(0.1), cFar: U(900),
       useAO: U(1), fogA: U(0), fogF: U(0.055), fogSky: U(0.55), linNear: U(0), linFar: U(1), linGlow: U(0), sunGlow: U(0), useRefl: U(0), groundY: U(0), wet: U(0), time: U(0),
+      apK: U(1 / 700), apAmt: U(0),
     }, Q.aoBilateral ? { AO_BI: 1 } : null);
     if (Q.vol) {
       const v4 = () => Array.from({ length: 8 }, () => new THREE.Vector4());
@@ -442,6 +535,12 @@
         useShadow: U(0), dens: U(0.004), far: U(Q.volFar || 56), frame: U(0), hist: U(0), time: U(0), coneN: U(0),
         coneP: U(v4()), coneD: U(v4()), coneC: U(Array.from({ length: 8 }, () => new THREE.Color())),
       }, { STEPS: Q.volSteps || 8 });
+    }
+    if (Q.ssr) {
+      mats.ssr = mat(SSR, {
+        tScene: U(null), tDepth: U(null), tNoise: U(null), invVP: U(new THREE.Matrix4()), VP: U(new THREE.Matrix4()), camPos: U(new THREE.Vector3()),
+        cNear: U(0.1), cFar: U(900), waterY: U(0), time: U(0), grow: U(Math.pow(260, 1 / Q.ssr)), strength: U(1),
+      }, { STEPS: Q.ssr });
     }
     if (Q.bloomMips) {
       mats.kdown = mat(KDOWN, { tIn: U(null), hp: U(new THREE.Vector2()) });
@@ -461,6 +560,7 @@
       sat: U(1.0), sepia: U(0), contrast: U(1.03), bright: U(1), vig: U(0.28), ca: U(0.003), grain: U(0.012),
       mbScale: U(0), mbMax: U(0.03), sharpen: U(Q.sharpen || 0), shaftStr: U(0), shaftCol: U(new THREE.Color()), sunUV: U(new THREE.Vector2()),
       wb: U(new THREE.Vector3(1, 1, 1)), lift: U(new THREE.Vector3()), gain: U(new THREE.Vector3(1, 1, 1)), gSat: U(1), gCon: U(1),
+      hueKeep: U(GRADE0.hue), shTint: U(new THREE.Vector3(1, 1, 1)), hiTint: U(new THREE.Vector3(1, 1, 1)),
       invVP: U(new THREE.Matrix4()), prevVP: U(new THREE.Matrix4()), tDirt: U(dirtTex), dirtStr: U(0),
     }), { MB_SAMPLES: Q.mb || 1 });
     PP.u = mats.final.uniforms;
@@ -468,10 +568,10 @@
     PP.resize();
   };
   PP.dispose = function () {
-    for (const t of [rtScene, rtVM, rtAO, rtWorld, rtBright, rtBlurA, rtBlurB, rtWideA, rtWideB, rtShA, rtShB].concat(rtL, rtAd, rtVol, rtMip, rtUp)) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); }
+    for (const t of [rtScene, rtVM, rtAO, rtWorld, rtBright, rtBlurA, rtBlurB, rtWideA, rtWideB, rtShA, rtShB].concat(rtL, rtAd, rtVol, rtMip, rtUp, [rtSSR])) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); }
     for (const k in mats) mats[k].dispose();
     if (dirtTex) { dirtTex.dispose(); dirtTex = null; }
-    rtScene = rtVM = rtWideA = rtWideB = null; rtL = []; rtAd = []; rtVol = []; rtMip = []; rtUp = []; mats = {}; PP.active = false; quality = -1;
+    rtScene = rtVM = rtWideA = rtWideB = rtSSR = null; PP.ssr = false; rtL = []; rtAd = []; rtVol = []; rtMip = []; rtUp = []; mats = {}; PP.active = false; quality = -1;
   };
   PP.resize = function () {
     if (!PP.active) return;
@@ -481,6 +581,7 @@
     rtAO.setSize(w >> 1, h >> 1); rtBright.setSize(w >> 1, h >> 1); rtBlurA.setSize(bw, bh); rtBlurB.setSize(bw, bh);
     if (rtWideA) { rtWideA.setSize(w >> 3, h >> 3); rtWideB.setSize(w >> 3, h >> 3); }
     rtShA.setSize(w >> 2, h >> 2); rtShB.setSize(w >> 2, h >> 2);
+    if (rtSSR) { const k = Q.ssrDiv || 2; rtSSR.setSize(Math.max(1, Math.round(w / k)), Math.max(1, Math.round(h / k))); }
     if (rtVol.length) { const k = Q.volDiv || 4; for (const t of rtVol) t.setSize(Math.max(1, Math.round(w / k)), Math.max(1, Math.round(h / k))); volHist = false; }
     rtMip.forEach((t, i) => t.setSize(Math.max(1, w >> (i + 2)), Math.max(1, h >> (i + 2))));
     rtUp.forEach((t, i) => t.setSize(Math.max(1, w >> (i + 2)), Math.max(1, h >> (i + 2))));
@@ -571,6 +672,9 @@
     PP.stats.vol = !!(Q.vol && mats.vol) && !(scene.userData && scene.userData.vgNoFog); // [space] no fog to light up there
     a.useVol.value = 0; a.cNear.value = camera.near; a.cFar.value = camera.far;
     if (PP.stats.vol) volume(camera, G, L.night ? 0.12 : 1, now);
+    a.useSSR.value = 0;
+    PP.stats.ssr = false;
+    if (mats.ssr && !(scene.userData && scene.userData.vgNoFog)) reflectWater(camera, now);
     // world: AO + reflections + aerial perspective
     const dayGlow = L.night ? 0.12 : 1;
     const sunScale = Math.min(1.6, L.sunI / 2.6) * dayGlow;
@@ -580,6 +684,7 @@
     a.fogA.value = Q.fog ? L.exp2 * (1 - PP.FOG_KEEP) * 1.1 : 0;
     a.sunGlow.value = Q.fog ? sunScale * 0.55 : 0;
     a.linGlow.value = Q.fog && L.linFar > 0 ? sunScale * 0.25 : 0; a.linNear.value = L.linNear; a.linFar.value = L.linFar;
+    a.apAmt.value = Q.aerial && L.exp2 > 0 ? (L.night ? 0.22 : 0.4) : 0; // only with haze (exp fog): not indoors / space
     const rf = VG.Render && VG.Render.refl;
     a.useRefl.value = rf && rf.active ? 1 : 0;
     if (rf && rf.active) { a.tRefl.value = rf.texture; a.reflVP.value.copy(rf.vp); a.groundY.value = rf.groundY; a.wet.value = rf.wet; }
@@ -657,6 +762,21 @@
     pass(mats.final, null);
     u.exposure.value = e0; u.bloomStr.value = b0;
   };
+
+  // water reflections (High/Ultra): only while a water surface reported this frame-ish and the camera is near it
+  function reflectWater(camera, now) {
+    const R = VG.Render, w = R && R.waterNow ? R.waterNow() : null;
+    camera.getWorldPosition(vd);
+    if (!w || vd.y < w.y - 0.5 || vd.y > w.y + 400) return;
+    const s = mats.ssr.uniforms, a = mats.atmos.uniforms;
+    s.tScene.value = rtScene.texture; s.tDepth.value = rtScene.depthTexture;
+    s.tNoise.value = VG.MatFX && VG.MatFX.U ? VG.MatFX.U.fxNoiseTex.value : rtAO.texture;
+    s.invVP.value.copy(invVP); s.VP.value.copy(curVP); s.camPos.value.copy(vd);
+    s.cNear.value = camera.near; s.cFar.value = camera.far; s.waterY.value = w.y; s.time.value = now % 1000;
+    s.strength.value = L.night ? 0.85 : 1;
+    pass(mats.ssr, rtSSR);
+    a.tSSR.value = rtSSR.texture; a.useSSR.value = 1; PP.stats.ssr = true;
+  }
 
   // volumetric light pass (High/Ultra), output composited by the atmos pass
   const volPrevPos = new THREE.Vector3(), volPos = new THREE.Vector3();

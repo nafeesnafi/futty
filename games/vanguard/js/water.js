@@ -166,7 +166,7 @@
   const FRAG_PARS = `
     uniform float wTime, wAmp, wDetail, wScale1, wScale2, wDepthFade, wFoamW, wFront, wShift, wCrest, wPostN;
     uniform vec2 wFlow; uniform vec3 wShore, wDeep, wShallow, wFoamCol; uniform vec3 wPosts[8];
-    uniform sampler2D wNorm, wFloor; uniform vec4 wFloorRect; uniform float wFloorOn, wCaust; uniform vec3 wSand, wTurq;
+    uniform sampler2D wNorm, wFloor; uniform vec4 wFloorRect; uniform float wFloorOn, wCaust, wMark; uniform vec3 wSand, wTurq;
     varying vec3 vWPos; varying vec3 vWN; varying float vWH;
     float wFoam = 0.0;
   `;
@@ -260,6 +260,7 @@
       wFloor: { value: null }, wFloorRect: { value: new THREE.Vector4(0, 0, 1, 1) }, wFloorOn: { value: 0 },
       wCaust: { value: gfx >= 1 && o.caustics !== false ? 1 : 0 }, wSand: { value: new THREE.Color(o.sand != null ? o.sand : 0x8c7b5a) },
       wTurq: { value: new THREE.Color(o.turquoise != null ? o.turquoise : (kind === 'sea' ? 0x13605e : 0x3a5a48)) },
+      wMark: { value: 1 }, // 0.5 marks water pixels for the post pipeline's screen-space reflections (VG.Post.ssr)
     };
     const caust = U.wCaust.value > 0;
     if (caust && o.floor && o.floor.at && o.floor.rect) {
@@ -282,9 +283,10 @@
       sh.fragmentShader = (caust ? '#define W_CAUST\n' : '') + sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_PARS)
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + FRAG_ROUGH)
-        .replace('#include <normal_fragment_maps>', FRAG_NORMAL);
+        .replace('#include <normal_fragment_maps>', FRAG_NORMAL)
+        .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n  gl_FragColor.a = wMark;');
     };
-    mat.customProgramCacheKey = () => 'vgWater3' + (caust ? 'c' : '');
+    mat.customProgramCacheKey = () => 'vgWater4' + (caust ? 'c' : '');
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = 'vgWater-' + kind;
     const c = o.center || [0, 0];
@@ -299,6 +301,7 @@
         // follows the live graphics level (auto-quality can drop to Low without rebuilding the water)
         const gNow = VG.Game && VG.Game.settings ? +VG.Game.settings.gfx : gfx;
         U.wCaust.value = caust && gNow >= 1 ? 1 : 0;
+        U.wMark.value = VG.Post && VG.Post.active && VG.Post.ssr ? 0.5 : 1;
         // caustics on nearby surfaces: VG.Render zeroes this when no water has reported for a while
         if (U.wCaust.value && VG.Render && VG.Render.waterSeen) VG.Render.waterSeen(mesh.position.y, U.wShore.value, U.wShift.value);
       },
