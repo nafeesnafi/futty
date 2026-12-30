@@ -165,9 +165,11 @@
     PF.detail.push(o);
   };
   // show / hide the pieces for a camera position (cheap: a few hundred distance checks, a few times a second)
-  PF.updateDetail = function (cam) {
+  // lim: optional { fine, mid, far } override (render.js: the wet-street mirror drops more, then restores)
+  PF.MIRROR = { fine: 90, mid: 160, far: 260 };
+  PF.updateDetail = function (cam, lim) {
     let hidden = 0;
-    const lim = { fine: PF.detailDist('fine'), mid: PF.detailDist('mid'), far: PF.detailDist('far') };
+    lim = lim || { fine: PF.detailDist('fine'), mid: PF.detailDist('mid'), far: PF.detailDist('far') };
     for (const o of PF.detail) {
       const d = o.userData.gbDetail;
       const far = Math.hypot(d.x - cam.x, d.y - cam.y, d.z - cam.z) - d.r > lim[d.cls];

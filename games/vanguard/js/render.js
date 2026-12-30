@@ -286,6 +286,7 @@
   }
 
   // ---------- planar reflection of the street (rendered half-res, composited by post.js from depth) ----------
+  const REFL_NEAR_GROUND = 160; // post.js composites puddles within 160 m of the camera
   const refl = R.refl = { active: false, texture: null, vp: new THREE.Matrix4(), groundY: 0, wet: 0 };
   let rtRefl = null, mirrorCam = null, scannedScene = null;
   const plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4(), tgt = new THREE.Vector3(), up = new THREE.Vector3(), sz2 = new THREE.Vector2();
@@ -303,13 +304,15 @@
     const gm = ground || R._autoGround;
     const gy = gm ? gm.getWorldPosition(v3).y : 0;
     camera.getWorldPosition(v3);
-    if (v3.y < gy + 0.05) return;
+    if (v3.y < gy + 0.05 || v3.y > gy + REFL_NEAR_GROUND) return; // high above the street no puddle is close enough
     renderer.getDrawingBufferSize(sz2);
     const w = Math.max(1, sz2.x >> 1), h = Math.max(1, sz2.y >> 1);
     if (!rtRefl) rtRefl = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     if (rtRefl.width !== w || rtRefl.height !== h) rtRefl.setSize(w, h);
     if (!mirrorCam) mirrorCam = new THREE.PerspectiveCamera();
     // mirror the camera position, look target and up across y = gy
+    // (a shorter far plane does not help here: the oblique near plane below rebuilds the frustum, and three culls
+    // with that one)
     mirrorCam.fov = camera.fov; mirrorCam.aspect = camera.aspect; mirrorCam.near = camera.near; mirrorCam.far = camera.far;
     mirrorCam.position.set(v3.x, 2 * gy - v3.y, v3.z);
     camera.getWorldDirection(fwd); tgt.copy(v3).add(fwd); tgt.y = 2 * gy - tgt.y;
@@ -327,11 +330,16 @@
     const auto = renderer.shadowMap.autoUpdate, gvis = gm ? gm.visible : true;
     renderer.shadowMap.autoUpdate = false; // reuse this frame's shadow map instead of drawing it twice
     if (gm) gm.visible = false;
+    // [perf] small street furniture far from the camera is a blur in a puddle: the mirror skips it (perf.js list)
+    const PF = VG.Perf, thin = PF && PF.detail && PF.detail.length && PF.MIRROR;
+    if (thin) PF.updateDetail(v3, PF.MIRROR);
     renderer.setRenderTarget(rtRefl);
-    renderer.render(scene, mirrorCam);
-    renderer.setRenderTarget(null);
-    renderer.shadowMap.autoUpdate = auto;
-    if (gm) gm.visible = gvis;
+    try { renderer.render(scene, mirrorCam); } finally {
+      renderer.setRenderTarget(null);
+      renderer.shadowMap.autoUpdate = auto;
+      if (gm) gm.visible = gvis;
+      if (thin) PF.updateDetail(v3);
+    }
     refl.active = true; refl.texture = rtRefl.texture; refl.groundY = gy; refl.wet = Math.min(1, wet);
   }
 })();

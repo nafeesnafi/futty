@@ -108,16 +108,17 @@ function measure(setting, opts) {
     let f;
     if (VG.Post.active) {
       VG.Post.render(r.scene, cam, G.vmScene, G.vmCamera, true, { ads: 0, ao: gfx >= 1 });
-      f = log.scenes.find(s => s.shadowsDrawn) || log.scenes[0];
-      f = f.f;
+      const main = log.scenes.find(s => s.shadowsDrawn) || log.scenes[0];
+      f = main.f;
+      f.mirrorCalls = log.scenes.filter(s => s !== main).reduce((a, s) => a + s.f.calls, 0); // wet streets: planar reflection
     } else f = counter.frame(r.scene, cam, fr);
     const px = SCREEN.w * SCREEN.h;
     const postMP = log.passes.reduce((a, p) => a + p.w * p.h * p.taps, 0) / px; // full-screen-equivalents of shader taps
     const v = {
       id: vp.id, calls: f.calls, tris: f.tris, shadowCalls: f.shadowCalls, shadowTris: f.shadowTris, shadowLights: f.shadowLights,
-      lights: f.lights, transparent: f.transparent, programs: f.programs, instances: f.instances,
+      mirrorCalls: f.mirrorCalls || 0, lights: f.lights, transparent: f.transparent, programs: f.programs, instances: f.instances,
       sceneRenders: log.scenes.length, passes: log.passes.length, postTaps: +postMP.toFixed(1),
-      scenePx: log.scenes.length && log.scenes[0].target !== 'screen' ? log.scenes[0].target : [Math.round(SCREEN.w * fr._pr), Math.round(SCREEN.h * fr._pr), 0],
+      scenePx: log.scenes.length && log.scenes[log.scenes.length - 1].target !== 'screen' ? log.scenes[log.scenes.length - 1].target : [Math.round(SCREEN.w * fr._pr), Math.round(SCREEN.h * fr._pr), 0],
     };
     if (opts.top) { v.top = counter.top(f.objects, opts.top); v.topShadow = counter.top(f.shadowObjects, opts.top); v.topTris = counter.top(f.objects, opts.top, 'tris'); v.cats = counter.top(f.objects, opts.top, 'calls', true); }
     out.views.push(v);
@@ -127,9 +128,9 @@ function measure(setting, opts) {
 
 function fmtK(n) { return n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(0) + 'k' : String(n); }
 function table(results) {
-  const lines = ['setting | view | calls | tris | shadow calls | shadow tris | lights | transp | programs | post passes | post taps (x screen) | scene px'];
+  const lines = ['setting | view | calls | tris | shadow calls | shadow tris | mirror calls | lights | transp | programs | post passes | post taps (x screen) | scene px'];
   for (const r of results) for (const v of r.views) {
-    lines.push([r.setting === 'lite' ? 'Phone' : ['Low', 'Medium', 'High', 'Ultra'][+r.setting], v.id, v.calls, fmtK(v.tris), v.shadowCalls, fmtK(v.shadowTris), v.lights, v.transparent, v.programs, v.passes, v.postTaps, v.scenePx.join('x')].join(' | '));
+    lines.push([r.setting === 'lite' ? 'Phone' : ['Low', 'Medium', 'High', 'Ultra'][+r.setting], v.id, v.calls, fmtK(v.tris), v.shadowCalls, fmtK(v.shadowTris), v.mirrorCalls, v.lights, v.transparent, v.programs, v.passes, v.postTaps, v.scenePx.join('x')].join(' | '));
   }
   return lines.join('\n');
 }
