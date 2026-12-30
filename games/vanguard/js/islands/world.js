@@ -475,22 +475,38 @@
     m.userData.isTerrain = true;
     return (terrainMats[lite] = m);
   }
-  function buildChunk(cx, cz, seg) {
-    const x0 = cx * CH, z0 = cz * CH, step = CH / seg, n = seg + 1;
-    const skirt = 4 * seg + 1, count = n * n + skirt * 2;
-    const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), tin = new Float32Array(count * 3), spl = new Float32Array(count * 4);
+  // A chunk is built in steps so that driving into new ground never stalls a frame: chunkJob() sets it up,
+  // chunkRows() fills vertex rows until a time limit (a fine chunk is ~20k height samples), chunkMesh() makes the
+  // mesh. buildChunk() does all three at once.
+  function buildChunk(cx, cz, seg) { const J = chunkJob(cx, cz, seg); chunkRows(J, Infinity); return chunkMesh(J); }
+  function chunkJob(cx, cz, seg) {
+    const n = seg + 1, skirt = 4 * seg + 1, count = n * n + skirt * 2;
+    return { cx, cz, seg, x0: cx * CH, z0: cz * CH, step: CH / seg, n, row: 0,
+      pos: new Float32Array(count * 3), nor: new Float32Array(count * 3), tin: new Float32Array(count * 3), spl: new Float32Array(count * 4) };
+  }
+  function chunkRows(J, until) { // true when every row is done
+    const x0 = J.x0, z0 = J.z0, step = J.step, n = J.n, pos = J.pos, nor = J.nor, tin = J.tin, spl = J.spl;
     const e = 1.5;
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const k = j * n + i, x = x0 + i * step, z = z0 + j * step, h = heightAt(x, z);
-      pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
-      const hx = heightAt(x + e, z) - heightAt(x - e, z), hz = heightAt(x, z + e) - heightAt(x, z - e);
-      const nl = Math.hypot(hx, 2 * e, hz);
-      nor[k * 3] = -hx / nl; nor[k * 3 + 1] = 2 * e / nl; nor[k * 3 + 2] = -hz / nl;
-      const L = groundLayers(x, z, h, tmpL);
-      tintAt(x, z, L.lush, tmpT);
-      tin[k * 3] = tmpT[0]; tin[k * 3 + 1] = tmpT[1]; tin[k * 3 + 2] = tmpT[2];
-      spl[k * 4] = L.pave; spl[k * 4 + 1] = L.mud; spl[k * 4 + 2] = L.sand; spl[k * 4 + 3] = L.lush;
+    while (J.row < n) {
+      const j = J.row;
+      for (let i = 0; i < n; i++) {
+        const k = j * n + i, x = x0 + i * step, z = z0 + j * step, h = heightAt(x, z);
+        pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
+        const hx = heightAt(x + e, z) - heightAt(x - e, z), hz = heightAt(x, z + e) - heightAt(x, z - e);
+        const nl = Math.hypot(hx, 2 * e, hz);
+        nor[k * 3] = -hx / nl; nor[k * 3 + 1] = 2 * e / nl; nor[k * 3 + 2] = -hz / nl;
+        const L = groundLayers(x, z, h, tmpL);
+        tintAt(x, z, L.lush, tmpT);
+        tin[k * 3] = tmpT[0]; tin[k * 3 + 1] = tmpT[1]; tin[k * 3 + 2] = tmpT[2];
+        spl[k * 4] = L.pave; spl[k * 4 + 1] = L.mud; spl[k * 4 + 2] = L.sand; spl[k * 4 + 3] = L.lush;
+      }
+      J.row++;
+      if (until !== Infinity && performance.now() >= until) break;
     }
+    return J.row >= n;
+  }
+  function chunkMesh(J) {
+    const seg = J.seg, n = J.n, pos = J.pos, nor = J.nor, tin = J.tin, spl = J.spl;
     const idx = [];
     for (let j = 0; j < seg; j++) for (let i = 0; i < seg; i++) {
       const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
@@ -538,10 +554,13 @@
     }
     return out;
   }
-  function updateTerrain(cam, budget) {
+  // maxChunks: how many chunks may be finished this call; ms: time for building (Infinity at the start). A chunk
+  // that doesn't fit carries on next frame (W.job); its coarse version (or the fine one) shows meanwhile.
+  function updateTerrain(cam, maxChunks, ms) {
     const view = VIEW[W.gfx] || 900;
     let built = 0;
-    const wants = [];
+    const wants = W.wants || (W.wants = []);
+    wants.length = 0;
     for (const c of W.chunks) {
       const d = Math.max(0, Math.hypot(cam.x - c.x, cam.z - c.z) - CH * 0.7);
       let want = d > view ? -1 : d < NEAR ? 0 : d < NEAR_OUT && c.showing === 0 ? 0 : 1;
@@ -549,12 +568,22 @@
       c.d = d; c.want = want;
       if (want >= 0 && !c.lod[want]) wants.push(c);
     }
-    wants.sort((a, b) => a.d - b.d);
-    for (const c of wants) {
-      if (built >= budget) break;
-      const seg = c.want === 0 ? (W.gfx === 0 ? 32 : 64) : 16;
-      const m = buildChunk(c.cx, c.cz, seg); m.visible = false; m.updateMatrix();
-      W.group.add(m); c.lod[c.want] = m; built++;
+    if (wants.length > 1) wants.sort((a, b) => a.d - b.d);
+    const until = ms === undefined || ms === Infinity ? Infinity : performance.now() + ms;
+    // the chunk being built: keep at it while it's still wanted, else drop it
+    let job = W.job;
+    if (job && (job.c.want !== job.want || job.c.lod[job.want])) job = W.job = null;
+    for (let w = 0; built < maxChunks && (job || w < wants.length); ) {
+      if (!job) {
+        const c = wants[w++];
+        if (c.lod[c.want]) continue;
+        job = W.job = { c, want: c.want, J: chunkJob(c.cx, c.cz, c.want === 0 ? (W.gfx === 0 ? 32 : 64) : 16) };
+      }
+      if (!chunkRows(job.J, until)) break; // out of time: next frame
+      const m = chunkMesh(job.J); m.visible = false; m.updateMatrix();
+      W.group.add(m); job.c.lod[job.want] = m; built++;
+      job = W.job = null;
+      if (performance.now() >= until) break;
     }
     for (const c of W.chunks) {
       let show = c.want;
@@ -1745,7 +1774,7 @@
     if (!I.active || G.mode !== 'islands' || !W) return;
     W.t += dt;
     const cam = G.camera.position;
-    updateTerrain(cam, 3);
+    updateTerrain(cam, 3, 2); // at most ~2 ms of terrain building a frame
     W.sea.update(dt, cam);
     surfU.uT.value = W.t;
     const view = VIEW[W.gfx] || 900;
