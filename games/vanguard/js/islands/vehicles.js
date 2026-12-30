@@ -209,7 +209,7 @@
         // curbs and steps are driven over; things above the roof are passed under
         if (b.y1 < v.pos.y + 0.45 || b.y0 > v.pos.y + s.hgt) continue;
         const nx = clamp(cx, b.x0, b.x1), nz = clamp(cz, b.z0, b.z1);
-        let dx = cx - nx, dz = cz - nz, d = Math.hypot(dx, dz);
+        let dx = cx - nx, dz = cz - nz, d = Math.sqrt(dx * dx + dz * dz); // (no Math.hypot call in this hot loop)
         if (d >= r) continue;
         if (d < 1e-4) { // centre inside the box: push out the short way
           const ex = Math.min(cx - b.x0, b.x1 - cx), ez = Math.min(cz - b.z0, b.z1 - cz);
@@ -238,7 +238,7 @@
       for (let ki = 0; ki < KS.length; ki++) for (let qi = 0; qi < OK.length; qi++) {
         const k = KS[ki], q = OK[qi];
         const ax = v.pos.x + fx * off * k, az = v.pos.z + fz * off * k, cx = o.pos.x + ofx * ooff * q, cz = o.pos.z + ofz * ooff * q;
-        const dx = ax - cx, dz = az - cz, d = Math.hypot(dx, dz), pen = r + or - d;
+        const dx = ax - cx, dz = az - cz, d = Math.sqrt(dx * dx + dz * dz), pen = r + or - d;
         if (pen > bd && d > 1e-4) { bd = pen; bx = dx / d; bz = dz / d; }
       }
       if (bd <= 0) continue;

@@ -423,7 +423,7 @@
     for (let i = 0; i <= size; i++) H[i] = I.heightAt(B.x0 + i * mpp, B.z0);
     const slice = () => {
       const t0 = performance.now();
-      while (row < size && performance.now() - t0 < 10) {
+      while (row < size && performance.now() - t0 < 4) { // 4 ms slices between frames (the game is running)
         const z = B.z0 + (row + 1) * mpp;
         for (let i = 0; i <= size; i++) Hn[i] = I.heightAt(B.x0 + i * mpp, z);
         for (let i = 0; i < size; i++) {
@@ -902,7 +902,10 @@
         S.building = true;
         buildBase(w.gfx > 0 ? 768 : 512, (cvs) => { S.base = cvs; S.baseReady = true; S.building = false; if (S.open) draw(); });
       }
-      setTimeout(() => { if (I.active) { M.graph(); if (S.wp) reroute(); } }, 300);
+      // the route graph (~30 ms in node, once a page) is built now, behind the loading banner: a timer 0.3 s
+      // into the game made it a hitch in the first second of play
+      M.graph();
+      setTimeout(() => { if (I.active && S.wp) reroute(); }, 300);
       if (VG.Game && VG.Game.touch) {
         const rw = $('radarWrap');
         if (rw && !rw.dataset.map) { rw.dataset.map = '1'; rw.addEventListener('pointerdown', (e) => { if (I.active) { e.preventDefault(); M.toggle(); } }); }
