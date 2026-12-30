@@ -1,9 +1,10 @@
 // Performance guard: keeps the game smooth on PCs and light enough not to crash phones.
 // - Splits huge merged meshes (whole-map kerbs, poles, lamps, cables, port dressing...) into 250 m pieces
 //   so the camera only draws what is near and in view (Islands mode).
-// - View distance and fog per graphics level in Islands (Low 600 m ... Ultra 2.6 km).
-// - Phones: graphics capped at Medium, Low by default and on low-memory devices; new PC players start on Medium.
-// - Auto quality: if the frame rate stays low, the graphics level steps down by itself (with a short notice).
+// - View distance and fog per graphics level in Islands (Phone 380 m, Low 600 m ... Ultra 2.6 km).
+// - Phones: graphics capped at Medium, Low by default; small or low-memory phones start on Phone (lightest).
+// - Auto quality: if the frame rate stays low, the graphics level steps down by itself (with a short notice),
+//   from Low to Phone (lightest) last.
 (function () {
   const VG = window.VG = window.VG || {};
   const G = VG.Game;
@@ -11,7 +12,12 @@
   // piece size: small pieces cull more (good for weak GPUs), big pieces mean fewer draw calls (better on High)
   PF.cell = () => [300, 400, 800, 1000][Math.max(0, Math.min(3, +G.settings.gfx || 0))];
   const FAR = [600, 1000, 1500, 2600]; // Islands view distance per gfx level
+  const FAR_LITE = 380;                 // Phone (lightest)
   const GFX_NAMES = ['Low', 'Medium', 'High', 'Ultra'];
+  const lite = () => !!(G && G.settings && G.settings.lite);
+  PF.far = () => (lite() ? FAR_LITE : FAR[Math.max(0, Math.min(3, +G.settings.gfx || 0))]);
+  PF.texMax = () => (lite() ? 256 : 512); // Low / Phone: big textures shrunk to this size
+  const selValue = () => (VG.Render && VG.Render.gfxSelectValue ? VG.Render.gfxSelectValue(G.settings) : String(G.settings.gfx));
 
   // ---------- first-run defaults and phone caps ----------
   let saved = null;
@@ -20,7 +26,8 @@
   if (G && G.settings) {
     if (!saved || saved.gfx == null) G.settings.gfx = G.touch || lowMem ? 0 : 1;
     if (G.touch) G.settings.gfx = Math.min(+G.settings.gfx, lowMem ? 0 : 1);
-    const sel = document.getElementById('optGfx'); if (sel) sel.value = String(G.settings.gfx);
+    G.settings.lite = !!G.settings.lite && +G.settings.gfx === 0; // Phone (lightest) only on top of Low
+    const sel = document.getElementById('optGfx'); if (sel) sel.value = selValue();
   }
 
   // ---------- mesh splitting ----------
@@ -113,15 +120,15 @@
     return split;
   };
 
-  // ---------- Low graphics: shrink big textures (phones run out of GPU memory) ----------
-  const shrunk = new WeakSet();
+  // ---------- Low graphics: shrink big textures (phones run out of GPU memory); Phone (lightest): to 256 px ----------
+  const shrunk = new WeakMap(); // texture -> size it was shrunk to
   PF.shrinkTextures = function (scene, max) {
     let n = 0; const seen = new Set();
     scene.traverse(o => {
       const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
       for (const m of ms) for (const k in m) {
         const t = m[k];
-        if (!t || !t.isTexture || t.isDataTexture || t.isRenderTargetTexture || seen.has(t) || shrunk.has(t)) continue;
+        if (!t || !t.isTexture || t.isDataTexture || t.isRenderTargetTexture || seen.has(t) || shrunk.get(t) <= max) continue;
         seen.add(t);
         const im = t.image;
         if (!im || !(im.width > max || im.height > max) || !(im instanceof HTMLImageElement || im instanceof HTMLCanvasElement || (window.ImageBitmap && im instanceof ImageBitmap))) continue;
@@ -130,7 +137,7 @@
         cv.width = Math.max(1, Math.round(im.width * s)); cv.height = Math.max(1, Math.round(im.height * s));
         try { cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); } catch (_) { continue; }
         // free the GPU copy first: an already-uploaded texture would otherwise only be partly overwritten (and keep its memory)
-        t.dispose(); t.image = cv; t.needsUpdate = true; shrunk.add(t); n++;
+        t.dispose(); t.image = cv; t.needsUpdate = true; shrunk.set(t, max); n++;
       }
     });
     return n;
@@ -145,8 +152,7 @@
   }
   function applyFar() {
     if (!iw || !G.camera) return;
-    const gfx = Math.max(0, Math.min(3, +G.settings.gfx || 0));
-    G.camera.far = FAR[gfx]; G.camera.updateProjectionMatrix();
+    G.camera.far = PF.far(); G.camera.updateProjectionMatrix();
   }
   let scanT = 0;
   function islandsTick(dt) {
@@ -154,7 +160,7 @@
     scanT += dt;
     while (scans.length && scanT >= scans[0]) {
       scans.shift(); const n = PF.splitScene(iw.scene); if (n) PF.lastSplit = (PF.lastSplit || 0) + n;
-      if (+G.settings.gfx === 0) PF.shrunk = (PF.shrunk || 0) + PF.shrinkTextures(iw.scene, 512);
+      if (+G.settings.gfx === 0) PF.shrunk = (PF.shrunk || 0) + PF.shrinkTextures(iw.scene, PF.texMax());
     }
     // fog thick enough that the view-distance edge never shows
     const f = iw.scene.fog, far = G.camera.far;
@@ -173,15 +179,21 @@
     toastEl.textContent = msg; toastEl.style.opacity = '1';
     clearTimeout(toastEl.t); toastEl.t = setTimeout(() => { toastEl.style.opacity = '0'; }, 3500);
   }
+  // one step down: Ultra -> High -> Medium -> Low -> Phone (lightest), then nothing
   PF.lower = function () {
-    const g = +G.settings.gfx;
-    if (g <= 0) return false;
-    G.settings.gfx = g - 1;
-    try { const s = JSON.parse(localStorage.getItem('fsg.vanguard.settings') || '{}'); s.gfx = g - 1; localStorage.setItem('fsg.vanguard.settings', JSON.stringify(s)); } catch (_) { /* private mode */ }
-    const sel = document.getElementById('optGfx'); if (sel) sel.value = String(g - 1);
+    const g = +G.settings.gfx || 0;
+    if (g <= 0 && lite()) return false;
+    const toLite = g <= 0;
+    if (toLite) { G.settings.gfx = 0; G.settings.lite = true; } else G.settings.gfx = g - 1;
+    try {
+      const s = JSON.parse(localStorage.getItem('fsg.vanguard.settings') || '{}');
+      s.gfx = G.settings.gfx; s.lite = !!G.settings.lite; localStorage.setItem('fsg.vanguard.settings', JSON.stringify(s));
+    } catch (_) { /* private mode */ }
+    const sel = document.getElementById('optGfx'); if (sel) sel.value = selValue();
     VG.safe('perf', () => G.setupRenderer());
     applyFar();
-    toast('Graphics lowered to ' + GFX_NAMES[g - 1] + ' for smoother play · গ্রাফিক্স কমানো হলো');
+    if (toLite && iw) { scans.push(scanT + 0.5); scans.sort((a, b) => a - b); } // shrink the textures again, to the Phone size
+    toast('Graphics lowered to ' + (toLite ? 'Phone' : GFX_NAMES[g - 1]) + ' for smoother play · গ্রাফিক্স কমানো হলো');
     return true;
   };
   PF.auto = !/[?&]noautoperf/.test(location.search) && !navigator.webdriver;
