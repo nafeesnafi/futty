@@ -74,7 +74,8 @@
 
   function shapeR(isl, ang) {
     let k = 1;
-    for (const [n, a, ph] of isl.harm) k += a * Math.sin(n * ang + ph);
+    const hm = isl.harm;
+    for (let i = 0; i < hm.length; i++) { const h = hm[i]; k += h[1] * Math.sin(h[0] * ang + h[2]); }
     return isl.R * k;
   }
   // terrain of one island without pads (flattened areas); null if far away
@@ -97,8 +98,12 @@
   }
   // flattened areas: {x, z, r} circles or {x0, z0, x1, z1} rectangles, y = height, b = blend width (m)
   function padWeight(pd, x, z) {
-    if (pd.r) return 1 - sstep(pd.r, pd.r + pd.b, Math.hypot(x - pd.x, z - pd.z));
+    if (pd.r) {
+      const e = pd.r + pd.b; if (x - pd.x >= e || pd.x - x >= e || z - pd.z >= e || pd.z - z >= e) return 0; // outside the blend: 1 - sstep(..) = 0
+      return 1 - sstep(pd.r, e, Math.hypot(x - pd.x, z - pd.z));
+    }
     const ox = Math.max(pd.x0 - x, 0, x - pd.x1), oz = Math.max(pd.z0 - z, 0, z - pd.z1);
+    if (ox >= pd.b || oz >= pd.b) return 0;
     return 1 - sstep(0, pd.b, Math.hypot(ox, oz));
   }
   function islandHeight(isl, x, z) {
@@ -181,9 +186,10 @@
     return [(along - br.a) / (br.b - br.a), across - br.c];
   }
   function deckY(br, t) { return lerp(br.yA, br.yB, t) + br.rise * Math.sin(Math.PI * clamp(t, 0, 1)); }
-  function deckAt(x, z) {
-    for (const br of BRIDGES) {
-      const [t, u] = bridgeLocal(br, x, z);
+  function deckAt(x, z) { // (bridgeLocal inlined: no array per bridge per call, this runs hundreds of times a frame)
+    for (let i = 0; i < BRIDGES.length; i++) {
+      const br = BRIDGES[i], x1 = br.axis === 'x';
+      const t = ((x1 ? x : z) - br.a) / (br.b - br.a), u = (x1 ? z : x) - br.c;
       if (t >= 0 && t <= 1 && Math.abs(u) <= br.w / 2) return deckY(br, t);
     }
     return null;
@@ -1558,6 +1564,75 @@
     if (sky.sun && sky.sun.shadow && gfx >= 1) { sky.sun.shadow.bias = -0.0004; sky.sun.shadow.normalBias = 0.03; }
   }
 
+  // ---------- matrices: dirty-checked update (CPU) ----------
+  // three.js recomputes every object's local and world matrix on every render (the scene's own auto-updated matrix
+  // forces the whole tree). Islands holds ~3500 objects and most of them (parked vehicles, props, signs, markers)
+  // don't move, so its scene gets a dirty-checked update instead:
+  //   1. a flat list of the tree's objects (rebuilt only when something is added or removed anywhere) is checked for
+  //      changed position / rotation / scale; a changed one gets updateMatrix(), as three.js would;
+  //   2. objects whose world matrix needs an update (changed, or updateMatrix() called by game code) mark their
+  //      ancestors, and a walk that only enters marked branches recomputes them and everything below them;
+  //   3. objects with their own updateMatrixWorld (cameras, skinned meshes) get three.js's update for their
+  //      subtree every frame.
+  // The results are the same as three.js's (test/islands-cpu-budget.test.js compares every matrix each frame).
+  const O3 = THREE.Object3D.prototype, baseUMW = O3.updateMatrixWorld;
+  let treeGen = 0;
+  for (const k of ['add', 'remove', 'clear', 'attach', 'removeFromParent']) {
+    const f = O3[k];
+    if (typeof f === 'function' && !f._gen) { const w = function () { treeGen++; return f.apply(this, arguments); }; w._gen = true; O3[k] = w; }
+  }
+  function mxRec(o) {
+    return o._mxr || (o._mxr = { o, p: o.position, q: o.quaternion, k: o.scale, s: new Float64Array(10).fill(NaN), stamp: 0 });
+  }
+  function mxCollect(st, o) {
+    const c = o.children;
+    for (let i = 0, n = c.length; i < n; i++) {
+      const ch = c[i];
+      if (ch.updateMatrixWorld !== baseUMW) { st.customs.push(ch); mxRec(ch); continue; } // three.js updates its subtree
+      st.recs.push(mxRec(ch));
+      mxCollect(st, ch);
+    }
+  }
+  function mxMark(o, stamp) { // o and its ancestors lie on a branch that needs the walk
+    while (o) { const r = o._mxr; if (!r || r.stamp === stamp) return; r.stamp = stamp; o = o.parent; }
+  }
+  function mxWalk(o, force, stamp) {
+    if (force || o.matrixWorldNeedsUpdate) {
+      if (o.parent === null) o.matrixWorld.copy(o.matrix); else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix);
+      o.matrixWorldNeedsUpdate = false; force = true;
+    }
+    const c = o.children;
+    for (let i = 0, n = c.length; i < n; i++) {
+      const ch = c[i], r = ch._mxr;
+      if (ch.updateMatrixWorld !== baseUMW) { if (force) { ch.updateMatrixWorld(true); if (r) r.done = stamp; } continue; }
+      if (force || (r && r.stamp === stamp && ch.matrixWorldAutoUpdate === true)) mxWalk(ch, force, stamp);
+    }
+  }
+  function dirtyUpdate(force) { // this = the scene
+    const st = this._mx || (this._mx = { gen: -1, recs: [], customs: [], stamp: 0 });
+    let full = !!force;
+    if (st.gen !== treeGen) { // something was added or removed: new list, and one full update (re-parented objects)
+      st.gen = treeGen; st.recs.length = 0; st.customs.length = 0;
+      st.recs.push(mxRec(this)); mxCollect(st, this); full = true; st.rebuilds = (st.rebuilds || 0) + 1;
+    }
+    const stamp = ++st.stamp, recs = st.recs;
+    for (let i = 0, n = recs.length; i < n; i++) {
+      const r = recs[i], o = r.o;
+      if (o.matrixAutoUpdate) {
+        const p = r.p, q = r.q, k = r.k, s = r.s;
+        if (s[0] !== p.x || s[1] !== p.y || s[2] !== p.z || s[3] !== q._x || s[4] !== q._y || s[5] !== q._z || s[6] !== q._w || s[7] !== k.x || s[8] !== k.y || s[9] !== k.z) {
+          s[0] = p.x; s[1] = p.y; s[2] = p.z; s[3] = q._x; s[4] = q._y; s[5] = q._z; s[6] = q._w; s[7] = k.x; s[8] = k.y; s[9] = k.z;
+          o.updateMatrix();
+        }
+      }
+      if (o.matrixWorldNeedsUpdate) mxMark(o, stamp);
+    }
+    if (full || recs[0].stamp === stamp) mxWalk(this, full, stamp);
+    for (let i = 0, cs = st.customs, n = cs.length; i < n; i++) { const c = cs[i]; if (c._mxr.done !== stamp && c.matrixWorldAutoUpdate === true) c.updateMatrixWorld(false); }
+  }
+  I.dirtyMatrices = (scene) => { scene.updateMatrixWorld = dirtyUpdate; return scene; };
+  I._baseMatrices = baseUMW;
+
   // ---------- mode start / stop ----------
   I.start = function () {
     const G = VG.Game;
@@ -1584,7 +1659,7 @@
     G.buildCore();
     if (!G.player) G.player = new VG.Player(G);
     const gfx = +G.settings.gfx || 0;
-    const scene = G.scene = new THREE.Scene();
+    const scene = G.scene = I.dirtyMatrices(new THREE.Scene());
     P.reset();
     P.groundAt = (x, z, y) => Math.max(groundAt(x, z, y), -1.35); // deep water: you tread water at the surface
     P.surfaceAt = (x, z, y) => Math.max(groundAt(x, z, y), I.SEA);

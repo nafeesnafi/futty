@@ -517,6 +517,21 @@
     c.fillStyle = dim ? 'rgba(255,255,255,.4)' : ic[0]; c.font = '700 ' + Math.round(size * 1.25) + 'px ' + FONT;
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ic[1], px, py + 1);
   }
+  // a landmark icon drawn once into a small canvas (2x for sharpness), redrawn after web fonts finish loading
+  const sprites = new Map();
+  let spritesFonts = false;
+  function iconSprite(kind, size, dim) {
+    if (!spritesFonts && document.fonts && document.fonts.ready) { spritesFonts = true; document.fonts.ready.then(() => sprites.clear()).catch(() => {}); }
+    const key = kind + '|' + size + '|' + (dim ? 1 : 0);
+    let cv = sprites.get(key);
+    if (!cv) {
+      const half = size + 2;
+      cv = document.createElement('canvas'); cv.width = cv.height = half * 4; cv.half = half;
+      const x = cv.getContext('2d'); x.scale(2, 2); icon(x, kind, half, half, size, dim);
+      sprites.set(key, cv);
+    }
+    return cv;
+  }
   function pin(c, px, py) {
     c.fillStyle = '#ff4fa3'; c.strokeStyle = '#fff'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(px, py); c.arc(px, py - 16, 8, Math.PI * 0.8, Math.PI * 2.2); c.closePath(); c.fill(); c.stroke();
@@ -525,7 +540,35 @@
   const posOf = (G) => { const v = G.driving; return v ? [v.pos.x, v.pos.z] : [G.player.pos.x, G.player.pos.z]; };
 
   // ---------- minimap (rotating, zooms out with speed) ----------
+  // The ground, buildings and roads don't change, so they are drawn once into a north-up layer around the player
+  // (~3000 canvas calls) and each frame only rotates that layer in with one drawImage; it is drawn again when the
+  // player has moved about half the view or the zoom changed by more than ~12 %. Extras marked .static (building
+  // footprints) go into the layer too; the route, vehicles, aircraft, icons and the arrow are drawn every frame.
   const baseRadar = I.drawRadar;
+  const LAYER_PX = 512;
+  function radarLayer(G, cx, cz, k) {
+    const range = S.range;
+    let L = S.layer;
+    if (!L) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = LAYER_PX;
+      L = S.layer = { cv, ctx: cv.getContext('2d'), cx: 1e9, cz: 1e9, cover: 0, range: 0, k: 0, builds: 0 };
+    }
+    if (Math.max(Math.abs(cx - L.cx), Math.abs(cz - L.cz)) + range * 1.02 <= L.cover && range < L.range * 1.12 && range > L.range * 0.88) return L;
+    const cover = range * 1.6, c = L.ctx, px = LAYER_PX / (2 * cover);
+    L.cx = cx; L.cz = cz; L.cover = cover; L.range = range; L.k = k; L.builds++;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, LAYER_PX, LAYER_PX);
+    c.save();
+    c.scale(px, px); c.translate(-(cx - cover), -(cz - cover));
+    const sz = S.base.width, mpp = (B.x1 - B.x0) / sz;
+    const sx = clamp((cx - cover - B.x0) / mpp, 0, sz - 1), sy = clamp((cz - cover - B.z0) / mpp, 0, sz - 1);
+    const sw = clamp(cover * 2 / mpp, 1, sz - sx), sh = clamp(cover * 2 / mpp, 1, sz - sy);
+    c.drawImage(S.base, sx, sy, sw, sh, B.x0 + sx * mpp, B.z0 + sy * mpp, sw * mpp, sh * mpp);
+    drawBuildings(c, cx, cz, cover);
+    drawRoads(c, k, cx, cz, cover);
+    for (const f of I.radarExtra || []) if (f.static) VG.safe('radar', () => f(c, G, k, cx, cz, cover));
+    c.restore();
+    return L;
+  }
   function myRadar(c, G, R) {
     if (!S.baseReady) return baseRadar(c, G, R);
     const p = G.player, dv = G.driving, yaw = p.yaw;
@@ -537,23 +580,23 @@
     c.beginPath(); c.arc(R, R, R - 1, 0, Math.PI * 2); c.clip();
     c.fillStyle = '#10303c'; c.fillRect(0, 0, 2 * R, 2 * R);
     c.translate(R, R); c.rotate(yaw); c.scale(k, k); c.translate(-cx, -cz);
-    const sz = S.base.width, mpp = (B.x1 - B.x0) / sz, rr = S.range * 1.5;
-    const sx = clamp((cx - rr - B.x0) / mpp, 0, sz - 1), sy = clamp((cz - rr - B.z0) / mpp, 0, sz - 1);
-    const sw = clamp(rr * 2 / mpp, 1, sz - sx), sh = clamp(rr * 2 / mpp, 1, sz - sy);
-    c.drawImage(S.base, sx, sy, sw, sh, B.x0 + sx * mpp, B.z0 + sy * mpp, sw * mpp, sh * mpp);
-    drawBuildings(c, cx, cz, S.range);
-    drawRoads(c, k, cx, cz, S.range);
+    const L = radarLayer(G, cx, cz, k);
+    c.drawImage(L.cv, L.cx - L.cover, L.cz - L.cover, L.cover * 2, L.cover * 2);
     drawRoute(c, k, S.idx);
-    for (const f of I.radarExtra || []) VG.safe('radar', () => f(c, G, k));
-    // icons stay upright
+    for (const f of I.radarExtra || []) if (!f.static) VG.safe('radar', () => f(c, G, k));
+    // icons stay upright: drawn in radar pixels (the clip stays), from pre-drawn sprites
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    const co = Math.cos(yaw), si = Math.sin(yaw);
+    const sx = (x, z) => R + ((x - cx) * co - (z - cz) * si) * k, sy = (x, z) => R + ((x - cx) * si + (z - cz) * co) * k;
     for (const l of M.landmarks) {
       if (Math.hypot(l.x - cx, l.z - cz) > S.range * 1.15 || l.major) continue;
-      c.save(); c.translate(l.x, l.z); c.rotate(-yaw); c.scale(1 / k, 1 / k); icon(c, l.kind, 0, 0, 7, !S.seen[l.id]); c.restore();
+      const sp = iconSprite(l.kind, 7, !S.seen[l.id]);
+      c.drawImage(sp, sx(l.x, l.z) - sp.half, sy(l.x, l.z) - sp.half, sp.half * 2, sp.half * 2);
     }
     if (S.wp) {
       const dx = S.wp[0] - cx, dz = S.wp[1] - cz, d = Math.hypot(dx, dz), lim = S.range * 0.9;
       const wx = d > lim ? cx + dx / d * lim : S.wp[0], wz = d > lim ? cz + dz / d * lim : S.wp[1];
-      c.save(); c.translate(wx, wz); c.rotate(-yaw); c.scale(1 / k, 1 / k); pin(c, 0, 0); c.restore();
+      pin(c, sx(wx, wz), sy(wx, wz));
     }
     c.restore();
     // north marker on the rim
@@ -842,6 +885,8 @@
     start(w) {
       load();
       S.open = false; S.route = null; S.idx = 0; S.range = 300; S.toastQ = []; S.toastT = 0; S.meshAt = null;
+      if (S.layer) S.layer.cover = 0; // the minimap layer is drawn again (this session's buildings)
+      sprites.clear();
       S.mesh = makeMesh(w.scene);
       S.discT = 0;
       if (!S.base && !S.building) {

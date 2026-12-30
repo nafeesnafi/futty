@@ -1675,15 +1675,17 @@
       });
     }
     if (I.radarExtra) { // building footprints on the radar
-      S.radar = (c) => {
+      // static: map.js draws it into its cached minimap layer around (cx, cz), out to reach
+      S.radar = (c, G0, k, cx, cz, reach) => {
         const G = VG.Game; if (!G || !G.player) return;
-        const p = G.player.pos;
+        const px = cx === undefined ? G.player.pos.x : cx, pz = cz === undefined ? G.player.pos.z : cz, lim = Math.max(400, reach || 0);
         c.fillStyle = 'rgba(78,80,78,.9)';
         for (const b of S.list) {
-          const r = b.rect; if (Math.abs(r.x0 - p.x) > 400 || Math.abs(r.z0 - p.z) > 400 || r.x1 - r.x0 < 1.5 || r.z1 - r.z0 < 1.5) continue;
+          const r = b.rect; if (Math.abs(r.x0 - px) > lim || Math.abs(r.z0 - pz) > lim || r.x1 - r.x0 < 1.5 || r.z1 - r.z0 < 1.5) continue;
           c.fillRect(r.x0, r.z0, r.x1 - r.x0, r.z1 - r.z0);
         }
       };
+      S.radar.static = true;
       I.radarExtra.unshift(S.radar);
     }
     return S;

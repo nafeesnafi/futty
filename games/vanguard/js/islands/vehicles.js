@@ -200,8 +200,8 @@
     const s = v.spec, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
     const r = s.wid * 0.5, off = Math.max(0, s.len / 2 - r), KS = discs(s);
     let worst = 0;
-    for (const k of KS) {
-      const cx = v.pos.x + fx * off * k, cz = v.pos.z + fz * off * k;
+    for (let ki = 0; ki < KS.length; ki++) {
+      const k = KS[ki], cx = v.pos.x + fx * off * k, cz = v.pos.z + fz * off * k;
       const list = env.boxes ? env.boxes(cx - r, cz - r, cx + r, cz + r) : tmpHits;
       for (let i = 0; i < list.length; i++) {
         const b = list[i];
@@ -225,16 +225,18 @@
       }
     }
     // other vehicles: three discs each along the length (push this one out, share the momentum by mass)
-    const vs = env.vehicles;
+    // (the cheap distance test comes first: this runs for every pair of moving and nearby vehicles each frame)
+    const vs = env.vehicles, halfLen = s.len / 2 + 0.5;
     if (vs) for (let j = 0; j < vs.length; j++) {
       const o = vs[j];
       if (o === v || o.removed || o.ghost) continue;
-      const os = o.spec, or = os.wid * 0.5, reach = s.len / 2 + os.len / 2 + 0.5, OK = discs(os);
-      const ddx = v.pos.x - o.pos.x, ddz = v.pos.z - o.pos.z;
+      const os = o.spec, ddx = v.pos.x - o.pos.x, ddz = v.pos.z - o.pos.z, reach = halfLen + os.len / 2;
       if (ddx * ddx + ddz * ddz > reach * reach || Math.abs(v.pos.y - o.pos.y) > Math.max(s.hgt, os.hgt)) continue;
+      const or = os.wid * 0.5, OK = discs(os);
       const ofx = -Math.sin(o.yaw), ofz = -Math.cos(o.yaw), ooff = Math.max(0, os.len / 2 - or);
       let bx = 0, bz = 0, bd = 0;
-      for (const k of KS) for (const q of OK) {
+      for (let ki = 0; ki < KS.length; ki++) for (let qi = 0; qi < OK.length; qi++) {
+        const k = KS[ki], q = OK[qi];
         const ax = v.pos.x + fx * off * k, az = v.pos.z + fz * off * k, cx = o.pos.x + ofx * ooff * q, cz = o.pos.z + ofz * ooff * q;
         const dx = ax - cx, dz = az - cz, d = Math.hypot(dx, dz), pen = r + or - d;
         if (pen > bd && d > 1e-4) { bd = pen; bx = dx / d; bz = dz / d; }
@@ -1889,9 +1891,11 @@
       // show vehicles on the radar
       I.radarExtra = (I.radarExtra || []).filter(f => !f.vehicles);
       const dots = (c, G, k) => {
+        const p = G.driving ? G.driving.pos : G.player.pos, reach = 150 / k; // the minimap shows 100 / k metres to the rim
         for (const v of V.list) {
           if (v === G.driving) continue;
           const x = v.pos.x, z = v.pos.z;
+          if (Math.abs(x - p.x) > reach || Math.abs(z - p.z) > reach) continue;
           if (v.spec.boat) { // a little hull pointing the way it faces
             const sz = (v.spec.ship ? 7 : 5) / k, fx = -Math.sin(v.yaw) * sz, fz = -Math.cos(v.yaw) * sz, rx = -fz * 0.45, rz = fx * 0.45;
             c.fillStyle = '#7fd0ff'; c.beginPath(); c.moveTo(x + fx, z + fz); c.lineTo(x - fx + rx, z - fz + rz); c.lineTo(x - fx - rx, z - fz - rz); c.closePath(); c.fill();
