@@ -216,7 +216,7 @@
     float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
     void main() {
       vec4 sc = texture2D(tScene, vUv);
-      float wm = 1.0 - smoothstep(0.55, 0.85, sc.a);
+      float wm = 1.0 - smoothstep(0.03, 0.12, abs(sc.a - 0.5)); // only the water's marker (leaf edges also write alpha < 1)
       float d = texture2D(tDepth, vUv).x;
       gl_FragColor = vec4(0.0);
       if (wm < 0.01 || d >= 0.99999) return;

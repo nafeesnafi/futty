@@ -7,7 +7,9 @@
 //   - (Medium+) subsurface scattering: wrap light + reddish scatter for skin, back-lit transmission for leaves
 //     (material.userData.sss = 'skin' | 'leaf'; uses the shadowed sun from lights_fragment_begin),
 //   - (Medium+) animated procedural water caustics on surfaces just above / below the waterline (fxWaterY),
-//   - (High+) procedural detail normals at close range (screen-space bump from world-space noise).
+//   - (High+) procedural detail normals at close range (screen-space bump from world-space noise),
+//   - (High+, MSAA 4x) alpha to coverage for alpha-tested materials (leaves, grass, railings): their cut-out edges
+//     get the multisample anti-aliasing instead of a hard, shimmering stair-step.
 // Feature code is compiled out on Low (FX_Q 0); on Medium+ each feature also has a shared strength uniform so
 // render.js can switch it off at once when auto-quality drops the graphics level (materials are not recompiled).
 // One shader patch (onBeforeCompile) with SHARED uniform objects: VG.Sky drives VG.MatFX.U every frame and no
@@ -180,8 +182,15 @@
   }
   #endif`;
 
+  // alpha to coverage: a soft alpha over about one pixel around the cut-out threshold drives the MSAA coverage
+  const A2C_TEST = `#ifdef USE_ALPHATEST
+    float vgA2C = clamp( ( diffuseColor.a - alphaTest ) / max( fwidth( diffuseColor.a ), 1e-4 ) + 0.5, 0.0, 1.0 );
+    if ( vgA2C <= 0.0 ) discard;
+  #else
+    float vgA2C = 1.0;
+  #endif`;
   const SSS = { skin: 1, leaf: 2 };
-  function inject(sh, q, sss) {
+  function inject(sh, q, sss, a2c) {
     for (const k in U) sh.uniforms[k] = U[k];
     const oct = q <= 0 ? 2 : 3; // 3: raindrop ripples in puddles
     const defs = '#define FX_OCT ' + oct + '\n' + (q > 0 ? '#define FX_Q ' + q + '\n' + (sss ? '#define FX_SSS ' + sss + '\n' : '') : '#define FX_Q 0\n');
@@ -191,6 +200,8 @@
       .replace('#include <metalnessmap_fragment>', FRAG_SURF)
       .replace('#include <normal_fragment_maps>', FRAG_NORMAL)
       .replace('#include <lights_fragment_begin>', FRAG_LIGHT);
+    if (a2c) sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', A2C_TEST)
+      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\n  gl_FragColor.a = vgA2C;');
   }
 
   const noop = THREE.Material.prototype.onBeforeCompile;
@@ -199,10 +210,12 @@
     if (m.transparent && m.opacity < 0.99) return false; // glass, decals: leave alone
     m.userData.vgfx = true;
     const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey, q = quality, sss = SSS[m.userData.sss] || 0;
+    const a2c = q >= 2 && m.alphaTest > 0 && !m.transparent && !m.userData.noA2C;
+    if (a2c) m.alphaToCoverage = true;
     const own = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') && prev !== noop;
-    m.onBeforeCompile = function (sh, r) { if (own) prev.call(this, sh, r); inject(sh, q, sss); };
+    m.onBeforeCompile = function (sh, r) { if (own) prev.call(this, sh, r); inject(sh, q, sss, a2c); };
     const ownKey = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey');
-    m.customProgramCacheKey = function () { return (ownKey ? prevKey.call(this) : '') + '|vgfx2q' + q + 's' + sss; };
+    m.customProgramCacheKey = function () { return (ownKey ? prevKey.call(this) : '') + '|vgfx2q' + q + 's' + sss + (a2c ? 'a' : ''); };
     m.needsUpdate = true;
     return true;
   }
