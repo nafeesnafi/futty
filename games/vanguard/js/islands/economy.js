@@ -495,6 +495,12 @@ body.islands #ecoWallet{display:block}
 #ecoMenu li.dis .p{color:#ff8b7b}
 #ecoMenu .msg{padding:4px 18px;min-height:20px;font-size:15px;color:#ffd98a}
 #ecoMenu .ft{padding:8px 18px 12px;font-size:12px;color:#93a088;border-top:1px solid rgba(255,255,255,.08)}
+#ecoMenu.grid ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;padding:8px 12px}
+#ecoMenu.grid li{flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:6px 4px;text-align:center;background:rgba(255,255,255,.05)}
+#ecoMenu.grid li i{width:auto;min-width:22px;padding:0 4px}
+#ecoMenu.grid li .n{flex:none;font-size:16px}
+#ecoMenu.grid li .p:empty{display:none}
+#ecoMenu.grid li.cur{background:rgba(255,217,138,.16);outline:1px solid rgba(255,217,138,.5)}
 #ecoRace{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:7;display:none;pointer-events:none;text-align:center;font-family:Rajdhani,system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #ecoRace.on{display:block}
 #ecoRace .big{font-size:30px;font-weight:700;color:#7fd0ff}
@@ -759,7 +765,7 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   }
 
   // ---------- the purchase menu ----------
-  const menu = { el: null, rows: [], sel: 0, id: null, site: null, msg: '' };
+  const menu = { el: null, rows: [], sel: 0, id: null, site: null, msg: '', custom: null }; // custom: E.choose() panel
   function menuEl() {
     if (menu.el) return menu.el;
     const el = document.createElement('div'); el.id = 'ecoMenu';
@@ -775,6 +781,7 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   const row = (name, bn, price, act, o) => Object.assign({ name, bn, price, act, ok: price === null || price === undefined || E.canAfford(price) }, o || {});
   function buildRows() {
     const id = menu.id, s = st(), rows = [], p = VG.Game && VG.Game.player;
+    if (menu.custom) return menu.custom.rows().map(r => row(r.name, r.bn || '', r.price === undefined ? null : r.price, r.act || null, { ok: r.ok !== false && (r.price == null || E.canAfford(r.price)), note: r.note || '', key: r.key || '', cur: !!r.cur }));
     if (id.indexOf('prop:') === 0) {
       const def = PROP[id.slice(5)], ps = s.props[def.id];
       if (!ps) {
@@ -860,20 +867,23 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   function renderMenu() {
     const el = menuEl(), s = st();
     let title = ['', ''];
-    if (menu.id.indexOf('prop:') === 0) { const d = PROP[menu.id.slice(5)]; title = [d.bn, d.name]; }
+    if (menu.custom) title = menu.custom.title;
+    else if (menu.id.indexOf('prop:') === 0) { const d = PROP[menu.id.slice(5)]; title = [d.bn, d.name]; }
     else { const sh = CATALOG[menu.id]; title = [sh.bn, sh.name]; }
     el.children[0].children[0].textContent = title[0];
     el.children[0].children[1].textContent = title[1];
-    el.children[1].textContent = `নগদ · Cash ${fmt(s.cash)}   ·   ব্যাংক · Bank ${fmt(s.bank)}`;
+    el.children[1].textContent = menu.custom && menu.custom.sub !== undefined ? menu.custom.sub : `নগদ · Cash ${fmt(s.cash)}   ·   ব্যাংক · Bank ${fmt(s.bank)}`;
+    el.classList.toggle('grid', !!(menu.custom && menu.custom.grid));
     menu.rows = buildRows();
-    menu.rows.push(row('Close', 'বন্ধ করুন', null, () => { close(); return ''; }));
+    menu.rows.push(row('Close', 'বন্ধ করুন', null, () => { close(); return ''; }, { key: menu.custom && menu.custom.grid ? 'Q' : '' }));
     menu.sel = clamp(menu.sel, 0, menu.rows.length - 1);
     const ol = el.children[2]; ol.innerHTML = '';
     menu.rows.forEach((r, i) => {
       const li = document.createElement('li'); li.dataset.i = i;
       if (i === menu.sel) li.classList.add('sel');
       if (!r.ok) li.classList.add('dis');
-      const n = document.createElement('i'); n.textContent = i < 9 ? String(i + 1) : '·'; li.appendChild(n);
+      if (r.cur) li.classList.add('cur');
+      const n = document.createElement('i'); n.textContent = r.key || (menu.custom && menu.custom.keyed ? '·' : i < 9 ? String(i + 1) : '·'); li.appendChild(n);
       const t = document.createElement('span'); t.className = 'n'; t.textContent = r.name;
       const sm = document.createElement('small'); sm.textContent = r.bn + (r.note ? ' · ' + r.note : ''); t.appendChild(sm); li.appendChild(t);
       const pr = document.createElement('span'); pr.className = 'p' + (r.price === 0 ? ' free' : '');
@@ -883,11 +893,13 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
     });
     el.children[3].textContent = menu.msg;
     const G = VG.Game, k = G && G.keyLabel ? G.keyLabel('use') : 'F';
-    el.children[4].textContent = G && G.touch ? 'Tap an item to buy · ESC/✕ closes' : `[1-9] or click: buy · [W/S, ↑/↓, wheel] choose · [${k}/Enter] select · [Q/Esc] close`;
+    const verb = menu.custom ? menu.custom.verb || 'choose' : 'buy';
+    el.children[4].textContent = G && G.touch ? `Tap to ${verb} · Close at the end` : `[${menu.custom && menu.custom.keyed ? 'keys shown' : '1-9'}] or click: ${verb} · [W/S, ↑/↓, wheel] move · [${k}/Enter] select · [Q/Esc] close`;
   }
   function activate(i) {
     const r = menu.rows[i];
     if (!r || !r.act) { menu.msg = r && r.locked ? 'Reach a higher level to unlock this · লেভেল বাড়ান' : ''; renderMenu(); return; }
+    if (menu.custom && !r.ok && !r.price) { menu.msg = r.note || ''; beep(); renderMenu(); return; }
     if (!r.ok && r.price) { menu.msg = 'Not enough cash · টাকা নেই'; beep(); renderMenu(); return; }
     const m = VG.safe('econ-buy', r.act);
     if (!menu.id) return; // closed by the action
@@ -897,7 +909,10 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
     if (!menu.id) return;
     const G = VG.Game, use = G && G.binds ? G.binds.use : 'KeyF';
     let used = true;
-    if (/^Digit[1-9]$/.test(e.code)) { const i = +e.code[5] - 1; if (i < menu.rows.length) { menu.sel = i; activate(i); } }
+    const hot = menu.custom && menu.custom.keyed ? keyRow(e) : -1;
+    if (hot >= 0) { menu.sel = hot; if (!e.repeat) activate(hot); }
+    else if (menu.custom && menu.custom.keyed && /^(Digit|Numpad)\d$/.test(e.code)) { /* no such floor */ }
+    else if (/^Digit[1-9]$/.test(e.code)) { const i = +e.code[5] - 1; if (i < menu.rows.length) { menu.sel = i; activate(i); } }
     else if (e.code === 'ArrowUp' || e.code === 'KeyW') { menu.sel = (menu.sel - 1 + menu.rows.length) % menu.rows.length; renderMenu(); }
     else if (e.code === 'ArrowDown' || e.code === 'KeyS') { menu.sel = (menu.sel + 1) % menu.rows.length; renderMenu(); }
     else if (e.code === 'Enter' || e.code === 'Space' || e.code === use || e.code === 'KeyE') { if (!e.repeat) activate(menu.sel); }
@@ -905,6 +920,12 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
     else if (e.code === 'KeyM' || e.code === 'Tab') { /* swallow while shopping */ }
     else used = false;
     if (used) { e.stopPropagation(); if (e.code !== 'Escape') e.preventDefault(); }
+  }
+  function keyRow(e) { // a custom panel's own key labels: digits (top row or keypad) and letters
+    const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code) || /^Key([A-Z])$/.exec(e.code);
+    if (!m) return -1;
+    for (let i = 0; i < menu.rows.length; i++) if (menu.rows[i].key === m[1]) return i;
+    return -1;
   }
   let wheelAcc = 0;
   function onWheel(e) {
@@ -930,7 +951,8 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   function open(id, site) {
     if (!R || (!CATALOG[id] && !(typeof id === 'string' && id.indexOf('prop:') === 0 && PROP[id.slice(5)]))) return false;
     if (R.cricket || (R.race && R.race.state === 'run')) return false;
-    menu.id = id; menu.site = site || null; menu.sel = 0; menu.msg = '';
+    menu.id = id; menu.site = site || null; menu.sel = 0; menu.msg = ''; menu.custom = null;
+    if (site && R.extra.indexOf(site) < 0 && R.sites.indexOf(site) < 0) R.extra.push(site); // a building counter: its robbery cool-down ticks here
     freeze(true);
     renderMenu();
     menuEl().classList.add('open');
@@ -940,12 +962,31 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
   }
   function close() {
     if (!menu.id) return;
-    menu.id = null; menu.site = null;
-    if (menu.el) menu.el.classList.remove('open');
+    menu.id = null; menu.site = null; menu.custom = null;
+    if (menu.el) menu.el.classList.remove('open', 'grid');
     if (R) freeze(false);
   }
   E.open = (id, siteId) => open(id, R && siteId ? R.sites.find(s => s.def.id === siteId) : R && R.sites.find(s => s.def.shop === id));
   E.close = close;
+  // a shop counter that is not one of the stalls (buildings.js street counters): site {def: {id, shop}, robbedT}
+  E.openAt = (id, site) => open(id, site);
+  E.siteLabel = (site) => useLabel(site);
+  E.useSite = (site) => useSite(site);
+  // a panel of choices in the same window (keyboard, mouse and touch): lift floors, the wardrobe, the caretaker...
+  // o: {title: [bn, en], sub?, grid?, verb?, rows() -> [{name, bn?, note?, price?, key?, cur?, ok?, act() -> message}]}
+  // rows with `key` ('0'-'9', 'A'-'Z') are chosen with that key; act() may call E.close().
+  E.choose = function (o) {
+    if (!R || !o || typeof o.rows !== 'function') return false;
+    if (R.cricket || (R.race && R.race.state === 'run')) return false;
+    if (menu.id) close();
+    menu.id = 'choose'; menu.site = null; menu.sel = 0; menu.msg = ''; menu.custom = o;
+    o.keyed = o.rows().some(r => r.key);
+    freeze(true);
+    renderMenu();
+    if (o.sel !== undefined) { menu.sel = clamp(o.sel, 0, menu.rows.length - 1); renderMenu(); }
+    menuEl().classList.add('open');
+    return true;
+  };
   E.isOpen = () => !!menu.id;
 
   // ---------- buildings.js functional desks ----------
@@ -1265,7 +1306,7 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
     const G = world.G;
     R = {
       gfx: world.gfx, root: new THREE.Group(), sites: [], boxes: [], delivered: {}, t: 0, visT: 0, saveT: 0, boostT: 0, frozen: null,
-      sleeves: new Set(), outfitTex: {}, outfitT: 0, alive: true, race: null, raceShowT: 0, raceBoat: null, cricket: null,
+      sleeves: new Set(), outfitTex: {}, outfitT: 0, alive: true, race: null, raceShowT: 0, raceBoat: null, cricket: null, extra: [],
       mats: {
         body: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05 }),
         cash: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, emissive: 0x1d3a1d, emissiveIntensity: 0.6 }),
@@ -1347,6 +1388,7 @@ body.touch #ecoWallet{right:10px;bottom:190px;transform:scale(.8);transform-orig
       site.group.visible = Math.abs(site.x - cam.x) < far && Math.abs(site.z - cam.z) < far;
       if (site.robbedT > 0) site.robbedT -= dt;
     }
+    for (let i = R.extra.length - 1; i >= 0; i--) { const x = R.extra[i]; if (x.robbedT > 0) x.robbedT -= dt; else if (x !== menu.site) R.extra.splice(i, 1); }
     tickCash(dt, G);
     tickRace(dt, real, G);
     tickCricket(real, G);

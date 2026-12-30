@@ -218,6 +218,55 @@ test('lift waits while someone stands in its doorway', () => {
   assert.strictEqual(L.state, 'moving', 'leaves once clear');
 });
 
+test('lift from a middle floor: up or down to any floor, with a rider', () => {
+  physics();
+  const ride = (L, e, k) => {
+    assert.strictEqual(L.call(k), 'coming');
+    let t = 0;
+    while (!(L.state === 'open' && L.floor === k) && t < 60) {
+      const dt = 1 / 60;
+      L.update(dt, [e]);
+      e.vel.x = e.vel.z = 0; e.vel.y -= P.GRAVITY * dt; P.move(e, dt);
+      t += dt;
+    }
+    assert.strictEqual(L.floor, k, 'arrived at ' + k);
+    assert.ok(Math.abs(e.pos.y - L.ys[k]) < 0.05, `rider at floor ${k} (${e.pos.y.toFixed(2)} / ${L.ys[k].toFixed(2)})`);
+  };
+  for (const b of tall.slice(0, 4)) {
+    const spec = b.lifts[0], L = B.Lift(spec), N = spec.ys.length - 1, mid = Math.floor(N / 2);
+    const sx = (L.shaft.x0 + L.shaft.x1) / 2, sz = (L.shaft.z0 + L.shaft.z1) / 2, e = body(sx, spec.ys[0] + 0.01, sz);
+    ride(L, e, mid);          // ground -> middle
+    ride(L, e, N - 1);        // middle -> up (the old panel only went down from here)
+    ride(L, e, 2);            // down to a low floor
+    ride(L, e, N);            // the roof
+    assert.deepStrictEqual(spec.doors.map(d => !d.dead), spec.ys.map((_, k) => k !== N), b.name + ' only the roof door open');
+    // the rider walks out onto the floor in front of the doors at a middle floor
+    ride(L, e, mid);
+    const c = spec.callAt[mid];
+    walk(e, [[c[0], c[2]]]);
+    assert.ok(Math.abs(e.pos.y - spec.ys[mid]) < 0.05, b.name + ' stepped out at floor ' + mid);
+  }
+});
+
+test('lift panel: one button per stop, unique keys, the current floor marked', () => {
+  for (const b of tall) {
+    const at = Math.min(3, b.N), rows = B.liftPanel(b, at, (bb, k) => (k === 1 ? 'note' : ''));
+    assert.strictEqual(rows.length, b.N + 1, b.name);
+    assert.deepStrictEqual(rows.map(r => r.k), rows.map((_, i) => i));
+    assert.strictEqual(rows[0].key, 'G'); assert.strictEqual(rows[b.N].key, 'R');
+    assert.match(rows[b.N].bn, /ছাদ/);
+    if (b.helipad) assert.match(rows[b.N].bn, /হেলিপ্যাড/);
+    const keys = rows.map(r => r.key).filter(Boolean);
+    assert.strictEqual(new Set(keys).size, keys.length, 'unique keys');
+    for (const r of rows) if (r.k >= 1 && r.k <= 9 && r.k < b.N) assert.strictEqual(r.key, String(r.k));
+    assert.deepStrictEqual(rows.filter(r => r.cur).map(r => r.k), [at]);
+    assert.match(rows[at].note, /You are here/);
+    if (at !== 1) assert.strictEqual(rows[1].note, 'note');
+    for (const r of rows) assert.ok(r.name && r.bn, 'English and Bangla names');
+  }
+  assert.strictEqual(B.bnNum(17), '১৭');
+});
+
 test('draw calls and triangles stay inside the per-preset budget', () => {
   // gfx 2: the old frame (about 140 calls, 0.4M triangles) plus at most 500 calls and 1.5M triangles of facade dressing
   const NEAR = [120, 220, 320, 420], VIEW = [700, 950, 1300, 1700], DECO = [0, 120, 180, 240], LIM = { 0: [200, 250000], 2: [640, 1900000] };

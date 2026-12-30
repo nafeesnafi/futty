@@ -2,8 +2,9 @@
 //
 // Downtown fills the city blocks between the street grid (every 125 m) with towers of 4-20 floors. About a dozen
 // high-rises can be entered: a lobby with doors at street level, open-plan office floors, a switchback stairwell
-// (0.25 m steps, every floor and the roof), a working lift (call it from any floor with the use key, ride it to the
-// ground or the roof), rooftop housings, parapets and helipads. The rest are solid shells with the same facades.
+// (0.25 m steps, every floor and the roof), a working lift (call it from any floor with the use key; inside, a floor
+// panel takes you to any floor, up or down: keys G, 1-9, R or a tap), rooftop housings, parapets and helipads.
+// The rest are solid shells with the same facades.
 // Functional buildings stand at their zones: hospital (heal), armory (refill ammo), garage (spawn a car, or a
 // speedboat at the boatyard / village ghat) and safehouse (save the position used by VG.Islands.respawn).
 // The other islands get their character: port warehouses, gantry cranes and containers; the airport terminal,
@@ -16,6 +17,8 @@
 //   VG.Buildings.list                            buildings of the running world ({id, kind, name, rect, y0, top, N...})
 //   VG.Buildings.helipads -> [{x, y, z, r, zone}] rooftop and ground helipads (for air.js spawns)
 //   VG.Buildings.Lift(spec)                      lift logic (pure; runtime and tests)
+//   VG.Buildings.liftPanel(b, at, note?)         the lift's buttons [{k, key, name, bn, note, cur}] (pure)
+//   VG.Buildings.floorNote(b, k) -> ''          optional, set by interiors.js (your flat, wards...)
 // Registered as an I.hooks entry ('buildings'): start / stop / tick (LOD, interior colliders, lifts).
 // Draw calls: per city block one near mesh per material (solid, dark glass, clear glass) or one far mesh;
 // other islands one group each. Interior colliders only exist near the player (walls, ground and roof always),
@@ -965,6 +968,23 @@
     return L;
   }
 
+  // the lift's floor panel (pure; runtime and tests): one button per stop, with its key and Bangla/English name
+  // b: the building (N floors, helipad?), at: the floor the car stands at; note(b, k) -> extra line or ''
+  const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+  const bnNum = (n) => String(n).replace(/\d/g, (d) => BN_DIGITS[+d]);
+  function liftPanel(b, at, note) {
+    const out = [];
+    for (let k = 0; k <= b.N; k++) {
+      const roof = k === b.N, r = { k, cur: k === at };
+      if (k === 0) Object.assign(r, { key: 'G', name: 'Ground', bn: 'নিচতলা · লবি' });
+      else if (roof) Object.assign(r, { key: 'R', name: 'Roof', bn: b.helipad ? 'ছাদ · হেলিপ্যাড' : 'ছাদ' });
+      else Object.assign(r, { key: k <= 9 ? String(k) : '', name: 'Floor ' + k, bn: bnNum(k) + ' তলা' });
+      r.note = r.cur ? 'You are here · আপনি এখানে' : (note && note(b, k)) || '';
+      out.push(r);
+    }
+    return out;
+  }
+
   // ======================================================================================================
   // runtime (browser): meshes, colliders, lifts, prompts, signs
   // ======================================================================================================
@@ -1677,12 +1697,12 @@
         ok: () => !(L.floor === k && L.state === 'open') && b.innerOn,
         fn: () => { L.call(k); if (VG.Audio && VG.Audio.ui) VG.Audio.ui(); },
       })));
-      S.removers.push(I.use({
+      S.removers.push(I.use({ // inside the car: the floor panel (any floor, up or down)
         x: 0, y: 0, z: 0, r: 1.3, h: 1.4,
         at: () => [(L.shaft.x0 + L.shaft.x1) / 2, L.y + 1, (L.shaft.z0 + L.shaft.z1) / 2],
         ok: () => L.state === 'open' && b.innerOn,
-        get label() { return L.floor === 0 ? 'Lift ▲ roof · ছাদে যান' : 'Lift ▼ ground · নিচে যান'; },
-        fn: () => { L.call(L.floor === 0 ? L.ys.length - 1 : 0); if (VG.Audio && VG.Audio.ui) VG.Audio.ui(); },
+        label: 'Lift · choose floor · তলা বাছুন',
+        fn: (p) => liftChoose(L, p),
       }));
     }
     // functional prompts
@@ -1713,6 +1733,21 @@
       I.radarExtra.unshift(S.radar);
     }
     return S;
+  }
+  // the panel inside the car: E.choose (keys G, 1-9, R; tap on touch), or without the economy's window the old
+  // two-stop behaviour (ground <-> roof)
+  function liftChoose(L, p) {
+    const E = I.Econ, b = L.b, beep = () => { if (VG.Audio && VG.Audio.ui) VG.Audio.ui(); };
+    const go = (k) => { L.call(k); L.rider = true; beep(); };
+    if (!E || !E.choose) { go(L.floor === 0 ? L.ys.length - 1 : 0); return; }
+    E.choose({
+      title: ['লিফট · ' + (b.bn || b.name || ''), 'Lift · ' + (b.name || 'Tower')], grid: true, verb: 'go', sel: L.floor === 0 ? b.N : 0,
+      sub: 'Choose a floor · তলা বাছুন  (' + (L.floor === 0 ? 'Ground' : L.floor === b.N ? 'Roof' : 'Floor ' + L.floor) + ')',
+      rows: () => liftPanel(b, L.floor, B.floorNote).map(r => ({
+        name: r.name, bn: r.bn, note: r.note, key: r.key, cur: r.cur, ok: !r.cur,
+        act: () => { E.close(); if (L.state === 'open' && L.onCar(p)) go(r.k); return ''; },
+      })),
+    });
   }
   // interior colliders on (player near) or off
   function setInner(b, on) {
@@ -1817,7 +1852,14 @@
       const dy = L.update(dt, bodies);
       if (dy && riding) cam.y += dy; // the camera was placed before the lift moved this frame
       L.mesh.cab.position.y = L.y;
-      if (was !== L.state) L.doorMtx(L.state === 'open' ? L.floor : -1);
+      if (was !== L.state) {
+        L.doorMtx(L.state === 'open' ? L.floor : -1);
+        if (L.state === 'open' && L.rider) { // arrived: say where (only to someone who rode it)
+          L.rider = false;
+          if (riding && VG.HUD && VG.HUD.banner) { const r = liftPanel(L.b, L.floor)[L.floor]; VG.HUD.banner(r.name.toUpperCase() + ' · ' + r.bn, L.b.name || ''); }
+          if (VG.Audio && VG.Audio.ui) VG.Audio.ui();
+        }
+      }
     }
   }
   function stop() {
@@ -1838,6 +1880,7 @@
   Object.assign(B, {
     plan, build, Lift, stop, list: [], helipads: [], landmarks: [],
     FH, SL, RISE, NST, TREAD, LAND, RUN, FLW, DIV, WELL_W, SH, DOOR, CORE_W,
+    liftPanel, bnNum,
     _test: { roadClear, bridgeClear, keepOut, groundRange, xf, groupStats, brandBoards },
     state: () => S,
   });
