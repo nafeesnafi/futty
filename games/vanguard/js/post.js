@@ -397,6 +397,8 @@
       vec3 b = mix(x * (tm / m), vec3(tm), smoothstep(2.0, 16.0, m));
       return clamp(mix(a, b, hueKeep), 0.0, 1.0);
     }
+    vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+    vec3 comp(vec2 uv) { vec4 v = texture2D(tVM, uv); return texture2D(tScene, uv).rgb * (1.0 - v.a) + v.rgb; }
     void main() {
       vec2 uv = vUv, d = uv - 0.5;
       vec3 world = texture2D(tScene, uv).rgb;
