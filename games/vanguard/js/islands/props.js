@@ -1258,7 +1258,7 @@
     const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), ratio = v.health / (sp.hp || 100);
     // engine smoke when badly damaged (cars: the bonnet; boats: the stern)
     const ex = v.pos.x + fx * sp.len * (sp.boat ? -0.35 : 0.33), ez = v.pos.z + fz * sp.len * (sp.boat ? -0.35 : 0.33), ey = v.pos.y + sp.hgt * 0.75;
-    if (v.health > 0 && ratio < 0.45) {
+    if (v.health > 0 && ratio < 0.45 && !sp.fighter) { // (the fighter jet smokes from its engine: jet.js)
       const k = (0.45 - ratio) / 0.45;
       let n = (3 + 14 * k) * dt;
       while (n > 0) { if (n >= 1 || Math.random() < n) W.parts.smoke.emit(ex + rnd(-0.2, 0.2), ey, ez + rnd(-0.2, 0.2), v.vx * 0.3, rnd(1, 2), v.vz * 0.3, rnd(2, 4), 0.35, 2.5 + k * 2, 0.32 - k * 0.24, 0.31 - k * 0.24, 0.3 - k * 0.23, 0.5 + k * 0.3, -0.02, 0.8, 0.8); n -= 1; }

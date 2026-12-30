@@ -25,6 +25,9 @@
 //          boxes(x0, z0, x1, z1) -> [{x0, x1, y0, y1, z0, z1}], bounds {x0, x1, z0, z1}}
 //   runtime: VG.Air.list, spawn(kind, x, y, z, yaw, opts), chute (active parachute or null), startChute(player, o),
 //   Islands hook 'air' (spawns 3 planes at the airport, 3 helicopters on helipads, the rocket on the AERD pad).
+//   The Baaz fighter jet (jet.js, kind 'fighter': air 'plane', fighter: true) is spawned, parked, placed, crashed and
+//   ejected from here; its state, flight model, model, cockpit, HUD and weapons come from VG.Air.Jet. AIR._k hands
+//   jet.js the shared helpers (geometry, particle pools, sound, getting in and out); AIR.damage(v, amount, why).
 (function (root) {
   const VG = root.VG = root.VG || {};
   const AIR = VG.Air = VG.Air || {};
@@ -68,6 +71,7 @@
 
   function makeAir(kind, x, y, z, yaw) {
     const spec = SPECS[kind];
+    if (spec.fighter && AIR.Jet && AIR.Jet.makeJet) return AIR.Jet.makeJet(x, y, z, yaw); // the Baaz fighter (jet.js)
     return { kind, spec, pos: { x, y, z }, yaw: yaw || 0, pitch: 0, roll: 0, bank: 0, vx: 0, vy: 0, vz: 0, speed: 0, sink: 0, thr: 0,
       steer: 0, tiltF: 0, tiltS: 0, spool: 0, onGround: true, afloat: false, sunk: false, stall: false, edge: false, health: spec.hp,
       phase: 'idle', t: 0, h: 0, lean: 0, drift: 0, landed: 0, crashed: null, rotorA: 0, propA: 0, gear: 1, gearUp: false };
@@ -893,7 +897,8 @@
   function buildModel(v, opts) {
     const g = new THREE.Group(); g.name = 'isAir-' + v.kind;
     const mv = {};
-    if (isPlane(v)) buildPlane(v, opts, g, mv);
+    if (v.spec.fighter) AIR.Jet.build(v, opts, g, mv);
+    else if (isPlane(v)) buildPlane(v, opts, g, mv);
     else if (v.kind === 'heli') {
       const look = opts.look || 'city';
       g.add(mesh(cached('heli' + look, () => merge(heliDesign(look))), 'isAirBody'));
@@ -1016,6 +1021,11 @@
     } else if (snd.kind === 'jet') { // turbine whine over a roar that opens up with the throttle
       S(snd.o.frequency, 380 + 900 * v.thr + v.speed * 2); S(snd.og.gain, 0.22); S(snd.lg.gain, 0); S(snd.ng.gain, 0.5 + 1.1 * v.thr);
       S(snd.lp.frequency, 900 + 2600 * v.thr, 0.3); S(snd.out.gain, dead ? 0 : 0.05 + 0.11 * v.thr, 0.4);
+    } else if (snd.kind === 'fighter') { // turbine whine over a roar; the afterburner adds a deep rumble and opens the roar
+      const ab = v.ab || 0;
+      S(snd.o.frequency, 300 + 1100 * v.thr + v.speed * 1.2); S(snd.og.gain, 0.16 + 0.08 * v.thr); S(snd.lfo.frequency, 22); S(snd.lg.gain, 0.05 * ab);
+      S(snd.ng.gain, 0.6 + 1.0 * v.thr + 1.6 * ab); S(snd.lp.frequency, 700 + 2400 * v.thr + 2600 * ab, 0.25);
+      S(snd.out.gain, dead ? 0 : 0.06 + 0.1 * v.thr + 0.11 * ab, 0.3);
     } else if (snd.kind === 'heli') {
       S(snd.o.frequency, 26 + 22 * v.spool); S(snd.lfo.frequency, 1 + 4.6 * v.spool); S(snd.lg.gain, 0.65 * v.spool); S(snd.og.gain, 0.4); S(snd.ng.gain, 0.7);
       S(snd.lp.frequency, 260 + 420 * v.spool); S(snd.out.gain, 0.12 * v.spool, 0.2);
@@ -1071,7 +1081,7 @@
     if (kind === 'rocket') v.base = { x, y, z };
     world.scene.add(v.group);
     // the rocket is stepped by this module only (the vehicles' idle simulation would step it twice)
-    v.update = kind === 'rocket' ? (dt, inp, mine) => { if (mine) updateAir(v, dt, inp || {}); } : (dt, inp) => updateAir(v, dt, inp || {});
+    v.update = kind === 'rocket' || v.spec.fighter ? (dt, inp, mine) => (mine ? updateAir(v, dt, inp || {}) : 0) : (dt, inp) => updateAir(v, dt, inp || {});
     v.enter = (a) => enterAir(v, a);
     v.exit = () => exitAir(v);
     const s = v.spec;
@@ -1154,12 +1164,14 @@
   function place(v) {
     const g = v.group;
     g.position.set(v.pos.x, v.pos.y, v.pos.z);
-    if (isPlane(v)) g.rotation.set(v.pitch, v.yaw, -v.bank, 'YXZ');
+    if (v.q) g.quaternion.set(v.q[0], v.q[1], v.q[2], v.q[3]);
+    else if (isPlane(v)) g.rotation.set(v.pitch, v.yaw, -v.bank, 'YXZ');
     else if (v.kind === 'heli') g.rotation.set(-v.tiltF, v.yaw, -v.tiltS, 'YXZ');
     else if (v.kind === 'rocket') g.rotation.set(0, 0, -v.lean, 'YXZ');
   }
   function spin(v, dt) {
     const mv = v.mv;
+    if (v.spec.fighter) return; // jet.js animates its gear, flaps and flame
     if (isPlane(v)) {
       v.propA += (v.health > 0 && !v.sunk ? (v.spec.jet ? 10 + 60 * v.thr : 8 + 70 * v.thr) : 0) * dt;
       if (mv.prop) mv.prop.rotation.z = v.propA;
@@ -1171,15 +1183,15 @@
     const V = Veh(), G = VG.Game;
     ENV.bounds = I.BOUNDS;
     if (v.kind === 'rocket') { rocketTick(v, dt); place(v); return 0; }
-    if (!v.driver) inp = isPlane(v) ? { thr: -1, brake: v.onGround } : {}; // nobody flying: power off
-    const hit = isPlane(v) ? planeStep(v, inp, dt, ENV) : heliStep(v, inp, dt, ENV);
+    if (!v.driver && !v.ai) inp = isPlane(v) ? { thr: -1, brake: v.onGround } : {}; // nobody flying: power off
+    const hit = v.spec.fighter ? AIR.Jet.jetStep(v, inp, dt, ENV) : isPlane(v) ? planeStep(v, inp, dt, ENV) : heliStep(v, inp, dt, ENV);
     v.spin += v.speed * dt;
     const knock = v.knock || 0; v.knock = 0; // bumped by a car
     if (knock > 7 && V) V.damage(v, V.crashDamage(v.spec, knock), 'crash');
     if (v.crashed) crash(v, hit);
     else if (hit > 6 && V) V.damage(v, (hit - 5) * 6 * v.spec.mass, 'crash');
     if (v.landed > 2 && v.driver && VG.Audio && VG.Audio.land) VG.Audio.land(v.landed > 5);
-    if (v.mv.gear) { // the gear folds up into the belly (cosmetic: a belly landing is not a crash)
+    if (v.mv.gear && !v.spec.fighter) { // the gear folds up into the belly (cosmetic: a belly landing is not a crash)
       const want = v.gearUp && !v.onGround ? 0 : 1;
       if (v.gear !== want) {
         v.gear = clamp(v.gear + Math.sign(want - v.gear) * dt / 4, 0, 1);
@@ -1253,6 +1265,7 @@
 
   // ---------- getting in and out ----------
   function hint(v) {
+    if (v.spec && v.spec.fighter && AIR.Jet.hint) { AIR.Jet.hint(v); return; }
     const G = VG.Game, t = G.touch;
     let h = '';
     if (isPlane(v)) h = (t ? '[{use}] EXIT · STICK PITCH/BANK · JUMP BRAKE' : '[{use}] EXIT · W GO / TAKE OFF · W/S PITCH IN AIR · A/D BANK · SHIFT/C THROTTLE · SPACE BRAKE') + (v.spec.big && !t ? ' · G GEAR' : '');
@@ -1289,7 +1302,7 @@
     p.yaw = v.yaw; p.pitch = v.kind === 'rocket' ? 0.05 : -0.15; v.lookT = 0;
     if (isPlane(v) && v.onGround) v.thr = 0;
     hint(v);
-    startSound(v.spec.jet ? 'jet' : isPlane(v) ? 'plane' : v.kind);
+    startSound(v.spec.fighter ? 'fighter' : v.spec.jet ? 'jet' : isPlane(v) ? 'plane' : v.kind);
     if (I.onEnter) VG.safe('enter', () => I.onEnter(v));
   }
   AIR.enter = enterAir;
@@ -1307,7 +1320,11 @@
       // jump: out of the door into a fall (the parachute opens on use / jump)
       const cap = (x) => clamp(x, -25, 25);
       if (v.kind === 'rocket') startChute(p, { x: v.pos.x + 5, y: v.pos.y + 22, z: v.pos.z + 3, vx: 9, vy: 12, vz: 4, yaw: p.yaw });
-      else startChute(p, { x: v.pos.x + rx * (s.wid / 2 + 1.5), y: v.pos.y + 0.5, z: v.pos.z + rz * (s.wid / 2 + 1.5), vx: cap(v.vx), vy: clamp(v.vy, -25, 8), vz: cap(v.vz), yaw: v.yaw });
+      else if (v.spec.fighter) { // the ejection seat fires the pilot up out of the canopy
+        const c = startChute(p, { x: v.pos.x + v.U[0] * 3, y: v.pos.y + v.U[1] * 3 + 1, z: v.pos.z + v.U[2] * 3, vx: clamp(v.vx * 0.3, -40, 40) + v.U[0] * 24,
+          vy: clamp(v.vy * 0.3, -30, 20) + Math.max(10, v.U[1] * 24), vz: clamp(v.vz * 0.3, -40, 40) + v.U[2] * 24, yaw: v.yaw });
+        if (c) c.seat = true;
+      } else startChute(p, { x: v.pos.x + rx * (s.wid / 2 + 1.5), y: v.pos.y + 0.5, z: v.pos.z + rz * (s.wid / 2 + 1.5), vx: cap(v.vx), vy: clamp(v.vy, -25, 8), vz: cap(v.vz), yaw: v.yaw });
     } else {
       const d = v.kind === 'rocket' ? 4.5 : s.wid / 2 + 1;
       const far = isPlane(v) ? s.span / 2 + 1 : v.kind === 'heli' ? 3.2 : 7;
@@ -1345,6 +1362,7 @@
   function driveAir(dt, inp) {
     const G = VG.Game, v = G.driving, p = G.player;
     if (!v || v.removed || !AIR.list.includes(v)) { giveBody(); return false; }
+    if (v.spec.fighter) return AIR.Jet.drive(dt, inp, v);
     const k = readInput(inp), touch = !!G.touch;
     if (k.use || (v.kind === 'rocket' && k.jump && AIR.canEject(v))) {
       inp.pressed.KeyE = false; inp.pressed.KeyF = false; inp.pressed.Space = false;
@@ -1529,6 +1547,7 @@
     c.fillStyle = '#ffb347';
     for (const v of AIR.list) {
       if (v === G.driving || v.removed || v.health <= 0) continue;
+      c.fillStyle = v.hostile ? '#ff4a3a' : '#ffb347';
       const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), rx = -fz, rz = fx, s = 6 / k;
       c.beginPath();
       c.moveTo(v.pos.x + fx * s, v.pos.z + fz * s);
@@ -1539,6 +1558,14 @@
     }
   }
   radar.air = true;
+
+  // ---------- for jet.js (the fighter shares the plumbing) and arsenal.js (rockets that hit aircraft) ----------
+  AIR.damage = (v, amount, why) => { if (Veh() && Veh().damage) Veh().damage(v, amount, why); };
+  AIR._k = {
+    mergeUV, loft, plate, wingHalf, painted, ell, lathe, cyl, box, bar, lamp, P3, c3, stAt, onLoft, canvasTex, sides, text, tier, sharedMats, mesh,
+    pool, emitN, rnd, groundTop, ENV, updateAir, parkAir, place, chase, takeBody, giveBody, exitAir, startSound, soundTick, stopSound, beep, say, banner,
+    readInput, parts: () => parts, world: () => world,
+  };
 
   // ---------- islands hook ----------
   I.hooks.push({
@@ -1598,7 +1625,7 @@
         // wrecks are cleared away after a while (out of sight) and a new one waits at home
         if (v.health <= 0 && v !== G.driving) {
           v.deadT = (v.deadT || 0) + dt;
-          if (v.deadT > 90 && near > 200) { const h = v.home; despawn(v); fall.timers.push({ t: 5, fn: () => spawn(v.kind, h.x, h.y, h.z, h.yaw, h.opts) }); }
+          if (v.deadT > 90 && near > 200) { const h = v.home; despawn(v); if (h && !v.noRespawn) fall.timers.push({ t: 5, fn: () => spawn(v.kind, h.x, h.y, h.z, h.yaw, h.opts) }); }
         }
       }
       for (let i = fall.timers.length - 1; i >= 0; i--) { const t = fall.timers[i]; if ((t.t -= dt) <= 0) { fall.timers.splice(i, 1); VG.safe('air-respawn', t.fn); } }
