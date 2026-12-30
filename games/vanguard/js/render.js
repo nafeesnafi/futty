@@ -34,7 +34,9 @@
   function dynResRange(gfx, dpr, lite) {
     if (lite) { const max = Math.min(dpr || 1, LITE_PR); return { min: Math.min(LITE_MIN, max), max }; }
     const max = Math.min(dpr || 1, preset(gfx).pr);
-    return { min: Math.max(0.5, +(max * 0.75).toFixed(3)), max };
+    // down to 75% of the top ratio; on high-DPI screens (High / Ultra render up to 2 pixels per CSS pixel) down to
+    // one pixel per CSS pixel, which still looks sharp there and is a quarter of the fill work
+    return { min: Math.max(0.5, +Math.min(max * 0.75, Math.max(1, max * 0.5)).toFixed(3)), max };
   }
   // graphics menu <select>: values 3..0 are the presets, -1 is "Phone (lightest)" = Low + the lite flag.
   // Settings always keep gfx in 0..3 (many modules index tables by it); lite is a separate boolean.
@@ -65,6 +67,20 @@
     return st.ratio;
   }
 
+  // automatic quality (perf.js): one graphics step down when the frame rate stays under AQ.low while dynamic
+  // resolution is already at its floor (it does the fine control first), or under AQ.panic whatever the resolution.
+  // Only ever steps down (never back up by itself), and waits AQ.cool seconds after a step (the new preset's shaders
+  // compile, the resolution starts again from the top), so it cannot flip-flop. st = { slowT, panicT, coolT }
+  const AQ = { low: 48, lowFor: 4, panic: 30, panicFor: 3, cool: 10 };
+  function aqStep(st, dt, fps, atFloor) {
+    st.coolT = Math.max(0, (st.coolT || 0) - dt);
+    st.slowT = fps < AQ.low && atFloor ? (st.slowT || 0) + dt : Math.max(0, (st.slowT || 0) - dt * 2);
+    st.panicT = fps < AQ.panic ? (st.panicT || 0) + dt : Math.max(0, (st.panicT || 0) - dt * 2);
+    if (st.coolT > 0 || (st.slowT < AQ.lowFor && st.panicT < AQ.panicFor)) return false;
+    st.slowT = st.panicT = 0; st.coolT = AQ.cool;
+    return true;
+  }
+
   // shadow camera basis, matching three's lookAt from (target + sunDir) toward target with up = +Y
   function norm(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
   function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
@@ -89,7 +105,7 @@
     return [camPos[0] + camFwd[0] / h * k, 0, camPos[2] + camFwd[2] / h * k];
   }
 
-  const api = { PRESETS, preset, dynResRange, LITE_PR, gfxChoice, gfxSettings, gfxSelectValue, dynResStep, DR, lightBasis, snapShadowCenter, followCenter };
+  const api = { PRESETS, preset, dynResRange, LITE_PR, gfxChoice, gfxSettings, gfxSelectValue, dynResStep, DR, AQ, aqStep, lightBasis, snapShadowCenter, followCenter };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window === 'undefined' || typeof THREE === 'undefined') return;
 
@@ -150,6 +166,9 @@
     if (U) { U.fxSSS.value = P.sss ? 1 : 0; U.fxDetail.value = P.detail ? 1 : 0; if (!P.caustics) U.fxCaustK.value = 0; }
     if (!R._ticked && VG.ticks) { R._ticked = true; VG.ticks.push((dt, real, GG) => R.update(real, GG)); }
   };
+
+  // true when dynamic resolution has nothing left to give (or is off): automatic quality may step the preset down
+  R.dynAtFloor = function () { return !R.dynRes || !renderer || dyn.ratio <= dyn.min * 1.01; };
 
   // ---------- dynamic resolution (tick: runs only while the match is unpaused) ----------
   R.update = function (real, G) {

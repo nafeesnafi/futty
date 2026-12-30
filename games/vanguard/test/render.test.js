@@ -21,7 +21,8 @@ test('preset table: four presets, Low has no post, costs rise with quality', () 
 });
 
 test('dynamic resolution range: preset max capped by the display, min = 75%', () => {
-  assert.deepEqual(R.dynResRange(2, 3), { min: 1.5, max: 2 });
+  assert.deepEqual(R.dynResRange(2, 3), { min: 1, max: 2 }, 'high-DPI: down to one pixel per CSS pixel');
+  assert.deepEqual(R.dynResRange(3, 1.5), { min: 1, max: 1.5 });
   assert.deepEqual(R.dynResRange(2, 1), { min: 0.75, max: 1 });
   assert.deepEqual(R.dynResRange(1, 2), { min: 0.938, max: 1.25 });
   assert.equal(R.dynResRange(0, 1).max, 1);
@@ -120,4 +121,19 @@ test('follow centre sits on the ground ahead of the camera', () => {
   assert.equal(c[1], 0); assert.equal(c[0], 5); assert.ok(Math.abs(c[2] - (5 - 18)) < 1e-9);
   const up = R.followCenter([1, 30, 2], [0, -1, 0], 40); // looking straight down: stays put
   assert.ok(Number.isFinite(up[0]) && Number.isFinite(up[2]));
+});
+
+test('auto quality step: under 48 fps at the resolution floor for 4 s, or under 30 fps for 3 s; cool-down 10 s; no flip-flop', () => {
+  const st = {}, run = (secs, fps, floor) => { let n = 0; for (let t = 0; t < secs; t += 0.1) if (R.aqStep(st, 0.1, fps, floor)) n++; return n; };
+  assert.equal(run(20, 45, false), 0, 'dynamic resolution first');
+  assert.equal(run(3.5, 45, true), 0);
+  assert.equal(run(1, 45, true), 1);
+  assert.equal(run(9, 20, true), 0, 'cool-down');
+  assert.equal(run(4, 20, false), 1, 'panic: under 30 fps whatever the resolution');
+  assert.equal(run(60, 55, true), 0, 'steady at 55 fps: nothing');
+  assert.equal(run(60, 59, false), 0);
+  // a dip that recovers does not count
+  const st2 = {}; let n = 0;
+  for (let i = 0; i < 20; i++) { for (let t = 0; t < 2; t += 0.1) n += R.aqStep(st2, 0.1, 40, true) ? 1 : 0; for (let t = 0; t < 2; t += 0.1) n += R.aqStep(st2, 0.1, 60, true) ? 1 : 0; }
+  assert.equal(n, 0, 'short dips between good stretches never step down');
 });

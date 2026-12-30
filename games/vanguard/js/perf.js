@@ -22,11 +22,18 @@
   const selValue = () => (VG.Render && VG.Render.gfxSelectValue ? VG.Render.gfxSelectValue(G.settings) : String(G.settings.gfx));
 
   // ---------- first-run defaults and phone caps ----------
+  // game.js saves the settings while it starts (the menu binding), so by now localStorage always has them: the first
+  // visit is G.firstRun, read by game.js before that save
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('fsg.vanguard.settings') || 'null'); } catch (_) { saved = null; }
   const lowMem = navigator.deviceMemory && navigator.deviceMemory <= 4;
   if (G && G.settings) {
-    if (!saved || saved.gfx == null) G.settings.gfx = G.touch || lowMem ? 0 : 1;
+    const first = G.firstRun != null ? !!G.firstRun : !saved || saved.gfx == null;
+    if (first) {
+      G.settings.gfx = G.touch || lowMem ? 0 : 1; // first visit: PCs start on Medium, phones and low-memory devices on Low
+      if (!G.touch) G.settings.lite = false;       // (game.js already picked Phone (lightest) for small phones)
+      try { const s = JSON.parse(localStorage.getItem('fsg.vanguard.settings') || '{}'); s.gfx = G.settings.gfx; s.lite = !!G.settings.lite; localStorage.setItem('fsg.vanguard.settings', JSON.stringify(s)); } catch (_) { /* private mode */ }
+    }
     if (G.touch) G.settings.gfx = Math.min(+G.settings.gfx, lowMem ? 0 : 1);
     G.settings.lite = !!G.settings.lite && +G.settings.gfx === 0; // Phone (lightest) only on top of Low
     const sel = document.getElementById('optGfx'); if (sel) sel.value = selValue();
@@ -225,7 +232,11 @@
   I.hooks.push({ name: 'perf', start: islandsStart, stop: islandsStop, tick: islandsTick });
 
   // ---------- auto quality ----------
-  let slowT = 0, coolT = 0, warmT = 0, toastEl = null;
+  // aims at 60 fps: render.js dynamic resolution does the fine control (52-58 fps); when that is at its floor and
+  // the frame rate still stays under 48 fps for 4 s (or under 30 fps for 3 s, whatever the resolution), the
+  // graphics level steps down one notch, at most every 10 s, never back up by itself (VG.Render.aqStep)
+  const aq = { slowT: 0, panicT: 0, coolT: 0 };
+  let warmT = 0, toastEl = null;
   function toast(msg) {
     if (!toastEl) { toastEl = document.createElement('div'); toastEl.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(10,14,20,.82);color:#fff;padding:10px 18px;border-radius:10px;font:600 14px system-ui,sans-serif;z-index:60;pointer-events:none;transition:opacity .4s'; document.body.appendChild(toastEl); }
     toastEl.textContent = msg; toastEl.style.opacity = '1';
@@ -249,12 +260,13 @@
     return true;
   };
   PF.auto = !/[?&]noautoperf/.test(location.search) && !navigator.webdriver;
+  PF.aq = aq;
   VG.ticks = VG.ticks || [];
   VG.ticks.push(function (dt, real) {
-    if (!PF.auto || !G.running || G.paused || document.hidden) { slowT = 0; return; }
+    if (!PF.auto || !G.running || G.paused || document.hidden || !(real > 0)) { aq.slowT = aq.panicT = 0; return; }
     warmT += real; if (warmT < 6) return; // let loading hitches pass
-    coolT = Math.max(0, coolT - real);
-    if (G.fps < 26) slowT += real; else slowT = Math.max(0, slowT - real * 2);
-    if (slowT > 5 && coolT <= 0) { slowT = 0; coolT = 15; PF.lower(); }
+    const R = VG.Render, atFloor = R && R.dynAtFloor ? R.dynAtFloor() : true;
+    const step = R && R.aqStep ? R.aqStep(aq, real, G.fps, atFloor) : false;
+    if (step && PF.lower()) warmT = 3; // the new level's shaders compile: skip the next 3 s of hitches too
   });
 })();
