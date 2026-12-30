@@ -1292,8 +1292,8 @@
       lo.palm.push(gfx ? palmGeo(11 + v * 7, 0) : geos.palm[v]); lo.broad.push(gfx ? broadGeo(5 + v * 13, 0) : geos.broad[v]);
     }
     const mat = vegMaterial('isVeg');
-    // [perf] Low / Phone: 800 m cells (a quarter of the draw calls; the low-poly trees are cheap to over-draw)
-    const groups = [], cells = new Map(), TC = gfx === 0 ? 800 : 400;
+    // [perf] Low / Phone: 600 m cells (about half the draw calls; a few more off-screen low-poly trees, cheap)
+    const groups = [], cells = new Map(), TC = gfx === 0 ? 600 : 400;
     plan.forEach((t, i) => {
       const k = t.type + (i % V) + '|' + Math.floor(t.x / TC) + ',' + Math.floor(t.z / TC);
       let c = cells.get(k); if (!c) cells.set(k, c = { type: t.type, v: i % V, list: [] }); c.list.push(t);
